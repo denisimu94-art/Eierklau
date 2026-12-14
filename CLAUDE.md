@@ -47,6 +47,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Spielgeräte (`stSpiel`, `spielPose`): Brettschaukeln (Dschungel), Wippe (Waldlichtung), Ball zu zweit (Oase, Schneeland).
 - Vulkan neu (`ZB.lava`, `vkBerg`, `stLava`, `lavaFx`): Berg mit Krater, fließende Lava, Becken, Funken mit Ausbrüchen.
 - Waldlichtung (`WL`, `stWald`, `waldFx`): Lagerfeuer (nachts schlafen die Waldtiere drumrum), Ameisenhaufen (`act:'ameise'`), Futterhaus mit Vögelchen.
+- Einhorn-Wiese: flauschige Blütenbäume (`zbluete`, `bluetenKrone`) statt Trauerweiden und Kugelbäumen.
+- Hinsetzen auf Bänke und Picknickdecke (`SITZ`, `sitzplatz`, `sitzUpdate`; Decke ist neue Deko, Tiere kommen kuscheln `kuscheln`).
+- Bootfahren auf dem See (`zboot`, `BOOT`, `bootFahr`, `bootFx`), Delfine begleiten. Fotomodus (📷, `foto`).
 - Schwebendes repariert: Zelt, Schneestriche am Iglu, Sterne am Mond-Trampolin, Rückgrat im Urzeitgebiet, alte Schaukel.
 
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
