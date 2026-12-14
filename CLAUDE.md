@@ -223,6 +223,12 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 ## Abgehakt (14.12., spätabends)
 - Laut Nisi erledigt: Oase-Ausgang für die Tiere und die ausstehenden Handy-Tests/Abnahmen (u. a. Einhorn-Wiese).
 
+## Weg und Brunnenplatz neu (14.12., spätabends, auf Nisis Wunsch)
+- Weg aus abgerundeten Natursteinen (`zsteinweg`, `steinForm`), gerade, **kein Sand/Erdbett darunter** (ihr Wunsch).
+- Brunnen ist ein kleiner Felsenbrunnen in der Natur (`zbrunnen`, `BRUNNEN`, `stFountain`): Wasser fließt durch Kerben über den Rand. Kein Regenbogen, nichts Protziges (kein Schlossgarten). Ersetzt das alte Plätscher-Wasser.
+- Bänke am Weg mit Holzbeinen (`zbankNatur`, keine Steinfüße), neue Laternen (`zlaterne`). Bänke und Übergangs-Laternen stehen symmetrisch zum Brunnen.
+- Der alte Plattenweg wird noch mitgewürfelt, damit die Wiese nicht verrutscht.
+
 ## Später
 - Spielstand sichern/laden ist drin (`bSave`, unten im Index-Menü). Die Freundin braucht für ihren alten Stand (`localStorage` `eierklau3d_v1`) noch einen Export in ihrer alten Version.
 - Handy-Leistung prüfen. Vierbeiner vielleicht noch detaillierter (ihr Wunsch, nicht dringend).
