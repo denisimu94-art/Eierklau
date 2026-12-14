@@ -51,6 +51,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Hinsetzen auf Bänke und Picknickdecke (`SITZ`, `sitzplatz`, `sitzUpdate`; Decke ist neue Deko, Tiere kommen kuscheln `kuscheln`).
 - Bootfahren auf dem See (`zboot`, `BOOT`, `bootFahr`, `bootFx`), Delfine begleiten. Fotomodus (📷, `foto`).
 - Schwebendes repariert: Zelt, Schneestriche am Iglu, Sterne am Mond-Trampolin, Rückgrat im Urzeitgebiet, alte Schaukel.
+- Dschungel um 180° gedreht (`r`/`dr` in `stBuild`, `st.r`), Vorderseite mit Schaukeln zeigt zum Weg.
+- Waldlichtung größer (17x17), zwei Baumstämme am Feuer zum Hinsetzen.
+- Vögel fliegen (`FLUGV`, `flugAuf`, `flugStart`, `act.ph==='flug'`): Flügel breiten sich aus, Runden im Gebiet, Landung im Nest. Pinguin, Dodo, Ente, Flamingo bleiben am Boden.
 
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
