@@ -276,3 +276,6 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Küken füttern (`wurmStart`), Pfeifen (`pfiffStart`, `PFZIEL`: Vögel auf Kopf und Händen), Rundflug im Korb (`rundStart`, `rundTick`, `VOG.flug`, Knopf "Landen"). Die Route in `rundStart` geht über die Gebiets-IDs: bei hohen Neubauten die Flughöhe prüfen.
 - Flugvögel schlafen in der Waldlichtung UND im Vogeldorf, wie sie wollen (`actPlan`).
 - Der Stamm wird durchsichtig, wenn er die Figur verdeckt (`vStammTeil`, laub `vstamm`).
+
+## Steffis Änderungen (15.12., nachts, Märchenbogen, hochgeladen)
+- Der Blumenbogen am Eingang ist neu (`zmaerchenbogen`, ihr Wunsch: märchenhaft, sah wie ein Dornenbogen aus): zwei verschlungene Stämme, Rosen (`torRose`), Blauregen (`torTraube`), rosa Blütenwolken, Laternen, Funkelsternchen (`torFx`). Stämme bei cx±7.4, fest; Zaun endet dort.

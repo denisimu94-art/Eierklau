@@ -456,16 +456,13 @@ class Base{constructor(cx,col,title,ohneHaus){this.cx=cx;this.slots=[];this.col=
  bounds(){const w=PEN_W(this.penLvl||0);return[this.cx-w,this.cx+w]}
  buildFence(){if(this.fg){const sp=[];this.fg.traverse(o=>{if(o.isSprite)sp.push(o)});sp.forEach(dropLabel);world.remove(this.fg)}const g=new R.Group(),cx=this.cx,[x0,x1]=this.bounds(),m=new Merger();
   const fence=(a0,a1,z0,z1,rope)=>{const len=Math.hypot(a1-a0,z1-z0),mx=(a0+a1)/2,mz=(z0+z1)/2,hz=z0===z1;if(rope){m.add('box',0xe8c860,mx,1.2,mz,hz?len:0.12,0.12,hz?0.12:len)}else{m.add('box',0xc89a5a,mx,1.1,mz,hz?len:0.35,0.3,hz?0.35:len);m.add('box',0xc89a5a,mx,0.5,mz,hz?len:0.35,0.3,hz?0.35:len)}for(let t=0;t<=1.001;t+=4/len)m.add(rope?'cyl':'box',rope?0x9a6a3a:0x9a6a3a,lerp(a0,a1,t),0.8,lerp(z0,z1,t),rope?0.3:0.5,1.6,rope?0.3:0.5)};
-  for(const[a0,a1,z0,z1]of[[x0,x0,PEN_Z0,PEN_Z1],[x1,x1,PEN_Z0,PEN_Z1],...(this.ohneHaus?[[x0,x1,PEN_Z1,PEN_Z1]]:[[x0,cx-5.8,PEN_Z1,PEN_Z1],[cx+5.8,x1,PEN_Z1,PEN_Z1],[cx-5.8,cx-5.8,PEN_Z1-4,PEN_Z1],[cx+5.8,cx+5.8,PEN_Z1-4,PEN_Z1]]),[x0,cx-7,PEN_Z0,PEN_Z0],[cx+7,x1,PEN_Z0,PEN_Z0]])fence(a0,a1,z0,z1);
+  for(const[a0,a1,z0,z1]of[[x0,x0,PEN_Z0,PEN_Z1],[x1,x1,PEN_Z0,PEN_Z1],...(this.ohneHaus?[[x0,x1,PEN_Z1,PEN_Z1]]:[[x0,cx-5.8,PEN_Z1,PEN_Z1],[cx+5.8,x1,PEN_Z1,PEN_Z1],[cx-5.8,cx-5.8,PEN_Z1-4,PEN_Z1],[cx+5.8,cx+5.8,PEN_Z1-4,PEN_Z1]]),[x0,cx-7.45,PEN_Z0,PEN_Z0],[cx+7.45,x1,PEN_Z0,PEN_Z0]])fence(a0,a1,z0,z1);
   const flower=(x,z,c)=>{m.add('cyl',0x3d9a45,x,0.45,z,0.12,0.9,0.12);for(let k=0;k<5;k++)m.add('sph',c,x+Math.cos(k*1.257)*0.27,1,z+Math.sin(k*1.257)*0.27,0.38,0.24,0.38);m.add('sph',0xffe066,x,1.08,z,0.28,0.24,0.28);m.add('sph',0x4faf4a,x+0.45,0.15,z+0.2,0.9,0.3,0.6)},FC=[0xff8ac8,0xffffff,0xc79aff,0xff6a6a,0x8ad0ff];
  for(let i=0,z=PEN_Z0+3;z<=PEN_Z1-2.5;z+=3.4,i++){flower(x0+1.1,z,FC[i%5]);flower(x1-1.1,z+1.2,FC[(i+2)%5])}
  for(let i=0,x=x0+2;x<x1-1;x+=2.8,i++){if(this.ohneHaus||Math.abs(x-cx)>7.5)flower(x,PEN_Z1-1.2,FC[i%5]);if(Math.abs(x-cx)>8.5)flower(x,PEN_Z0-1.2,FC[(i+3)%5])}
- /* großer Blumenbogen als eine Ranke: zwei feste Pfosten, oben hoch genug für Einhorn samt Reiterin */
- {const W=7.2,H=9.6,pt=a=>[cx-Math.cos(a)*W,1.6+Math.sin(a)*H,PEN_Z0],ranke=(dz,ph,dick,col)=>{const pts=[],rad=[];for(let i=0;i<=16;i++){const a=Math.PI*i/16,[x,y,z]=pt(a),w=a*9+ph;pts.push([x+Math.cos(w)*0.16*Math.cos(a),y+Math.cos(w)*0.16*Math.sin(a),z+Math.sin(w)*0.22+dz]);rad.push(dick)}zschlauch(g,pts,rad,col,72,10)};
-  ranke(0,0,0.36,0x3d9a45);ranke(0,3.14,0.22,0x5aae48);
-  for(let i=1;i<40;i++){const a=Math.PI*i/40,[x,y,z]=pt(a),s_=i%2?1:-1;zfrond(g,i%3?0x4faf4a:0x3d9a45,x,y,z+s_*0.2,-Math.cos(a)*0.8*s_,Math.sin(a)*0.8*s_+0.2,s_*0.7,0.95,0.55,0.25)}
-  for(let i=2;i<=38;i+=4){const a=Math.PI*i/40,[x,y,z]=pt(a);zblume(g,x,y+0.3,z-0.35,FC[(i>>2)%5],0.55,0xffffff);zblume(g,x,y+0.3,z+0.35,FC[((i>>2)+2)%5],0.55,0xffffff)}
-  for(const e of[-1,1]){m.add('cyl',0x7a4e2a,cx+e*W,0.8,PEN_Z0,0.8,1.6,0.8);for(let k=0;k<6;k++){const a=k*1.05;zfrond(g,0x4faf4a,cx+e*W,0.1,PEN_Z0,Math.cos(a),0.7,Math.sin(a),1.2,0.6,0.35)}}}
+ /* Märchenbogen am Eingang; die Stämme sind fest */
+ for(const e of[-1,1])m.add('cyl',0x6a4226,cx+e*7.4,0.8,PEN_Z0,0.8,1.6,0.8);
+ zmaerchenbogen(g,cx,PEN_Z0);
  DYN.set(this,m.p.filter(q=>!q.weich));festNeu=true;g.add(m.build(vcMat));world.add(g);this.fg=g;if(this===pBase&&typeof stBuild==='function')stBuild()}
  paint(){for(const s of this.slots)s.m.material=s.i<this.unlocked()?(s.c&&s.c.k==='egg'?soilMat:grassMat):lockMat}}
 
@@ -5731,6 +5728,74 @@ function zlaterne(g,x,z,s){const H=0x7a4e30,GOLD=0xe8b84a,at=(dx,y)=>[x+s*dx,y,z
  const r=[];for(let i=0;i<=30;i++){const t=i/30,a=t*Math.PI*5;r.push([x+s*-0.05+Math.cos(a)*0.13,0.15+t*2.3,z+Math.sin(a)*0.13])}zschlauch(g,r,r.map(()=>0.026),0x4a9a45,80,6);
  for(let i=2;i<30;i+=3){const[a,b,c]=r[i];if(i%9===2)zblume(g,a,b,c+0.03,i>14?0xc79aff:0xfff4f8,0.19,0xffe37a);else zfrond(g,0x5ab04c,a,b,c,a-x,0.5,c-z,0.3,0.17)}
  for(let k=0;k<6;k++){const a=k*1.05;zfrond(g,k%2?0x4aa84a:0x63bd52,x,0.03,z,Math.cos(a)*0.6,0.8,Math.sin(a)*0.6,0.5,0.17)}}
+/* ---- Märchenbogen: zwei verschlungene Bäume, die oben zusammenwachsen. Rosen, Blauregen, Laternen, nachts Funkelsternchen ---- */
+let TORM=null,TORB=null,TORS=null;
+/* Rose: vier Kränze gewölbter Blütenblätter, außen offen, innen knospig */
+function torRose(col){const key='rose'+col;if(NG[key])return NG[key];const P_=[],C=[],I=[],grund=new R.Color(col),dunkel=grund.clone().multiplyScalar(0.72),hell=grund.clone().lerp(new R.Color(0xffffff),0.2),c=new R.Color();
+ [[6,0.52,0.13,0,0],[5,0.38,0.25,0.5,0.03],[4,0.25,0.3,0.2,0.05],[3,0.13,0.31,1.1,0.06]].forEach(([n,L,H,ph,y0],k)=>{for(let j=0;j<n;j++){const a0=ph+j/n*6.283,b=P_.length/3,N=4;
+  for(let iv=0;iv<=N;iv++){const v=iv/N;for(let iu=0;iu<=N;iu++){const u=iu/N*2-1,w=a0+u*Math.PI/n*1.45*Math.sin(Math.PI*(v*0.62+0.26)),r=0.03+L*Math.pow(v,0.8)*(1-0.24*u*u*u*u*v-0.06*(1-u*u)*(v>0.9?1:0));
+    P_.push(Math.cos(w)*r,y0+H*Math.pow(v,1.7)+0.05*u*u*v-(v>0.85&&k<2?0.04:0),Math.sin(w)*r);c.copy(dunkel).lerp(hell,v*(1-k*0.18));C.push(c.r,c.g,c.b)}}
+  for(let iv=0;iv<N;iv++)for(let iu=0;iu<N;iu++){const q=b+iv*(N+1)+iu;I.push(q,q+1,q+N+1,q+1,q+N+2,q+N+1)}}});
+ const ge=netzGe(P_,C,I);ge.computeVertexNormals();return NG[key]=ge}
+/* Blauregen-Traube: viele kleine Schmetterlingsblüten, nach unten schmal und heller */
+function torTraube(len,oben,unten,seed){const key='traube'+len+'_'+oben+'_'+seed;if(NG[key])return NG[key];const P_=[],C=[],I=[],zuf=laubZufall(seed+11),A=new R.Color(oben),B=new R.Color(unten),c=new R.Color(),gelb=new R.Color(0xfff0a0);
+ const blatt=(p,ax,sx,L,br,col)=>{const b=P_.length/3;for(const[u,t]of[[0,0],[1,0.62],[0.45,1],[-0.45,1],[-1,0.62]]){P_.push(p[0]+ax[0]*L*t+sx[0]*br*u,p[1]+ax[1]*L*t+sx[1]*br*u,p[2]+ax[2]*L*t+sx[2]*br*u);const f=0.9+t*0.16;C.push(col.r*f,col.g*f,col.b*f)}for(let k=1;k<4;k++)I.push(b,b+k,b+k+1)};
+ const n=Math.round(len*44);for(let i=0;i<n;i++){const t=i/n,w=i*2.39996,R_=(0.27*(1-t*0.84)+0.02)*Math.min(1,0.45+t*5)*zuf(0.6,1),p=[Math.cos(w)*R_,-len*t-zuf(0,0.08),Math.sin(w)*R_],o=[Math.cos(w),0,Math.sin(w)],q=[-Math.sin(w),0,Math.cos(w)],g=0.16*(1-0.45*t);
+  c.copy(A).lerp(B,clamp(t+zuf(-0.15,0.15),0,1));
+  blatt(p,[o[0]*0.5,0.85,o[2]*0.5],q,g*0.95,g*0.62,c);for(const e of[-1,1])blatt(p,[o[0]*0.75+q[0]*e*0.55,-0.45,o[2]*0.75+q[2]*e*0.55],q,g*0.75,g*0.3,c.clone().multiplyScalar(0.86));
+  if(i%3===0)blatt([p[0]+o[0]*0.02,p[1]+0.01,p[2]+o[2]*0.02],[o[0]*0.3,0.95,o[2]*0.3],q,g*0.35,g*0.16,gelb)}
+ const ge=netzGe(P_,C,I);ge.computeVertexNormals();return NG[key]=ge}
+function zmaerchenbogen(g,cx,Z){if(!TORM){TORM=new R.MeshLambertMaterial({vertexColors:true,side:R.DoubleSide,emissive:0x2c1626});TORB=new R.MeshLambertMaterial({color:0xfff0b4,emissive:0xffc24a,emissiveIntensity:0.4});TORS=new R.MeshBasicMaterial({color:0xfff6c0,side:R.DoubleSide})}
+ const t_=new R.Group(),HOLZ=[0x7a4e2a,0x8f5f34,0x6a4226],
+  halb=[[7.4,0],[7.38,3.4],[6.75,6.9],[4.8,9.5],[2.3,10.85]],mitte=new R.CatmullRomCurve3([...halb.map(([x,y])=>[-x,y]),[0,11.3],...halb.slice().reverse()].map(([x,y])=>new R.Vector3(cx+x,y,Z))),
+  bei=t=>{const q=mitte.getPointAt(t),d=mitte.getTangentAt(t);return{x:q.x,y:q.y,z:q.z,nx:-d.y,ny:d.x}};
+ /* Höhe und Kurvenstelle zu einem Abstand x von der Mitte (e: Seite) */
+ const stelle=(x,e)=>{let a=e<0?0:0.5,b=a+0.5;for(let i=0;i<24;i++){const m=(a+b)/2,q=mitte.getPointAt(m);if((q.x-cx<e*x)===true)a=m;else b=m}return bei((a+b)/2)};
+ /* drei Stränge, die sich umeinander winden */
+ for(let k=0;k<3;k++){const pts=[],rad=[];for(let i=0;i<=100;i++){const t=i/100,q=bei(t),s_=Math.sin(Math.PI*t),w=t*Math.PI*2*7+k*2.094,r=0.34-0.13*s_;pts.push([q.x+q.nx*Math.cos(w)*r,Math.max(0,q.y+q.ny*Math.cos(w)*r),q.z+Math.sin(w)*r]);rad.push(0.36-0.17*s_)}zschlauch(t_,pts,rad,HOLZ[k],220,9)}
+ for(const e of[-1,1]){const bx=cx+e*7.4;
+  for(let k=0;k<6;k++){const a=k*1.047+0.5*e,c=Math.cos(a),s_=Math.sin(a),L=1.3+(k%3)*0.25;zschlauch(t_,[[bx+c*0.2,1.3,Z+s_*0.2],[bx+c*0.7,0.35,Z+s_*0.7],[bx+c*L,0.03,Z+s_*L],[bx+c*(L+0.35),-0.05,Z+s_*(L+0.35)]],[0.34,0.22,0.1,0.03],HOLZ[k%3],14,7)}
+  /* Schnörkel wie im Märchenbuch, an den Schultern */
+  const schnoerkel=(x0,y0,dx,dy,r,dreh,dick)=>{const pts=[[x0,y0,Z]],rad=[dick],mx=x0+dx,my=y0+dy,a0=Math.atan2(y0-my,x0-mx),r0=Math.hypot(dx,dy);for(let i=1;i<=30;i++){const t=i/30,a=a0+dreh*t*7.2,rr=lerp(r0,r*0.18,Math.pow(t,0.7));pts.push([mx+Math.cos(a)*rr,my+Math.sin(a)*rr,Z]);rad.push(lerp(dick,0.035,t))}zschlauch(t_,pts,rad,0x8f5f34,60,7)};
+  {const q=stelle(6.9,e);schnoerkel(q.x,q.y,e*1.15,0.75,1,-e,0.19)}
+  {const q=stelle(7.35,e);schnoerkel(q.x,q.y-1.2,e*0.95,0.35,1,-e,0.14)}
+  /* Haken mit Laterne */
+  {const q=stelle(6.75,e),lx=cx+e*5.15,ly=6.5;zschlauch(t_,[[q.x,q.y-0.2,Z],[cx+e*5.9,q.y+0.55,Z],[cx+e*5.25,q.y+0.45,Z],[lx,q.y,Z],[cx+e*5.4,q.y-0.15,Z],[cx+e*5.45,q.y+0.1,Z]],[0.17,0.11,0.09,0.07,0.05,0.035],0x7a4e2a,44,8);
+   zschlauch(t_,[[lx,q.y,Z],[lx,ly+0.5,Z]],[0.035,0.035],0xe8b84a,4,6);
+   const dreh=(pkt,mt,y)=>{const m=new R.Mesh(new R.LatheGeometry(pkt.map(([r,h])=>new R.Vector2(r,h)),18),mt);m.position.set(lx,y,Z);t_.add(m)};
+   dreh([[0.55,0],[0.5,0.09],[0.3,0.2],[0.13,0.42],[0,0.5]],mat(0x4f8a6a),ly);
+   dreh([[0,-0.02],[0.22,0.02],[0.37,0.3],[0.34,0.58],[0.26,0.7]],TORB,ly-0.66);
+   dreh([[0,-0.18],[0.1,-0.1],[0.25,0],[0.24,0.06],[0,0.06]],mat(0xe8b84a),ly-0.66);
+   for(let k=0;k<4;k++){const a=k*1.571+0.4,c=Math.cos(a),s_=Math.sin(a);zschlauch(t_,[[lx+c*0.23,ly-0.63,Z+s_*0.23],[lx+c*0.39,ly-0.36,Z+s_*0.39],[lx+c*0.29,ly+0.04,Z+s_*0.29]],[0.027,0.027,0.027],0xe8b84a,10,6)}
+   P(t_,'sph',0xe8b84a,lx,ly+0.55,Z,0.18,0.18,0.18)}
+  /* rosa Blütenwolke an der Schulter und ein grüner Büschel am Stamm */
+  {const q=stelle(5.0,e),ge=NG['torwolke'+e]||(NG['torwolke'+e]=laubGe([[0,0,0,1.25,0.85,0.95],[-e*0.95,0.6,0,1.0,0.7,0.8],[e*0.95,-0.55,0,0.85,0.65,0.75]],-1.7,laubZufall(e>0?17:23),{s:0.36,dicht:0.55,hang:0.8,farben:laubFarben(0xf49ac8),blueten:60}));wm(t_,ge,q.x,q.y+0.15,Z,1,1,1,0,BM)}
+  {const pts=[],N=60;for(let i=0;i<=N;i++){const x=7.4-2.6*Math.pow(i/N,2.4),q=i<N*0.55?bei(e<0?i/N*0.5:1-i/N*0.5):stelle(x,e),w=i*0.62+e;const h=i<N*0.55?q:q;pts.push([h.x+h.nx*Math.cos(w)*0.72,Math.max(0.15,h.y+h.ny*Math.cos(w)*0.72),Z+Math.sin(w)*0.72])}
+   zschlauch(t_,pts,pts.map(()=>0.055),0x4a7a2c,220,6);for(let i=1;i<N;i++){const[x,y,z]=pts[i],w=i*0.62+e;zfrond(t_,i%3?0x4fae46:0x7fce5a,x,y,z,Math.cos(w)*(i%2?1:-1)*0.8,0.35,Math.sin(w),0.55,0.26,0.35)}}
+ }
+ /* Blätterdach oben: eine Form mit kleinen Blüten */
+ {const ge=NG.torkrone||(NG.torkrone=laubGe([0,-1,1,-2,2,-3,3].map(i=>{const x=i*1.15,q=stelle(Math.abs(x),x<0?-1:1);return[x,q.y-11.3+0.2,0,0.95,0.55-Math.abs(i)*0.02,0.75]}),-2.0,laubZufall(41),{s:0.36,dicht:0.55,hang:0.75,blueten:70}));wm(t_,ge,cx,11.3,Z,1,1,1,0,BM)}
+ /* Blauregen */
+ {const F=[[0x9466d6,0xe4d2ff],[0xf06ab0,0xffdcee],[0xb690ee,0xffffff]];let n=0;for(const e of[-1,1])for(const[x,len,dz,f,o]of[[0.55,1.0,0.3,2,0],[1.45,1.5,-0.55,0,0.1],[2.35,1.1,0.55,1,0],[3.25,2.1,-0.45,2,0.1],[3.95,1.6,0.55,0,0],[4.3,2.4,-0.75,1,0.2],[5.9,2.0,0.7,0,0.4],[6.25,1.5,-0.75,2,0.3]]){
+   const q=stelle(x,e),y=q.y-0.15-o,m=wm(t_,torTraube(len,F[f][0],F[f][1],n%3),q.x,y,Z+dz*(n%2?1:-0.9),1,1,1,n*1.3,TORM);n++;zschlauch(t_,[[q.x,q.y+0.1,Z+dz*0.3],[m.position.x,y+0.2,m.position.z],[m.position.x,y-len*0.55,m.position.z]],[0.05,0.035,0.012],0x5a8a34,10,5)}}
+ /* Rosen in Sträußchen, nach vorn und hinten */
+ {const F=[0xff6fb4,0xe8467f,0xfff0e4,0xff9a7a,0xb67cf0],strauss=(x,y,z,vorn,sz,i)=>{[[0,0,sz,0],[0.55,-0.22,sz*0.7,1],[-0.5,-0.3,sz*0.62,2]].forEach(([dx,dy,s_,k])=>{const m=wm(t_,torRose(F[(i+k*2)%5]),x+dx*sz,y+dy*sz,z-vorn*k*0.04,s_,s_,s_,0,TORM);m.rotation.set(-vorn*1.25,0,k*0.5*(dx<0?1:-1))});
+    for(let k=0;k<5;k++){const a=k*1.256+i;zfrond(t_,k%2?0x4aa84a:0x6cc454,x,y-0.1,z+vorn*0.0,Math.cos(a),Math.sin(a),-vorn*0.12,0.85*sz,0.42*sz,0.15)}};
+  for(const vorn of[1,-1]){const zz=r=>Z-vorn*r;
+   strauss(cx,11.55,zz(1.0),vorn,1.55,0);
+   for(const e of[-1,1]){const a=stelle(5.0,e),b=stelle(2.6,e),c=stelle(7.2,e);strauss(a.x-e*0.2,a.y+0.25,zz(1.12),vorn,1.15,e>0?1:3);strauss(b.x,b.y+0.3,zz(0.9),vorn,0.85,e>0?2:4);
+    strauss(c.x,c.y-1.0,zz(0.72),vorn,0.95,e>0?3:0);strauss(cx+e*7.42,2.7,zz(0.74),vorn,0.8,e>0?0:2)}}}
+ /* Zu Füßen: Moossteine, Farne, Fliegenpilze, Blümchen */
+ for(const e of[-1,1]){const bx=cx+e*7.4;zrock(t_,bx+e*1.25,Z+0.5,0.75,0x8a8f7a);P(t_,'sph',0x5a9a3a,bx+e*1.25,0.5,Z+0.5,0.75,0.3,0.7);zrock(t_,bx+e*0.6,Z-1.1,0.45,0x9a9a8a);
+  zfern(t_,bx+e*1.4,Z-0.5,0.65);zfern(t_,bx+e*0.3,Z+1.4,0.55);
+  for(const[dx,dz,k]of[[-0.35,-1.15,1],[0.25,-1.55,0.65],[1.2,-1.35,0.5]]){const x=bx+e*dx,z=Z+dz;P(t_,'cyl',0xfff2dc,x,0.25*k,z,0.24*k,0.5*k,0.24*k);zdreh(t_,[[0,0],[0.44,0],[0.41,0.1],[0.27,0.27],[0,0.34]],0xe0483a,x,0.45*k,z,16).scale.setScalar(k);for(const[w,rr]of[[0,0.24],[2.1,0.27],[4.2,0.2]])P(t_,'sph',0xffffff,x+Math.cos(w)*rr*k,0.45*k+(0.33-rr*rr*2.5)*k,z+Math.sin(w)*rr*k,0.11*k,0.05*k,0.11*k)}
+  for(const[dx,dz,c]of[[-0.9,0.9,0xff8ac8],[1.9,0.2,0xc79aff],[0.9,1.5,0xfff4f8],[-0.75,-0.85,0x8ad0ff]])zblume(t_,bx+e*dx,0.3,Z+dz,c,0.32,0xffe37a)}
+ mergeGroup(t_);castAll(t_);g.add(t_);
+ /* Funkelsternchen */
+ {if(!NG.funkel){const P_=[0,1,0, 0.18,0.18,0, 1,0,0, 0.18,-0.18,0, 0,-1,0, -0.18,-0.18,0, -1,0,0, -0.18,0.18,0, 0,0,0],I=[];for(let i=0;i<8;i++)I.push(8,i,(i+1)%8);const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setIndex(I);NG.funkel=ge}
+  const zuf=laubZufall(5),sterne=[];for(let i=0;i<26;i++){const x=zuf(-7.6,7.6),q=stelle(Math.abs(x),x<0?-1:1),m=new R.Mesh(NG.funkel,TORS);m.position.set(q.x+zuf(-0.4,0.4),q.y+zuf(-1.6,1.1),Z+(i%2?1:-1)*zuf(0.9,1.5));m.rotation.y=zuf(-0.5,0.5);m.userData.ph=zuf(0,6.28);m.scale.setScalar(0.001);g.add(m);sterne.push(m)}TORS.userData.sterne=sterne}}
+/* nachts glimmen die Laternen, die Sternchen funkeln */
+function torFx(){if(!TORM)return;TORB.emissiveIntensity=0.35+0.8*nightK;TORM.emissive.setHex(0x2c1626).multiplyScalar(1+1.2*nightK);for(const m of TORS.userData.sterne){const f=Math.max(0,Math.sin(T*1.7+m.userData.ph));m.scale.setScalar(0.001+f*f*f*(0.13+0.1*nightK))}}
 /* ---- Brunnen: kleiner Teich im Steinkranz, zwei Felsschalen, Wasser läuft durch Kerben über den Rand ---- */
 const BRUNNEN={teich:{r:2.9,y:0.42},schalen:[{dx:0,dz:0,R:1.65,y:1.5,t:0.62,p:0.7,w:0.56,aus:[1.45,3.6,5.7]},{dx:-0.25,dz:0,R:0.82,y:2.55,t:0.45,p:2.1,w:0.36,aus:[0.8,4.2]}]};
 const schalenR=(s,a)=>s.R*(1+0.06*Math.sin(3*a+s.p)+0.035*Math.sin(5*a+s.p*2));
@@ -7111,7 +7176,7 @@ $('bSave').addEventListener('click',()=>{save();const o=document.createElement('
  zu.onclick=()=>o.remove()});
 const bflys=[];{const wg=new R.CircleGeometry(0.5,14);for(let i=0;i<26;i++){const b=new R.Group(),wm=new R.MeshBasicMaterial({color:[0xff8ad0,0x8ad8ff,0xffe25a,0xc79aff][i%4],side:2}),w=[-1,1].map(s=>{const p=new R.Group();for(const[x,z,r]of[[0.45,0.15,0.85],[0.35,-0.35,0.55]]){const q=new R.Mesh(wg,wm);q.rotation.x=-Math.PI/2;q.position.set(s*x,0,z);q.scale.set(r,r*0.8,1);p.add(q)}b.add(p);return p});const k=new R.Mesh(PG.s,pmat(0x3a2a3a));k.scale.set(0.16,0.16,0.75);b.add(k);b.scale.setScalar(0.85);world.add(b);bflys.push({b,w,i})}}
 function flutter(){const[x0,x1]=pBase.bounds(),hw=(x1-x0)/2;for(const{b,w,i}of bflys){const a=T*(0.25+(i%5)*0.05)+i*2.4,px=pBase.cx+((i+0.5)/26-0.5)*hw*1.8+Math.sin(a)*9,pz=PEN_ZM+Math.sin(a*1.7+i)*(PEN_Z1-PEN_Z0)*0.4;b.rotation.y=Math.atan2(px-b.position.x,pz-b.position.z)||0;b.position.set(px,2.2+Math.sin(T*2+i)*0.8+(i%3),pz);w[0].rotation.z=-(w[1].rotation.z=Math.sin(T*14+i)*0.9)}}
-function update(dt){T+=dt;if(festNeu){festBauen();wegNeu()}flutter();stFx(dt);
+function update(dt){T+=dt;if(festNeu){festBauen();wegNeu()}flutter();torFx();stFx(dt);
  cyc=(cyc+dt)%CYC;const night=cyc>=CYC-NIGHT;isNight=night;
  if(!night&&!warned&&cyc>CYC-NIGHT-12){warned=true;if(Pl.pos.z<0)banner('Gleich wird es Nacht!','#ffd23f','Ab in die Safe Zone – nachts sind die Biome zu')}
  if(night&&!wasNight){let out=false,lost=false;for(const c of chars)if(c.pos.z<0){if(c===Pl){out=true;lost=!!c.carrying}if(c.carrying)uncarry(c);c.pos.set(...c.spawnAt());c.vy=0;c.rag=0;c.respawn=false;c.tread=false}
