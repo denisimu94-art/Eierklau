@@ -1,10 +1,18 @@
 # Eierklau 3D
 
 Browser-Spiel (three.js r160), komplett in `index.html`. Zwei Freundinnen bauen daran, jede mit ihrem eigenen Claude.
-In diesem Repo ist Claude für die **Tiere** zuständig. Sprache: Deutsch, locker, kurz, ehrlich. Pro-Limit: sparsam arbeiten.
+Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker, kurz, ehrlich.
 
-## Stand 14.12.2026, morgens (Übergabe)
-- **Alle 86 Tiere sind neu gebaut** und gepusht.
+## Das Wichtigste (zuerst lesen)
+1. **Nichts überschreiben.** Erst `git pull`, nur auf dem aktuellen `main` bauen. Nie eine alte oder fremde `index.html` drüberkopieren, sondern nur die einzelnen Neuerungen übertragen.
+2. **Ohne ihr OK nichts committen oder pushen.** Nie `push --force`.
+3. **Steffi baut direkt in diesem Repo mit**, mit ihrem eigenen Claude. `git pull` vor jeder Arbeit und direkt vor jedem Push. Bei Konflikten beide Änderungen behalten, im Zweifel fragen. Was die andere gebaut hat, nur nach Absprache ändern.
+   - "Ihr OK" heißt: das OK der Person, mit der du gerade chattest. In den Notizen unten ist mit "sie" die Besitzerin des Repos gemeint, nicht Steffi.
+4. **Sparsam arbeiten** (Pro-Limit): `index.html` nie ganz lesen (rund 500.000 Zeichen), mit grep suchen, gezielt Ausschnitte lesen.
+
+## Stand 14.12.2026, vormittags (Übergabe)
+- **Alle 86 Tiere sind neu gebaut** und gepusht. Die Maus ist jetzt ein Vierbeiner mit kurzen Beinchen (eigener Zweig `sp.n==='Maus'`).
+- Neu und abgenommen: Blumen laufen am hinteren Zaun durch; Brunnenwasser und Elfen aus Steffis Spiel (`stFountain`, `stFairies`, `fairyFx`), Elfen kleiner und niedlicher.
 - Offene Frage an sie: Die Robbe schwebt beim Laufen wie die Fische (`userData.glide`). Soll sie lieber am Boden rutschen?
 - Die neuen Tiere sind abgenommen (16-35k Dreiecke, beim Handy-Test mit prüfen).
 - Alle 9 Wächter sind abgenommen. Nicht ohne Wunsch anfassen.
@@ -12,27 +20,26 @@ In diesem Repo ist Claude für die **Tiere** zuständig. Sprache: Deutsch, locke
 - Ihr Gehege: Haus und Schild "Dein Gehege" sind raus (`ohneHaus` in `Base`), der Zaun läuft hinten durch. Kein "Du" mehr über der Figur.
 - Außerdem neu: Schlafpose (`einkuscheln`, `SCHLAF`), Welt ist fest (`festBei`; mit `WEICH` gebaut = durchlaufbar), Wegfindung der Tiere, Trampolin begehbar.
 - Schlafen bei neuen Tieren: Augen (`eyeM` auf `PG.s`) schließen automatisch; Beine bei `SCHLAF` in `SCHLAF.beine` eintragen statt bauen.
-- Rückmeldung steht noch aus: Handy-Test (Ruckeln? Dinos haben je 30-40k Dreiecke), bleibt jemand hängen, kommt das Einhorn über den Fluss?
+- Rückmeldung steht noch aus: Handy-Test (Ruckeln? Dinos haben je 30-40k Dreiecke, Einhorn-Wiese mit den Elfen), bleibt jemand hängen, kommt das Einhorn über den Fluss?
 - Noch nicht entschieden: Augen sehen von der Seite dick aus (sie bespricht das mit Steffi). Nixe Variante B ist vorläufig.
 
 ## Wunschliste (14.12.)
-- Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Feen, Sattel.
+- Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Sattel.
 - Wächter sollen schneller zurücklaufen (Wunsch betrifft nur das Zurücklaufen, nicht ihr Aussehen).
 
 ## Stil (Wünsche aus dem bisherigen Feedback)
 - Cute bleibt. Details ins Gesicht, Hände und Füße simpel.
 - Keine "Bubbles" (Kugelketten, Scheibenstapel), nichts Schwebendes, keine sichtbaren Bein-Oberkanten, keine komischen Knicke.
+- Keine Leuchtblasen um Figuren. Schimmern lieber mit Funkelsternchen.
 - Zähne nie über der Mundlinie, kein Fell im offenen Maul, keine "Schwimmhäute" in den Mundwinkeln.
 - Heller Bauch trifft die Mundlinie. Mund darf Augen oder Tentakel nicht berühren. Gliedmaßen anatomisch sinnvoll ansetzen.
 - Ein bisschen frech ist gut, griesgrämig nicht.
 
 ## Arbeitsweise
-- `index.html` nie ganz lesen (rund 487.000 Zeichen): mit grep suchen, gezielt Ausschnitte lesen.
 - Vor dem Zeigen selbst rendern (`tools/ek.py`), Gesichter auch in Nahansicht prüfen.
 - Formen-Helfer: `wKit(g,k)` (Ellipsoide, Flächen, Röhren, Büschel), Beispiele in den Wächter-Funktionen.
-- In `makePet`: `schale` (Fläche mit Farbfeldern), `netz` + `smin`/`ell`/`kegel` (Teile verschmelzen zu einer Form, siehe Robbe und Seestern).
-- Nach Änderungen `python3 tools/ek.py pruefen`. Committen und pushen erst nach ihrem OK.
-- Die Freundin baut ebenfalls am Spiel. Schickt sie eine neuere Fassung, zusammenführen und nichts davon überschreiben.
+- In `makePet`: `schale` (Fläche mit Farbfeldern), `netz` + `smin`/`ell`/`kegel` (Teile verschmelzen zu einer Form, siehe Robbe, Seestern und Maus).
+- Nach Änderungen `python3 tools/ek.py pruefen`.
 
 ## Später
 - Spielstand sichern/laden ist drin (`bSave`, unten im Index-Menü). Die Freundin braucht für ihren alten Stand (`localStorage` `eierklau3d_v1`) noch einen Export in ihrer alten Version.
