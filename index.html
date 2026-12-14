@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Eierklau 3D</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#9fd8ff">
 <meta name="claude:search" content="Ein 3D-Browserspiel im Stil eines Roblox-Tycoons: Man läuft von der Safe Zone durch neun Biome, klaut Eier aus bewachten Nestern, flieht vor Wächter-Monstern und brütet die Eier im eigenen Gehege zu Pets aus, die Geld bringen. Mit Laufband zum Speed-Trainieren, Shop für Trails und Upgrades, Skins für die Spielfigur, Tag-Nacht-Wechsel und Pet-Index. Bunte Low-Poly-Grafik mit Touch-Joystick.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1074,8 +1078,9 @@ function gorillaWaechter(){
  for(const[n,s]of[['al',-1],['ar',1]]){gelenk(n,s*1.0,2.3,0);sel(n);
   wGlied(K,[[s*0.55,2.34,-0.02],[s*1.1,2.28,0.02],[s*1.45,1.62,0.18],[s*1.45,1.0,0.34],[s*1.38,0.48,0.5]],[0.4,0.46,0.3,0.38,0.27],C.fell);
   ell(V(s*1.38,0.34,0.58),[0.4,0.33,0.42],C.dunkel);ell(V(s*1.06,0.34,0.74),[0.14,0.16,0.19],C.dunkel)}
- for(const[n,s]of[['bl',-1],['br',1]]){gelenk(n,s*0.5,1.2,-0.12);sel(n);
-  wGlied(K,[[s*0.4,1.45,-0.15],[s*0.62,0.8,0.02],[s*0.65,0.26,0.05]],[0.4,0.34,0.27],C.fell);
+ for(const[n,s]of[['bl',-1],['br',1]]){gelenk(n,s*0.36,1.68,-0.1);sel(n);drehen[n].userData.amp=0.7;
+  /* Hüfte steckt tief im Körper und ist oben zu, damit beim Laufen nichts absteht */
+  wGlied(K,[[s*0.28,1.72,-0.1],[s*0.43,1.3,-0.08],[s*0.62,0.8,0.02],[s*0.65,0.26,0.05]],[0.24,0.39,0.34,0.27],C.fell);ell(V(s*0.28,1.72,-0.1),[0.24,0.24,0.24],C.fell);
   ell(V(s*0.67,0.2,0.2),[0.34,0.2,0.47],C.dunkel)}
  sel('body');
  const KOPF={c:V(0,2.96,0.38),r:[0.67,0.63,0.6],o:d=>V(0,0.09*Math.pow(Math.max(0,d.y),3)*(1-d.x*d.x),0)};
@@ -2000,7 +2005,7 @@ class Guardian{constructor(b){const z0=-b*BL;this.b=b;this.home=new R.Vector3(0,
   this.pos.x=clamp(this.pos.x,-(TW-2),TW-2);{const ib=this.state==='idle';this.pos.z=clamp(this.pos.z,ib?-(this.b+1)*BL+3:-NB*BL+4,ib?-this.b*BL-3:-2)}
   const u=this.g.userData,mv=this.mv>0.1;this.ph+=dt*(mv?Math.min(14,4+this.mv*0.4):1.5);
   this.g.position.set(this.pos.x,0,this.pos.z);this.g.rotation.y=this.yaw;this.g.visible=Math.abs(this.pos.z-camera.position.z)<230;
-  if(u.legs)u.legs.forEach((l,i)=>{l.rotation.x=mv?Math.sin(this.ph+(i%2?Math.PI:0)+(i>1?Math.PI:0))*0.55:0});
+  if(u.legs)u.legs.forEach((l,i)=>{l.rotation.x=mv?Math.sin(this.ph+(i%2?Math.PI:0)+(i>1?Math.PI:0))*0.55*(l.userData.amp||1):0});
   if(u.hop&&u.body)u.body.position.y=mv?Math.abs(Math.sin(this.ph*0.7))*2.2:0;if(u.sprung)u.sprung(u.body.position.y);
   if(u.tent)u.tent.forEach((q,i)=>{q.rotation.x=-0.9+Math.sin(t*(mv?6:1.6)+i)*0.28});
   const zz=this.sleep&&this.state==='idle'&&!this.watch;if(u.lids)u.lids.forEach(l=>l.visible=zz);
