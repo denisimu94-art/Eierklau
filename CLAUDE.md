@@ -57,7 +57,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 ## Schultern aus einem Guss (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Bauch, Schulterschrägen und beim Kleid auch der Rock sind eine Form (`rumpf`, `schultern`, Surface Nets über `hairMesh`). Die runden Schulterkugeln sind raus, nicht wieder einbauen.
 - Die Arme (`armForm`) drehen sich um die Schultermitte und sind dort so rund wie die Schulter (0.008 kleiner, sonst flimmert es). Radius immer an beiden Stellen ändern.
-- Noch eckig: Latz und Hoodie-Tasche stehen als Kästchen etwas ab.
+- Latzhose (`latzhose`, Träger kreuzen am Rücken) und Hoodie-Tasche (`bauchtasche`) schmiegen sich über `aufRumpf` an den Rumpf. Ohne Rock ist der Po weich gerundet (`hWeich`), damit keine Bein-Oberkanten rausschauen.
 
 ## Wunschliste (14.12.)
 - Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Sattel.

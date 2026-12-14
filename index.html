@@ -2868,19 +2868,46 @@ const armForm=(ra,rb,l)=>{const key=ra+'_'+rb+'_'+l;if(ARMF[key])return ARMF[key
  for(let i=0;i<=8;i++){const w=-Math.PI/2+(a+Math.PI/2)*i/8;P.push(new R.Vector2(Math.max(0,rb*Math.cos(w)),-l+rb*Math.sin(w)))}
  for(let i=0;i<=8;i++){const w=a+(Math.PI/2-a)*i/8;P.push(new R.Vector2(Math.max(0,ra*Math.cos(w)),ra*Math.sin(w)))}
  return ARMF[key]=new R.LatheGeometry(P,20)};
+/* weich gerundeter Block (zwischen Ei und Kiste), deckt die Oberkanten der Beine ab */
+const hWeich=(x,y,z,a,b,c)=>{const u=Math.abs(x)/a,v=Math.abs(y)/b,w=Math.abs(z)/c,k=Math.cbrt(u*u*u+v*v*v+w*w*w);return k<0.5?-0.5*Math.min(a,b,c):(k-1)*k*k/Math.hypot(u*u/a,v*v/b,w*w/c)};
+/* Latz, Träger und Taschen schmiegen sich an den Rumpf: jeder Punkt wird entlang eines Strahls (von innen) auf die Rumpfform f gelegt */
+const aufRumpf=(f,o,d,ab)=>{let a=0,b=1.3;for(let i=0;i<20;i++){const m=(a+b)/2;if(f(o[0]+d[0]*m,o[1]+d[1]*m,o[2]+d[2]*m)<ab)a=m;else b=m}return new R.Vector3(o[0]+d[0]*a,o[1]+d[1]*a,o[2]+d[2]*a)};
+/* Fläche aus Punkten pt(u,v), Vorderseite nach außen */
+function lappen(nu,nv,pt,c){const P=[],I=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const q=pt(i/nu,j/nv);P.push(q.x,q.y,q.z)}
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+nu+1;I.push(a,a+1,b+1,a,b+1,b)}
+ const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return new R.Mesh(g,pmat(c))}
+/* Paspel: dünner Wulst am Rand */
+const paspel=(pts,r,c,zu=true)=>new R.Mesh(new R.TubeGeometry(new R.CatmullRomCurve3(pts,zu,'centripetal'),pts.length*3,r,6,zu),pmat(c));
+/* Latzhose: Hose, Latz und zwei Träger, die über die Schultern laufen und sich am Rücken kreuzen */
+function latzhose(body,f,c){
+ const unterteil=lappen(36,12,(u,v)=>{const t=u*Math.PI*2,p=-(1-v)*Math.PI/2;return aufRumpf(f,[0,1.18,0],[Math.cos(p)*Math.sin(t),Math.sin(p),Math.cos(p)*Math.cos(t)],0.014+0.016*(1-v))},c);unterteil.geometry.userData.rund=1;body.add(unterteil);
+ const ring=Array.from({length:32},(_,i)=>{const t=i/32*Math.PI*2;return aufRumpf(f,[0,1.18,0],[Math.sin(t),0,Math.cos(t)],0.018)});body.add(paspel(ring,0.022,c));
+ const breit=v=>0.25-0.07*Math.pow(Math.max(0,(v-0.75)/0.25),2),latz=(u,v,ab)=>aufRumpf(f,[(u*2-1)*breit(v),1.16+0.38*v,0],[0,0,1],ab);
+ body.add(lappen(10,10,(u,v)=>latz(u,v,0.02),c));
+ const rand=[];for(let i=0;i<=8;i++)rand.push(latz(0,i/8,0.024));for(let i=1;i<=8;i++)rand.push(latz(i/8,1,0.024));for(let i=7;i>=0;i--)rand.push(latz(1,i/8,0.024));body.add(paspel(rand,0.016,c,false));
+ for(const s of[-1,1]){const von=17*Math.PI/180,bis=200*Math.PI/180;
+  const x=a=>{const t=hSm(0.5*Math.PI,bis,a);return s*(0.2+(-0.17-0.2)*t)};
+  body.add(lappen(4,56,(u,v)=>{const a=von+(bis-von)*v,rund=u>0&&u<1?0.01:0;return aufRumpf(f,[x(a)+(u-0.5)*0.085,1.35,0],[0,Math.sin(a),Math.cos(a)],0.005+rund+(s>0?0.004:0))},c));
+  const k=new R.Mesh(PG.s,pmat(0xffd23f));k.position.copy(aufRumpf(f,[s*0.19,1.49,0],[0,0,1],0.04));k.scale.set(0.11,0.11,0.07);body.add(k)}}
+/* Bauchtasche vom Hoodie: liegt flach auf, unten breiter */
+function bauchtasche(body,f,c){const pt=(u,v,ab)=>aufRumpf(f,[(u*2-1)*(0.33-0.11*v),0.99+0.29*v,0],[0,0,1],ab);
+ body.add(lappen(12,8,(u,v)=>pt(u,v,0.022+0.014*Math.sin(u*Math.PI)*Math.sin(v*Math.PI)),c));
+ const rand=[];for(let i=0;i<8;i++)rand.push(pt(i/8,0,0.024));for(let i=0;i<6;i++)rand.push(pt(1,i/6,0.024));for(let i=0;i<8;i++)rand.push(pt(1-i/8,1,0.024));for(let i=0;i<6;i++)rand.push(pt(0,1-i/6,0.024));body.add(paspel(rand,0.018,c))}
 /* Profil des Klassik-Rumpfs (Höhe ab 1.0 -> Radius) */
 const AVP=new R.SplineCurve([[0.02,0.6],[0.18,0.76],[0.42,0.78],[0.78,0.7],[1.1,0.55],[1.32,0.32],[1.36,0]].map(q=>new R.Vector2(q[1],q[0]))).getPoints(96);
 const avRad=u=>{if(u<AVP[0].y)return AVP[0].x;for(let i=1;i<AVP.length;i++)if(u<=AVP[i].y){const a=AVP[i-1],b=AVP[i];return b.y>a.y?a.x+(b.x-a.x)*(u-a.y)/(b.y-a.y):b.x}return 0};
 function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.skin,limb=panda?A[1]:fur,d=k.kleid,dress=d==='kleid'||d==='tutu',PI=Math.PI,g=new R.Group();g.rotation.order='YXZ';const body=new R.Group();g.add(body);
  const hood=d==='hoodie',SX=hood?0.46:0.37,spreiz=d==='tutu'?0.75:d==='kleid'?0.65:0.55;
- {const geo=rumpf(d==='kleid'?'kleid':hood?'hoodie':'chibi',(x,y,z)=>{let q=hEll(x,y-1.35,z,hood?0.6:0.45,0.525,hood?0.51:0.43);
-   if(d==='kleid')q=hMin(q,Math.max(Math.hypot(x,z*1.14)-(0.825-(y-0.6)*0.63),0.6-y,y-1.6),0.18);
-   return hMin(q,schultern(x,y,z,[0.06,1.69,0],[SX,1.6,0],0.2,0.17),0.14)},[-0.95,0.55,-0.8],[0.95,2.0,0.8]);
+ const form=(x,y,z)=>{let q=hEll(x,y-1.35,z,hood?0.6:0.45,0.525,hood?0.51:0.43);
+  if(!dress)q=hMin(q,hWeich(x,y-1.03,z,hood?0.52:0.47,0.27,0.39),0.12);
+  if(d==='kleid')q=hMin(q,Math.max(Math.hypot(x,z*1.14)-(0.825-(y-0.6)*0.63),0.6-y,y-1.6),0.18);
+  return hMin(q,schultern(x,y,z,[0.06,1.69,0],[SX,1.6,0],0.2,0.17),0.14)};
+ {const geo=rumpf('chibi_'+d,form,[-0.95,0.55,-0.8],[0.95,2.0,0.8]);
   geo.userData.rund=d!=='kleid';body.add(new R.Mesh(geo,pmat(k.shirt)))}
  if(d==='kleid'){AM(body,PG.t,0xffffff,0,0.65,0,1.42,1.25,0.5,PI/2)}
  if(d==='tutu'){AM(body,PG.s,k.pants,0,1.02,0,1.75,0.38,1.55);AM(body,PG.s,0xffffff,0,1.17,0,1.45,0.28,1.28)}
- if(d==='latz'){AM(body,PG.s,k.pants,0,1.07,0,1.07,0.62,0.93);AM(body,PG.b,k.pants,0,1.42,0.36,0.56,0.46,0.14);for(const s of[-1,1])AM(body,PG.s,0xffd23f,s*0.19,1.56,0.45,0.12,0.12,0.08)}
- if(d==='hoodie'){AM(body,PG.b,k.pants,0,1.14,0.47,0.62,0.24,0.08);AM(body,PG.s,k.shirt,0,1.8,-0.45,1.1,0.8,0.7)}
+ if(d==='latz')latzhose(body,form,k.pants);
+ if(hood){AM(body,PG.s,k.shirt,0,1.8,-0.45,1.1,0.8,0.7);bauchtasche(body,form,k.pants)}
  const HS=1.32,head=new R.Group();head.position.set(0,2.72,0);head.scale.setScalar(HS);body.add(head);AM(head,PG.s,fur,0,0,0,1.64,1.52,1.56,0,0,0,0.22);
  let top=0,mz=0;
  if(!A)top=hairOn(head,k.hair,k.hairC);
