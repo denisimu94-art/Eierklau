@@ -117,6 +117,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Glücksrad ist fest (`radBlock`, Kasten um Scheibe und Sockel, beim Reiten etwas größer).
 - Start: "Los geht's" geht erst auf, wenn die Welt einmal gezeichnet ist (`warm`, `bereit`), damit man nicht kurz im Leeren hängt. `dt` kann nicht mehr negativ werden. Ursache ist vermutet, am Handy noch prüfen.
 
+## Steffis Änderungen (14.12., gegen 20:00, Nordlichter, hochgeladen)
+- Nordlichter hängen jetzt über dem Schneeland (vorher zu weit zur Mitte). Design unverändert, gefällt ihr so.
+
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).

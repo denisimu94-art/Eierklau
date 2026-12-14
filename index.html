@@ -3652,12 +3652,12 @@ function stEis(){for(const o of EISFX.objs){world.remove(o);o.traverse(m=>{if(m.
   if(!gast){const pin=add(makePet({b:4,s:0},s*0.8));pin.position.copy(W(6.6,0.05,EIS.loch[1]));pin.rotation.order='YXZ';pin.rotation.y=Math.atan2(loch.x-pin.position.x,loch.z-pin.position.z);A.pin=pin;A.sc=s*0.8}
   EISFX.ang.push(A)};
  angler(false,0);angler(true,4.6);
- /* Nordlichter: wehende Vorhänge hinter dem Gebiet, nachts kräftig, tagsüber zart */
+ /* Nordlichter: wehende Vorhänge über dem Gebiet, nachts kräftig, tagsüber zart */
  const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d');
  for(let i=0;i<256;i++){const a=0.45+0.55*Math.abs(Math.sin(i*0.11)*Math.sin(i*0.037+1)),rand_=Math.min(1,Math.min(i,255-i)/40),gr=x.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(190,80,255,0)');gr.addColorStop(0.3,'rgba(170,90,255,'+(0.75*a*rand_)+')');gr.addColorStop(0.72,'rgba(30,235,150,'+(a*rand_)+')');gr.addColorStop(1,'rgba(40,240,180,0)');x.fillStyle=gr;x.fillRect(i,0,1,128)}
  const tex=new R.CanvasTexture(cv);
  for(let k=0;k<3;k++){const ge=new R.PlaneGeometry(st.hw*(2.1-k*0.35),7.5-k,48,1),m=new R.Mesh(ge,new R.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:R.DoubleSide,fog:false}));
-  m.position.set(st.x+(k-1)*3,11+k*1.8,st.z+st.hh*(0.75+k*0.22));m.userData.base=Float32Array.from(ge.attributes.position.array);m.frustumCulled=false;add(m);EISFX.nord.push(m)}}
+  m.position.set(st.x+(k-1)*3,11+k*1.8,st.z+st.hh*(0.2-k*0.22));m.userData.base=Float32Array.from(ge.attributes.position.array);m.frustumCulled=false;add(m);EISFX.nord.push(m)}}
 const _eh=new R.Vector3(),_et=new R.Vector3(),_em=new R.Vector3(),_ek=new R.Vector3(),_ey=new R.Vector3(0,1,0);
 function strecke(m,a,b,th){_ek.subVectors(b,a);const l=_ek.length()||0.001;m.position.addVectors(a,b).multiplyScalar(0.5);m.scale.set(th,l,th);m.quaternion.setFromUnitVectors(_ey,_ek.multiplyScalar(1/l))}
 function eisFx(dt){EISFX.t+=dt;const T=EISFX.t,st=ST.find(q=>q.id==='iglu');if(!st||!EISFX.ang.length)return;
