@@ -3828,7 +3828,7 @@ function dStroh(g,x,y,z,r0,r1,h,seed){const rnd=i=>{const v=Math.sin(i*12.9898+s
   for(let i=0;i<=M;i++){const j=i%M,w=j/M*6.2832,lang=(j%2?0.34:0.02)*(0.3+rnd(j+k*200)*1.3),c=Math.cos(w),s=Math.sin(w);for(const[r,yy,col]of[[rr(t0)*(1+lang*0.16),y+h*t0-lang,d.clone().multiplyScalar(streif(j))],[rr(t0+0.07),y+h*(t0+0.07)+0.04,a.clone().multiplyScalar(streif(j))],[rr(t1),y+h*t1+0.03,a.clone().multiplyScalar(streif(j+1))]]){P_.push(x+c*r,yy,z+s*r);C.push(col.r,col.g,col.b)}}
   for(let i=0;i<M;i++)for(let j=0;j<2;j++){const o=i*3+j;I.push(o,o+1,o+3,o+1,o+4,o+3)}wm(g,glatt(netzGe(P_,C,I)),0,0,0,1,1,1,0,BM)}}
 /* ---- Dschungelteich: unregelmäßiges Ufer, lebendiges Wasser, Steine, Seerosen, kleine Quelle ---- */
-const JT={x:8.7,z:3.1,a:2.75,b:1.85};
+const JT={x:11,z:3.1,a:2.75,b:1.85};
 const jtF=t=>1+0.15*Math.sin(2*t+0.7)+0.09*Math.sin(3*t+2.1);
 /* Abstand zum Ufer: unter 0 = im Wasser */
 const jtAb=(x,z)=>{const u=(x-JT.x)/JT.a,v=(z-JT.z)/JT.b;return(Math.hypot(u,v)/jtF(Math.atan2(v,u))-1)*JT.b};
@@ -3990,7 +3990,7 @@ function fressUpdate(dt){const F=FR.f;if(!F)return;const t=F.t+=dt,a=Pl.av,asc=a
  if(t-dt<F.at&&t>=F.at){sfx('schnapp');float('Mmmh! 😋','#ffd0a0',F.F.x,F.F.y+1.4,F.F.z)}
  if(t>F.at+0.25&&(F.h=(F.h||0)-dt)<0){F.h=0.26;sticker('💚',F.F.x+rand(-1,1),F.F.y+rand(0.2,1.2),F.F.z+rand(-1,1))}}
 /* ---- Dschungeltrommeln: drei Djemben, die Figur trommelt mit, die Affen antworten ---- */
-const TRO={x:0.8,z:6.6,drums:[],t:0,ev:[],on:null,groove:0,schritt:0};
+const TRO={x:0.8,z:6.6,drums:[],t:0,ev:[],on:null,naechst:0,schritt:0};
 /* Winkel im Kreis (0 = Platz der Figur, zum Weg hin), Höhe und Halbmesser in Welt-Maßen, Tonhöhe, Farbe */
 const TRD=[{w:0,H:1.24,R:0.5,ton:1,c:0xd9584a},{w:2.2,H:0.86,R:0.45,ton:1.36,c:0xf0a830},{w:-2.2,H:0.94,R:0.55,ton:0.78,c:0x2fa89a}];
 function trDjembe(d){const g=new R.Group(),H=d.H,Rr=d.R,fell=new R.Group(),holz=0x8a5228,dunkel=0x5a3218;
@@ -4037,27 +4037,28 @@ function trRufen(){const M=TRO.M,nah=pBase.slots.filter(s=>besuchFrei(s)&&!s.obj
  for(const nr of[1,2]){if(pBase.slots.some(s=>s.obj&&s.obj.userData.act&&s.obj.userData.act.sp.act==='trommel'&&s.obj.userData.act.sp.nr===nr)){const s=pBase.slots.find(s=>s.obj&&s.obj.userData.act&&s.obj.userData.act.sp.act==='trommel'&&s.obj.userData.act.sp.nr===nr),a=s.obj.userData.act;a.dur=1e9;TRO.on.gaeste.push({s,a});const i=nah.indexOf(s);if(i>=0)nah.splice(i,1);continue}
    const s=nah.shift();if(s)schicken(s,trPlatz(nr,s))}
  for(const w of[1.25,-1.3]){const s=nah.filter(q=>spOf(q.c.p).n!=='Äffchen')[0];if(!s)break;nah.splice(nah.indexOf(s),1);schicken(s,trTanzPlatz(w,s))}}
-function trommelStart(){if(!TRO.M||TRO.on||Pl.carrying)return;aufstehen();TRO.on={t:0,taps:[],n:0,letzter:0,echo:0,gaeste:[]};trRufen();camYaw=TRO.M.dreh+2.05;camPitch=0.66;float('Tipp zum Trommeln 🥁','#ffe0a0',Pl.pos.x,7,Pl.pos.z)}
+function trommelStart(){if(!TRO.M||TRO.on||Pl.carrying)return;aufstehen();TRO.on={t:0,n:0,gaeste:[]};trRufen();camYaw=TRO.M.dreh+2.05;camPitch=0.66;float('Tipp zum Trommeln 🥁','#ffe0a0',Pl.pos.x,7,Pl.pos.z)}
 function trommelEnde(){const O=TRO.on;if(!O)return;TRO.on=null;for(const{s,a}of O.gaeste)if(s.obj&&s.obj.userData.act===a){a.sp.o=null;const u=s.obj.userData;u.act=null;u.wait=rand(0.5,2);s.obj.position.y=0.05;s.obj.scale.setScalar(u.sc);s.obj.rotation.set(0,u.yaw,0)}
  const d=TRO.drums[0];if(d){d.g.scale.setScalar(1)}figurFrei()}
-/* Tipp auf den Knopf: ein Schlag, immer abwechselnd rechts und links */
-function trTipp(){const O=TRO.on;if(!O||O.t<0.6)return;const k=O.n++,art=k%8===7?2:k%2?1:0;trHit(0,0.09,art,k%2);if(TRO.t-O.letzter>1.6)O.taps=[];O.taps.push({t:TRO.t,art});if(O.taps.length>12)O.taps.shift();O.letzter=TRO.t;O.echo=0;TRO.ruhe=TRO.t+3}
-/* was die Affen von sich aus spielen */
-const TRG={1:[1,-1,2,1,-1,1,2,-1],2:[0,-1,-1,0,0,-1,2,-1]};
+/* Tipp auf den Knopf: ein Schlag, immer abwechselnd rechts und links. Er rastet auf den Takt ein, so klingt es zusammen */
+const TRS=0.23; /* ein Achtel */
+function trTipp(){const O=TRO.on;if(!O||O.t<0.6)return;const k=O.n++,art=k%8===7?2:k%2?1:0,halb=TRS/2,null_=TRO.naechst||TRO.t,vor=null_+Math.ceil((TRO.t+0.04-null_)/halb)*halb-TRO.t;trHit(0,vor,art,k%2)}
+/* was die Affen spielen: zwei Takte im Wechsel, dazwischen Luft für die Figur */
+const TRG={1:[1,-1,2,1,-1,1,2,-1, 1,-1,2,1,-1,1,2,2],2:[0,-1,-1,0,0,-1,2,-1, 0,-1,1,0,0,-1,0,-1]};
 function trommelUpdate(dt){if(!TRO.M)return;const O=TRO.on,T_=TRO.t+=dt,M=TRO.M,fern=Math.hypot(Pl.pos.x-M.x,Pl.pos.z-M.z),laut=clamp(1-(fern-6)/22,0,1);
- /* Schläge, die jetzt ankommen: Klang, Fell federt, Noten steigen auf */
- for(let k=TRO.ev.length;k--;){const e=TRO.ev[k];if(T_<e.at)continue;TRO.ev.splice(k,1);const d=TRO.drums[e.i];trTon(e.art,d.ton,laut*(e.i===0?1:0.75));d.stoss=T_;d.wucht=e.art===0?1:0.6;
-  if(fern<30&&Math.random()<(e.i===0?0.45:0.25))sticker(Math.random()<0.5?'🎵':'🎶',d.x+rand(-0.5,0.5),d.H+0.6,d.z+rand(-0.5,0.5),0.6)}
+ /* Schläge, die jetzt ankommen: Klang, Fell federt, Noten steigen auf. Die eigene Trommel ist am lautesten */
+ for(let k=TRO.ev.length;k--;){const e=TRO.ev[k];if(T_<e.at)continue;TRO.ev.splice(k,1);const d=TRO.drums[e.i];trTon(e.art,d.ton,laut*(e.i===0?1:0.6));d.stoss=T_;d.wucht=e.art===0?1:0.6;
+  if(fern<30&&Math.random()<(e.i===0?0.45:0.18))sticker(Math.random()<0.5?'🎵':'🎶',d.x+rand(-0.5,0.5),d.H+0.6,d.z+rand(-0.5,0.5),0.6)}
  for(const d of TRO.drums){const u=T_-d.stoss,w=u<0.25?Math.sin(u*38)*Math.exp(-u*16)*(d.wucht||1):0;d.fell.position.y=d.H-0.045*w;d.fell.scale.set(1+0.015*w,1,1+0.015*w)}
- /* die Affen: antworten auf den Rhythmus der Figur, sonst ihr eigener Takt */
+ /* die Affen halten den Takt durch, auch während die Figur trommelt. Schläge werden etwas im Voraus geplant, damit die Hände ausholen können */
  const da=new Set(pBase.slots.map(trSpieltSelbst).filter(n=>n>0));
- if(O&&O.taps.length>=2&&!O.echo&&T_-O.letzter>0.9&&da.size){O.echo=1;const t0=O.taps[0].t,L=[...da];O.taps.forEach((q,i)=>trHit(L[i%L.length],0.15+q.t-t0,q.art));TRO.ruhe=T_+1.2+O.letzter-t0}
- if((TRO.groove-=dt)<=0){TRO.groove=0.23;const k=TRO.schritt++,spielt=O?T_>(TRO.ruhe||0)&&O.t>2:(TRO.schritt%64)<24&&fern<30;if(spielt)for(const n of da){const art=TRG[n][k%8];if(art>=0)trHit(n,0.12,art)}}
+ if(!(TRO.naechst>T_-0.3&&TRO.naechst<T_+1))TRO.naechst=T_+TRS;
+ while(TRO.naechst-T_<0.24){const k=TRO.schritt++,spielt=O?O.t>1:(k%64)<24&&fern<30;if(spielt)for(const n of da){const art=TRG[n][k%16];if(art>=0)trHit(n,Math.max(0,TRO.naechst-T_),art)}TRO.naechst+=TRS}
  if(!O)return;O.t+=dt;
  if(Pl.rag>0||Pl.carrying||rideOn()||Math.hypot(joy.x,joy.y)>0.25||keys.w||keys.a||keys.s||keys.d||Pl.vy>1){trommelEnde();return}
  /* die Figur steht hinter ihrer Trommel und schlägt mit beiden Händen (Arme nur gedreht) */
  const a=Pl.av,asc=a.sc||1,d=TRO.drums[0];d.g.scale.setScalar(asc);d.H=TRD[0].H;const[ux,uz]=trOrt(0,1.05+0.79*asc),dx=ux-Pl.pos.x,dz=uz-Pl.pos.z,q=Math.min(1,dt*7);Pl.pos.x+=dx*q;Pl.pos.z+=dz*q;
- const geht=Math.hypot(dx,dz)>0.35,bein=geht?Math.sin(O.t*16)*0.7:0;a.legL.rotation.x=bein;a.legR.rotation.x=-bein;Pl.yaw=Math.atan2(M.x-ux,M.z-uz);a.g.rotation.y=Pl.yaw;a.g.position.copy(Pl.pos);
+ const geht=O.t<0.8&&Math.hypot(dx,dz)>0.35,bein=geht?Math.sin(O.t*16)*0.7:0;a.legL.rotation.x=bein;a.legR.rotation.x=-bein;Pl.yaw=Math.atan2(M.x-ux,M.z-uz);a.g.rotation.y=Pl.yaw;a.g.position.copy(Pl.pos);
  const w=sanft((O.t-0.1)/0.45);let nick=0;
  for(const links of[false,true]){const h=links?1:0,y=trHoch(d,h),phi=1.08+y*0.82;const hp=armDreh(sv(links?0.36:-0.36,-Math.cos(phi),Math.sin(phi)),w,links);(TRO.hp||(TRO.hp=[]))[h]=hp;nick+=Math.max(0,0.4-y)}
  a.body.rotation.x=0.05*w+0.09*nick*w;a.head.rotation.set((0.1+0.22*nick)*w,0,Math.sin(T_*4.2)*0.07*w)}
@@ -4115,8 +4116,43 @@ function zgruen(g,bx,bz,tx,tz){
  zbromelie(g,-2.3,9.9,0xff8a2a);zsorte(g,3.8,10.6,'roseopicta',1.15);zsorte(g,1.2,11.6,'fusion',0.95);zohr(g,10.0,13.0,0.9);zsorte(g,13.6,12.8,'triostar',0.95);
  zcalathea(g,18.2,12.4,'pfau',1.1);zhelikonie(g,17.8,11.8,0.95);zsorte(g,19.2,8.8,'fusion',0.95);zohr(g,21.8,2.2,1.15);zcalathea(g,20.2,-0.6,'silber');zbromelie(g,18.6,-1.8,0xff5a5a,0.9);
  zfensterblatt(g,17.6,-6.4,1.2);zcalathea(g,16.4,-7.8,'medaillon');zhelikonie(g,10.2,-7.4,1.0);
- zsorte(g,5.4,6.2,'fusion',0.7);zbromelie(g,12.0,6.4,0xff8a2a,0.85);zcalathea(g,11.6,4.6,'pfau',0.75);zcalathea(g,-4.6,0.9,'ornata',0.75);zbromelie(g,3.0,-0.4,0xff4a9a,0.8);
+ zsorte(g,5.4,6.2,'fusion',0.7);zbromelie(g,12.0,6.4,0xff8a2a,0.85);zcalathea(g,11.6,7.2,'pfau',0.75);zcalathea(g,-4.6,0.9,'ornata',0.75);zbromelie(g,3.0,-0.4,0xff4a9a,0.8);
  zorchidee(g,bx+0.5,3.0,bz+0.75,0.55,0.83,0xd86ae0);zorchidee(g,tx-0.6,2.4,tz+0.5,-0.77,0.64,0xff8ac8);zorchidee(g,14.4,2.2,5.4,-0.75,0.66,0xffffff)}
+/* Astrutsche: aus einem dicken Ast geschnitzt. Innen glattes helles Holz, außen Rinde, Ranken und Blüten, unten ein Laublandeplatz */
+function zastrutsche(g,pfad,LM,MY){const cv=new R.CatmullRomCurve3(pfad.map(q=>new R.Vector3(...q))),N=56,M=24,D=0.36,
+  at=t=>{const p=cv.getPointAt(t),d=cv.getTangentAt(t),l=Math.hypot(d.x,d.z)||1;return{x:p.x,y:p.y,z:p.z,fx:d.x/l,fz:d.z/l,sx:-d.z/l,sz:d.x/l,w:0.6+0.14*sanft((t-0.72)/0.28)}},
+  P_=[],C=[],I=[],c=new R.Color(),R_=2*(M+1);
+ for(let i=0;i<=N;i++){const t=i/N,q=at(t);for(let j=0;j<R_;j++){const innen=j<=M,u=innen?j/M*2-1:1-(j-M-1)/M*2,br=innen?q.w:q.w+0.11,y=D*u*u*u*u-(innen?0:0.25*Math.sqrt(1-u*u*0.72));
+   P_.push(q.x+q.sx*br*u,q.y+y,q.z+q.sz*br*u);
+   if(innen){const ader=Math.sin(u*11+2.4*Math.sin(t*8+u*3));c.set(ader>0.82?0xbb864a:Math.abs(u)<0.36?0xedc78c:0xd9a566);c.multiplyScalar(0.96+0.06*Math.sin(t*23+u*2))}
+   else c.set(Math.sin(u*21+2*Math.sin(t*11+u*5))>0.35?0x55341e:0x704728);C.push(c.r,c.g,c.b)}}
+ for(let i=0;i<N;i++)for(let j=0;j<R_;j++){const a=i*R_+j,b=i*R_+(j+1)%R_;I.push(a,b,a+R_,b,b+R_,a+R_)}
+ const ge=netzGe(P_,C,I);ge.computeVertexNormals();wm(g,ge,0,0,0,1,1,1,0,BM);
+ /* runde Ränder: oben an den Pfosten angewachsen, unten eingerollt */
+ for(const e of[-1,1]){const pts=[],rad=[],ecke=LM.ecken.reduce((a,b)=>{const q=at(0.08),d=p=>(p[0]-(q.x+q.sx*e))**2+(p[1]-(q.z+q.sz*e))**2;return d(a)<d(b)?a:b});pts.push([ecke[0],MY+0.42,ecke[1]]);rad.push(0.09);
+  for(let i=1;i<=14;i++){const q=at(i/14);pts.push([q.x+q.sx*(q.w+0.07)*e,q.y+D+0.02,q.z+q.sz*(q.w+0.07)*e]);rad.push(0.13)}
+  const q=at(1),o=(v,s_,h)=>[q.x+q.fx*v+q.sx*(q.w+s_)*e,q.y+D+h,q.z+q.fz*v+q.sz*(q.w+s_)*e];
+  pts.push(o(0.24,0.16,0.03),o(0.34,0.42,0.06),o(0.14,0.55,0.1),o(0.02,0.38,0.14),o(0.14,0.3,0.17));rad.push(0.12,0.11,0.09,0.07,0.05);
+  zschlauch(g,pts,rad,0x8a5a32,90,10)}
+ {const q=at(1),pts=[];for(let j=0;j<=12;j++){const u=j/6-1;pts.push([q.x+q.sx*(q.w+0.07)*u,q.y+D*u*u*u*u-0.11,q.z+q.sz*(q.w+0.07)*u])}zschlauch(g,pts,pts.map(()=>0.13),0x8a5a32,30,10)}
+ /* Astgabel mit Wurzeln trägt die Rutsche, zwei bemooste Steine liegen unten drunter */
+ {const q=at(0.44),h=at(0.2),fx=q.x+0.55,fz=q.z-0.55,mitte=[lerp(fx,q.x,0.6),(q.y-0.62)*0.5,lerp(fz,q.z,0.6)];
+  zschlauch(g,[[fx,0,fz],mitte,[q.x,q.y-0.62,q.z]],[0.4,0.29,0.25],0x704728,16,10);zschlauch(g,[mitte,[h.x+0.25,h.y-1.25,h.z-0.3],[h.x,h.y-0.65,h.z]],[0.24,0.18,0.17],0x704728,14,9);
+  for(let k=0;k<4;k++){const a=k*1.6+0.4;zschlauch(g,[[fx,0.42,fz],[fx+Math.cos(a)*0.42,0.12,fz+Math.sin(a)*0.42],[fx+Math.cos(a)*0.78,0.02,fz+Math.sin(a)*0.78]],[0.2,0.11,0.04],0x704728,8,7)}
+  WEICH++;for(const[t,e]of[[0.8,1],[0.88,-1]]){const m=at(t);zrock(g,m.x+m.sx*0.45*e,m.z+m.sz*0.45*e,0.42,0x8a8f7a);P(g,'sph',0x5a9a3a,m.x+m.sx*0.6*e,0.3,m.z+m.sz*0.6*e,0.42,0.16,0.4)}WEICH--}
+ /* Ranken mit Blättern und Blüten an beiden Rändern und am Ast */
+ WEICH++;const bluete=(x,y,z,col)=>{for(let k=0;k<5;k++)P(g,'sph',col,x+Math.cos(k*1.257)*0.085,y,z+Math.sin(k*1.257)*0.085,0.13,0.08,0.13);P(g,'sph',0xffd23f,x,y+0.04,z,0.09,0.08,0.09)};
+ for(const[e,t0,t1]of[[1,0.02,0.62],[-1,0.38,0.93]]){const pts=[],n=26;for(let i=0;i<=n;i++){const q=at(lerp(t0,t1,i/n)),w=i*1.45;pts.push([q.x+q.sx*(q.w+0.07+0.145*Math.cos(w))*e,q.y+D+0.02+0.145*Math.sin(w),q.z+q.sz*(q.w+0.07+0.145*Math.cos(w))*e])}
+  zschlauch(g,pts,pts.map(()=>0.038),0x4a7a2c,110,6);
+  for(let i=2;i<n;i+=2){const[x,y,z]=pts[i],q=at(lerp(t0,t1,i/n));zfrond(g,i%4?0x4fae46:0x7fce5a,x,y,z,q.sx*e*0.9+q.fx*0.3,0.35,q.sz*e*0.9+q.fz*0.3,0.44,0.19,0.4);if(i%6===2)bluete(x+q.sx*e*0.05,y+0.13,z+q.sz*e*0.05,i%12===2?0xff8ac8:0xffffff)}}
+ for(const[x,z]of LM.ecken){const pts=[];for(let i=0;i<=20;i++){const w=i*0.9;pts.push([x+Math.cos(w)*0.13,MY+0.08+i*0.047,z+Math.sin(w)*0.13])}zschlauch(g,pts,pts.map(()=>0.035),0x4a7a2c,60,5);
+  for(const i of[5,12,17]){const[px,py,pz]=pts[i];zfrond(g,0x4fae46,px,py,pz,px-x,0.3,pz-z,0.34,0.15,0.4)}bluete(x,MY+1.19,z,0xff8ac8)}
+ /* Landeplatz: buntes Laub, Fliegenpilze, Grasbüschel */
+ {const q=at(1),F=[0xd8862a,0xe8b040,0xc8552a,0x9a6a2a,0x7a9a34];for(let i=0;i<46;i++){const a=i*2.39996,r=Math.sqrt((i+0.5)/46)*1.25,x=q.x+q.fx*0.95+Math.cos(a)*r,z=q.z+q.fz*0.95+Math.sin(a)*r;riesenblatt(g,x,0.075+(i%5)*0.012,z,i*1.7,0.34,0.11,F[i%5],0)}
+  for(const[e,v,k]of[[1,0.2,1],[1,0.62,0.62],[-1,0.5,0.8]]){const x=q.x+q.fx*v+q.sx*(q.w+0.55)*e,z=q.z+q.fz*v+q.sz*(q.w+0.55)*e;P(g,'cyl',0xfff2dc,x,0.2*k,z,0.17*k,0.4*k,0.17*k);zdreh(g,[[0,0],[0.32,0],[0.3,0.07],[0.2,0.19],[0,0.24]],0xe0483a,x,0.36*k,z,16).scale.setScalar(k);
+   for(const[w,rr]of[[0,0.18],[2.1,0.2],[4.2,0.16]])P(g,'sph',0xffffff,x+Math.cos(w)*rr*k,0.36*k+(0.24-rr*rr*2.6)*k,z+Math.sin(w)*rr*k,0.08*k,0.035*k,0.08*k)}
+  for(let i=0;i<7;i++){const a=i*0.9,e=i%2?1:-1,x=q.x+q.fx*(0.1+i*0.24)+q.sx*(q.w+0.2+0.06*(i%3))*e,z=q.z+q.fz*(0.1+i*0.24)+q.sz*(q.w+0.2+0.06*(i%3))*e;for(let k=0;k<4;k++){const w=k*1.57+a;zfrond(g,k%2?0x58b446:0x86d45e,x,0.04,z,Math.cos(w)*0.6,1,Math.sin(w)*0.6,0.4,0.1,0.35)}}}
+ WEICH--}
 ZB.jungle=(g,H,st)=>{
  st.anim=[];const laubFade=(key,teile,boden,seed,farben)=>st.anim.push({art:'laub',key,kugeln:teile.map(([x,y,z,w,h,d])=>[x,y,z,Math.max(w,d)*0.55]),bau:g=>zlaubGross(g,teile,boden,seed,farben)});
  zdisc(g,0,0,11.4,6.5,0x2c8034,0.03);zdisc(g,-2.5,0.6,8.4,4.8,0x38943f,0.04);zdisc(g,5.5,-1.2,4.6,3.2,0x2f8a3a,0.05);
@@ -4134,7 +4170,8 @@ ZB.jungle=(g,H,st)=>{
  const MY=4.45,MR=2.3,MZ=2.2,W1=Math.atan2(tz-bz,tx-bx),
   A1=brEnde(bx,5.52,bz,3.5,3.2,W1,1.35),B1=brEnde(tx,MY+0.02,tz,MR,MZ,W1+Math.PI,1.35),A2=brEnde(tx,MY+0.02,tz,MR,MZ,0.3,1.35),
   B2=brEnde(NX,4.66,NZ+0.2,3.6,3.6,Math.atan2(Math.cos(-101*Math.PI/180),Math.sin(-101*Math.PI/180)),1.35),BP1=brPfad(A1,B1,0.14),BP2=brPfad(A2,B2,0.42),
-  LL=brEnde(bx,5.5,bz,3.5,3.2,Math.atan2(2.95,1.4),1.35),LM=brEnde(tx,MY,tz,MR,MZ,Math.atan2(1.8,0.7),1.2);
+  LL=brEnde(bx,5.5,bz,3.5,3.2,Math.atan2(2.95,1.4),1.35),LM=brEnde(tx,MY,tz,MR,MZ,Math.atan2(2.0,1.25),1.42),
+  RU=[[LM.p[0]-LM.r[0]*0.25,MY+0.1,LM.p[2]-LM.r[1]*0.25],[LM.p[0]+LM.r[0]*0.18,MY+0.1,LM.p[2]+LM.r[1]*0.18],[5.9,3.55,0.85],[6.45,2.25,1.9],[6.75,1.15,2.95],[6.9,0.5,3.95],[6.95,0.4,4.85]];
  /* Baumhaus-Baum links */
  st.anim.push({art:'laub',key:'stamm1',kugeln:[[bx,3,bz,1.1],[bx,5,bz,1.1],[bx,7,bz,1]],bau:g=>dStamm(g,bx,bz,8.6,2.1,1)});laubFade('krone1',[[bx,9.6,bz,7.6,3.6,7],[bx-2.3,8.9,bz+0.6,4.2,2.6,4],[bx+2.4,9.6,bz-0.8,4.2,2.8,4.2],[bx+0.4,10.8,bz-1,3.6,2.2,3.4]],8.0,41,DJF);
  dDeck(g,bx,5.5,bz,3.5,3.2);dGelaender(g,bx,5.55,bz,3.5,3.2,[[...LL.ecken,1],[...A1.ecken,0]]);
@@ -4143,7 +4180,7 @@ ZB.jungle=(g,H,st)=>{
  st.anim.push({art:'laub',key:'stamm2',kugeln:[[tx,2,tz,0.9],[tx,3.6,tz,0.9],[tx,5.4,tz,0.8]],bau:g=>dStamm(g,tx,tz,7.0,1.7,2)});laubFade('krone2',[[tx,7.6,tz,5.8,3.0,5.6],[tx+1.5,8.2,tz+0.3,3.4,2.2,3.4],[tx-1.5,8.0,tz-0.5,3.4,2.2,3.4]],6.4,43,DJF2);
  dDeck(g,tx,MY,tz,MR,MZ);dGelaender(g,tx,MY+0.05,tz,MR,MZ,[[...LM.ecken,1],[...B1.ecken,0],[...A2.ecken,0]]);
  dBruecke(g,BP1,1.35);
- zschlauch(g,[[6.1,0.06,2.35],[5.55,2.2,1.2],[4.9,MY-0.09,0.0]],[0.5,0.42,0.36],0x8a5a32,16,10);for(let k=1;k<7;k++){const t=k/7;P(g,'sph',0x5a9a3a,lerp(6.1,4.9,t),0.06+(MY-0.15)*t+0.36,lerp(2.35,0.0,t),0.5,0.14,0.42,0,k,0)}
+ zastrutsche(g,RU,LM,MY);
  /* großer Affenbaum in der Ausbuchtung: rundes, rustikales Baumhaus aus dunklem Holz */
  const HX=NX,HZ=NZ+0.2,TZ=HZ-1.5,BY=4.65,HR=3.3,DR=3.6,HH=2.85,
   pol=(a,r)=>[HX+Math.sin(a)*r,HZ+Math.cos(a)*r],grad=d=>d*Math.PI/180;
@@ -4201,7 +4238,7 @@ ZB.jungle=(g,H,st)=>{
   /* die hohen Lianen-Äste werden durchsichtig, wenn sie oben die Sicht verdecken */
   if(liane===2)st.anim.push({art:'laub',key:'ast'+key,kugeln:[0.25,0.45,0.65,0.85,1].map(q=>[lerp(von[0],lx,q),lerp(von[1],ly,q)+0.3,lerp(von[2],lz,q),0.6]),bau:ast});else ast(g);
   st.anim.push({art:'schaukel',key,lx,ly,lz,len,yaw,liane})};
- schaukel('sw1',tx,5.3,tz+4.6,4.0,[tx,2.9,tz],0,[2.2,3.5]);
+ schaukel('sw1',tx-1.8,5.3,tz+4.6,4.0,[tx,2.9,tz],0,[2.2,3.5]);
  schaukel('sw2',bx-2.9,5.7,bz+5.4,4.35,[bx,3.9,bz],0,[2.6,4.5]);
  schaukel('sw3',8.6,8.4,9.8,5.6,[NX-0.5,9.7,TZ],2);
  schaukel('sw4',22.4,8.2,8.8,5.4,[NX+0.5,9.7,TZ],2);
@@ -4213,7 +4250,7 @@ ZB.jungle=(g,H,st)=>{
  dBaum(g,H,-9.8,-3.4,4.6,2.4,4,laubFade);dBaum(g,H,0.4,-4.9,5.2,2.4,5,laubFade);dBaum(g,H,10.4,-4.4,4.8,2.5,6,laubFade);dBaum(g,H,23.0,0.4,4.4,2.1,7,laubFade);
  zbanane(g,-13.0,1.4);zpalm(g,24.4,3.4,3.8,0.5);H.sol(-13.0,1.4,0.5);zflaeche(g,[[-9.6,-1.6],[-11.8,-1.8],[-14.6,-0.4],[-15.2,2.6],[-14.0,5.6],[-11.4,7.0],[-9.2,5.4]],0x2c8034,0.033,[-11.4,2.4]);H.sol(24.4,3.4,0.4);
  /* Blätter, Farne, Blüten */
- for(const[x,z]of[[-10,0.0],[-10.3,-1.6],[-5.4,2.2],[7.4,-4.6],[-0.8,-3.6],[6.6,4.6],[10.4,11.6],[16.8,12.6],[21.6,11.0],[19.4,0.8],[14.6,0.6],[-2.8,6.4]])zfern(g,x,z,1.15,0x3d9a45);
+ for(const[x,z]of[[-10,0.0],[-10.3,-1.6],[-5.4,2.2],[7.4,-4.6],[-0.8,-3.6],[5.4,4.9],[10.4,11.6],[16.8,12.6],[21.6,11.0],[19.4,0.8],[14.6,0.6],[-2.8,6.4]])zfern(g,x,z,1.15,0x3d9a45);
  for(const[x,z,y]of[[-12.4,5.4,2.4],[18.6,12.2,2.2]]){zschlauch(g,[[x,0,z],[x+0.15,y*0.6,z],[x,y,z]],[0.2,0.15,0.11],0x5a9a3a,12,7);for(let k=0;k<4;k++){const a=k*1.6+x;riesenblatt(g,x+Math.cos(a)*1.1,y-0.1,z+Math.sin(a)*1.1,a,2.4,0.75,k%2?0x4fb04a:0x3f9a3a,0.4)}}
  for(const[x,z,c]of[[-10.4,5.6,0xff5a5a],[-4.4,7.4,0xffd23f],[-0.4,10.4,0xff8ac8],[5.6,10.8,0xc79aff],[9.2,12.2,0xff5a5a],[14.6,13.0,0xffd23f],[20.6,11.8,0xff8ac8],[21.8,4.8,0xc79aff],[10.6,-1.4,0xff8ac8]])zflw(g,x,z,c,1.2);
  H.sol(bx,bz,1.1);H.sol(tx,tz,0.9);H.sol(NX,TZ,1.3);
@@ -4229,7 +4266,7 @@ ZB.jungle=(g,H,st)=>{
   {t:'e',x:bx,z:bz,rx:3.2,rz:2.9,y:5.58,loch:[[bx,bz,0.95]]},{t:'e',x:tx,z:tz,rx:MR-0.3,rz:MZ-0.3,y:MY+0.08,loch:[[tx,tz,0.75]]},
   {t:'s',a:[HX,0,HZ+DR+1.9],b:[HX,BY+0.04,HZ+DR-0.05],br:1.3,leiter:1},{t:'s',a:[HX,BY+0.04,HZ+DR-0.05],b:[HX,BY+0.04,HZ+DR-0.9],br:1.2},
   {t:'s',a:[bx+1.5,0,bz+4.8],b:[bx+1.4,5.58,bz+2.95],br:1.2,leiter:1},{t:'s',a:[bx+1.4,5.58,bz+2.95],b:[bx+1.2,5.58,bz+2.2],br:1.2},
-  {t:'s',a:[6.1,0,2.35],b:[4.9,MY+0.08,0.0],br:1.1,leiter:1},{t:'s',a:[4.9,MY+0.08,0.0],b:[4.6,MY+0.08,-0.6],br:1.0},
+  {t:'b',pts:[...new R.CatmullRomCurve3(RU.map(q=>new R.Vector3(...q))).getSpacedPoints(24).map(q=>[q.x,q.y+0.05,q.z]),[7.0,0,5.6]],br:1.2,leiter:1,a:[7.0,0,5.6],b:[6.4,2.0,2.1]},
   ...[[BP1,A1,B1],[BP2,A2,B2]].map(([p,a,b])=>{const h=q=>[q[0],q[1]+0.06,q[2]],ein=(q,e)=>h([q[0]-e.r[0]*0.6,q[1],q[2]-e.r[1]*0.6]);return{t:'b',pts:[ein(p[0],a),...p.map(h),ein(p[p.length-1],b)],br:1.35,mitte:0.26}}),
   {t:'s',a:[B2.p[0],4.68,B2.p[2]],b:[13.5,4.69,5.4],br:1.2}];
  H.sp(-8.4,0.4,0,-7.2,1.4,{act:'sleep'});H.sp(-1.0,2.6,0,-1.0,3.4,{act:'sleep'});H.sp(6.4,-4.2,0,6.4,-3.6,{act:'sleep'});
@@ -6353,8 +6390,8 @@ function moveChar(c,dx,dz,dt){if(c===Pl){if(KL.an&&(c.rag>0||c.trapped>0||c.carr
  const y0=c.pos.y;if(c===Pl&&KL.an)klSchritt(c,px,pz,dx,dz);if(c.boing>0)c.boing-=dt;c.vy-=42*dt;c.pos.y+=c.vy*dt;
  c.floor=c===Pl?(KL.an?KL.h:floorAt(c.pos.x,c.pos.z,y0)):0;if(c===Pl&&KL.an&&c.vy<=0&&(KL.leiter||y0-c.floor<0.7&&y0>=c.floor)){c.pos.y=c.floor;c.vy=0}if(c.pos.y<=c.floor&&c.vy<=0){c.pos.y=c.floor;const hops=c.floor>0&&aufTramp(c.pos.x,c.pos.z,c.pos.y)&&c.vy<-4&&c.rag<=0&&c.trapped<=0;c.vy=hops?(c.boing>0?23:12.5):0;if(c===Pl)pilzHopp(c,hops);if(hops)c.boing=0}
  if(c.pos.z<0){if(pz>=0&&Math.abs(c.pos.x)>TW-1)c.pos.z=0.01;else c.pos.x=clamp(c.pos.x,-(TW-1),TW-1)}else{c.pos.x=clamp(c.pos.x,-(SZW-1),SZW-1);c.pos.z=Math.min(c.pos.z,SZD-1)}
- c.pos.z=Math.max(c.pos.z,-NB*BL+3);if(c===Pl&&c.pos.z>0&&!KL.an){const o={x:c.pos.x,z:c.pos.z,jy:c.pos.y};pushOut(o,o.x,o.z,0.8,3);for(const[q,r]of[[INC,3.4]]){const dx=o.x-q.x,dz=o.z-q.z,d=Math.hypot(dx,dz);if(d<r&&d>0.001){o.x=q.x+dx/d*r;o.z=q.z+dz/d*r}}radBlock(o);c.pos.x=o.x;c.pos.z=o.z}
- if(c===Pl&&!KL.an)[c.pos.x,c.pos.z]=weiche(px,pz,c.pos.x,c.pos.z,c.pos.y+0.75,rideOn()?1.1:0.6)}
+ c.pos.z=Math.max(c.pos.z,-NB*BL+3);if(c===Pl&&c.pos.z>0&&!KL.an&&!TRO.on){const o={x:c.pos.x,z:c.pos.z,jy:c.pos.y};pushOut(o,o.x,o.z,0.8,3);for(const[q,r]of[[INC,3.4]]){const dx=o.x-q.x,dz=o.z-q.z,d=Math.hypot(dx,dz);if(d<r&&d>0.001){o.x=q.x+dx/d*r;o.z=q.z+dz/d*r}}radBlock(o);c.pos.x=o.x;c.pos.z=o.z}
+ if(c===Pl&&!KL.an&&!TRO.on)[c.pos.x,c.pos.z]=weiche(px,pz,c.pos.x,c.pos.z,c.pos.y+0.75,rideOn()?1.1:0.6)}
 function animChar(c,dt,t){const a=c.av,run=c.moving>0.05||c.tread;c.walk+=dt*(c.tread?15:c.moving*13);const s=run?Math.sin(c.walk)*0.95:0;
  a.legL.rotation.x=s;a.legR.rotation.x=-s;
  if(c.carrying){a.armL.rotation.x=a.armR.rotation.x=-Math.PI+0.12;a.armL.rotation.z=-0.22;a.armR.rotation.z=0.22}else{a.armL.rotation.x=-s;a.armR.rotation.x=s;a.armL.rotation.z=a.armR.rotation.z=0}

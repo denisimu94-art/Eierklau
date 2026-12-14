@@ -264,3 +264,8 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Schaukel-Äste an `sw1`/`sw2` wachsen unter den Plattformen heraus (`knie`), nichts quer über die Stege.
 - Liane: Figur steht auf dem Knoten, hält mit beiden Händen und lehnt sich nach hinten (`lianePose`), Affen hängen mit beiden Händen und schwingen nach.
 - Kronen werden auf Schaukel und Liane danach durchsichtig, wo die Figur gerade schwingt (`laubFx` nimmt `Pl.g.position`).
+
+## Steffis Änderungen (15.12., nachts, Trommeln und Astrutsche, hochgeladen)
+- Trommelkreis: Beim Trommeln keine Kollision (`!TRO.on` in `moveChar`), sonst läuft die Figur auf der Stelle. Affen halten den Takt durch (`TRO.naechst`, `TRS`), ihr Wunsch: gemeinsam ein Beat. Das Nachspielen (Echo) und die Pause sind raus. Tipps rasten auf Sechzehntel ein.
+- Schräger Stamm zum mittleren Deck ist jetzt eine Astrutsche (`zastrutsche`, Kurve `RU`, klettern `t:'b'` mit `leiter:1`). Hochlaufen geht, rutschen noch nicht.
+- Dafür Schaukel `sw1` nach links (`tx-1.8`) und Teich nach rechts (`JT.x` 11), damit der Schwung frei bleibt.
