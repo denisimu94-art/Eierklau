@@ -4234,19 +4234,21 @@ function zkuppel(g,H,st){const{x:cx,z:cz,R:Rk,H:Hk,tor,dreh:D}=KUP,pt=(a,e,q=1)=
  const rippe=a=>{const pts=[],rad=[];for(let i=0;i<=10;i++){pts.push(pt(a,i/10*Math.PI/2));rad.push(0.13-i*0.004)}zschlauch(g,pts,rad,0xe6e0ff,30,10);const[x,,z]=pt(a,0);P(g,'cyl',0xffd23f,x,0.3,z,0.75,0.5,0.75)};
  for(const a of[Math.PI-tor,Math.PI+tor,-Math.PI/3*2+0.1,-Math.PI/3,0,Math.PI/3,Math.PI/3*2-0.1])rippe(a);
  /* Ringe: unten mit Lücke für die Tür, weiter oben geschlossen */
- const ring=(e,a0,a1,d,col)=>{const pts=[],rad=[],N=Math.round((a1-a0)*8);for(let i=0;i<=N;i++){pts.push(pt(a0+(a1-a0)*i/N,e));rad.push(d)}zschlauch(g,pts,rad,col,N*2,8)};
- ring(0.02,-Math.PI+tor,Math.PI-tor,0.2,0x9a8ae0);ring(0.62,-Math.PI,Math.PI,0.075,0xe6e0ff);
+ WEICH++;const ring=(e,a0,a1,d,col)=>{const pts=[],rad=[],N=Math.round((a1-a0)*8);for(let i=0;i<=N;i++){pts.push(pt(a0+(a1-a0)*i/N,e));rad.push(d)}zschlauch(g,pts,rad,col,N*2,8)};
+ ring(0.02,-Math.PI,Math.PI,0.13,0x9a8ae0);ring(0.62,-Math.PI,Math.PI,0.075,0xe6e0ff);WEICH--;
  {const[x,y,z]=pt(0,Math.PI/2);P(g,'sph',0xffd23f,x,y,z,0.9,0.7,0.9);P(g,'cyl',0xc8c8d8,x,y+0.7,z,0.16,0.9,0.16);P(g,'oct',0xfff2a0,x,y+1.6,z,1.0,1.4,1.0,0,0.5,0,1)}
- /* feste Wand rundum, nur die Tür ist offen */
- for(let a=-Math.PI+tor+0.05;a<=Math.PI-tor-0.04;a+=0.13)H.sol(cx+Math.cos(a+D)*Rk,cz+Math.sin(a+D)*Rk,0.45);
+ /* keine Wand: man läuft von überall zwischen den Streben hinein */
  st.kuppel=1;
  const gx=cx+Math.cos(Math.PI+D)*(Rk+1.8),gz=cz+Math.sin(Math.PI+D)*(Rk+1.8);for(const[x,y,z]of[[-1.4,1.3,-1.5],[1.7,2.0,-0.6],[-0.2,2.4,1.7],[1.2,1.0,1.8]])H.sp(cx+x,cz+z,y,gx,gz,{act:'schweb',lift:1,klein:1,spiel:1,em:'✨'})}
 /* ---------- Weltraum-Land: weiter Mondboden, die Sachen stehen locker verteilt. -z = zum Tor ---------- */
 const KRM={},zm2=c=>KRM[c]||(KRM[c]=new R.MeshLambertMaterial({color:c,side:R.DoubleSide}));
 /* Drehkörper aus einem Profil [[Radius,Höhe],...] */
 function zdreh(g,pts,c,x,y,z,seg=36){const m=new R.Mesh(new R.LatheGeometry(pts.map(q=>new R.Vector2(q[0],q[1])),seg),zm2(c));m.position.set(x,y,z);g.add(m);if(WEICH)m.userData.weich=1;return m}
-function zmondboden(g,rx,rz){const N=96,F=[[0,0x9a97c2],[0.34,0x918ebb],[0.62,0x8985b2],[0.85,0x7a76a4],[0.93,0x74709e],[0.97,0xb4afdc],[1,0xa39ed0]],P_=[],C=[],I=[],col=new R.Color();
- F.forEach(([f,c],j)=>{for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,q=f*(1+0.05*Math.sin(3*a+0.8)+0.035*Math.sin(5*a+2));P_.push(Math.cos(a)*rx*q,j>4?0.075-(j-5)*0.06:0.05,Math.sin(a)*rz*q);col.set(c);const n=1+0.035*Math.sin(i*2.7+j*4.1)*(f<0.9?1:0);C.push(col.r*n,col.g*n,col.b*n)}
+const KBEULE={x:-6.5,z:-8.8,R:5.5}; /* Ausbuchtung vorne rechts */
+function zmondboden(g,rx,rz,B){const N=160,F=[[0,0x9a97c2],[0.34,0x918ebb],[0.62,0x8985b2],[0.85,0x7a76a4],[0.93,0x74709e],[0.97,0xb4afdc],[1,0xa39ed0]],P_=[],C=[],I=[],col=new R.Color();
+ F.forEach(([f,c],j)=>{for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,q=1+0.05*Math.sin(3*a+0.8)+0.035*Math.sin(5*a+2);let ex=Math.cos(a)*rx*q,ez=Math.sin(a)*rz*q;
+   if(B){const t=Math.hypot(ex,ez),dx=ex/t,dz=ez/t,m=dx*B.x+dz*B.z,disk=m*m-B.x*B.x-B.z*B.z+B.R*B.R;if(disk>0){const t2=m+Math.sqrt(disk),hh=Math.max(1.6-Math.abs(t-t2),0)/1.6,k=(Math.max(t,t2)+hh*hh*0.4)/t;ex*=k;ez*=k}}
+   P_.push(ex*f,j>4?0.075-(j-5)*0.06:0.05,ez*f);col.set(c);const n=1+0.035*Math.sin(i*2.7+j*4.1)*(f<0.9?1:0);C.push(col.r*n,col.g*n,col.b*n)}
   if(j)for(let i=0;i<N;i++){const a=(j-1)*(N+1)+i,b=j*(N+1)+i;I.push(a,a+1,b,a+1,b+1,b)}});
  wm(g,glatt(netzGe(P_,C,I)),0,0,0,1,1,1,0,BM)}
 /* Krater mit weichem, rundem Rand */
@@ -4302,8 +4304,8 @@ function zsaturn(g,H,x,z){zdreh(g,[[1.1,0],[0.95,0.22],[0.3,0.45],[0.2,0.6]],0x8
 /* weiches Kissenbett im Krater */
 function zmondbett(g,x,z,r){zkrater(g,x,z,r);WEICH++;P(g,'sph',0xd9c2ff,x,0.26,z,r*1.45,0.5,r*1.45);P(g,'sph',0xffd6ec,x+r*0.2,0.46,z+r*0.15,r*0.9,0.3,r*0.8);P(g,'sph',0xfff2d8,x-r*0.38,0.52,z-r*0.28,r*0.52,0.28,r*0.4,0,0.6,0);WEICH--}
 ZB.kosmos=(g,H,st)=>{
- WEICH++;zmondboden(g,9.2,14.2);WEICH--;
- const TR=[-2.6,-8.0],UFO=[4.7,-5.4],HUEGEL=[-6.3,-1.2],ROVER=[0.9,-0.6],BETT=[5.7,0.2],RAK=[-5.3,6.6];
+ WEICH++;zmondboden(g,9.2,14.2,KBEULE);WEICH--;
+ const TR=[-2.6,-8.0],UFO=[4.7,-5.4],HUEGEL=[-6.3,-1.2],ROVER=[-8.7,-10.6],BETT=[5.7,0.2],RAK=[-5.3,6.6];
  for(const[x,z,r]of[[-6.6,-7.6,0.85],[2.2,-11.2,1.0],[-1.4,3.0,0.75],[7.4,-9.0,0.55],[-7.6,2.4,0.6],[1.0,12.4,0.9],[7.0,12.0,0.5]])zkrater(g,x,z,r);
  /* Sternchen weisen den Weg vom Eingang zur Rakete und zur Kuppel */
  for(const[x,z,s]of[[0.6,-12.4,0.5],[0.9,-10.0,0.38],[0.7,-7.6,0.55],[0.9,-4.6,0.36],[2.0,-2.4,0.5],[3.2,-0.9,0.34],[-0.9,1.3,0.45],[-2.6,2.8,0.34],[-4.2,2.6,0.5],[2.9,0.5,0.45]])zstern(g,x,z,s);
@@ -4648,7 +4650,7 @@ function stBuild(){
  for(const s of pBase.slots)if(s.obj){const u=s.obj.userData;if(u.act){u.act=null;s.obj.position.y=0.05;u.wait=rand(0.5,2)}u.aq=undefined}
  _sd=7;const[b0,b1]=pBase.bounds(),cx=pBase.cx,L=stLayout(cx,b0,b1,pBase.tread.x),g=new R.Group();stG=g;
  const inZ=(x,z,m)=>L.zones.some(q=>{const w=q.id==='wald',a=(w?17:q.dw)*q.s/2+m,b=(w?17:q.dh)*q.s/2+m;return((x-q.x+(w?10:0))/a)**2+((z-q.z-(q.ez||0)*q.s)/b)**2<1}),
- imWald=(x,z)=>{const q=L.zones.find(v=>v.id==='wald'),u=(x-q.x)/q.s,v=(z-q.z)/q.s;return u>-14.5&&u<14.5&&v>-12&&v<22.5},inE=(x,z)=>L.zones.some(q=>(q.ez||q.frei)&&((x-q.x)/(q.dw*q.s/2+0.5))**2+((z-q.z-(q.ez||0)*q.s)/(q.dh*q.s/2+0.5))**2<1);
+ imWald=(x,z)=>{const q=L.zones.find(v=>v.id==='wald'),u=(x-q.x)/q.s,v=(z-q.z)/q.s;return u>-14.5&&u<14.5&&v>-12&&v<22.5},inBeule=(x,z)=>L.zones.some(q=>q.id==='kosmos'&&Math.hypot((x-q.x)/q.s-KBEULE.x,(z-q.z)/q.s-KBEULE.z)<KBEULE.R+1.2),inE=(x,z)=>L.zones.some(q=>(q.ez||q.frei)&&((x-q.x)/(q.dw*q.s/2+0.5))**2+((z-q.z-(q.ez||0)*q.s)/(q.dh*q.s/2+0.5))**2<1);
  // Boden-Rahmen: breite Wege und Wiese
  for(const Zn of L.zones){const sg=new R.Group(),s=Zn.s;sg.position.set(Zn.x,0,Zn.z);sg.scale.setScalar(s);const r=['jungle','nest'].includes(Zn.id)?-1:1,dr=r<0?Math.PI:0;sg.rotation.y=dr;g.add(sg);/* r=-1: Gebiet ist umgedreht, Vorderseite zum Weg */
   const st={id:Zn.id,x:Zn.x,z:Zn.z,s,r,hw:Zn.dw*s/2,hh:Zn.dh*s/2,lbl:ZNAME[Zn.id],spots:[],...ZMETA[Zn.id]};ST.push(st);
@@ -4664,7 +4666,7 @@ function stBuild(){
  /* diese zwei Wiesenbäume standen im Weg: vor dem Dschungel und zwischen See und Urzeit */
  const WEGBAUM=[[-81.3,79],[48.1,52.7]],imWeg=(x,z)=>WEGBAUM.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.5),baum=(x,z,h,r,c,ziel=g)=>{if(!imWeg(x,z))ztree(ziel,x,z,h,r,c)};
  const treeFree=(x,z)=>!PSOL.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+3.0);
- const grove=(x,z,rad,n)=>{for(let k=0;k<n;k++){const a=srr(0,6.28),r=Math.sqrt(sr())*rad,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r*0.85;if(px<L.xa||px>L.xb||pz<L.za||pz>L.zb||(Math.abs(px-cx)<8&&pz>PEN_ZH-4.5)||imSee(px,pz,3.5)||beiWeide(px,pz,9)||inE(px,pz))continue;const q=sr(),ziel=imWald(px,pz)?new R.Group():g;
+ const grove=(x,z,rad,n)=>{for(let k=0;k<n;k++){const a=srr(0,6.28),r=Math.sqrt(sr())*rad,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r*0.85;if(px<L.xa||px>L.xb||pz<L.za||pz>L.zb||(Math.abs(px-cx)<8&&pz>PEN_ZH-4.5)||imSee(px,pz,3.5)||beiWeide(px,pz,9)||inE(px,pz))continue;const q=sr(),ziel=imWald(px,pz)||inBeule(px,pz)?new R.Group():g;
   if(q<0.28&&treeFree(px,pz)){baum(px,pz,srr(2.6,4.4),srr(1.5,2.4),sr()<0.5?0x3d9a45:0x4aa84a,ziel);if(ziel===g)PSOL.push({x:px,z:pz,r:0.5})}else if(q<0.58)zbush(ziel,px,pz,srr(0.9,1.6),0x3d9a45,sr()<0.35?0xe0483a:0);else if(q<0.72)zmush(ziel,px,pz,srr(0.5,0.9),sr()<0.5?0xe0483a:0xffd23f);else zflw(ziel,px,pz,[0xff8ac8,0xffffff,0xc79aff,0xffd23f][k%4],srr(1,1.4))}};
  for(const q of L.zones){const alt=q.id==='wald' /* wie beim alten, kleinen Wald würfeln */,w=alt?L.cw:q.w,zw=(alt?17:q.dw)*q.s,gap=w-zw;if(gap>3.5)for(const sd of[-1,1])grove(q.x-(alt?10:0)+sd*(zw/2+gap/4+0.4),q.z+srr(-1.5,1.5),Math.min(gap/4,5),Math.round(Math.min(gap,16)*0.8))}
  const tx=pBase.tread.x,zf=L.zf,px=cx;
@@ -4682,7 +4684,7 @@ function stBuild(){
  // verstreute Wiesenblumen, Büsche, Bäume
  const FC=[0xff8ac8,0xffffff,0xc79aff,0xff6a6a,0x8ad0ff,0xffd23f],n=Math.round(L.W*L.D/70);
  for(let i=0;i<n;i++){const x=srr(L.xa,L.xb),z=srr(L.za,L.zb);if(inZ(x,z,0.9)||imSee(x,z,2.2)||beiWeide(x,z,3))continue;if(Math.abs(x-tx)<3.2&&z<33.5)continue;if(Math.hypot(x-cx,z-zf)<10.4||(Math.abs(x-cx)<11&&(Math.abs(z-29.5)<3.4||Math.abs(z-55)<3.4))||(Math.abs(x-cx)<8&&z>PEN_ZH-4.5))continue;
-  const rr=sr();if(Math.abs(x-cx)<5.6)continue;const ziel=imWald(x,z)?new R.Group():g; /* im Wald nur würfeln, nicht pflanzen */
+  const rr=sr();if(Math.abs(x-cx)<5.6)continue;const ziel=imWald(x,z)||inBeule(x,z)?new R.Group():g; /* im Wald nur würfeln, nicht pflanzen */
   if(rr<0.58)zflw(ziel,x,z,FC[i%6],srr(0.9,1.4));else if(rr<0.76)zbush(ziel,x,z,srr(0.9,1.5),0x3d9a45,sr()<0.4?0xe0483a:0);else if(rr<0.88)zrock(ziel,x,z,srr(0.5,1.0),0x9a9aa8);else if(Math.abs(x-cx)>3.2&&treeFree(x,z)&&!imSee(x,z,4)&&!beiWeide(x,z,9)){baum(x,z,srr(2.6,3.8),srr(1.5,2.2),undefined,ziel);if(ziel===g)PSOL.push({x,z,r:0.5})}else zflw(ziel,x,z,FC[i%6],1.1)}
  for(let i=PSOL.length-1;i>=0;i--)if(PSOL[i].r===0.5&&imWeg(PSOL[i].x,PSOL[i].z))PSOL.splice(i,1);
  zweide(g,WEIDE.x,WEIDE.z,11,7.2);PSOL.push({x:WEIDE.x,z:WEIDE.z,r:1.5});

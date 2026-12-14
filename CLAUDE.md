@@ -135,6 +135,11 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 ## Steffis Änderungen (14.12., gegen 21:20, Deko umstellen, hochgeladen)
 - Aufgestellte Deko ließ sich oft nicht mehr einpacken, weil "Hinsetzen", "Rösten" usw. den Aktions-Knopf belegten. Jetzt eigener Knopf "📦 Umstellen" (`bPack`, `umstellen`): packt ein und startet gleich das Platzieren, "Fertig" lässt es im Rucksack. "Einpacken" auf dem Aktions-Knopf ist raus.
 
+## Steffis Änderungen (14.12., gegen 21:40, Kosmos, hochgeladen)
+- Mondboden hat vorne rechts eine Ausbuchtung nach ihrer Zeichnung (`KBEULE`, `zmondboden(g,rx,rz,B)`), Wiesendeko bleibt dort weg (`inBeule`, wird nur gewürfelt).
+- Mondrover steht jetzt in der Ausbuchtung (stand vor der Kuppel im Weg).
+- Kuppel hat keine Wand mehr: man kommt von überall zwischen den Streben hinein (Nisis Wunsch), unterer Ring ist flach und durchlaufbar.
+
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).
