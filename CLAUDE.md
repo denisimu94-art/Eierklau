@@ -74,7 +74,14 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - See größer (`br` 74), dafür Gehege tiefer (`PEN_Z1` 106).
 - Ball werfen: Tier holt ihn zurück (`werfen`, `holLauf`, `holUpdate`), Knopf am Tier und beim Begleiter.
 - Hängematte: erst vorne auf der Kante sitzen (Beine baumeln davor), Knopf "Hinlegen" legt die Figur längs rein (`matteUpdate`, `zmatteForm` lässt die Ränder nachgeben, Rückenteil `ruecken` ist im Liegen aus).
-- Gebietsgrenzen und Wege: A/B/C gefallen ihr nicht, wirkt zu platziert, "wie im Zoo". Sie bespricht das erst mit Nisi, bis dahin nichts bauen.
+- Gebietsgrenzen und Wege: **Nisi kümmert sich um die Wege**, Steffis Claude baut daran nichts. (Verworfen: Abgrenzungen A/B/C, "wie im Zoo".)
+
+## Steffis Änderungen (14.12., abends, zum Testen hochgeladen, noch nicht abgenommen)
+- See vorne mit großer Bucht bis zum Adlerberg (`SEEBUCHT`, Teil von `SEEFORM`). Wiesendeko bleibt draußen (`imSee` in `stBuild`).
+- Große weiche Trauerweide in der linken Gehege-Ecke (`zweide`).
+- Schaukelbaum mit Korbschaukel zwischen Dschungel und Oase (`zschaukelbaum`, `zkorb`, `KORBST`, Spots `ger:'korb'`).
+- Mitspielen (`GAST`, `gastHolen`): Korbschaukel und Wippe zu zweit, auf der Dschungelschaukel schaukelt der Begleiter nebenan.
+- Block "Spiel & Spaß": Baden/Bürsten (Knöpfe am Tier, `pflege`), 🎈-Knopf mit Seifenblasen und Verstecken (`seifeStart`, `verstStart`), Marshmallows am Lagerfeuer (`rosten`), Tiere spielen untereinander (`TREFF`: fangen, Ball, begrüßen, Reihe).
 
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
