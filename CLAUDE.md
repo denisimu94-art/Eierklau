@@ -7,6 +7,8 @@ In diesem Repo ist Claude für die **Tiere** zuständig. Sprache: Deutsch, locke
 - Neu gebaut: 69 von 86 Tieren (`mam`, `sit`, `bird`, `blob`, `dino`, Drachen, Einhörner/Pferde). Alles gepusht.
 - **Offen: 17 Tiere.** `snake` (5), `fish` (5), `turtle` (2), `igel` (Igel, Gürteltier), `seal` (Robbe), `bug` (Glutkäfer), `star` (Seestern). Am besten gruppenweise, Schlangen oder Fische zuerst.
 - Alle 9 Wächter sind abgenommen. Nicht ohne Wunsch anfassen.
+- Das Spiel ist bewusst Single Player: `BOTDEF` ist leer, es gibt keine Computer-Nachbarn.
+- Ihr Gehege: Haus und Schild "Dein Gehege" sind raus (`ohneHaus` in `Base`), der Zaun läuft hinten durch. Kein "Du" mehr über der Figur.
 - Außerdem neu: Schlafpose (`einkuscheln`, `SCHLAF`), Welt ist fest (`festBei`; mit `WEICH` gebaut = durchlaufbar), Wegfindung der Tiere, Trampolin begehbar.
 - Schlafen bei neuen Tieren: Augen (`eyeM` auf `PG.s`) schließen automatisch; Beine bei `SCHLAF` in `SCHLAF.beine` eintragen statt bauen.
 - Rückmeldung steht noch aus: Handy-Test (Ruckeln? Dinos haben je 30-40k Dreiecke), bleibt jemand hängen, kommt das Einhorn über den Fluss?

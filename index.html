@@ -434,7 +434,7 @@ const beltTex=(()=>{const c=document.createElement('canvas');c.width=32;c.height
 const TTIER=[{n:'Holz',f:0x9a6a3a,b:'#2a2a33',s:'#4a4a58',a:0x3ccf6e},{n:'Stahl',f:0x9aa0ac,b:'#30343c',s:'#5a6270',a:0x4aa8ff},{n:'Sport',f:0xe84a4a,b:'#2a2a33',s:'#ffffff',a:0xffffff},{n:'Turbo',f:0xff8a1a,b:'#2a2220',s:'#ffd23f',a:0xffd23f},{n:'Neon',f:0x22222e,b:'#14141c',s:'#3affd0',a:0x3affd0},
  {n:'Kristall',f:0x9ae0ff,b:'#4a7aa0',s:'#e8faff',a:0xffffff},{n:'Lava',f:0x3a2a2a,b:'#2a1a1a',s:'#ff5a1a',a:0xff5a1a},{n:'Ozean',f:0x1a4a8a,b:'#123050',s:'#4affff',a:0x4affff},{n:'Galaxie',f:0x3a1a6a,b:'#1a0f33',s:'#ff6ad0',a:0xff6ad0},{n:'Regenbogen',f:0xffd23f,b:'#2a2a33',s:'rainbow',a:0xffffff}];
 const beltGeo=new R.BoxGeometry(2.6,0.2,8.6);
-class Base{constructor(cx,col,title,ohneHaus){this.cx=cx;this.slots=[];this.col=col;
+class Base{constructor(cx,col,title,ohneHaus){this.cx=cx;this.slots=[];this.col=col;this.ohneHaus=ohneHaus;
   const m=plaza;
   if(!ohneHaus){m.add('box',0xf4ecd8,cx,3,PEN_ZH,11,6,7);m.add('roof',col,cx,8.2,PEN_ZH,12/0.70711,4.4,8/0.70711);m.add('box',0x6a4a2a,cx,1.6,PEN_ZH-3.55,2.2,3.2,0.2);m.add('box',0x9ad8ff,cx-3.2,3.6,PEN_ZH-3.55,1.8,1.6,0.2);m.add('box',0x9ad8ff,cx+3.2,3.6,PEN_ZH-3.55,1.8,1.6,0.2)}
   const lb=label(512,128,16);lb.position.set(cx,18,PEN_ZH);world.add(lb);drawLabel(lb,[[title,'#ffffff',60]]);lb.visible=!ohneHaus;
@@ -459,7 +459,7 @@ class Base{constructor(cx,col,title,ohneHaus){this.cx=cx;this.slots=[];this.col=
  bounds(){const w=PEN_W(this.penLvl||0);return[this.cx-w,this.cx+w]}
  buildFence(){if(this.fg){const sp=[];this.fg.traverse(o=>{if(o.isSprite)sp.push(o)});sp.forEach(dropLabel);world.remove(this.fg)}const g=new R.Group(),cx=this.cx,[x0,x1]=this.bounds(),m=new Merger();
   const fence=(a0,a1,z0,z1,rope)=>{const len=Math.hypot(a1-a0,z1-z0),mx=(a0+a1)/2,mz=(z0+z1)/2,hz=z0===z1;if(rope){m.add('box',0xe8c860,mx,1.2,mz,hz?len:0.12,0.12,hz?0.12:len)}else{m.add('box',0xc89a5a,mx,1.1,mz,hz?len:0.35,0.3,hz?0.35:len);m.add('box',0xc89a5a,mx,0.5,mz,hz?len:0.35,0.3,hz?0.35:len)}for(let t=0;t<=1.001;t+=4/len)m.add(rope?'cyl':'box',rope?0x9a6a3a:0x9a6a3a,lerp(a0,a1,t),0.8,lerp(z0,z1,t),rope?0.3:0.5,1.6,rope?0.3:0.5)};
-  for(const[a0,a1,z0,z1]of[[x0,x0,PEN_Z0,PEN_Z1],[x1,x1,PEN_Z0,PEN_Z1],[x0,cx-5.8,PEN_Z1,PEN_Z1],[cx+5.8,x1,PEN_Z1,PEN_Z1],[cx-5.8,cx-5.8,PEN_Z1-4,PEN_Z1],[cx+5.8,cx+5.8,PEN_Z1-4,PEN_Z1],[x0,cx-4,PEN_Z0,PEN_Z0],[cx+4,x1,PEN_Z0,PEN_Z0]])fence(a0,a1,z0,z1);
+  for(const[a0,a1,z0,z1]of[[x0,x0,PEN_Z0,PEN_Z1],[x1,x1,PEN_Z0,PEN_Z1],...(this.ohneHaus?[[x0,x1,PEN_Z1,PEN_Z1]]:[[x0,cx-5.8,PEN_Z1,PEN_Z1],[cx+5.8,x1,PEN_Z1,PEN_Z1],[cx-5.8,cx-5.8,PEN_Z1-4,PEN_Z1],[cx+5.8,cx+5.8,PEN_Z1-4,PEN_Z1]]),[x0,cx-4,PEN_Z0,PEN_Z0],[cx+4,x1,PEN_Z0,PEN_Z0]])fence(a0,a1,z0,z1);
   const flower=(x,z,c)=>{m.add('cyl',0x3d9a45,x,0.45,z,0.12,0.9,0.12);for(let k=0;k<5;k++)m.add('sph',c,x+Math.cos(k*1.257)*0.27,1,z+Math.sin(k*1.257)*0.27,0.38,0.24,0.38);m.add('sph',0xffe066,x,1.08,z,0.28,0.24,0.28);m.add('sph',0x4faf4a,x+0.45,0.15,z+0.2,0.9,0.3,0.6)},FC=[0xff8ac8,0xffffff,0xc79aff,0xff6a6a,0x8ad0ff];
  for(let i=0,z=PEN_Z0+3;z<=PEN_Z1-2.5;z+=3.4,i++){flower(x0+1.1,z,FC[i%5]);flower(x1-1.1,z+1.2,FC[(i+2)%5])}
  for(let i=0,x=x0+2;x<x1-1;x+=2.8,i++){if(Math.abs(x-cx)>7.5)flower(x,PEN_Z1-1.2,FC[i%5]);if(Math.abs(x-cx)>5.5)flower(x,PEN_Z0-1.2,FC[(i+3)%5])}
