@@ -2859,7 +2859,7 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0}:null;const sp=spOf(p)
    const knie=zf?[s*0.96,0.46,z+dz*0.8]:[s*0.86,0.34,z+dz*0.5],fx=zf?1.14:0.95,fy=zf?0.27:0.09,fz=z+dz*(zf?1.5:0.9);
    zug([[s*0.42,0.46,z],knie,[s*fx,fy,fz]],[[0,0.12],[0.5,0.11],[1,0.095]],dunkel,12,16);A('s',dunkel,s*(fx+0.02),fy-0.015,fz+0.04,0.27,0.16,0.32)}
   if(zf)SCHLAF.tief=0.18}
- if(CUTE[sp.n]){g.clear();CUTE[sp.n](A,c1,c2,zug)}
+ if(CUTE[sp.n]){g.clear();if(SCHLAF)SCHLAF.beine.length=0;CUTE[sp.n](A,c1,c2,zug)}
  if(mu||p.u||p.r>=4){const tint=mu?MUT[mu].c:p.u?UNIV[sp.uv||0].lc:RAR[p.r].c,cols=mu==='Regenbogen'||mu==='Glitzer'?['#ff7ad8','#ffe24a','#7ad8ff','#ffffff']:[tint,'#ffffff',tint];
   const spk=new R.Group();spk.userData.keep=1;for(let k=0;k<7;k++){const m=new R.Sprite(glintMat(cols[k%cols.length]));m.userData={t:k/7,v:rand(0.6,1.1),s:rand(0.45,0.8)};glintPos(m);m.scale.setScalar(0.001);spk.add(m)}g.add(spk);g.userData.spark=spk}
  if(SCHLAF){const art=/Einhorn|Glutpony|Pegasus|Kelpie|Kamel|Rehkitz|Rentierkalb/.test(sp.n)?'huf':sp.n==='Weltraumhamster'?'helm':SITZER.test(sp.n)?'sitz':LIEGER.test(sp.n)?'tier':/^(Echse|Feuersalamander|Chamäleon|Triceratops|Stegosaurus|Axolotl|Astro-Axolotl)$/.test(sp.n)?'dino':sp.n==='Nixenkätzchen'?'nixe':null;einkuscheln(g,A,SCHLAF,c1,art);SCHLAF=null}

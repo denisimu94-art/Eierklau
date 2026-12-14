@@ -151,12 +151,12 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Stehende Flügel liegen beim Schlafen an (`falt`, Drachen über `C.schlaf`).
 - Dino-/Echsen-Vorderbeine (`vorn`) kommen aus einem Stück aus dem Körper: keine Schulterkugeln, nicht dünn-dick-dünn.
 - Kamel: Körper und Höcker sind eine Form (ihre Wahl: Variante B).
-- Liegende Füße: statt Kugeln `fussGeo` (Pfote mit Zehen, Huftiere mit Huf). Noch nicht von ihr abgenommen.
+- Liegende Füße: statt Kugeln `fussGeo` (Pfote mit Zehen, Huftiere mit Huf). Abgenommen.
 - **Nächster Wunsch:** Streicheln (Figur streichelt wirklich mit der Hand), Füttern (Essen hinhalten, der Mund kommt hin), Spielen (Ball hin und her schießen, so lange man will), alles flüssig. Steffi hat inzwischen "Ball werfen" gebaut (`werfen`, `holUpdate`): darauf aufbauen und absprechen, nicht daneben bauen.
 
 ## Offen (14.12., von ihr gemeldet, noch nicht angefangen)
 - Tiere laufen auf der Einhorn-Wiese noch durch die Nester durch (`znest` ist `WEICH`): sieht komisch aus. Drumherum laufen, nur zum Schlafen reinhüpfen.
-- Rehe: die dunklen Hufe bekommen beim Liegen die Fellfarbe (Pfotenfarbe in `SCHLAF.beine` prüfen).
+- Erledigt: Rehkitz-Hufe bleiben beim Liegen dunkel. Ursache: die Standard-Beine blieben in `SCHLAF.beine` liegen, wenn `CUTE` das Tier neu baut.
 - Der Torbogen muss größer.
 - Oase (Steffis Bau): die Tiere sind quasi eingesperrt und kommen schlecht raus. Wege/Ausgang prüfen, mit Steffi absprechen.
 
