@@ -46,6 +46,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Einhorn-Wiese größer (Skala 1.55, `hc=24`), große rosa Bäume, breiterer Fluss mit Blüten und hüpfenden Fischlein.
 - Spielgeräte (`stSpiel`, `spielPose`): Brettschaukeln (Dschungel), Wippe (Waldlichtung), Ball zu zweit (Oase, Schneeland).
 - Vulkan neu (`ZB.lava`, `vkBerg`, `stLava`, `lavaFx`): Berg mit Krater, fließende Lava, Becken, Funken mit Ausbrüchen.
+- Waldlichtung (`WL`, `stWald`, `waldFx`): Lagerfeuer (nachts schlafen die Waldtiere drumrum), Ameisenhaufen (`act:'ameise'`), Futterhaus mit Vögelchen.
 - Schwebendes repariert: Zelt, Schneestriche am Iglu, Sterne am Mond-Trampolin, Rückgrat im Urzeitgebiet, alte Schaukel.
 
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
