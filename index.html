@@ -2554,11 +2554,13 @@ function animChar(c,dt,t){const a=c.av,run=c.moving>0.05||c.tread;c.walk+=dt*(c.
 let camYaw=0,camPitch=0.4,camDistT=15.5,camYawS=0,camPitchS=0.4,camDistS=15.5;const pts=new Map();let pinch=null;const camT=new R.Vector3(0,3.5,6);
 const joy={id:null,x:0,y:0,ox:0,oy:0},look={id:null,x:0,y:0},keys={};let actHeld=false,started=false;
 const touch=$('touch'),joyEl=$('joy'),knob=joyEl.querySelector('i');
-const joyHome=()=>{joyEl.style.left='28px';joyEl.style.top='';joyEl.style.bottom='34px';knob.style.transform=''};
+/* Joystick steht fest unten links: nur Berührungen in seiner Nähe steuern ihn, die Richtung zählt ab seiner Mitte */
+const joyHome=()=>{knob.style.transform=''},stick=e=>{const dx=e.clientX-joy.ox,dy=e.clientY-joy.oy,d=Math.hypot(dx,dy),RR=55,k=d>RR?RR/d:1;joy.x=dx*k/RR;joy.y=-dy*k/RR;knob.style.transform=`translate(${dx*k}px,${dy*k}px)`};
 touch.addEventListener('pointerdown',e=>{if(modalOpen())return;touch.setPointerCapture(e.pointerId);tapS.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
- if(e.pointerType!=='mouse'&&e.clientX<innerWidth*0.5&&joy.id===null){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;joyEl.style.left=(e.clientX-65)+'px';joyEl.style.top=(e.clientY-65)+'px';joyEl.style.bottom='auto'}
+ const jr=joyEl.getBoundingClientRect(),jx=jr.left+jr.width/2,jy=jr.top+jr.height/2;
+ if(e.pointerType!=='mouse'&&joy.id===null&&Math.hypot(e.clientX-jx,e.clientY-jy)<jr.width){joy.id=e.pointerId;joy.ox=jx;joy.oy=jy;stick(e)}
  else{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:camDistT};look.id=null}else if(look.id===null&&!pinch){look.id=e.pointerId;look.x=e.clientX;look.y=e.clientY}}});
-touch.addEventListener('pointermove',e=>{if(e.pointerId===joy.id){const dx=e.clientX-joy.ox,dy=e.clientY-joy.oy,d=Math.hypot(dx,dy),RR=55,k=d>RR?RR/d:1;joy.x=dx*k/RR;joy.y=-dy*k/RR;knob.style.transform=`translate(${dx*k}px,${dy*k}px)`}
+touch.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)stick(e)
  else if(pts.has(e.pointerId)){pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&pts.size>=2){const[a,b]=[...pts.values()];camDistT=clamp(pinch.z*pinch.d/(Math.hypot(a.x-b.x,a.y-b.y)||1),7,34)}else if(e.pointerId===look.id){camYaw-=(e.clientX-look.x)*0.0075;camPitch=clamp(camPitch+(e.clientY-look.y)*0.005,0.08,1.25);look.x=e.clientX;look.y=e.clientY}}});
 const tapS=new Map();
 const endP=e=>{const tp=tapS.get(e.pointerId);tapS.delete(e.pointerId);if(tp&&e.type==='pointerup'&&Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<12&&performance.now()-tp.t<450&&pts.size<2)tapPet(e.clientX,e.clientY);if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joyHome()}pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(e.pointerId===look.id)look.id=null;if(pts.size===1&&look.id===null){const[k,v]=[...pts.entries()][0];look.id=k;look.x=v.x;look.y=v.y}};
