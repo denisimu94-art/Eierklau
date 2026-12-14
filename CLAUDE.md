@@ -54,6 +54,11 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).
 - Sitzpose `sitzen()` statt `legLang`: Beine gespreizt nach vorn, Saum-Ring beim Reiten aus, Sitzhöhe aus der Körper-Unterkante (`unten()`). Um den Bauch reichen die Chibi-Beine nicht, gestreckt oder gebogen sah furchtbar aus.
 
+## Schultern aus einem Guss (14.12., nachmittags, auf ihren Wunsch, abgenommen)
+- Bauch, Schulterschrägen und beim Kleid auch der Rock sind eine Form (`rumpf`, `schultern`, Surface Nets über `hairMesh`). Die runden Schulterkugeln sind raus, nicht wieder einbauen.
+- Die Arme (`armForm`) drehen sich um die Schultermitte und sind dort so rund wie die Schulter (0.008 kleiner, sonst flimmert es). Radius immer an beiden Stellen ändern.
+- Noch eckig: Latz und Hoodie-Tasche stehen als Kästchen etwas ab.
+
 ## Wunschliste (14.12.)
 - Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Sattel.
 - Wächter sollen schneller zurücklaufen (Wunsch betrifft nur das Zurücklaufen, nicht ihr Aussehen).

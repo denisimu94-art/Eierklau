@@ -2831,8 +2831,8 @@ function backOn(b,t,col){switch(t){
  case'rucksack':AM(b,PG.s,col===0x1a1a1e?0x3a6aff:col,0,2.95,-0.84,1.6,1.8,0.9);AM(b,PG.s,0xffd23f,0,2.55,-1.24,0.9,0.5,0.2);break;
  case'jetpack':for(const s of[-1,1]){AM(b,PG.y,0xb0b8c8,s*0.45,3.0,-0.98,0.7,1.7,0.7);AM(b,PG.c,0xff8a1a,s*0.45,1.9,-0.98,0.5,0.6,0.5,Math.PI,0,0,1)}AM(b,PG.b,0x6a7a8a,0,3.1,-0.7,1.3,1.1,0.3);break}}
 /* Spielfigur: Kind mit großem Kopf, Kulleraugen und weicher Glockenform */
-const avBodyGeo=new R.LatheGeometry([[0,0],[0.6,0.02],[0.76,0.18],[0.78,0.42],[0.7,0.78],[0.55,1.1],[0.32,1.32],[0,1.36]].map(([x,y])=>new R.Vector2(x,y)),36),avHemGeo=new R.LatheGeometry([[0,0],[0.63,0.02],[0.8,0.18],[0.81,0.36],[0,0.36]].map(([x,y])=>new R.Vector2(x,y)),36);
-const avArmGeo=new R.CapsuleGeometry(0.17,0.46,8,16),avLegGeo=new R.CylinderGeometry(0.19,0.17,0.62,18),avWhisk=new R.CylinderGeometry(0.012,0.012,0.4,5);
+const avHemGeo=new R.LatheGeometry([[0,0],[0.63,0.02],[0.8,0.18],[0.81,0.36],[0,0.36]].map(([x,y])=>new R.Vector2(x,y)),36);
+const avLegGeo=new R.CylinderGeometry(0.19,0.17,0.62,18),avWhisk=new R.CylinderGeometry(0.012,0.012,0.4,5);
 function face3d(h,f){const zs=(x,y)=>HRZ*Math.sqrt(Math.max(0,1-(x/HRX)**2-(y/HRY)**2)),ex=0.29,ey=-0.11,es=f==='wow'?0.36:0.31,E=(geo,mt,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{const m=new R.Mesh(geo,mt);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rx,ry,rz);h.add(m);return m};
  for(const s of[-1,1]){const x=s*ex,z=zs(x,ey)-0.05;
   if(f==='happy'||(f==='wink'&&s<0))E(halfTor,eyeM,x,ey-0.02,zs(x,ey)-0.01,es*0.42,es*0.4,0.3,-0.2,0,0);
@@ -2859,9 +2859,25 @@ function chibiFace(h,f,mz){const zs=(x,y)=>HRZ*Math.sqrt(Math.max(0,1-(x/HRX)**2
  else if(f==='wow')E(h,PG.t,eyeM,0,y,z,0.09,0.11,0.1);
  else if(f==='cat')for(const s of[-1,1])E(h,halfTor,eyeM,s*0.05,y,z,0.1,0.09,0.2,Math.PI);
  else E(h,halfTor,eyeM,0,y+0.02,z,0.13,0.11,0.2,Math.PI)}
+/* Oberkörper aus einem Guss: Bauch, Rock und Schulterschrägen verschmelzen zu einer Form (hairMesh). Die Arme drehen sich um die Schultermitte und sind dort genauso rund wie die Schulter, so bleibt der Übergang bei jeder Bewegung glatt */
+const RUMPF={},ARMF={};
+const rumpf=(key,f,mn,mx)=>RUMPF[key]||(RUMPF[key]=hairMesh(f,mn,mx,0.04));
+const schultern=(x,y,z,n,q,ra,rb)=>Math.min(hSeg(x,y,z,n,q,ra,rb),hSeg(-x,y,z,n,q,ra,rb));
+/* Arm: oben Halbkugel mit Radius ra, läuft bis zum Handgelenk (Länge l) auf Radius rb zu */
+const armForm=(ra,rb,l)=>{const key=ra+'_'+rb+'_'+l;if(ARMF[key])return ARMF[key];ra-=0.008;const a=Math.asin((ra-rb)/l),P=[];
+ for(let i=0;i<=8;i++){const w=-Math.PI/2+(a+Math.PI/2)*i/8;P.push(new R.Vector2(Math.max(0,rb*Math.cos(w)),-l+rb*Math.sin(w)))}
+ for(let i=0;i<=8;i++){const w=a+(Math.PI/2-a)*i/8;P.push(new R.Vector2(Math.max(0,ra*Math.cos(w)),ra*Math.sin(w)))}
+ return ARMF[key]=new R.LatheGeometry(P,20)};
+/* Profil des Klassik-Rumpfs (Höhe ab 1.0 -> Radius) */
+const AVP=new R.SplineCurve([[0.02,0.6],[0.18,0.76],[0.42,0.78],[0.78,0.7],[1.1,0.55],[1.32,0.32],[1.36,0]].map(q=>new R.Vector2(q[1],q[0]))).getPoints(96);
+const avRad=u=>{if(u<AVP[0].y)return AVP[0].x;for(let i=1;i<AVP.length;i++)if(u<=AVP[i].y){const a=AVP[i-1],b=AVP[i];return b.y>a.y?a.x+(b.x-a.x)*(u-a.y)/(b.y-a.y):b.x}return 0};
 function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.skin,limb=panda?A[1]:fur,d=k.kleid,dress=d==='kleid'||d==='tutu',PI=Math.PI,g=new R.Group();g.rotation.order='YXZ';const body=new R.Group();g.add(body);
- AM(body,PG.s,k.shirt,0,1.35,0,d==='hoodie'?1.2:1,1.05,d==='hoodie'?1.02:0.86);
- if(d==='kleid'){AM(body,PG.c,k.shirt,0,1.18,0,1.65,1.15,1.45);AM(body,PG.t,0xffffff,0,0.65,0,1.42,1.25,0.5,PI/2)}
+ const hood=d==='hoodie',SX=hood?0.46:0.37,spreiz=d==='tutu'?0.75:d==='kleid'?0.65:0.55;
+ {const geo=rumpf(d==='kleid'?'kleid':hood?'hoodie':'chibi',(x,y,z)=>{let q=hEll(x,y-1.35,z,hood?0.6:0.45,0.525,hood?0.51:0.43);
+   if(d==='kleid')q=hMin(q,Math.max(Math.hypot(x,z*1.14)-(0.825-(y-0.6)*0.63),0.6-y,y-1.6),0.18);
+   return hMin(q,schultern(x,y,z,[0.06,1.69,0],[SX,1.6,0],0.2,0.17),0.14)},[-0.95,0.55,-0.8],[0.95,2.0,0.8]);
+  geo.userData.rund=d!=='kleid';body.add(new R.Mesh(geo,pmat(k.shirt)))}
+ if(d==='kleid'){AM(body,PG.t,0xffffff,0,0.65,0,1.42,1.25,0.5,PI/2)}
  if(d==='tutu'){AM(body,PG.s,k.pants,0,1.02,0,1.75,0.38,1.55);AM(body,PG.s,0xffffff,0,1.17,0,1.45,0.28,1.28)}
  if(d==='latz'){AM(body,PG.s,k.pants,0,1.07,0,1.07,0.62,0.93);AM(body,PG.b,k.pants,0,1.42,0.36,0.56,0.46,0.14);for(const s of[-1,1])AM(body,PG.s,0xffd23f,s*0.19,1.56,0.45,0.12,0.12,0.08)}
  if(d==='hoodie'){AM(body,PG.b,k.pants,0,1.14,0.47,0.62,0.24,0.08);AM(body,PG.s,k.shirt,0,1.8,-0.45,1.1,0.8,0.7)}
@@ -2881,25 +2897,25 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
   else if(t!=='frosch')AM(body,PG.s,t==='hase'?0xffffff:limb,0,1,-0.58,0.45,0.45,0.45)}
  chibiFace(head,k.face,mz);top=Math.max(top,hatOn(head,k.hat,k.shirt,k.hairC));
  const feen=k.back==='feen',bk=new R.Group();bk.position.set(0,feen?-1.15:-0.35,-0.05);bk.scale.setScalar(feen?0.85:0.65);body.add(bk);backOn(bk,k.back,k.pants);
- const arm=s=>{const p=new R.Group();p.position.set(s*0.42,1.64,0);body.add(p);const q=new R.Group();q.rotation.z=s*(d==='tutu'?0.62:d==='kleid'?0.52:0.4);p.add(q);const sc=A?limb:k.shirt;AM(q,PG.s,sc,0,0,0,0.38,0.38,0.38);AM(q,PG.y,sc,0,-0.28,0,0.3,0.56,0.3);AM(q,PG.s,limb,0,-0.6,0,0.34,0.34,0.34,0,0,0,0.22);return p};
+ const arm=s=>{const p=new R.Group();p.position.set(s*SX,1.6,0);body.add(p);const q=new R.Group();q.rotation.z=s*spreiz;p.add(q);q.add(new R.Mesh(armForm(0.17,0.125,0.48),pmat(A?limb:k.shirt)));AM(q,PG.s,limb,0,-0.57,0,0.32,0.32,0.32,0,0,0,0.22);return p};
  const leg=s=>{const p=new R.Group();p.position.set(s*0.26,0.82,0);body.add(p);AM(p,PG.y,dress||A?limb:k.pants,0,-0.3,0,0.3,0.6,0.3);AM(p,PG.s,A?limb:dress?k.pants:0x5a4a60,0,-0.64,0.08,0.46,0.34,0.6);return p};
  const armL=arm(-1),armR=arm(1),legL=leg(-1),legR=leg(1);
- const bat=new R.Group();bat.position.set(0.35,-0.51,0);armR.add(bat);P(bat,'cyl',0xc08a4a,0,0,1.6,0.36,3.4,0.36,PI/2,0,0);P(bat,'sph',0xc08a4a,0,0,3.3,0.5,0.5,0.5);bat.visible=false;
+ const bat=new R.Group();bat.position.set(0.57*Math.sin(spreiz),-0.57*Math.cos(spreiz),0);armR.add(bat);P(bat,'cyl',0xc08a4a,0,0,1.6,0.36,3.4,0.36,PI/2,0,0);P(bat,'sph',0xc08a4a,0,0,3.3,0.5,0.5,0.5);bat.visible=false;
  castAll(g);return{g,body,head,armL,armR,legL,legR,bat,top:top*HS-1.5}}
 /* Größe der Spielfigur: der ganze Körper wird skaliert */
 const GRO={klein:0.8,mittel:1,gross:1.2,riesig:1.4};
 function avatar(k){const r=avatar0(k),sc=GRO[(k&&k.gro)||'mittel']||1;r.top0=r.top;r.sc=sc;if(sc!==1){r.body.scale.setScalar(sc);r.top=r.top*sc+(sc-1)*5.6}return r}
 function avatar0(k){k={...SKIN0,...k};if(k.figur==='chibi')return chibiAvatar(k);const g=new R.Group();g.rotation.order='YXZ';const body=new R.Group();g.add(body);
  const fee=k.figur==='fee';
- if(fee){AM(body,PG.c,k.shirt,0,1.62,0,1.94,1.75,1.62);AM(body,PG.y,k.shirt,0,2.37,0,0.65,0.7,0.56)}
- else{const tor=new R.Mesh(avBodyGeo,pmat(k.shirt));tor.position.y=1.0;body.add(tor);const hem=new R.Mesh(avHemGeo,pmat(k.pants));hem.position.y=0.98;body.add(hem)}
+ if(fee){AM(body,PG.c,k.shirt,0,1.62,0,1.94,1.75,1.62);body.add(new R.Mesh(rumpf('fee',(x,y,z)=>hMin(hEll(x,y-2.34,z,0.31,0.45,0.27),schultern(x,y,z,[0.05,2.6,0],[0.35,2.5,0],0.14,0.11),0.11),[-0.55,1.85,-0.35],[0.55,2.82,0.35]),pmat(k.shirt)))}
+ else{body.add(new R.Mesh(rumpf('klassik',(x,y,z)=>{const u=y-1;return hMin(Math.max(Math.hypot(x,z)-avRad(u),-u,u-1.36),schultern(x,y,z,[0.1,2.17,0],[0.55,2.08,0],0.2,0.19),0.16)},[-0.85,0.92,-0.85],[0.85,2.45,0.85]),pmat(k.shirt)));const hem=new R.Mesh(avHemGeo,pmat(k.pants));hem.position.y=0.98;body.add(hem)}
  const HY=fee?3.32:3.22,HS=fee?0.82:1.19,head=new R.Group();head.position.set(0,HY,0);head.scale.setScalar(HS);body.add(head);AM(head,PG.s,k.skin,0,0,0,1.64,1.52,1.56);face3d(head,k.face);if(fee)for(const s of[-1,1])AM(head,PG.c,k.skin,s*0.93,0,0,0.26,0.66,0.18,0,0,-s*1.15);
  const top=Math.max(hairOn(head,k.hair,k.hairC),hatOn(head,k.hat,k.shirt,k.hairC));
  const bk=new R.Group();bk.position.set(0,-0.75,fee&&(k.back==='rucksack'||k.back==='jetpack')?0.28:-0.02);bk.scale.set(0.85,0.85,0.95);body.add(bk);backOn(bk,k.back,k.pants);
- const arm=s=>{const p=new R.Group();p.position.set(s*(fee?0.37:0.6),fee?2.52:2.12,0);body.add(p);const q=new R.Group();q.rotation.z=s*(fee?0.45:0.28);p.add(q);if(fee){AM(q,PG.y,k.skin,0,-0.53,0,0.2,1.06,0.2);AM(q,PG.s,k.skin,0,-1.1,0,0.28,0.28,0.28)}else{const a=new R.Mesh(avArmGeo,pmat(k.shirt));a.position.y=-0.32;q.add(a);AM(q,PG.s,k.skin,0,-0.7,0.02,0.36,0.36,0.36)}return p};
+ const arm=s=>{const p=new R.Group();p.position.set(s*(fee?0.35:0.55),fee?2.5:2.08,0);body.add(p);const q=new R.Group();q.rotation.z=s*0.45;p.add(q);if(fee){q.add(new R.Mesh(armForm(0.11,0.085,1.0),pmat(k.skin)));AM(q,PG.s,k.skin,0,-1.1,0,0.28,0.28,0.28)}else{q.add(new R.Mesh(armForm(0.19,0.15,0.52),pmat(k.shirt)));AM(q,PG.s,k.skin,0,-0.7,0.02,0.36,0.36,0.36)}return p};
  const leg=s=>{const p=new R.Group();p.position.set(s*(fee?0.23:0.3),1.06,0);body.add(p);if(fee){AM(p,PG.y,k.skin,0,-0.5,0,0.24,1,0.24);AM(p,PG.s,k.pants,0,-0.93,0.1,0.36,0.24,0.52)}else{const l=new R.Mesh(avLegGeo,pmat(k.pants));l.position.y=-0.34;p.add(l);AM(p,PG.s,0x4a4458,0,-0.84,0.08,0.46,0.32,0.62)}return p};
  const armL=arm(-1),armR=arm(1),legL=leg(-1),legR=leg(1);
- const bat=new R.Group();bat.position.set(fee?0.49:0.18,fee?-1:-0.72,0);armR.add(bat);P(bat,'cyl',0xc08a4a,0,0,1.6,0.36,3.4,0.36,Math.PI/2,0,0);P(bat,'sph',0xc08a4a,0,0,3.3,0.5,0.5,0.5);bat.visible=false;
+ const bat=new R.Group();bat.position.set(fee?0.49:0.3,fee?-1:-0.63,0);armR.add(bat);P(bat,'cyl',0xc08a4a,0,0,1.6,0.36,3.4,0.36,Math.PI/2,0,0);P(bat,'sph',0xc08a4a,0,0,3.3,0.5,0.5,0.5);bat.visible=false;
  castAll(g);return{g,body,head,armL,armR,legL,legR,bat,top:top*HS-(fee?1.45:1.33)}}
 const shadowGeo=new R.CircleGeometry(1.4,16),shadowMat=new R.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.22,depthWrite:false});
 
@@ -3834,7 +3850,7 @@ function rideToggle(){if(!S.saddle){chat('Sattel gibt es im Shop unter „Reitti
  if(S.riding){S.riding=0;chat('Abgestiegen','#cfc8ff')}else{if(Pl.rag>0||Pl.tread||Pl.trapped>0)return;S.riding=1;chat('Aufgestiegen: schneller, und Eier bremsen dich nur halb so stark','#7dffa6')}save()}
 /* Hände der Reiterin im Koordinatensystem des Reittiers (je nach Figur und Größe verschieden) */
 /* Unterkante des Körpers ohne Beine (in der Sitzpose): damit sitzt jedes Outfit auf dem Sattel auf. Runde Bäuche sinken etwas ein, sonst sieht man darunter durch */
-function unten(a){let y=a.legL.position.y+0.08;for(const o of a.body.children)if(o.isMesh&&o.visible){o.geometry.boundingBox||o.geometry.computeBoundingBox();o.updateMatrix();y=Math.min(y,o.geometry.boundingBox.clone().applyMatrix4(o.matrix).min.y+(o.geometry.type==='SphereGeometry'?0.12:0))}return y*(a.sc||1)}
+function unten(a){let y=a.legL.position.y+0.08;for(const o of a.body.children)if(o.isMesh&&o.visible){o.geometry.boundingBox||o.geometry.computeBoundingBox();o.updateMatrix();y=Math.min(y,o.geometry.boundingBox.clone().applyMatrix4(o.matrix).min.y+(o.geometry.type==='SphereGeometry'||o.geometry.userData.rund?0.12:0))}return y*(a.sc||1)}
 /* Sitzpose: Beinchen gespreizt nach vorn und etwas länger, damit die Schuhe neben dem Kleid rausschauen (um den Bauch reichen sie nicht). Der Saum-Ring vom Kleid stünde dabei ab wie ein Schwimmring */
 function sitzen(a,an){for(const[l,s]of[[a.legL,-1],[a.legR,1]]){const sh=l.children[1],k=an?1.02/-sh.position.y:1;sh.userData.sy=sh.userData.sy||sh.scale.y;l.scale.y=k;sh.scale.y=sh.userData.sy/k;l.rotation.z=an?s*0.95:0;if(an)l.rotation.x=-1.25}
  for(const o of a.body.children)if(o.geometry===PG.t)o.visible=!an}
