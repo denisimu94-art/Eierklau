@@ -1487,6 +1487,14 @@ function schwanzAb(g,boden){g.updateMatrixWorld(true);const T=new Map();g.traver
 const LIEGER=/^(Fuchs|Waschbär|Greif|Biber|Fennek|Karakal|Panther|Polarfuchs|Eisbär|Feuerfuchs|Zerberus|Säbelzahntiger|Mammutbaby|Maus)$/,SITZER=/^(Eichhörnchen|Otter|Sphinxkatze|Erdmännchen|Äffchen|Faultier|Schneehase|Sternenkatze|Mondhase|Wolpertinger|Eisdrache|Galaxiedrache|Weltraumhamster|Raptor|Knochenkönig)$/;
 /* wer wie weit den Kopf ablegt: [Kopfhöhe über Boden, nach vorn, Nicken, Schieflegen] */
 const KOPFAB={huf:[0.7,0.5,0.34,0.16],tier:[0.64,0.42,0.12,0.24],sitz:[1.25,0.3,0.42,0.3],helm:[1.25,0.04,0.2,0.16],dino:[0.62,0.36,0.1,0.14],nixe:[0.8,0.36,0.16,0.24]};
+/* liegende Füße statt Kugeln: flache Pfote mit drei Zehen, bei Huftieren ein Huf mit gerader Front */
+const FUSSGEO={};
+function fussGeo(huf){const key=huf?'huf':'pfote';if(FUSSGEO[key])return FUSSGEO[key];const q=new R.SphereGeometry(0.5,40,22);q.rotateY(-Math.PI/2);const P=q.attributes.position;
+ for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);
+  if(huf){if(z>0)z=0.44*Math.pow(z/0.5,0.55);x*=1-0.3*y;z*=1-0.2*y;if(y<-0.2)y=-0.2}
+  else{const a=Math.atan2(x,z),f=Math.abs(a)<0.975?0.86+0.19*Math.abs(Math.cos(a*Math.PI/0.65)):0.86;x*=f*(1+0.3*z);z*=f;if(y>0)y*=1-0.55*Math.max(0,z)}
+  if(!huf&&y<0)y*=0.55;P.setXYZ(i,x,y,z)}
+ q.computeVertexNormals();return FUSSGEO[key]=q}
 function einkuscheln(g,A,S_,c1,art){g.updateMatrixWorld(true);const lider=[];g.traverse(m=>{if(m.isMesh&&m.material===eyeM&&m.geometry!==PG.s&&m.geometry.type!=='TubeGeometry')lider.push(m)});const augen=[],klein=[],haut=[],hell=m=>m.color?0.299*m.color.r+0.587*m.color.g+0.114*m.color.b:1;
  g.traverse(m=>{if(!m.isMesh)return;const mt=m.material;if(m.geometry===PG.s&&m.scale.x>0.15&&(mt===eyeM||mt.color&&mt.color.getHex()===0x1d1724))augen.push(m);
   else if(mt===hiM||(m.geometry===PG.s&&mt.color&&mt.color.getHex()===0xffffff&&m.scale.x<0.42))klein.push(m);else if(mt!==blushM&&!mt.transparent&&!m.userData.schwanz)haut.push(m)});
@@ -1503,8 +1511,8 @@ function einkuscheln(g,A,S_,c1,art){g.updateMatrixWorld(true);const lider=[];g.t
   tief=clamp(Math.min(...k.slice(0,2).map(q=>q[1]))-0.05,0,0.8)}
  schwanzAb(g,tief);
  for(const[x,z,col,pf,w]of S_.beine){const s=Math.sign(x),treff=(o,d)=>{rc.set(o,d);return rc.intersectObjects(haut,false)[0]};
-  if(z>-0.2){const h=treff(new R.Vector3(x*0.95,tief+0.3,8),minus)||treff(new R.Vector3(x*0.5,tief+0.3,8),minus),v=h?Math.min(z+0.66,h.point.z+0.34):z+0.5;A('s',col,x*0.95,tief+0.13,v-0.3,0.34*w,0.26,0.66);A('s',pf,x*0.97,tief+0.11,v,0.3*w,0.22,0.3)}
-  else{const h=treff(new R.Vector3(s*8,tief+0.3,z+0.15),new R.Vector3(-s,0,0)),b=h?Math.abs(h.point.x):Math.abs(x);A('s',col,s*(b-0.09),tief+0.24,z+0.15,0.34*w,0.5,0.8,0,s*0.05,0);A('s',pf,s*(b-0.07),tief+0.1,z+0.54,0.27*w,0.2,0.36,0,s*0.05,0)}}
+  if(z>-0.2){const h=treff(new R.Vector3(x*0.95,tief+0.3,8),minus)||treff(new R.Vector3(x*0.5,tief+0.3,8),minus),v=h?Math.min(z+0.66,h.point.z+0.34):z+0.5;A('s',col,x*0.95,tief+0.13,v-0.3,0.34*w,0.26,0.66);if(art==='huf')A('s',pf,x*0.97,tief+0.06,v,0.3*w,0.3,0.34).geometry=fussGeo(1);else A('s',pf,x*0.97,tief+0.06,v,0.34*w,0.21,0.42).geometry=fussGeo()}
+  else{const h=treff(new R.Vector3(s*8,tief+0.3,z+0.15),new R.Vector3(-s,0,0)),b=h?Math.abs(h.point.x):Math.abs(x);A('s',col,s*(b-0.09),tief+0.24,z+0.15,0.34*w,0.5,0.8,0,s*0.05,0);if(art==='huf')A('s',pf,s*(b-0.07),tief+0.056,z+0.54,0.29*w,0.28,0.36,0,s*0.05,0).geometry=fussGeo(1);else A('s',pf,s*(b-0.07),tief+0.055,z+0.54,0.31*w,0.19,0.46,0,s*0.05,0).geometry=fussGeo()}}
  const k=KOPFAB[art],au=augen.length?augen:lider;if(k&&(au.length||S_.kopf)){const C=new R.Vector3();if(S_.kopf)C.set(...S_.kopf);else{for(const e of au)C.add(e.getWorldPosition(new R.Vector3()));C.divideScalar(au.length).add(new R.Vector3(0,-0.1,-0.55))}
   const ziel=new R.Vector3(C.x,art==='sitz'?C.y-0.45:art==='helm'?C.y-0.07:Math.min(C.y,tief+k[0]),C.z+k[1]),rot=new R.Quaternion().setFromEuler(new R.Euler(k[2],0,k[3],'ZXY'));
   const weg=[];let ab;if(art==='huf'||art==='dino')g.traverse(m=>{if(m.userData.hals){weg.push(m);ab=m.userData.ab||ab}});for(const m of weg)m.parent.remove(m);

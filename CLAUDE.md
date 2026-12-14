@@ -119,7 +119,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Stehende Flügel liegen beim Schlafen an (`falt`, Drachen über `C.schlaf`).
 - Dino-/Echsen-Vorderbeine (`vorn`) kommen aus einem Stück aus dem Körper: keine Schulterkugeln, nicht dünn-dick-dünn.
 - Kamel: Körper und Höcker sind eine Form (ihre Wahl: Variante B).
-- **Offen (gefällt ihr noch nicht):** Bei den meisten liegenden Tieren sehen die Hinterfüße, bei manchen auch die Vorderpfoten, wie kleine Kugeln aus. Schöner machen (vor allem in `einkuscheln`).
+- Liegende Füße: statt Kugeln `fussGeo` (Pfote mit Zehen, Huftiere mit Huf). Noch nicht von ihr abgenommen.
 - **Nächster Wunsch:** Streicheln (Figur streichelt wirklich mit der Hand), Füttern (Essen hinhalten, der Mund kommt hin), Spielen (Ball hin und her schießen, so lange man will), alles flüssig. Steffi hat inzwischen "Ball werfen" gebaut (`werfen`, `holUpdate`): darauf aufbauen und absprechen, nicht daneben bauen.
 
 ## Später
