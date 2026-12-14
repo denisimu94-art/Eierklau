@@ -108,6 +108,11 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Weg: Baum an der Dschungel-Schaukel, Wiesenbaum vor dem Dschungel und der zwischen See und Urzeit (`WEGBAUM`). See: statt der kleinen Weide eine weiche große wie in der Ecke (`zweide`).
 - Kuppel: Flackern behoben (Boden lag genau auf dem Mondboden). Figur bleibt beim Schweben unter dem Glas (`SCHWEB.rmax/ymax`), nur kleine Tiere schweben.
 
+## Steffis Änderungen (14.12., gegen 19:45, hochgeladen)
+- Fotomodus (📷, `foto`) ist ganz raus (ihr Wunsch, nicht wieder einbauen).
+- Tiere werden nirgends mehr hingezaubert: `besuchStart`/`besuchUpdate` (Baden, Schlamm, Decke, Feuer, Wippe, Korbschaukel, Kuppel) holt sie nach und nach aus der Nähe zu Fuß, mal mehr, mal weniger. Merker am Besuch: `act.besuch` (nicht am Spot).
+- Marshmallows: Stock sitzt in der Hand, Tiere setzen sich ums Feuer (`petPose(s,2)`: Beine eingeklappt, wach, Augen offen). `ROSTSOL` hält Laufende vom Stock fern.
+
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).
