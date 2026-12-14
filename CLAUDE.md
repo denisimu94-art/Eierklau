@@ -62,6 +62,10 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Beim Laden starten die Tiere in ihrem Gebiet (`heimbringen`), am Boden bleiben sie meist dort (`u.heim`, `st.hw`/`st.hh`).
 - Vögel fliegen öfter und weiter (`flugStart`: eigenes Gebiet, Adlerberg oder große Tour, Kurve `act.cv`).
 - Langhals: Rutsche liegt auf dem Rücken auf, Podest mit Satteldecke verbindet Leiter und Rutsche.
+- Bank: eigene Sitzbeine (`sitzBeine`), knicken über die Kante und baumeln. Weg, Laternen (x ±3.6), Bänke (±7.4) und Brunnenplatz breiter.
+- Schneeland neu und größer (20x19, zum Tor gedreht): Rutschhügel mit Treppe und Eisrinne (`eisBerg`, `EIS`, `eisOrt`, Spielfigur und Tiere rutschen), Eisfläche, Angelloch (`stEis`/`eisFx`: Pinguine angeln und fressen den Fisch, `act:'angeln'`, Spots mit `nur:`), Nordlichter (nachts kräftig).
+- Spielfigur kann die Dschungel-Schaukeln benutzen (`schaukeln`, `schaukelUpdate`).
+- Offen: Oase/Wüste gefällt Nisi nicht, erst Ideen abstimmen, dann neu bauen.
 
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
