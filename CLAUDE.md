@@ -253,3 +253,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Die Wiese würfelt weiter mit dem alten Platz (`cx-12.5`), die Lücke dort hat feste Blumen.
 - Stufen = 9 Biome + Regenbogen (`TTIER`, Kosten und Speed unverändert). Bau in `zlauf`, Bandmuster `laufTex`. Ab Tiefsee steht ein Bogen vorne (`vorne`), damit er die Figur nicht verdeckt.
 - Das Band erst nach `mergeGroup` anhängen (sonst fehlen die UVs, Muster unsichtbar).
+
+## Steffis Änderungen (15.12., nachts, Schaukel und Waldhügel, hochgeladen)
+- Schwungbereich der Schaukeln freihalten: Bananenbaum (jetzt x -13) und Pflanzen weggerückt. Bei neuer Deko dort den Schwung mitdenken.
+- Tunnelhügel im Wald neu (`ztunnelhuegel`, eine Form über `hairMesh`, Durchgang endet in der Stammwand): Gras, Blümchen, Fliegenpilze, Beerenbusch obendrauf (stand vorher mitten im Tunnel), Ranken über den Eingängen.
