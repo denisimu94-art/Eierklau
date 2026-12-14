@@ -4,8 +4,9 @@ Browser-Spiel (three.js r160), komplett in `index.html`. Zwei Freundinnen bauen 
 In diesem Repo ist Claude für die **Tiere** zuständig. Sprache: Deutsch, locker, kurz, ehrlich. Pro-Limit: sparsam arbeiten.
 
 ## Stand 14.12.2026, früh morgens (Übergabe)
-- Neu gebaut: 69 von 86 Tieren (`mam`, `sit`, `bird`, `blob`, `dino`, Drachen, Einhörner/Pferde). Alles gepusht.
-- **Offen: 17 Tiere.** `snake` (5), `fish` (5), `turtle` (2), `igel` (Igel, Gürteltier), `seal` (Robbe), `bug` (Glutkäfer), `star` (Seestern). Am besten gruppenweise, Schlangen oder Fische zuerst.
+- Neu gebaut: 74 von 86 Tieren (`mam`, `sit`, `bird`, `blob`, `dino`, `snake`, Drachen, Einhörner/Pferde). Alles gepusht.
+- **Offen: 12 Tiere.** `fish` (5), `turtle` (2), `igel` (Igel, Gürteltier), `seal` (Robbe), `bug` (Glutkäfer), `star` (Seestern). Am besten gruppenweise, Fische zuerst.
+- Schlangen sind abgenommen (22-34k Dreiecke, beim Handy-Test mit prüfen).
 - Alle 9 Wächter sind abgenommen. Nicht ohne Wunsch anfassen.
 - Das Spiel ist bewusst Single Player: `BOTDEF` ist leer, es gibt keine Computer-Nachbarn.
 - Ihr Gehege: Haus und Schild "Dein Gehege" sind raus (`ohneHaus` in `Base`), der Zaun läuft hinten durch. Kein "Du" mehr über der Figur.
@@ -14,7 +15,7 @@ In diesem Repo ist Claude für die **Tiere** zuständig. Sprache: Deutsch, locke
 - Rückmeldung steht noch aus: Handy-Test (Ruckeln? Dinos haben je 30-40k Dreiecke), bleibt jemand hängen, kommt das Einhorn über den Fluss?
 - Noch nicht entschieden: Augen sehen von der Seite dick aus (sie bespricht das mit Steffi). Nixe Variante B ist vorläufig.
 
-## Wunschliste (14.12., außer den 17 Tieren)
+## Wunschliste (14.12., außer den 12 Tieren)
 - Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Feen, Sattel.
 - Wächter sollen schneller zurücklaufen (Wunsch betrifft nur das Zurücklaufen, nicht ihr Aussehen).
 

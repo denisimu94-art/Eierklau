@@ -2240,12 +2240,69 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0}:null;const sp=spOf(p)
    const ky=2.6,ks=0.14,co=Math.cos(ks),si=Math.sin(ks);
    haut(12,60,(u,v)=>{const a=v*Math.PI*2,zk=Math.pow(Math.max(0,Math.cos(a*5)),2.2),h=0.2+0.2*zk,aussen=u<0.5,t=aussen?u*2:(1-u)*2,rr=(aussen?0.37:0.3)+0.05*t,x=rr*Math.sin(a),y=h*t;return[x*co-y*si,ky+x*si+y*co,0.2+rr*Math.cos(a)]},[[gold,0,1]]);
    for(const[a,col]of[[0,0xff4a5a],[0.95,0x4aa8ff],[-0.95,0x4aa8ff]]){const x=0.385*Math.sin(a),y=0.09;A('s',pmat(col,0.4),x*co-y*si,ky+x*si+y*co,0.2+0.385*Math.cos(a),0.11,0.11,0.06,0,a,0)}}}
- else if(ty==='snake'){A('t',c1,0,0.42,0,2.3,2.3,2.4,Math.PI/2,0,0);A('t',c1,0,0.88,0,1.7,1.7,2.2,Math.PI/2,0,0);A('t',c1,0,1.28,0,1.1,1.1,2.0,Math.PI/2,0,0);for(let k=0;k<5;k++){const a=k*1.3;A('s',c2,Math.cos(a)*1.15,0.62,Math.sin(a)*1.15,0.3,0.2,0.3)}
-  A('y',c1,0,1.75,0.25,0.62,1.1,0.62,0.25,0,0);A('s',bel,0,1.7,0.5,0.42,0.9,0.3,0.25,0,0);const hy=2.45,hz=0.45;A('s',c1,0,hy,hz,1.45,1.15,1.4);face(0,hy,hz,{ex:0.32,ez:0.58,ey:0.12,muzzle:false,nose:false});A('b',0xff4a6a,0,hy-0.25,hz+0.78,0.08,0.04,0.4);
-  if(has('fins')){A('s',c2,0,hy+0.55,hz-0.2,0.12,0.6,0.85);for(const s of[-1,1])A('s',c2,s*0.75,hy,hz-0.25,0.12,0.45,0.6,0,s*0.5,0)}
-  if(has('crown')){A('y',0xffd23f,0,hy+0.6,hz-0.05,0.78,0.25,0.78,0,0,0,0.3);for(let k=0;k<5;k++){const a=k/5*Math.PI*2;A('c',0xffd23f,Math.cos(a)*0.32,hy+0.85,hz-0.05+Math.sin(a)*0.32,0.16,0.3,0.16,0,0,0,0.3)}}
-  if(has('crest'))for(let k=0;k<3;k++)A('c',c2,0,hy+0.62,hz-0.1-k*0.28,0.2,0.6,0.2,-0.4-k*0.25,0,0,0.2);
-  if(has('wings'))for(const s of[-1,1]){A('s',c2,s*0.85,2.0,0.1,0.18,0.95,1.3,0.3,0,s*0.6,0.2);A('s',0xffe24a,s*0.95,2.15,0.02,0.14,0.65,0.9,0.3,0,s*0.8,0.2)}}
+ else if(ty==='snake'){const n=sp.n,lev=n==='Leviathan',see=n==='Seeschlange',basi=n==='Basilisk',smar=n==='Smaragdschlange',feder=has('wings'),D=0x3a1e22,zf=!!SCHLAF,creme=0xfff3dc,
+    bauch=mu||rb?bel:{Seeschlange:0xe2ffd8,Basilisk:0xffefa0,Smaragdschlange:0xf0ffa8,Federschlange:0xffecc2,Leviathan:0xc4f6ff}[n],bm=pmat(bauch,0.22);
+  const H=zf?[0.1,1.27,0.8]:[0,lev?2.4:2.25,0.42],HR=lev?[0.86,0.68,0.78]:[0.82,0.66,0.75],CZ=-0.2,kreis=(gr,r,y)=>[r*Math.sin(gr*RAD),y,CZ+r*Math.cos(gr*RAD)];
+  /* Körper aus einem Stück: Schwanzspitze, anderthalb Windungen, Hals */
+  const weg=[kreis(12,1.66,0.62),kreis(30,1.56,0.29),kreis(58,1.36,0.24),kreis(102,1.14,0.31),kreis(155,1.06,0.36),kreis(210,1.05,0.37),kreis(265,1.04,0.37),kreis(318,1.02,0.38),kreis(12,0.97,0.44),kreis(64,0.87,0.64),kreis(120,0.73,0.84),kreis(175,0.6,0.95),kreis(232,0.48,1.02),
+    ...(zf?[[-0.2,1.1,-0.08],[0,1.13,0.3],[H[0],H[1]-0.14,H[2]-0.22]]:[[-0.12,1.22,-0.34],[0,1.6,-0.02],[0,H[1]-0.24,H[2]-0.14]])];
+  const cv=new R.CatmullRomCurve3(weg.map(a=>FV(...a)),false,'centripetal'),L=cv.getLength(),dick=lev?1.08:1;
+  const RT=[[0,0.03],[0.07,0.14],[0.28,0.34],[0.72,0.38],[0.9,0.32],[1,0.3]],rad=t=>{let i=0;while(i<RT.length-2&&t>RT[i+1][0])i++;const[a,ra]=RT[i],[b,rb_]=RT[i+1];return dick*(ra+(rb_-ra)*Math.min(1,Math.max(0,(t-a)/(b-a))))};
+  const hals=t=>sm(zf?0.84:0.76,zf?0.94:0.87,t),rahmen=t=>{const c=cv.getPointAt(t),T=cv.getTangentAt(t).clone(),h=hals(t),up=FV(0,1-h*(zf?0.2:1),-h*(zf?0.3:1));up.addScaledVector(T,-up.dot(T)).normalize();return{c,T,up,sd:new R.Vector3().crossVectors(T,up)}};
+  const muster=(s,a)=>{const teil=(P,off=0)=>Math.abs((((s+off)/P)%1+1)%1-0.5)*P;
+    if(basi||smar)return 1-teil(0.56)/0.2-a/0.8;if(see)return Math.min(0.085-teil(0.5,a*0.07),1.65-a);if(lev)return Math.min(0.055-teil(0.52,a*0.2),1.5-a);return 0.3-a};
+  {const N=136,M=28,P=[],Nn=[],FB=[],FP=[],I=[];
+   for(let i=0;i<=N;i++){const t=i/N,{c,T,up,sd}=rahmen(t),r=rad(t),dr=(rad(Math.min(1,t+0.005))-rad(Math.max(0,t-0.005)))/(0.01*L);
+    for(let j=0;j<=M;j++){const w=j/M*Math.PI*2,a=w>Math.PI?w-Math.PI*2:w,v=up.clone().multiplyScalar(Math.cos(w)).addScaledVector(sd,Math.sin(w)),m=v.clone().addScaledVector(T,-dr).normalize();
+     P.push(c.x+v.x*r,c.y+v.y*r,c.z+v.z*r);Nn.push(m.x,m.y,m.z);FB.push(Math.abs(a)-(Math.PI-1.2*hals(t)));FP.push(muster(t*L,Math.abs(a)))}}
+   for(let i=1;i<=N;i++)for(let j=1;j<=M;j++){const a=(M+1)*(i-1)+j-1,b=(M+1)*i+j-1;I.push(a,a+1,b,a+1,b+1,b)}
+   const cols=[[c1,[]],[bm,[]],[lev?pmat(c2,0.85):c2,[]]],cut=(poly,k,pos)=>{const o=[];for(let i=0;i<poly.length;i++){const u=poly[i],w=poly[(i+1)%poly.length],iu=pos?u[k]>0:u[k]<=0,iw=pos?w[k]>0:w[k]<=0;if(iu)o.push(u);if(iu!==iw){const f=u[k]/(u[k]-w[k]);o.push(u.map((x,q)=>x+(w[q]-x)*f))}}return o};
+   const rein=(l,poly)=>{if(poly.length<3)return;const Q=cols[l][1];for(let i=1;i<poly.length-1;i++)Q.push(poly[0],poly[i],poly[i+1])};
+   for(let q=0;q<I.length;q+=3){const tri=[0,1,2].map(d=>{const s=I[q+d];return[P[s*3],P[s*3+1],P[s*3+2],Nn[s*3],Nn[s*3+1],Nn[s*3+2],FB[s],FP[s]]});rein(1,cut(tri,6,true));const rest=cut(tri,6,false);if(rest.length>2){rein(2,cut(rest,7,true));rein(0,cut(rest,7,false))}}
+   for(const[col,Q]of cols){if(!Q.length)continue;const ids=new Map(),p=[],m=[],ix=[];for(const v of Q){const k=v.slice(0,3).map(x=>Math.round(x*2000)).join();let id=ids.get(k);if(id===undefined){id=p.length/3;ids.set(k,id);p.push(v[0],v[1],v[2]);m.push(v[3],v[4],v[5])}ix.push(id)}
+    const geo=new R.BufferGeometry();geo.setAttribute('position',new R.Float32BufferAttribute(p,3));geo.setAttribute('normal',new R.Float32BufferAttribute(m,3));geo.setIndex(ix);A('s',col,0,0,0,1,1,1).geometry=geo}
+   const e=cv.getPointAt(0);A('s',c1,e.x,e.y,e.z,0.06,0.06,0.06)}
+  /* Bauchschuppen: feine Querstriche */
+  const strich=new R.Color(bauch).multiplyScalar(0.8).getHex();
+  for(const t of zf?[]:[0.855,0.89,0.925,0.96]){const{c,up,sd}=rahmen(t),r=rad(t)+0.002,h=hals(t);
+   zug([-0.8,-0.4,0,0.4,0.8].map(k=>{const w=Math.PI+k*h,p=c.clone().addScaledVector(up,Math.cos(w)*r).addScaledVector(sd,Math.sin(w)*r);p.y-=0.035*(1-k*k);return[p.x,p.y,p.z]}),[[0,0.006],[0.5,0.016],[1,0.006]],strich,6,16)}
+  /* Kopf: heller Unterkiefer endet genau an der Mundlinie */
+  const ym=x=>H[1]-0.21+0.34*(x-H[0])**2,vorher=g.children.length;
+  stueck(H[0],H[1],H[2],HR,(a,el)=>[0,0,0.17*Math.exp(-((a/48)**2)-(((el+12)/34)**2))],(a,el)=>{const x=H[0]+HR[0]*Math.cos(el*RAD)*Math.sin(a*RAD),y=H[1]+HR[1]*Math.sin(el*RAD);return ym(x)-y-2.5*Math.max(0,x-H[0]-0.53)-0.6*(Math.max(0,a-62)/50)**2},c1,bm,56,40);
+  const kopf=g.children.slice(vorher);g.updateMatrixWorld(true);const rc=new R.Raycaster(),vz=(x,y)=>{rc.set(FV(x,y,H[2]+3),FV(0,0,-1));const h=rc.intersectObjects(kopf,false)[0];return h?h.point.z:H[2]},auf=(x,y,l=0.012)=>[x,y,vz(x,y)+l];
+  zug([-0.53,-0.45,-0.32,-0.16,0,0.16,0.32,0.45,0.53].map(k=>auf(H[0]+k,ym(H[0]+k),0.008)),[[0,0.022],[0.5,0.027],[1,0.022]],D,8,40);
+  for(const s of[-1,1]){const p=auf(H[0]+s*0.1,H[1]-0.02,-0.006);A('s',D,p[0],p[1],p[2],0.05,0.042,0.04);
+   const b=auf(H[0]+s*0.6,H[1]-0.01,-0.028);A('s',blushM,b[0],b[1],b[2],0.23,0.125,0.09,0,s*0.85,0)}
+  face(H[0],H[1],H[2],{muzzle:false,nose:false,blush:false,ex:0.36,ey:0.14,ez:vz(H[0]+0.36,H[1]+0.14)-H[2]-0.035,es:lev?1.08:1.03});
+  if(!zf){const x=H[0]+(smar?0.2:0),a=auf(x,ym(x)-0.012,-0.04),dx=smar?0.1:0,z=a[2],y=a[1],rot=0xff4a6a;
+   zug([a,[x+dx*0.6,y-0.05,z+0.17],[x+dx,y-0.15,z+0.25]],[[0,0.05],[1,0.042]],rot,10,12);
+   for(const s of[-1,1])zug([[x+dx,y-0.15,z+0.25],[x+dx+s*0.04,y-0.2,z+0.29],[x+dx+s*0.09,y-0.22,z+0.34]],[[0,0.038],[1,0.008]],rot,8,10)}
+  /* Flossen und Federn */
+  const faecher=(B,aus,hoch,w0,w1,len,lappen,col,strahl)=>{const o=FV(...aus).normalize(),u_=FV(...hoch);u_.addScaledVector(o,-u_.dot(o)).normalize();const nn=new R.Vector3().crossVectors(u_,o),rand=k=>len*(0.74+0.26*Math.pow(Math.abs(Math.cos(k*lappen*Math.PI)),0.8));
+    haut(10,lappen*20,(u,v)=>{const w=v*2,k=w<1?w:2-w,th=(w0+(w1-w0)*k)*RAD,r=u*rand(k);return FV(...B).addScaledVector(o,Math.cos(th)*r).addScaledVector(u_,Math.sin(th)*r).addScaledVector(nn,(w<1?1:-1)*0.035*(1-u*0.7)).toArray()},[[col,0,1]]);
+    for(let i=0;i<=lappen;i++){const k=i/lappen,th=(w0+(w1-w0)*k)*RAD,p=f=>FV(...B).addScaledVector(o,Math.cos(th)*rand(k)*f).addScaledVector(u_,Math.sin(th)*rand(k)*f).toArray();zug([p(0),p(0.5),p(0.96)],[[0,0.05],[1,0.014]],strahl,8,10)}};
+  const kamm=(t0,t1,hoehe,zacken,col)=>haut(8,zacken*24,(u,v)=>{const w=v*2,k=w<1?w:2-w,t=t0+(t1-t0)*k,{c,up,sd}=rahmen(t),h=hoehe*Math.pow(Math.max(0,Math.sin(Math.PI*(0.04+0.92*k))),0.5)*(0.62+0.38*Math.pow(Math.abs(Math.sin(k*zacken*Math.PI)),0.7));
+     return c.addScaledVector(up,rad(t)*0.82+h*u).addScaledVector(sd,(w<1?1:-1)*0.04*(1-u*0.8)).toArray()},[[col,0,1]]);
+  const feder_=(B,dir,nor,len,W,col,spitze)=>{const y=FV(...dir).normalize(),z=FV(...nor);z.addScaledVector(y,-z.dot(y)).normalize();const x=new R.Vector3().crossVectors(y,z);
+    haut(14,14,(u,v)=>{const a=v*Math.PI*2,r=Math.pow(Math.max(0,Math.sin(Math.PI*(0.12+0.88*u))),0.7);return FV(...B).addScaledVector(y,len*u).addScaledVector(x,W/2*r*Math.sin(a)).addScaledVector(z,0.04*r*Math.cos(a)).toArray()},spitze===undefined?[[col,0,1]]:[[col,0,0.64],[spitze,0.64,1]])};
+  const ende=cv.getPointAt(0.015),E=[ende.x,ende.y,ende.z];
+  if(see||lev){const mem=see?pmat(mu?c2:0x2f9ae0,0.22):pmat(c2,0.45),strahl=see?(mu?new R.Color(c2).multiplyScalar(0.6).getHex():0x1a5f9a):new R.Color(c2).multiplyScalar(0.55).getHex(),k=lev?1.15:1;
+   for(const s of[-1,1])faecher([H[0]+s*HR[0]*0.84,H[1]-0.02,H[2]-0.2],[s,0.1,-0.45],[0,1,0],-42,58,0.64*k,3,mem,strahl);
+   faecher([H[0],H[1]+HR[1]*0.74,H[2]-0.12],[0,0.75,-0.65],[0,0.65,0.75],-48,38,0.56*k,3,mem,strahl);
+   kamm(zf?0.88:0.865,0.965,0.34*k,3,mem);
+   for(const s of[-1,1])feder_(E,[0.45+s*0.42,0.85,0],[-0.3,0,1],0.46*k,0.25*k,mem)}
+  if(lev){for(const s of[-1,1]){zug([[H[0]+s*0.4,H[1]+0.46,H[2]-0.05],[H[0]+s*0.62,H[1]+0.78,H[2]-0.22],[H[0]+s*0.72,H[1]+1.02,H[2]-0.55]],[[0,0.13],[0.6,0.08],[1,0.015]],creme,12,16);
+     const x=H[0]+s*0.24,p=auf(x,ym(x)-0.075,0);A('c',0xffffff,p[0],p[1],p[2],0.095,0.14,0.07,Math.PI,0,0)}}
+  if(basi){const cx=H[0]+0.08,cy=H[1]+HR[1]-0.1,cz=H[2]-0.1,ki=-0.2,gold=pmat(0xffd23f,0.3);
+   haut(20,60,(u,v)=>{const a=v*Math.PI*2,h=0.17+0.2*Math.pow(Math.abs(Math.cos(a*2.5)),3),aussen=u<0.5,y=aussen?h*Math.min(1,u/0.45):h*Math.min(1,(1-u)/0.45),r=aussen?0.33+0.06*y:0.27+0.06*y,x=r*Math.sin(a),z=r*Math.cos(a);return[cx+x*Math.cos(ki)-y*Math.sin(ki),cy+x*Math.sin(ki)+y*Math.cos(ki),cz+z]},[[gold,0,1]]);
+   A('o',pmat(0xff3a6a,0.45),cx-Math.sin(ki)*0.1,cy+Math.cos(ki)*0.1,cz+0.335,0.13,0.16,0.07,0,0,ki)}
+  if(smar){const p=auf(H[0],H[1]+0.45,0);A('s',pmat(c2,0.35),p[0],p[1],p[2]-0.012,0.27,0.33,0.07,-0.55,0,0);A('o',pmat(0x00a86b,0.35),p[0],p[1],p[2]+0.022,0.18,0.24,0.11,-0.55,0,0)}
+  if(feder){const gelb=0xffe24a;
+   for(const[dx,len,W]of[[0,0.78,0.27],[-0.42,0.62,0.23],[0.42,0.62,0.23]])feder_([H[0]+dx*0.35,H[1]+HR[1]*0.82,H[2]-0.1],[dx,1,-0.4],[0,0.3,1],len,W,c2,gelb);
+   const{c,up}=rahmen(zf?0.86:0.88),B=c.addScaledVector(up,0.12);
+   for(const s of[-1,1]){[[[0.62,0.8],1.55],[[0.86,0.5],1.5],[[1,0.18],1.3],[[1,-0.14],1.06],[[0.9,-0.46],0.8]].forEach(([[x,y],len],i)=>feder_([B.x+s*(0.18+i*0.04),B.y+0.2-i*0.09,B.z-0.02+i*0.025],[s*x,y,-0.22],[s*0.22,0,1],len,0.4-i*0.02,i%2?lighten(c2,0.25):c2,gelb));
+    [[[0.62,0.8],0.78],[[0.95,0.34],0.76],[[1,-0.12],0.62]].forEach(([[x,y],len],i)=>feder_([B.x+s*0.14,B.y+0.16-i*0.09,B.z+0.07+i*0.012],[s*x,y,-0.14],[s*0.2,0,1],len,0.36,c1))}
+   for(const[x,y]of[[-0.6,0.8],[0.1,1],[0.75,0.6]])feder_(E,[x,y,0.15],[0,0,1],0.6,0.2,c2,gelb)}}
  else if(ty==='star'){for(let k=0;k<5;k++){const a=k/5*Math.PI*2;A('s',c1,Math.sin(a)*0.85,1.55+Math.cos(a)*0.85,0,0.8,1.7,0.6,0,0,-a);for(let j=0;j<2;j++)A('s',c2,Math.sin(a)*(0.95+j*0.45),1.55+Math.cos(a)*(0.95+j*0.45),0.24-j*0.04,0.16,0.16,0.1)}A('s',c1,0,1.55,0,1.4,1.4,0.75);face(0,1.55,0,{ex:0.26,ey:0.12,ez:0.36,muzzle:false,nose:false,k:0.8});smile(0,1.38,0.4,1.0)}
  else if(ty==='bug'){A('s',pmat(c1,0.15),0,0.85,-0.15,1.8,1.25,2.05);{const m=new R.Mesh(thinTor,pmat(0x1a1a1a));m.rotation.y=Math.PI/2;m.position.set(0,0.85,-0.15);m.scale.set(2.08,1.28,2.5);g.add(m)}for(const[x,y,z]of[[-.45,1.3,.25],[.45,1.3,.25],[-.6,1.12,-.55],[.6,1.12,-.55],[-.3,1.38,-.35],[.3,1.38,-.35]])A('s',c2,x,y,z,0.34,0.2,0.34);
   A('s',0x2a2a2a,0,0.82,0.95,1.2,1.0,0.95);face(0,0.82,0.95,{ez:0.42,ex:0.3,muzzle:false,nose:false,bg:0x2a2a2a});for(const s of[-1,1]){A('y',0x2a2a2a,s*0.3,1.45,1.15,0.06,0.6,0.06,0.4,0,-s*0.35);A('s',0xffb020,s*0.42,1.75,1.32,0.2,0.2,0.2,0,0,0,0.8)}for(let k=0;k<3;k++)for(const s of[-1,1]){A('y',0x2a2a2a,s*0.62,0.28,0.35-k*0.5,0.13,0.48,0.13,0,0,s*0.55);A('s',0x2a2a2a,s*0.76,0.07,0.35-k*0.5,0.24,0.12,0.28)}}
