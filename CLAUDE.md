@@ -59,6 +59,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Gehege tiefer (`PEN_Z1` 96). See neu in Uferform (`SEEFORM`, `seeFlaeche`, `seeIn`): Buchten, Wasserfall hinten (vom Weg aus von vorne zu sehen), Steg und Boot vorne.
 - Boot: Innenboden über der Wasserlinie (`ringe(0.12,0.37)`), sonst steht Wasser im Rumpf.
 - Schlafposen: Kopf wird weich abgelegt (`schlafKopf`, `KOPFAB`), Huftiere mit Hals, Liegetiere (`LIEGER`), Sitztiere nicken ein (`SITZER`). Prüfen mit `ek.py schlaf` / `ek.py liegt "Name"`.
+- Beim Laden starten die Tiere in ihrem Gebiet (`heimbringen`), am Boden bleiben sie meist dort (`u.heim`, `st.hw`/`st.hh`).
+- Vögel fliegen öfter und weiter (`flugStart`: eigenes Gebiet, Adlerberg oder große Tour, Kurve `act.cv`).
+- Langhals: Rutsche liegt auf dem Rücken auf, Podest mit Satteldecke verbindet Leiter und Rutsche.
 
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
@@ -81,6 +84,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Zähne nie über der Mundlinie, kein Fell im offenen Maul, keine "Schwimmhäute" in den Mundwinkeln.
 - Heller Bauch trifft die Mundlinie. Mund darf Augen oder Tentakel nicht berühren. Gliedmaßen anatomisch sinnvoll ansetzen.
 - Ein bisschen frech ist gut, griesgrämig nicht.
+- **Alles hängt zusammen** (gilt immer): Leitern, Rutschen, Podeste usw. berühren sich und das, worauf sie stehen. Nichts schaut durch etwas anderes durch. Vor dem Zeigen aus mehreren Winkeln rendern.
 
 ## Arbeitsweise
 - Vor dem Zeigen selbst rendern (`tools/ek.py`), Gesichter auch in Nahansicht prüfen.
