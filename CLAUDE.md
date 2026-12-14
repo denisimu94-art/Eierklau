@@ -197,7 +197,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - "🤗 Kuscheln" (intern weiter `'pet'`): das Tier hüpft an die Figur ran und reibt den Kopf an ihr, so hoch wie es eben ist (`beruehrung`). Sie neigt den Kopf, Augen zu. Ihr Wunsch: kein gestreckter Arm, kein Bücken, kein Hinlegen, einfach halten.
 - "⚽ Zuspielen" (`ballFx`, `BREMS`, `ZUG`, eigener Fußball `fussball()`, Rückpass flott und bis zu ihr): kein Schieß-Knopf, die Figur läuft gegen den Ball (ihr Wunsch). Steffis "🎾 Ball werfen" ist unverändert daneben.
 - Treffer auf der Tier-Oberfläche: `trifft()` statt three-`Raycaster` (stürzte bei manchen Tiernetzen ab).
-- Wassertiere haben noch das alte Füttern/Kuscheln. Idee: ans Ufer kommen lassen.
+- Wassertiere im See (`nass` in `schmusStart`): die Figur geht an die Wasserkante (`uferPlatz`, durch Wasser kann sie laufen, nur Steine zählen), das Tier schwimmt her (`A.vor`, taucht unter der Insel durch), beim Kuscheln streckt es sich heraus, beim Füttern springt es aus dem Wasser. Ball zuspielen geht nur an Land. An Land sind Wassertiere wie Landtiere. Die alte Emoji-Version ist raus.
 - Nester sind für Tiere ein Hindernis (`H.sol(...,{tier:1})`, Flag 4 in `pushOut`), die Spielfigur kann durch.
 
 ## Tier-Menü an festem Platz (14.12., abends, auf ihren Wunsch)
