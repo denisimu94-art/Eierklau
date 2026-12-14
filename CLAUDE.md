@@ -140,6 +140,10 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Mondrover steht jetzt in der Ausbuchtung (stand vor der Kuppel im Weg).
 - Kuppel hat keine Wand mehr: man kommt von überall zwischen den Streben hinein (Nisis Wunsch), unterer Ring ist flach und durchlaufbar.
 
+## Steffis Änderungen (14.12., gegen 22:00, Bäume, hochgeladen)
+- Alle Bäume im Gehege **außer Dschungel** haben das Blätterlaub der Waldlichtung: `laubGe` (aus dem Wald herausgezogen), `zlaub` (Kronen gecacht, auch `ztree` nutzt es), `zlaubGross` (Vogelbaum, Schaukelbaum), Tannen mit Nadelzweigen (`tannGe`), rosa Bäume als Laubkronen mit Blüten (`bluetenKrone` ist raus). Neue Bäume bitte damit bauen.
+- Der Dschungel nutzt vorerst `ztreeRund` (alter Stil), den will Steffi extra bearbeiten.
+
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).

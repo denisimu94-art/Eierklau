@@ -3556,14 +3556,61 @@ function stammGe(v){const key='s'+v;if(NG[key])return NG[key];const P_=[],C=[],I
  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const q=i*(M+1)+j,u=q+M+1;I.push(q,u,q+1,q+1,u,u+1)}return NG[key]=glatt(netzGe(P_,C,I))}
 function zfels(g,c,x,y,z,sx,sy,sz,ry=0,amp=0.13){const v=Math.abs(Math.round(x*3+y*5))%4;return wm(g,knubbel(c,v,amp),x,y,z,sx*0.52,sy*0.52,sz*0.52,ry)}
 function zstamm(g,x,z,h,d){return wm(g,stammGe(Math.abs(Math.round(x+z*3))%2),x,0,z,d/2,h,d/2,x*2+z)}
-function ztree(g,x,z,h,cr,c1,c2,c3){c1=c1||0x3d9a45;c2=c2||0x4faf4a;c3=c3||0x2f8a3a;zstamm(g,x,z,h+cr*0.2,Math.max(0.5,cr*0.3));
+function laubGe(E,boden,zuf,o={}){const s=o.s||0.27,dicht=o.dicht||1,hang=o.hang===undefined?1:o.hang,F3=o.farben||[0x4c8a36,0x7cba4c,0xb4de72],k=0.8,sd=(px,py,pz)=>{let d=1e9;for(const[cx,cy,cz,rx,ry,rz]of E){const a=(Math.hypot((px-cx)/rx,(py-cy)/ry,(pz-cz)/rz)-1)*Math.min(rx,ry,rz),h=Math.max(k-Math.abs(d-a),0)/k;d=Math.min(d,a)-h*h*k*0.25}return d-0.13*Math.sin(px*2.3+1)*Math.sin(py*2.7)*Math.sin(pz*2.5+2)};
+   const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const e of E)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],e[i]-e[i+3]-0.7);hi[i]=Math.max(hi[i],e[i]+e[i+3]+0.7)}
+   const nx=Math.ceil((hi[0]-lo[0])/s),ny=Math.ceil((hi[1]-lo[1])/s),nz=Math.ceil((hi[2]-lo[2])/s),W=nx+1,WH=(nx+1)*(ny+1),F=new Float32Array(WH*(nz+1));
+   for(let z=0;z<=nz;z++)for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++)F[z*WH+y*W+x]=sd(lo[0]+x*s,lo[1]+y*s,lo[2]+z*s);
+   const grad=(x,y,z)=>{const e=0.12,a=sd(x+e,y,z)-sd(x-e,y,z),b=sd(x,y+e,z)-sd(x,y-e,z),c=sd(x,y,z+e)-sd(x,y,z-e),l=Math.hypot(a,b,c)||1;return[a/l,b/l,c/l]};
+   const lerpF=(a,b,t)=>a+(b-a)*t,unten=new R.Color(F3[0]),mitte=new R.Color(F3[1]),oben=new R.Color(F3[2]),col=new R.Color(),farbe=(y,n)=>{const t=clamp((y-lo[1])/(hi[1]-lo[1])*0.75+n[1]*0.3+0.08,0,1);return t<0.5?col.copy(unten).lerp(mitte,t*2):col.copy(mitte).lerp(oben,(t-0.5)*2)};
+   const P_=[],C_=[],N_=[],I_=[],vi=new Map(),zelle=(x,y,z)=>{const key=z*WH+y*W+x;if(vi.has(key))return vi.get(key);let sx=0,sy=0,sz=0,c=0;for(let a=0;a<8;a++)for(const b of[1,2,4]){if(a&b)continue;const p=[x+(a&1),y+((a>>1)&1),z+((a>>2)&1)],q=[x+((a|b)&1),y+(((a|b)>>1)&1),z+(((a|b)>>2)&1)],fa=F[p[2]*WH+p[1]*W+p[0]],fb=F[q[2]*WH+q[1]*W+q[0]];if((fa<0)===(fb<0))continue;const t=fa/(fa-fb);sx+=lerpF(p[0],q[0],t);sy+=lerpF(p[1],q[1],t);sz+=lerpF(p[2],q[2],t);c++}
+    const px=lo[0]+sx/c*s,py=lo[1]+sy/c*s,pz=lo[2]+sz/c*s,n=grad(px,py,pz),i=P_.length/3;P_.push(px,py,pz);N_.push(...n);farbe(py,n);const f=1+0.07*Math.sin(px*3.1)*Math.sin(py*3.3+1)*Math.sin(pz*2.9);C_.push(col.r*f,col.g*f,col.b*f);vi.set(key,i);return i};
+   const tri=(a,b,c)=>{const v=i=>new R.Vector3(P_[i*3],P_[i*3+1],P_[i*3+2]),A=v(a),f=v(b).sub(A).cross(v(c).sub(A));if(f.x*N_[a*3]+f.y*N_[a*3+1]+f.z*N_[a*3+2]<0)I_.push(a,c,b);else I_.push(a,b,c)};
+   for(let z=0;z<=nz;z++)for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){const f0=F[z*WH+y*W+x];for(let ax=0;ax<3;ax++){const q=[x,y,z];q[ax]++;if(q[ax]>[nx,ny,nz][ax])continue;const f1=F[q[2]*WH+q[1]*W+q[0]];if((f0<0)===(f1<0))continue;const u=(ax+1)%3,v=(ax+2)%3,p=[x,y,z];if(!p[u]||!p[v]||p[u]>=[nx,ny,nz][u]||p[v]>=[nx,ny,nz][v])continue;
+     const c=(du,dv)=>{const r=[x,y,z];r[u]-=du;r[v]-=dv;return zelle(...r)},a=c(0,0),b=c(1,0),d=c(1,1),e=c(0,1);tri(a,b,d);tri(a,d,e)}}
+   const fertig=()=>{const ge=netzGe(P_,C_,I_);ge.setAttribute('normal',new R.Float32BufferAttribute(N_,3));return ge};
+   /* ein Blatt: Mitte p, Außenrichtung n, Spitze Richtung a */
+   const blatt=(p,n,a,L,br,hell,hoch)=>{let[ax,ay,az]=a;const d=ax*n[0]+ay*n[1]+az*n[2];ax-=n[0]*d;ay-=n[1]*d;az-=n[2]*d;const al=Math.hypot(ax,ay,az)||1;ax/=al;ay/=al;az/=al;let bx=n[1]*az-n[2]*ay,by=n[2]*ax-n[0]*az,bz=n[0]*ay-n[1]*ax;const b0=P_.length/3;
+    for(const[u,t,h]of[[0,0,0],[1,0.45,hoch*0.5],[0,1,hoch],[-1,0.45,hoch*0.5]]){const x=p[0]+ax*L*t+bx*br*u+n[0]*(h+0.05),y=p[1]+ay*L*t+by*br*u+n[1]*(h+0.05),z=p[2]+az*L*t+bz*br*u+n[2]*(h+0.05);P_.push(x,y,z);N_.push(...n);farbe(y,n);const f=hell*(0.94+t*0.2);C_.push(col.r*f,col.g*f,col.b*f)}
+    tri(b0,b0+1,b0+2);tri(b0,b0+2,b0+3)};
+   const mx=E[0][0],my=E[0][1],mz=E[0][2];
+   const surf=P_.length/3;
+   {const n0=surf;const anz=Math.round(n0*1.1*dicht);for(let j=0;j<anz;j++){const i=Math.floor(zuf(0,n0-0.001)),p=[P_[i*3]+zuf(-0.12,0.12),P_[i*3+1]+zuf(-0.12,0.12),P_[i*3+2]+zuf(-0.12,0.12)],n=[N_[i*3],N_[i*3+1],N_[i*3+2]];blatt(p,n,[zuf(-0.6,0.6),-1,zuf(-0.6,0.6)],zuf(0.34,0.5),zuf(0.09,0.13),zuf(0.92,1.14),0.07)}}
+   {const R0=Math.max(...E.map(e=>Math.hypot(e[0]-mx,e[2]-mz)+Math.max(e[3],e[5]))),anz=Math.round(R0*R0*11*dicht),M=26;
+    const flaeche=(x,z)=>{for(let y=hi[1];y>lo[1];y-=0.12)if(sd(x,y,z)<0)return y;return null};
+    for(let j=0;j<anz;j++){const a=j*2.39996+zuf(-0.2,0.2),r0=Math.sqrt((j+0.5)/anz)*R0*0.95,pts=[];let y=null,r=r0,haengt=zuf(0.5,1.5)*hang,weg=0;
+     for(let i=0;i<M&&weg<haengt;i++){const x=mx+Math.cos(a)*r,z=mz+Math.sin(a)*r,h=weg?null:flaeche(x,z);if(h!==null){y=h;pts.push([x,y+0.1,z]);r+=0.24}else{if(y===null)break;weg+=0.24;y-=0.24;pts.push([mx+Math.cos(a)*(r-0.14),Math.max(y,boden),mz+Math.sin(a)*(r-0.14)])}if(pts.length>13&&!weg)break}
+     for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i],dx=q[0]-p[0],dy=q[1]-p[1],dz=q[2]-p[2],haenge=Math.abs(dy)>Math.hypot(dx,dz)*1.5,n=haenge?[Math.cos(a),0.25,Math.sin(a)]:grad(p[0],p[1],p[2]),e=i%2?1:-1;
+      blatt(p,n,[dx-Math.sin(a)*e*0.18,dy-0.05,dz+Math.cos(a)*e*0.18],zuf(0.42,0.62),zuf(0.08,0.11),zuf(0.95,1.15),0.06)}}}
+   /* fünfblättrige Blüten obendrauf (rosa Bäume) */
+   for(let i=0;i<(o.blueten||0);i++){const v=Math.floor(zuf(0,surf-0.001)),n=[N_[v*3],N_[v*3+1],N_[v*3+2]];if(n[1]<-0.4)continue;
+    const p=[P_[v*3]+n[0]*0.16,P_[v*3+1]+n[1]*0.16,P_[v*3+2]+n[2]*0.16];let t=Math.abs(n[1])<0.9?[-n[2],0,n[0]]:[1,0,0];const tl=Math.hypot(...t);t=t.map(q=>q/tl);const u=[n[1]*t[2]-n[2]*t[1],n[2]*t[0]-n[0]*t[2],n[0]*t[1]-n[1]*t[0]];
+    const gr=zuf(0.13,0.2),dreh=zuf(0,6.28),bl=new R.Color(i%3?0xfff2f8:0xffd8ea),gelb=new R.Color(0xffd84a),
+     pt=(w,r,h,c)=>{const q=P_.length/3;P_.push(...p.map((v0,a)=>v0+(t[a]*Math.cos(w)+u[a]*Math.sin(w))*r+n[a]*h));N_.push(...n);C_.push(c.r,c.g,c.b);return q};
+    for(let j=0;j<5;j++){const w=dreh+j*1.2566;tri(pt(0,0,0.02,bl),pt(w-0.55,gr,0,bl),pt(w,gr*1.45,0,bl));tri(pt(0,0,0.02,bl),pt(w,gr*1.45,0,bl),pt(w+0.55,gr,0,bl))}
+    for(let j=0;j<6;j++){const w=j*1.047;tri(pt(0,0,0.05,gelb),pt(w,gr*0.42,0.035,gelb),pt(w+1.047,gr*0.42,0.035,gelb))}}
+   return fertig()}
+/* Laub im Waldlichtung-Stil für alle Bäume. Gleiche Kronen werden nur einmal gebaut. */
+function laubZufall(seed){let z=seed*7919%2147483647||7;return(a,b)=>a+(z=z*16807%2147483647)/2147483647*(b-a)}
+const laubFarben=c=>{const f=new R.Color(c),gr=f.g>f.r;if(gr)return f.g<0.34?[0x3f7a30,0x62a242,0x9cce62]:[0x4c8a36,0x7cba4c,0xb4de72];return[f.clone().multiplyScalar(0.82).getHex(),f.getHex(),f.clone().lerp(new R.Color(0xffffff),0.55).getHex()]};
+function zlaub(g,x,y,z,cr,c,seed,blueten){const v=seed%3,key='laub'+c+'_'+v+'_'+(blueten||0);
+ let ge=NG[key];if(!ge)ge=NG[key]=laubGe([[0,0.84,0,1.98,1.6,1.98],[1.24,1.66,-0.5,1.18,1.0,1.18],[-1.3,0.36,0.6,1.12,0.9,1.12]],-0.7,laubZufall(v+3),{s:0.34,dicht:0.55,hang:0.6,farben:laubFarben(c),blueten});
+ WEICH++;const m=wm(g,ge,x,y,z,cr/2,cr/2,cr/2,v*2.1+x*0.7,blueten?BLM:BM);WEICH--;return m}
+/* große Einzelkronen (Vogelbaum, Schaukelbaum): Angaben wie bei zkr, [x,y,z,Breite,Höhe,Tiefe] */
+function zlaubGross(g,teile,boden,seed){WEICH++;wm(g,laubGe(teile.map(([x,y,z,b,h,t])=>[x,y,z,b*0.47,h*0.47,t*0.47]),boden,laubZufall(seed),{s:0.45,dicht:0.45,hang:0.7}),0,0,0,1,1,1,0,BM);WEICH--}
+function ztreeRund(g,x,z,h,cr,c1,c2,c3){c1=c1||0x3d9a45;c2=c2||0x4faf4a;c3=c3||0x2f8a3a;zstamm(g,x,z,h+cr*0.2,Math.max(0.5,cr*0.3));
  zkr(g,c1,x,h+cr*0.42,z,cr*2.15,cr*1.8,cr*2.15);zkr(g,c2,x+cr*0.62,h+cr*0.85,z-cr*0.25,cr*1.3,cr*1.1,cr*1.3);zkr(g,c3,x-cr*0.66,h+cr*0.18,z+cr*0.3,cr*1.25,cr*1.0,cr*1.25)}
+function ztree(g,x,z,h,cr,c1,c2,c3){zstamm(g,x,z,h+cr*0.2,Math.max(0.5,cr*0.3));zlaub(g,x,h,z,cr,c1||0x3d9a45,Math.abs(Math.round(x*3+z*7)))}
 /* Tannenstufe: weicher Kegel mit welligem Saum, verschneit mit Schneekappe */
 function tannGe(sn){const key='t'+(sn?1:0);if(NG[key])return NG[key];const P_=[],C=[],I=[],M=20,N=6,gr=new R.Color(0x2f7a46),hell=new R.Color(0x4a9c55),weiss=new R.Color(0xf4f9ff),c=new R.Color();
  for(let i=0;i<=N+1;i++){const t=Math.min(1,i/N),innen=i>N;for(let j=0;j<=M;j++){const w=j/M*Math.PI*2,well=Math.sin(w*5),r=innen?0.25:Math.max(0.02,Math.pow(t,0.82))*(1+0.07*well*t*t),y=innen?0.14:1-t-0.11*Math.max(0,well)*t*t*t+0.05*Math.sin(t*Math.PI);P_.push(Math.cos(w)*r,y,Math.sin(w)*r);
    if(sn&&!innen&&t<0.56+0.14*Math.sin(w*6))c.copy(weiss);else c.copy(gr).lerp(hell,innen?0:clamp(1.1-t,0,1));C.push(c.r,c.g,c.b)}}
- for(let i=0;i<=N;i++)for(let j=0;j<M;j++){const q=i*(M+1)+j,u=q+M+1;I.push(q,q+1,u,q+1,u+1,u)}return NG[key]=glatt(netzGe(P_,C,I))}
-function zpine(g,x,z,h,sn){zstamm(g,x,z,h*0.3,h*0.13);for(let k=0;k<3;k++){const w=h*(0.66-0.15*k),y=h*(0.3+0.24*k);wm(g,tannGe(sn),x,y-h*0.09,z,w*0.54,h*(k===2?0.48:0.44),w*0.54,k*0.7+x)}}
+ for(let i=0;i<=N;i++)for(let j=0;j<M;j++){const q=i*(M+1)+j,u=q+M+1;I.push(q,q+1,u,q+1,u+1,u)}
+ {const zuf=laubZufall(5+(sn?1:0));for(let k=0;k<230;k++){const t=0.22+0.8*Math.sqrt((k+0.5)/230),w=k*2.39996,r=Math.pow(Math.min(t,1),0.82)*(1+0.07*Math.sin(w*5)*t*t),y=1-Math.min(t,1)-0.11*Math.max(0,Math.sin(w*5))*t*t*t+0.05*Math.sin(t*Math.PI),cw=Math.cos(w),sw=Math.sin(w),L=zuf(0.16,0.27),br=zuf(0.05,0.075),o=P_.length/3;
+   if(sn&&t<0.56+0.14*Math.sin(w*6))c.copy(weiss);else c.copy(gr).lerp(hell,clamp(1.25-t+zuf(-0.2,0.3),0,1.3));
+   for(const[u,l,a,f]of[[0,0,0.025,0.95],[1,0.45,0.045,1.04],[0,1,0.06,1.14],[-1,0.45,0.045,1.04]]){const aus=r+L*l*0.62+a;P_.push(cw*aus-sw*br*u,y-L*l*0.5+a,sw*aus+cw*br*u);C.push(Math.min(1,c.r*f),Math.min(1,c.g*f),Math.min(1,c.b*f))}
+   I.push(o,o+1,o+2,o,o+2,o+3)}}
+ return NG[key]=glatt(netzGe(P_,C,I))}
+function zpine(g,x,z,h,sn){zstamm(g,x,z,h*0.3,h*0.13);for(let k=0;k<3;k++){const w=h*(0.66-0.15*k),y=h*(0.3+0.24*k);wm(g,tannGe(sn),x,y-h*0.09,z,w*0.54,h*(k===2?0.48:0.44),w*0.54,k*0.7+x,BM)}}
 /* gebogenes Blatt: Ansatz x,y,z, Richtung d, hängt zur Spitze hin durch */
 function zfrond(g,col,x,y,z,dx,dy,dz,len,w,hang){const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;let sx=-dz,sz=dx;const sl=Math.hypot(sx,sz)||1;sx/=sl;sz/=sl;const P_=[],C=[],I=[],N=14,a=new R.Color(col),b=a.clone().lerp(new R.Color(0xe8ff9a),0.35),c=new R.Color(),H=hang===undefined?0.32:hang,feder=w>0.6&&hang>0.6;
  const N_=feder?22:N;
@@ -3618,7 +3665,7 @@ ZB.jungle=(g,H,st)=>{
  for(const a of st.anim)H.sp(a.lx,a.lz,a.ly-a.len,a.lx+1.6,a.lz+1.6,{act:'play',lift:1,ger:a.key,seite:-1,spiel:1,em:'🎶'});
  zbeam(g,0x9a6a3a,6.9,0,0.9,5.6,4.0,tz+1.4,0.8);
  // kleinere Dschungelbäume am Rand
- for(const[x,z,h,c]of[[-9.6,-3.2,4.6,2.2],[9.9,-3.6,4.8,2.3],[0.6,-4.8,5.0,2.2],[10.2,0.4,4.2,2.0]])ztree(g,x,z,h,c,0x2f8a3a,0x3d9a45,0x24742f);
+ for(const[x,z,h,c]of[[-9.6,-3.2,4.6,2.2],[9.9,-3.6,4.8,2.3],[0.6,-4.8,5.0,2.2],[10.2,0.4,4.2,2.0]])ztreeRund(g,x,z,h,c,0x2f8a3a,0x3d9a45,0x24742f);
  // Lianen
  for(let k=0;k<22;k++){const on=k<12,ax=on?bx+srr(-3,3):tx+srr(-2.4,2.4),az=(on?bz:tz)+srr(-2.2,2.4),ey=srr(1.3,3.8);zbeam(g,k%3?0x2a6a2a:0x3a7a30,ax,srr(7.2,8.2),az,ax+srr(-0.5,0.5),ey,az+srr(-0.4,0.6),0.09+sr()*0.05);P(g,'sph',0x4faf4a,ax,ey,az,0.5,0.2,0.4)}
  // Blätter, Farne, Blüten
@@ -3635,7 +3682,7 @@ ZB.jungle=(g,H,st)=>{
 ZB.nest=(g,H,st)=>{
  zdisc(g,0,0,6.4,6.2,0x3f9a42,0.03);zdisc(g,0.6,0.8,4.6,4.2,0x4aa84a,0.04);
  const tx=0,tz=-1.6;zstamm(g,tx,tz,7.6,2.0);for(let k=0;k<5;k++){const a=k*1.26;P(g,'cone',0x7a4e2a,tx+Math.cos(a)*1.0,0.6,tz+Math.sin(a)*1.0,0.9,1.5,0.9,Math.sin(a)*0.5,0,-Math.cos(a)*0.5)}
- zkr(g,0x3d9a45,tx,8.6,tz,7.6,3.6,7.0);zkr(g,0x4faf4a,tx-2.4,8.0,tz+0.4,4.2,2.6,4.2);zkr(g,0x2f8a3a,tx+2.6,8.4,tz-0.4,4.2,2.8,4.2);zkr(g,0x5ab84a,tx,9.8,tz,4.2,2.0,4.0);
+ zlaubGross(g,[[tx,8.6,tz,7.6,3.6,7.0],[tx-2.4,8.0,tz+0.4,4.2,2.6,4.2],[tx+2.6,8.4,tz-0.4,4.2,2.8,4.2],[tx,9.8,tz,4.2,2.0,4.0]],7.0,11);
  const N=[[-1.15,3.0],[-0.6,4.0],[0,4.9],[0.6,5.7],[1.15,3.6],[0.35,6.5]];
  N.forEach(([a,y],i)=>{const r=3.1+(i%2)*0.5,nx=tx+Math.sin(a)*r,nz=tz+Math.cos(a)*r+0.6;zbeam(g,0x7a4e2a,tx,y-0.55,tz,nx,y-0.3,nz,0.36);
   P(g,'tor',0xc89a5a,nx,y+0.05,nz,1.9,1.9,1.1,Math.PI/2,0,0);P(g,'cyl',0xa8783a,nx,y-0.06,nz,1.5,0.3,1.5);P(g,'sph',0xfff6e0,nx+0.3,y+0.38,nz+0.15,0.34,0.42,0.34);P(g,'sph',0xbfe6ff,nx-0.3,y+0.36,nz-0.1,0.32,0.4,0.32);
@@ -3721,31 +3768,7 @@ ZB.wald=(g,H,st)=>{
      col.set(hell).lerp(gelb,(i/S)**2*0.6);const b=v(px,py,pz,0.92),m1=v(px+ex*L*0.5+sx*0.1+ca*0.04,py+ey*L*0.5,pz+ez*L*0.5+sz*0.1+sa*0.04,1.08),sp=v(px+ex*L,Math.max(0.05,py+ey*L),pz+ez*L,1.16),m2=v(px+ex*L*0.5-sx*0.04,py+ey*L*0.5+0.09,pz+ez*L*0.5-sz*0.04,1.0);I_.push(b,m1,sp,b,sp,m2)}}
    wm(g,glatt(netzGe(P_,C_,I_)),0,0,0,1,1,1,0,BM);zkr(g,0x8fc75a,x,yk+ho*0.86,z,br*0.3,ho*0.22,br*0.3);WEICH--};
   /* Krone der Eiche: eine weiche Form aus einem Guss, darauf Blättchen und hängende Zweige wie bei der Weide */
-  const krone=(E,boden=6.4)=>{const s=0.27,k=0.8,sd=(px,py,pz)=>{let d=1e9;for(const[cx,cy,cz,rx,ry,rz]of E){const a=(Math.hypot((px-cx)/rx,(py-cy)/ry,(pz-cz)/rz)-1)*Math.min(rx,ry,rz),h=Math.max(k-Math.abs(d-a),0)/k;d=Math.min(d,a)-h*h*k*0.25}return d-0.13*Math.sin(px*2.3+1)*Math.sin(py*2.7)*Math.sin(pz*2.5+2)};
-   const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const e of E)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],e[i]-e[i+3]-0.7);hi[i]=Math.max(hi[i],e[i]+e[i+3]+0.7)}
-   const nx=Math.ceil((hi[0]-lo[0])/s),ny=Math.ceil((hi[1]-lo[1])/s),nz=Math.ceil((hi[2]-lo[2])/s),W=nx+1,WH=(nx+1)*(ny+1),F=new Float32Array(WH*(nz+1));
-   for(let z=0;z<=nz;z++)for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++)F[z*WH+y*W+x]=sd(lo[0]+x*s,lo[1]+y*s,lo[2]+z*s);
-   const grad=(x,y,z)=>{const e=0.12,a=sd(x+e,y,z)-sd(x-e,y,z),b=sd(x,y+e,z)-sd(x,y-e,z),c=sd(x,y,z+e)-sd(x,y,z-e),l=Math.hypot(a,b,c)||1;return[a/l,b/l,c/l]};
-   const lerpF=(a,b,t)=>a+(b-a)*t,unten=new R.Color(0x4c8a36),mitte=new R.Color(0x7cba4c),oben=new R.Color(0xb4de72),col=new R.Color(),farbe=(y,n)=>{const t=clamp((y-lo[1])/(hi[1]-lo[1])*0.75+n[1]*0.3+0.08,0,1);return t<0.5?col.copy(unten).lerp(mitte,t*2):col.copy(mitte).lerp(oben,(t-0.5)*2)};
-   const P_=[],C_=[],N_=[],I_=[],vi=new Map(),zelle=(x,y,z)=>{const key=z*WH+y*W+x;if(vi.has(key))return vi.get(key);let sx=0,sy=0,sz=0,c=0;for(let a=0;a<8;a++)for(const b of[1,2,4]){if(a&b)continue;const p=[x+(a&1),y+((a>>1)&1),z+((a>>2)&1)],q=[x+((a|b)&1),y+(((a|b)>>1)&1),z+(((a|b)>>2)&1)],fa=F[p[2]*WH+p[1]*W+p[0]],fb=F[q[2]*WH+q[1]*W+q[0]];if((fa<0)===(fb<0))continue;const t=fa/(fa-fb);sx+=lerpF(p[0],q[0],t);sy+=lerpF(p[1],q[1],t);sz+=lerpF(p[2],q[2],t);c++}
-    const px=lo[0]+sx/c*s,py=lo[1]+sy/c*s,pz=lo[2]+sz/c*s,n=grad(px,py,pz),i=P_.length/3;P_.push(px,py,pz);N_.push(...n);farbe(py,n);const f=1+0.07*Math.sin(px*3.1)*Math.sin(py*3.3+1)*Math.sin(pz*2.9);C_.push(col.r*f,col.g*f,col.b*f);vi.set(key,i);return i};
-   const tri=(a,b,c)=>{const v=i=>new R.Vector3(P_[i*3],P_[i*3+1],P_[i*3+2]),A=v(a),f=v(b).sub(A).cross(v(c).sub(A));if(f.x*N_[a*3]+f.y*N_[a*3+1]+f.z*N_[a*3+2]<0)I_.push(a,c,b);else I_.push(a,b,c)};
-   for(let z=0;z<=nz;z++)for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){const f0=F[z*WH+y*W+x];for(let ax=0;ax<3;ax++){const q=[x,y,z];q[ax]++;if(q[ax]>[nx,ny,nz][ax])continue;const f1=F[q[2]*WH+q[1]*W+q[0]];if((f0<0)===(f1<0))continue;const u=(ax+1)%3,v=(ax+2)%3,p=[x,y,z];if(!p[u]||!p[v]||p[u]>=[nx,ny,nz][u]||p[v]>=[nx,ny,nz][v])continue;
-     const c=(du,dv)=>{const r=[x,y,z];r[u]-=du;r[v]-=dv;return zelle(...r)},a=c(0,0),b=c(1,0),d=c(1,1),e=c(0,1);tri(a,b,d);tri(a,d,e)}}
-   const fertig=()=>{const ge=netzGe(P_,C_,I_);ge.setAttribute('normal',new R.Float32BufferAttribute(N_,3));wm(g,ge,0,0,0,1,1,1,0,BM)};
-   /* ein Blatt: Mitte p, Außenrichtung n, Spitze Richtung a */
-   const blatt=(p,n,a,L,br,hell,hoch)=>{let[ax,ay,az]=a;const d=ax*n[0]+ay*n[1]+az*n[2];ax-=n[0]*d;ay-=n[1]*d;az-=n[2]*d;const al=Math.hypot(ax,ay,az)||1;ax/=al;ay/=al;az/=al;let bx=n[1]*az-n[2]*ay,by=n[2]*ax-n[0]*az,bz=n[0]*ay-n[1]*ax;const b0=P_.length/3;
-    for(const[u,t,h]of[[0,0,0],[1,0.45,hoch*0.5],[0,1,hoch],[-1,0.45,hoch*0.5]]){const x=p[0]+ax*L*t+bx*br*u+n[0]*(h+0.05),y=p[1]+ay*L*t+by*br*u+n[1]*(h+0.05),z=p[2]+az*L*t+bz*br*u+n[2]*(h+0.05);P_.push(x,y,z);N_.push(...n);farbe(y,n);const f=hell*(0.94+t*0.2);C_.push(col.r*f,col.g*f,col.b*f)}
-    tri(b0,b0+1,b0+2);tri(b0,b0+2,b0+3)};
-   const mx=E[0][0],my=E[0][1],mz=E[0][2];
-   {const n0=P_.length/3,alle=[];for(let i=0;i<n0;i++)alle.push(i);const anz=Math.round(n0*1.1);for(let j=0;j<anz;j++){const i=Math.floor(zuf(0,n0-0.001)),p=[P_[i*3]+zuf(-0.12,0.12),P_[i*3+1]+zuf(-0.12,0.12),P_[i*3+2]+zuf(-0.12,0.12)],n=[N_[i*3],N_[i*3+1],N_[i*3+2]];blatt(p,n,[zuf(-0.6,0.6),-1,zuf(-0.6,0.6)],zuf(0.34,0.5),zuf(0.09,0.13),zuf(0.92,1.14),0.07)}}
-   {const R0=Math.max(...E.map(e=>Math.hypot(e[0]-mx,e[2]-mz)+Math.max(e[3],e[5]))),anz=Math.round(R0*R0*11),M=26;
-    const flaeche=(x,z)=>{for(let y=hi[1];y>lo[1];y-=0.12)if(sd(x,y,z)<0)return y;return null};
-    for(let j=0;j<anz;j++){const a=j*2.39996+zuf(-0.2,0.2),r0=Math.sqrt((j+0.5)/anz)*R0*0.95,pts=[];let y=null,r=r0,haengt=zuf(0.5,1.5),weg=0;
-     for(let i=0;i<M&&weg<haengt;i++){const x=mx+Math.cos(a)*r,z=mz+Math.sin(a)*r,h=weg?null:flaeche(x,z);if(h!==null){y=h;pts.push([x,y+0.1,z]);r+=0.24}else{if(y===null)break;weg+=0.24;y-=0.24;pts.push([mx+Math.cos(a)*(r-0.14),Math.max(y,boden),mz+Math.sin(a)*(r-0.14)])}if(pts.length>13&&!weg)break}
-     for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i],dx=q[0]-p[0],dy=q[1]-p[1],dz=q[2]-p[2],haenge=Math.abs(dy)>Math.hypot(dx,dz)*1.5,n=haenge?[Math.cos(a),0.25,Math.sin(a)]:grad(p[0],p[1],p[2]),e=i%2?1:-1;
-      blatt(p,n,[dx-Math.sin(a)*e*0.18,dy-0.05,dz+Math.cos(a)*e*0.18],zuf(0.42,0.62),zuf(0.08,0.11),zuf(0.95,1.15),0.06)}}}
-   fertig()};
+  const krone=(E,boden=6.4)=>wm(g,laubGe(E,boden,zuf),0,0,0,1,1,1,0,BM);
   /* große Eiche mit dickem Ast; darauf zwei Kuschelvögelchen, im Stamm ein Herz */
   const eiche=(x,z)=>{const H0=0x7a4e2a;
    zschlauch(g,[[x,0,z],[x,0.7,z],[x+0.05,2.4,z],[x-0.1,4.6,z],[x-0.5,6.6,z-0.2],[x-0.8,8.4,z-0.4]],[1.85,1.4,1.2,1.1,0.95,0.55],H0,36,14);
@@ -4358,8 +4381,8 @@ let KORBST=null;
 /* dicker Baum mit ausladendem Ast für die Korbschaukel (Aufhängung bei x, z in Höhe 10) */
 function zschaukelbaum(g,x,z){const tx=x-8;zstamm(g,tx,z,13,3.2);
  zbeam(g,0x7a4e2a,tx,9.4,z,x+1.4,10.45,z,0.95);zbeam(g,0x7a4e2a,tx,6.6,z,tx+4.4,9.75,z,0.6);P(g,'cyl',0xd8b878,x,10.12,z,1.12,0.34,1.12,0,0,Math.PI/2);
- for(const[c,dx,y,dz,br,h]of[[0x3d9a45,0,15,0,11,6.4],[0x4faf4a,3.6,13.8,1.2,8,4.6],[0x2f8a3a,-2.4,13.2,-2.6,7.4,4.4],[0x3d9a45,6.8,12.4,-0.8,5.6,3.0],[0x4faf4a,-1.2,13.4,3.4,6.6,3.8],[0x4faf4a,0.6,17.6,0,7.4,3.8]])zkr(g,c,tx+dx,y,z+dz,br,h,br);
- zkr(g,0x4faf4a,x+1.6,10.9,z,2.6,1.6,2.6);
+ zlaubGross(g,[[0,15,0,11,6.4],[3.6,13.8,1.2,8,4.6],[-2.4,13.2,-2.6,7.4,4.4],[6.8,12.4,-0.8,5.6,3.0],[-1.2,13.4,3.4,6.6,3.8],[0.6,17.6,0,7.4,3.8]].map(([dx,y,dz,br,h])=>[tx+dx,y,z+dz,br,h,br]),10.8,23);
+ zlaubGross(g,[[x+1.6,10.9,z,2.6,1.6,2.6]],10.3,29);
  WEICH++;for(let k=0;k<14;k++){const a=k/14*6.283;zflw(g,x+Math.cos(a)*4.6,z+Math.sin(a)*4.6,[0xff8ac8,0xffffff,0xc79aff,0xffd23f][k%4],0.9)}WEICH--}
 /* runder Korb: geflochtener Rand, weiche Matte, Kissen hinten, vier Seile zu einem Ring und eins zum Ast */
 function zkorb(g,len){const y=-len,add=(ge,c,px,py,pz,sx=1,sy=1,sz=1)=>{const m=new R.Mesh(ge,mat(c));m.position.set(px,py,pz);m.scale.set(sx,sy,sz);g.add(m);return m};
@@ -4374,29 +4397,14 @@ function znest(g,x,z,s){WEICH++;P(g,'tor',0xc9a063,x,0.38*s,z,3.5*s,3.5*s,1.9*s,
  for(let k=0;k<7;k++){const a=k/7*6.283+x;zflw(g,x+Math.cos(a)*1.8*s,z+Math.sin(a)*1.8*s,[0xff8ac8,0xffffff,0xc79aff,0xffd23f][k&3],0.8)}
  P(g,'oct',0xfff08a,x-0.9*s,0.95*s,z+0.5*s,0.4,0.4,0.15,0,0,0.5,0.9);WEICH--}
 /* Flauschige Blütenbäume: weiche Kronen aus einer Form mit runden Beulen, kleine Blüten obendrauf, geschwungener Stamm */
-let BLM=null;const BLK={};
-function bluetenKrone(seed,c1,c2){const key=seed+'_'+c1+'_'+c2;if(BLK[key])return BLK[key];let n=seed*97;const z=()=>{const v=Math.sin(++n*12.9898)*43758.5453;return v-Math.floor(v)};
- const geo=new R.IcosahedronGeometry(1,5),P_=geo.attributes.position,beulen=[];for(let i=0;i<26;i++){const y=1-2*(i+0.5)/26,r=Math.sqrt(1-y*y),a=i*2.39996+z()*0.5;beulen.push(new R.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}
- const col=new Float32Array(P_.count*3),unten=new R.Color(c1),oben=new R.Color(c2),c=new R.Color(),d=new R.Vector3(),rad=q=>{let m=0;for(const b of beulen){const w=b.distanceTo(q);if(w<0.62){const k=Math.sqrt(1-(w/0.62)**2);if(k>m)m=k}}return 0.84+0.2*m};
- for(let i=0;i<P_.count;i++){d.fromBufferAttribute(P_,i).normalize();const r=rad(d),y=d.y*(d.y<0?0.62:0.82);P_.setXYZ(i,d.x*r,y*r,d.z*r);c.copy(unten).lerp(oben,clamp(d.y*0.75+0.45+(r-0.97)*1.6,0,1));c.toArray(col,i*3)}
- geo.setAttribute('color',new R.BufferAttribute(col,3));geo.deleteAttribute('uv');
- /* weiche Normalen: gleiche Ecken zusammenfassen */
- {const M_=new Map(),N=geo.attributes.position;geo.computeVertexNormals();const nn=geo.attributes.normal,k=i=>N.getX(i).toFixed(3)+','+N.getY(i).toFixed(3)+','+N.getZ(i).toFixed(3);
-  for(let i=0;i<N.count;i++){const q=k(i);let v=M_.get(q);if(!v)M_.set(q,v=new R.Vector3());v.x+=nn.getX(i);v.y+=nn.getY(i);v.z+=nn.getZ(i)}for(let i=0;i<N.count;i++){const v=M_.get(k(i)).clone().normalize();nn.setXYZ(i,v.x,v.y,v.z)}}
- /* fünfblättrige Blüten auf der Oberfläche */
- const pos=[...geo.attributes.position.array],nor=[...geo.attributes.normal.array],fa=[...col],UP=new R.Vector3(0,1,0),q=new R.Quaternion(),v=new R.Vector3();
- for(let i=0;i<46;i++){const y=1-1.45*(i+0.5)/46,r=Math.sqrt(1-y*y),a=i*2.39996+1.3;d.set(Math.cos(a)*r,y,Math.sin(a)*r);const rr=rad(d),p=new R.Vector3(d.x*rr,d.y*(d.y<0?0.62:0.82)*rr,d.z*rr).addScaledVector(d,0.022);q.setFromUnitVectors(UP,d);
-  const gr=0.062+z()*0.035,dreh=z()*6,bl=new R.Color(i%3?0xfff2f8:0xffd8ea),mitte=new R.Color(0xffd84a),dr=(x,y_,z_,farbe)=>{v.set(x,y_,z_).applyQuaternion(q).add(p);pos.push(v.x,v.y,v.z);nor.push(d.x,d.y,d.z);fa.push(farbe.r,farbe.g,farbe.b)};
-  for(let k=0;k<5;k++){const w=dreh+k*1.2566,A=[Math.cos(w-0.55)*gr,0,Math.sin(w-0.55)*gr],B=[Math.cos(w)*gr*1.45,0,Math.sin(w)*gr*1.45],C_=[Math.cos(w+0.55)*gr,0,Math.sin(w+0.55)*gr];dr(0,0.008,0,bl);dr(...B,bl);dr(...A,bl);dr(0,0.008,0,bl);dr(...C_,bl);dr(...B,bl)}
-  for(let k=0;k<6;k++){const w=k*1.047,w2=w+1.047;dr(0,0.02,0,mitte);dr(Math.cos(w2)*gr*0.42,0.016,Math.sin(w2)*gr*0.42,mitte);dr(Math.cos(w)*gr*0.42,0.016,Math.sin(w)*gr*0.42,mitte)}}
- const G_=new R.BufferGeometry();G_.setAttribute('position',new R.Float32BufferAttribute(pos,3));G_.setAttribute('normal',new R.Float32BufferAttribute(nor,3));G_.setAttribute('color',new R.Float32BufferAttribute(fa,3));geo.dispose();return BLK[key]=G_}
+let BLM=null;
 function zbluete(g,x,z,h,r,c1,c2,seed){if(!BLM)BLM=new R.MeshStandardMaterial({vertexColors:true,roughness:0.85,metalness:0,side:2,emissive:0x2a0e1c});
  const stamm=(pts,r0,r1)=>{const cu=new R.CatmullRomCurve3(pts.map(p=>new R.Vector3(...p))),ge=new R.TubeGeometry(cu,10,1,9,false),P_=ge.attributes.position,c=new R.Vector3();
   for(let i=0;i<=10;i++){const t=i/10,w=lerp(r0,r1,t)+(i===0?r0*0.55:0);cu.getPointAt(t,c);for(let k=0;k<=9;k++){const j=i*10+k;P_.setXYZ(j,c.x+(P_.getX(j)-c.x)*w,c.y+(P_.getY(j)-c.y)*w,c.z+(P_.getZ(j)-c.z)*w)}}
   ge.computeVertexNormals();const m=new R.Mesh(ge,mat(0x8a5a3a));g.add(m)};
  const b=seed%2?1:-1;stamm([[x,0,z],[x+b*0.18,h*0.35,z],[x-b*0.08,h*0.68,z],[x,h,z]],r*0.2,r*0.12);
  for(const sd of[-1,1])stamm([[x,h*0.55,z],[x+sd*r*0.3,h*0.78,z+sd*r*0.08],[x+sd*r*0.55,h*0.98,z+sd*r*0.12]],r*0.09,r*0.05);
- for(const[dx,dy,dz,k]of[[0,r*0.5,0,1],[-r*0.72,r*0.08,r*0.12,0.66],[r*0.74,r*0.14,-r*0.08,0.7]]){const m=new R.Mesh(bluetenKrone(seed%3+(k<1?3:0),c1,c2).clone(),BLM);m.position.set(x+dx,h+dy,z+dz);m.scale.setScalar(r*k);m.rotation.y=seed+dx;g.add(m)}
+ zlaub(g,x,h-r*0.12,z,r*0.82,c1,seed,70);
  /* ein paar Blütenblätter im Gras */
  WEICH++;for(let k=0;k<14;k++){const a=k*2.4+seed,w=r*(0.35+(k%7)*0.16);P(g,'sph',k%2?c2:0xfff0f8,x+Math.cos(a)*w,0.06,z+Math.sin(a)*w,0.22,0.03,0.14,0,a,0)}WEICH--}
 ZB.einhorn=(g,H,st)=>{
