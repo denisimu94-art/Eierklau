@@ -113,6 +113,15 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - In `makePet`: `schale` (Fläche mit Farbfeldern), `netz` + `smin`/`ell`/`kegel` (Teile verschmelzen zu einer Form, siehe Robbe, Seestern und Maus).
 - Nach Änderungen `python3 tools/ek.py pruefen`.
 
+## Schlafposen überarbeitet (14.12., nachmittags, auf ihren Wunsch, hochgeladen)
+- Vierbeiner und Nixe legen den Kopf ab (`schlafKopf`, `KOPFAB`; Kopf starr, Mähne folgt dem Hals). `userData`: `hals` (+`ab`, wird durch gebogenen Hals ersetzt), `maehne`, `fest` (nie mitbewegen), `glas`.
+- Schwänze fallen locker (`schwanzTeil`, `schwanzAb`). Wimpern liegen am geschlossenen Auge an (`SCHLAF.wimpern`).
+- Stehende Flügel liegen beim Schlafen an (`falt`, Drachen über `C.schlaf`).
+- Dino-/Echsen-Vorderbeine (`vorn`) kommen aus einem Stück aus dem Körper: keine Schulterkugeln, nicht dünn-dick-dünn.
+- Kamel: Körper und Höcker sind eine Form (ihre Wahl: Variante B).
+- **Offen (gefällt ihr noch nicht):** Bei den meisten liegenden Tieren sehen die Hinterfüße, bei manchen auch die Vorderpfoten, wie kleine Kugeln aus. Schöner machen (vor allem in `einkuscheln`).
+- **Nächster Wunsch:** Streicheln (Figur streichelt wirklich mit der Hand), Füttern (Essen hinhalten, der Mund kommt hin), Spielen (Ball hin und her schießen, so lange man will), alles flüssig. Steffi hat inzwischen "Ball werfen" gebaut (`werfen`, `holUpdate`): darauf aufbauen und absprechen, nicht daneben bauen.
+
 ## Später
 - Spielstand sichern/laden ist drin (`bSave`, unten im Index-Menü). Die Freundin braucht für ihren alten Stand (`localStorage` `eierklau3d_v1`) noch einen Export in ihrer alten Version.
 - Handy-Leistung prüfen. Vierbeiner vielleicht noch detaillierter (ihr Wunsch, nicht dringend).
