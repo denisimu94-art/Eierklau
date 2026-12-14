@@ -182,13 +182,13 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Der Wunsch "Streicheln, Füttern, Spielen" ist gebaut, siehe nächster Abschnitt.
 
 ## Schmusen, Füttern, Zuspielen, Nester (14.12., abends, auf ihren Wunsch, hochgeladen, noch nicht abgenommen)
-- Streicheln und Füttern für Landtiere: `schmusStart`/`schmusFx`/`schmusEnde` (`petA.schmus`). Figur und Tier stehen sich frontal gegenüber, Kamera seitlich. Joystick bricht ab.
+- Kuscheln und Füttern für Landtiere: `schmusStart`/`schmusFx`/`schmusEnde` (`petA.schmus`). Figur und Tier stehen sich frontal gegenüber, Kamera seitlich. Joystick bricht ab.
 - Snacks sind kleine Modelle (`snack`, `SNACKS`) und liegen oben auf der Hand (`userData.sitz`).
-- Große Tiere legen sich zum Schmusen/Füttern hin (`petPose(s,2)`, `A.sitzt`). **Nicht** bücken, kippen oder anschleichen lassen (sah für sie verrückt aus). Drachen & Co. bleiben wie sie sind, die Hand geht hoch (Arm streckt bis 3.1x). Beine der Figur nie verlängern.
-- In die Hocke geht nur der Oberkörper (`hocke`), die Schuhe bleiben am Boden.
+- Füttern ist jetzt Werfen und Fangen (ihr Wunsch, kurz: 2.3 s): Figur wirft von unten, Tier hüpft und schnappt. Arm wird nur gedreht (`armDreh`), **nie strecken**. Kein Hinlegen/Bücken beim Füttern.
+- "🤗 Kuscheln" (intern weiter `'pet'`): das Tier hüpft an die Figur ran und reibt den Kopf an ihr, so hoch wie es eben ist (`beruehrung`). Sie neigt den Kopf, Augen zu. Ihr Wunsch: kein gestreckter Arm, kein Bücken, kein Hinlegen, einfach halten.
 - "⚽ Zuspielen" (`ballFx`, `BREMS`, `ZUG`, eigener Fußball `fussball()`, Rückpass flott und bis zu ihr): kein Schieß-Knopf, die Figur läuft gegen den Ball (ihr Wunsch). Steffis "🎾 Ball werfen" ist unverändert daneben.
 - Treffer auf der Tier-Oberfläche: `trifft()` statt three-`Raycaster` (stürzte bei manchen Tiernetzen ab).
-- Wassertiere haben noch das alte Füttern/Streicheln. Idee: ans Ufer kommen lassen.
+- Wassertiere haben noch das alte Füttern/Kuscheln. Idee: ans Ufer kommen lassen.
 - Nester sind für Tiere ein Hindernis (`H.sol(...,{tier:1})`, Flag 4 in `pushOut`), die Spielfigur kann durch.
 
 ## Tier-Menü an festem Platz (14.12., abends, auf ihren Wunsch)
