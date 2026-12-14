@@ -144,6 +144,11 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Alle Bäume im Gehege **außer Dschungel** haben das Blätterlaub der Waldlichtung: `laubGe` (aus dem Wald herausgezogen), `zlaub` (Kronen gecacht, auch `ztree` nutzt es), `zlaubGross` (Vogelbaum, Schaukelbaum), Tannen mit Nadelzweigen (`tannGe`), rosa Bäume als Laubkronen mit Blüten (`bluetenKrone` ist raus). Neue Bäume bitte damit bauen.
 - Der Dschungel nutzt vorerst `ztreeRund` (alter Stil), den will Steffi extra bearbeiten.
 
+## Steffis Änderungen (14.12., gegen 23:45, Dschungel neu, hochgeladen)
+- Fläche nach ihrer Zeichnung vorne ums Eck Richtung Korbschaukel erweitert. Dort großer Affenbaum mit Deck, offener Schlafhütte, 3 Affenbettchen, Leiter und Hängebrücke zum mittleren Baum, 2 Lianenschaukeln (`sw3`,`sw4`).
+- Schaukeln hängen an gewachsenen Ästen, die durch beide Seile laufen (keine Querstange mehr, `yaw` pro Schaukel).
+- Alle Dschungelbäume im Waldstil (`dBaum`, `dStamm`), Baumhaus und Brücken feiner (`dDeck`, `dGelaender`, `dBruecke`, `dLeiter`, `dDach`, `dWand`, `dBett`). `ztreeRund` ist raus.
+
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).
@@ -233,3 +238,12 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Spielstand sichern/laden ist drin (`bSave`, unten im Index-Menü). Die Freundin braucht für ihren alten Stand (`localStorage` `eierklau3d_v1`) noch einen Export in ihrer alten Version.
 - Handy-Leistung prüfen. Vierbeiner vielleicht noch detaillierter (ihr Wunsch, nicht dringend).
 - Live: https://denisimu94-art.github.io/Eierklau/
+- Großer Affenbaum: rundes, rustikales Baumhaus aus dunklem Holz mit zweistöckigem Strohdach (`dStroh`, nach ihrem Foto; ein großes eckiges Haus war ihr zu groß), 4 Affenbettchen drin. Lianenschaukeln hängen an Ästen unterm Deck.
+- Kletterpark begehbar: gegen eine Leiter laufen = hochklettern (`KL`, `klAuf`, Flächen in `st.klettern` in `ZB.jungle`; bei Umbauten mitziehen). Dach, Kronen, Stämme und obere Äste werden durchsichtig, wenn sie die Figur verdecken (`st.anim` art `laub`, `laubFx`).
+- Baumhaus sitzt am Stamm auf dicken Ästen, Strohnester (`dNest`) statt Betten, Bananenkorb.
+- Bananenbaum statt Palme vorne links (`zbanane`, `act:'banane'`). Rustikale Brettschaukeln, `sw3`/`sw4` sind Lianen zum Dranhängen (`art:'liane'`, auch für die Spielfigur, Knopf "Schwingen").
+- Affen halten sich fest: Arme/Hände bleiben eigene Meshes (`userData.keep`), `affeGreif`.
+- Teich neu im Stil von Wiese und Wald (`JT`, `zjteich`, `jtWasser`: Uferwall, lebendiges Wasser, Seerosen, Schilf, Quelle aus bemoostem Felsen), ersetzt das flache Wasserloch.
+- Fleischfressende Pflanze hinten neben dem großen Baumhaus (`FR`, `zfresserFuss`, `frKlappe`, `stFresser`, `fresserFx`): 5 Fliegen schwirren, ab und zu schnappt sie eine. Knopf "Füttern" (`fressStart`/`fressUpdate`): Figur wirft, Pflanze schnappt und kaut.
+- Trommelkreis vorne in der Mitte (`TRO`, `TRD`, `trDjembe`, `ztrommelErde`, `stTrommeln`, `trommelUpdate`): 3 Djemben auf einem Erdfleck (kein Teppich, ihr Wunsch), Knopf "Trommeln", dann "Bumm!" = ein Schlag (Hände abwechselnd, jeder 8. ist ein Klatscher). Die Äffchen kommen zu Fuß, spielen den Rhythmus nach und sonst ihren eigenen Takt (`TRG`), andere Tiere tanzen. Loslaufen beendet. Klänge `trTon` (tiefer Bumm, offener Ton, Klatscher), leiser mit Abstand. Handarme nur drehen, nie strecken.
+- Dschungelpflanzen (`zgruen`, `zblatt`, `zstaude`): Calatheas mit 8 Mustern (`BLATT`, ihre Wunschsorten Triostar, Roseopicta, White Star, White Fusion in `CALA`/`zsorte`), Fensterblatt, Elefantenohr, Helikonien, Bromelien, Orchideen am Stamm. Alles durchlaufbar (`WEICH`).
