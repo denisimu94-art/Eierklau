@@ -23,6 +23,11 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Rückmeldung steht noch aus: Handy-Test (Ruckeln? Dinos haben je 30-40k Dreiecke, Einhorn-Wiese mit den Elfen), bleibt jemand hängen, kommt das Einhorn über den Fluss?
 - Noch nicht entschieden: Augen sehen von der Seite dick aus (sie bespricht das mit Steffi). Nixe Variante B ist vorläufig.
 
+## Steffis Änderungen (14.12., mittags)
+- Spielfigur: Arme mit runder Schulter fest am Körper. Haare komplett neu als eine Form aus einem Guss (`hairForm`/`hairMesh`, Surface Nets wie `netz`), flache Ponysträhnen (`hBand`/`hZugB`), Farbverlauf + Glanzring (`hairShade`). 15 Frisuren, neu: Halb hoch, Pixie, Pferdeschwanz, Seitenzopf, Puffs.
+- Trails: funkelnde Glitzersternchen statt Würfel (`trailGeo`).
+- Elfen: dezente leuchtende Glitzerpunkte (`fDot`, `fGlint`).
+
 ## Wunschliste (14.12.)
 - Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Sattel.
 - Wächter sollen schneller zurücklaufen (Wunsch betrifft nur das Zurücklaufen, nicht ihr Aussehen).

@@ -2643,7 +2643,7 @@ const OUTFITS=[
  {n:'Partygast',k:{skin:0xe8b48a,shirt:0xffd23f,pants:0x2f7cf6,hair:'locken',hairC:0x5a3a1a,hat:'party',face:'grin',back:'keiner'}}];
 const SK_OPTS={tier:[['keins','Mensch'],['katze','Katze'],['hase','Hase'],['fuchs','Fuchs'],['baer','Bär'],['panda','Panda'],['frosch','Frosch']],kleid:[['kleid','Kleid'],['tutu','Tutu'],['latz','Latzhose'],['hoodie','Hoodie']],figur:[['fee','Fee'],['klassisch','Klassisch']],face:[['smile','Lächeln'],['grin','Grinsen'],['happy','Fröhlich'],['wink','Zwinkern'],['cool','Cool'],['wow','Staunen'],['cat','Katze']],
  skin:[0xffd6b4,0xffd93b,0xf9d7b8,0xe8b48a,0xc68a5a,0x8d5a3a,0x5a3a26,0x8ad0ff,0x9be07a],
- hair:[['wellig','Wellig'],['bob','Bob'],['twin','Hohe Zöpfe'],['buns','Space Buns'],['kurz','Kurz'],['lang','Lang'],['stachel','Stachelig'],['zopf','Zöpfe'],['locken','Locken'],['dutt','Dutt'],['keine','Keine']],
+ hair:[['wellig','Wellig'],['lang','Lang'],['halb','Halb hoch'],['bob','Bob'],['pixie','Pixie'],['kurz','Kurz'],['pferd','Pferdeschwanz'],['seite','Seitenzopf'],['twin','Hohe Zöpfe'],['zopf','Zöpfe'],['buns','Space Buns'],['puffs','Puffs'],['dutt','Dutt'],['locken','Locken'],['stachel','Stachelig'],['keine','Keine']],
  hairC:[0x3a2a1a,0x1a1a1a,0xf0c040,0xc8642a,0xffffff,0xff7ac0,0x4aa8ff,0x2ec46a,0x9a5aff],shirt:[0x4ab870,...COLS],pants:[0x2f7a4a,...COLS],
  hat:[['keiner','Nichts'],['kappe','Kappe'],['krone','Krone'],['zylinder','Zylinder'],['katze','Katzenohren'],['hoerner','Hörner'],['heiligenschein','Heiligenschein'],['kopfhoerer','Kopfhörer'],['party','Partyhut'],['astro','Astronautenhelm'],['ninja','Ninja-Band'],['pirat','Piratenhut'],['blumen','Blumenkranz']],
  back:[['keiner','Nichts'],['umhang','Umhang'],['fluegel','Flügel'],['rucksack','Rucksack'],['jetpack','Jetpack'],['feen','Feenflügel']]};
@@ -2668,35 +2668,82 @@ const faceGeo=new R.SphereGeometry(0.51,18,14,Math.PI/2-0.78,1.56,Math.PI/2-0.78
 const halfTor=new R.TorusGeometry(0.5,0.1,6,16,Math.PI),capGeo=new R.SphereGeometry(0.5,22,12,0,Math.PI*2,0,Math.PI*0.5);
 const capsG={torso:new R.CapsuleGeometry(0.75,0.55,10,24),arm:new R.CapsuleGeometry(0.29,0.5,8,16),leg:new R.CapsuleGeometry(0.36,0.32,8,16)};
 function AM(par,geo,c,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,em=0){const m=new R.Mesh(geo,pmat(c,em));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rx,ry,rz);par.add(m);return m}
-/* Haare: weiche Schalen mit Strähnen-Spitzen statt Kugeln */
+/* Haare aus einem Guss (wie Animal Crossing): eine weiche Form, Pony, Seiten, Zöpfe und Dutts verschmelzen miteinander */
 const HRX=0.82,HRY=0.76,HRZ=0.78,HMAT={};
-const hairMat=c=>HMAT[c]||(HMAT[c]=new R.MeshStandardMaterial({color:c,roughness:0.5,metalness:0.04,side:R.DoubleSide}));
-const tri=x=>1-Math.abs(((x%2)+2)%2-1);
-function hairShell(edge,o={}){const N=64,M=18,pos=[],idx=[];
- for(let i=0;i<=N;i++){const ph=i/N*Math.PI*2-Math.PI,E=edge(ph);for(let j=0;j<=M;j++){const t=j/M,th=E*t,rs=(o.rs??1.1)+(o.puff??0.05)*(1-t)+(o.wave?o.wave(ph,th):0);let x,y,z;
-   if(o.drop&&th>Math.PI/2){x=HRX*rs*Math.sin(ph)*(1+0.06*(th-Math.PI/2));z=HRZ*rs*Math.cos(ph)*(1+0.06*(th-Math.PI/2));y=-HRY*rs*(th-Math.PI/2)*1.25}
-   else{x=HRX*rs*Math.sin(th)*Math.sin(ph);y=HRY*rs*Math.cos(th);z=HRZ*rs*Math.sin(th)*Math.cos(ph)}pos.push(x,y,z)}}
- for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=(i+1)*(M+1)+j;idx.push(a,b,a+1,b,b+1,a+1)}
- const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+const hairMat=c=>HMAT[c]||(HMAT[c]=new R.MeshStandardMaterial({color:c,vertexColors:true,roughness:0.5,metalness:0}));
 const hairCache={};
+const hSm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+const hMin=(a,b,k)=>{const h=Math.min(1,Math.max(0,0.5+0.5*(b-a)/k));return b+(a-b)*h-k*h*(1-h)},hMax=(a,b,k)=>-hMin(-a,-b,k);
+const hEll=(x,y,z,a,b,c)=>{const k0=Math.hypot(x/a,y/b,z/c),k1=Math.hypot(x/(a*a),y/(b*b),z/(c*c));return k1?k0*(k0-1)/k1:-Math.min(a,b,c)};
+const hSeg=(x,y,z,a,b,ra,rb)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],t=Math.min(1,Math.max(0,((x-a[0])*dx+(y-a[1])*dy+(z-a[2])*dz)/(dx*dx+dy*dy+dz*dz)));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t,z-a[2]-dz*t)-(ra+(rb-ra)*t)};
+/* flaches Haarband: Breite r, Dicke r/3, flach entlang nf (Richtung, in der es dünn ist) */
+const hBand=(x,y,z,a,b,ra,rb,nf)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],t=Math.min(1,Math.max(0,((x-a[0])*dx+(y-a[1])*dy+(z-a[2])*dz)/(dx*dx+dy*dy+dz*dz))),cx=a[0]+dx*t,cy=a[1]+dy*t,cz=a[2]+dz*t,vx=x-cx,vy=y-cy,vz=z-cz,n=nf(cx,cy,cz),dn=vx*n[0]+vy*n[1]+vz*n[2],px=vx-dn*n[0],py=vy-dn*n[1],pz=vz-dn*n[2];return(Math.hypot(dn*3,Math.hypot(px,py,pz))-(ra+(rb-ra)*t))*0.55};
+const hKopfN=(x,y,z)=>{const u=x/(HRX*HRX),v=y/(HRY*HRY),w=z/(HRZ*HRZ),l=Math.hypot(u,v,w)||1;return[u/l,v/l,w/l]};
+const hZugB=(x,y,z,P,r0,r1,nf=hKopfN,k=0.04)=>{let d=1e9;const n=P.length-1;for(let i=0;i<n;i++){const v=hBand(x,y,z,P[i],P[i+1],r0+(r1-r0)*i/n,r0+(r1-r0)*(i+1)/n,nf);d=i?hMin(d,v,k):v}return d};
+/* Strang durch mehrere Punkte, Dicke von r0 nach r1 */
+const hZug=(x,y,z,P,r0,r1,k=0.05)=>{let d=1e9;const n=P.length-1;for(let i=0;i<n;i++){const v=hSeg(x,y,z,P[i],P[i+1],r0+(r1-r0)*i/n,r0+(r1-r0)*(i+1)/n);d=i?hMin(d,v,k):v}return d};
+/* Flächennetz aus der Form f (f<0 = innen) */
+function hairMesh(f,mn,mx,h){const n=mn.map((m,d)=>Math.ceil((mx[d]-m)/h)+1),[nx,ny,nz]=n,st=[1,nx,nx*ny],W=new Float32Array(nx*ny*nz),C=new Int32Array(nx*ny*nz).fill(-1),P=[],N=[],I=[],e=0.01;
+ /* erst grob rechnen, fein nur nahe der Oberfläche (spart viel Zeit auf dem Handy) */
+ const cx=(nx+1)>>1,cy=(ny+1)>>1,cz=(nz+1)>>1,Cw=new Float32Array(cx*cy*cz),gx=i=>Math.min(i,nx-1),gy=j=>Math.min(j,ny-1),gz=k=>Math.min(k,nz-1);
+ for(let k=0;k<cz;k++)for(let j=0;j<cy;j++)for(let i=0;i<cx;i++)Cw[i+cx*(j+cy*k)]=f(mn[0]+gx(2*i)*h,mn[1]+gy(2*j)*h,mn[2]+gz(2*k)*h);
+ const band=h*3.2;for(let k=0,q=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++,q++){const i0=i>>1,j0=j>>1,k0=k>>1,i1=Math.min(cx-1,i0+(i&1)),j1=Math.min(cy-1,j0+(j&1)),k1=Math.min(cz-1,k0+(k&1));
+  let mi=1e9,sm=0;for(let c=0;c<8;c++){const v=Cw[(c&1?i1:i0)+cx*((c&2?j1:j0)+cy*(c&4?k1:k0))],av=v<0?-v:v;if(av<mi)mi=av;sm+=v}const n_=8;
+  W[q]=mi>band?sm/n_:f(mn[0]+i*h,mn[1]+j*h,mn[2]+k*h)}
+ const w=new Float32Array(8),at=[0,0,0],m=[0,0,0];for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const q=i+nx*(j+ny*k);let inn=0;for(let c=0;c<8;c++){w[c]=W[q+(c&1)+(c>>1&1)*nx+(c>>2)*nx*ny];if(w[c]<0)inn++}
+  if(!inn||inn===8)continue;m[0]=m[1]=m[2]=0;let z=0;for(let c=0;c<8;c++)for(let d=0;d<3;d++){const o=c|1<<d;if(o===c||(w[c]<0)===(w[o]<0))continue;const t=w[c]/(w[c]-w[o]);for(let r=0;r<3;r++)m[r]+=(c>>r&1)+(r===d?t:0);z++}
+  C[q]=P.length/3;P.push(mn[0]+(i+m[0]/z)*h,mn[1]+(j+m[1]/z)*h,mn[2]+(k+m[2]/z)*h)}
+ for(let k=0,q=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++,q++){at[0]=i;at[1]=j;at[2]=k;for(let d=0;d<3;d++){const u=(d+1)%3,v=(d+2)%3;if(at[d]>=n[d]-1||!at[u]||!at[v]||at[u]>=n[u]-1||at[v]>=n[v]-1||(W[q]<0)===(W[q+st[d]]<0))continue;
+  const a=C[q-st[u]-st[v]],b=C[q-st[v]],c=C[q],o=C[q-st[u]];if(a<0||b<0||c<0||o<0)continue;if(W[q]<0)I.push(a,b,c,a,c,o);else I.push(a,c,b,a,o,c)}}
+ const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();g.computeBoundingSphere();return g}
+/* Grundform: Kappe mit Pony (Strähnen mit weichen Spitzen), dazu auf Wunsch ein Vorhang für lange Haare und Extras */
+function hairForm(o){const PI=Math.PI,Ro=o.ro??1.1;
+ const E=ph=>{const a=Math.abs(ph),wf=1-hSm(0.28*PI,0.47*PI,a),q=0.5+0.5*Math.cos((o.bN??7)*(ph-(o.bO||0))),bang=PI*((o.f??0.37)+(o.bA??0.07)*Math.pow(q,1.8)*(1-0.5*hSm(0.15*PI,0.3*PI,a))),L=PI*((o.sd??0.56)+((o.bk??0.7)-(o.sd??0.56))*hSm(0.45*PI,0.85*PI,a))+(o.tip??0.06)*Math.pow(0.5+0.5*Math.cos(ph*9),3)*(1-wf);return wf*bang+(1-wf)*L};
+ /* Ponysträhnen: fallen weich über die Stirn bis knapp über die Augen, überlappen leicht */
+ const D=PI/180,SP=(az,el,of)=>[HRX*(1+of)*Math.cos(el*D)*Math.sin(az*D),HRY*(1+of)*Math.sin(el*D),HRZ*(1+of)*Math.cos(el*D)*Math.cos(az*D)],
+  FL=(o.fr||[]).map(([az,ee,sw,r])=>({r,p:[SP(az*0.6,66,-0.02),SP(az,44,0.08),SP(az+sw*0.5,25+(ee-10)*0.4,0.09),SP(az+sw,ee,0.07)]}));
+ const f=(x,y,z)=>{const r=Math.hypot(x/HRX,y/HRY,z/HRZ)||1e-6,th=Math.acos(Math.max(-1,Math.min(1,y/HRY/r))),ph=Math.atan2(x/HRX,z/HRZ),gv=o.gr?o.gr*Math.cos(ph*(o.gN||15))*hSm(0.1*PI,0.3*PI,th):0;
+  let d=hEll(x,y,z,HRX*Ro,HRY*Ro,HRZ*Ro)+gv+(o.curl?o.curl*Math.sin(x*13+1)*Math.sin(y*12)*Math.sin(z*13+2):0)-0.045*hSm(0.42*PI,0,Math.abs(ph))*hSm(0.12*PI,0.32*PI,th);
+  d=hMax(d,(th-E(ph))*0.8,0.07);
+  if(o.lang){const L=o.lang,a=Math.abs(ph),rn=Math.hypot(x/HRX,z/HRZ),wv=L.wv?L.wv*Math.sin(y*6+2*Math.cos(ph*2)):0,
+    yb=-(L.s+(L.b-L.s)*hSm(0.5*PI,0.9*PI,a))-0.09*Math.pow(0.5+0.5*Math.cos(ph*9),3),
+    c=Math.abs(rn-(0.97+wv+0.02*Math.cos(ph*14)*hSm(0,-0.4,y)))*0.8-0.1;
+   let v=hMax(c,yb-y,0.09);v=hMax(v,(0.43*PI-a)*0.7,0.06);v=hMax(v,y-0.4,0.08);d=hMin(d,v,0.12)}
+  if(y>-0.3&&z>-0.2)for(const L of FL)d=hMin(d,hZugB(x,y,z,L.p,L.r,L.r*0.6),0.06);
+  if(o.x)d=o.x(x,y,z,d);return d};f.E=E;f.Ro=Ro;return f}
+function hairGeo(key,o){if(hairCache[key])return hairCache[key];const w=o.w??1.3,f=hairForm(o),g=hairMesh(f,[-w,o.lo??-1.0,o.bz??-1.25],[w,o.hi??1.25,1.2],o.h??0.044);hairShade(g,f);return hairCache[key]=g}
+/* Tiefe: Ansatz, Unterseite und Spitzen etwas dunkler, oben ein weicher Glanzring */
+function hairShade(g,f){const p=g.attributes.position,n=p.count,col=new Float32Array(n*3),PI=Math.PI,Ro=f.Ro;g.computeBoundingBox();const y0=g.boundingBox.min.y;
+ for(let i=0;i<n;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x/HRX,y/HRY,z/HRZ)||1e-6,th=Math.acos(Math.max(-1,Math.min(1,y/HRY/r))),ph=Math.atan2(x/HRX,z/HRZ),ed=f.E(ph)-th;
+  let k=0.97;k-=0.2*hSm(Ro-0.02,Ro-0.16,r)*hSm(-1.6,0.3,y);k-=0.12*(1-hSm(-0.12*PI,0.12*PI,ed))*hSm(-0.3,0.2,y);k-=0.18*hSm(Math.min(-0.3,y0+0.6),y0,y);
+  const hb=(th-0.25*PI-0.025*PI*Math.cos(ph*9))/(0.07*PI);k+=0.5*Math.exp(-hb*hb)*(0.55+0.45*Math.cos(ph))*hSm(Ro-0.12,Ro-0.01,r);
+  col[i*3]=col[i*3+1]=col[i*3+2]=k}
+ g.setAttribute('color',new R.BufferAttribute(col,3))}
+const puffN=(x,y,z)=>0.025*Math.sin(x*19+1)*Math.sin(y*17)*Math.sin(z*19+2);
 function hairOn(h,st,c){if(st==='keine')return 0;const m=hairMat(c),PI=Math.PI;
- const front=ph=>Math.max(0,Math.cos(ph)),side=ph=>Math.abs(Math.sin(ph));
- const shortEdge=ph=>PI*(0.34+0.23*(1-Math.cos(ph))/2)+PI*0.07*front(ph)**1.5*tri(ph*7/PI+0.5)+PI*0.035*(1-front(ph))*tri(ph*9/PI);
- const add=(key,fn,o)=>{const geo=hairCache[key]||(hairCache[key]=hairShell(fn,o));const me=new R.Mesh(geo,m);h.add(me);return me};
- const tubeH=(pts,r0,r1)=>{const cv=new R.CatmullRomCurve3(pts.map(q=>new R.Vector3(...q))),N=20,geo=new R.TubeGeometry(cv,N,1,10,false),P=geo.attributes.position,_p=new R.Vector3(),_c=new R.Vector3();for(let i=0;i<=N;i++){cv.getPointAt(i/N,_c);const r=r0+(r1-r0)*i/N;for(let j=0;j<=10;j++){const k=i*11+j;_p.fromBufferAttribute(P,k).sub(_c).multiplyScalar(r).add(_c);P.setXYZ(k,_p.x,_p.y,_p.z)}}geo.computeVertexNormals();h.add(new R.Mesh(geo,m));const e=cv.getPointAt(1);AM(h,PG.s,c,e.x,e.y,e.z,r1*2.2,r1*2.6,r1*2.2)};
- const cute=low=>ph=>{const b=Math.min(1,Math.max(0,(Math.abs(ph)-PI*0.3)/(PI*0.16)));return PI*(0.39+0.05*Math.sqrt(Math.abs(Math.sin(ph*5))))*(1-b)+PI*low*b};
- const locks=()=>{for(const s of[-1,1])tubeH([[s*0.74,0.25,0.45],[s*0.86,-0.2,0.45],[s*0.8,-0.64,0.42]],0.14,0.05)},o={rs:1.14,puff:0.07};
+ const put=(key,o)=>{const me=new R.Mesh(hairGeo(key,o),m);h.add(me);return me};
+ const tie=(x,y,z,rx,ry,col=0xff5a8a,s=0.4)=>AM(h,PG.t,col,x,y,z,s,s,0.55,rx,ry,0);
+ const bow=(x,y,z,s=1,ry=0)=>{const g=new R.Group();g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(s);h.add(g);for(const d of[-1,1])AM(g,PG.s,0xff5a8a,d*0.2,0,0,0.3,0.24,0.14,0,0,d*0.35);AM(g,PG.s,0xff7aa2,0,0,0.02,0.14,0.14,0.12)};
+ const FR=[[-40,14,-8,0.26],[-16,9,6,0.28],[9,8,9,0.28],[33,12,10,0.26],[-60,6,-5,0.18],[60,7,5,0.18]],B={f:0.34,bA:0.06,bN:9,sd:0.56,bk:0.7,ro:1.13,fr:FR};
  switch(st){
-  case'wellig':add('c_w',cute(0.95),{...o,drop:true,wave:(ph,th)=>th>PI*0.55?0.05*Math.sin(th*16+ph*4):0});locks();return 0.15;
-  case'bob':add('c_b',cute(0.74),o);locks();return 0.15;
-  case'twin':add('c_t',cute(0.6),o);locks();for(const s of[-1,1]){tubeH([[s*0.78,0.35,-0.2],[s*1.3,0.05,-0.2],[s*1.38,-0.55,-0.15],[s*1.1,-1.15,-0.05]],0.36,0.1);for(const d of[-1,1])AM(h,PG.c,0xff4a6a,s*0.95+d*0.15,0.55,0.05,0.26,0.32,0.18,0,0,d*Math.PI/2)}return 0.15;
-  case'buns':add('c_u',cute(0.62),o);locks();for(const s of[-1,1]){const u=new R.Mesh(PG.s,m);u.position.set(s*0.68,0.8,-0.1);u.scale.setScalar(0.7);h.add(u);AM(h,PG.t,0xff4a6a,s*0.6,0.64,-0.08,0.48,0.48,0.5,Math.PI/2,s*0.6,0)}return 0.45;
-  case'lang':add('lang',ph=>{const f=front(ph),b=Math.min(1,Math.max(0,(Math.abs(ph)-PI*0.42)/(PI*0.2)));return PI*(0.34+0.07*f**1.5*tri(ph*7/PI+0.5))*(1-b)+b*PI*(0.92+0.05*tri(ph*8/PI))},{drop:true});return 0.12;
-  case'locken':add('locken',ph=>PI*(0.36+0.3*(1-Math.cos(ph))/2)+PI*0.06*(0.5+0.5*Math.cos(ph*12)),{rs:1.12,puff:0.08,wave:(ph,th)=>0.05*Math.sin(ph*9)*Math.sin(th*11)});return 0.2;
-  case'zopf':add('kurz',shortEdge);for(const s of[-1,1]){tubeH([[s*0.7,0.05,-0.25],[s*0.98,-0.3,-0.2],[s*1.02,-0.8,-0.12],[s*0.96,-1.25,-0.05]],0.2,0.13);AM(h,PG.t,0xff5a8a,s*1.0,-0.6,-0.15,0.42,0.42,0.42,Math.PI/2,0,0)}return 0.12;
-  case'dutt':add('kurz',shortEdge);AM(h,PG.s,c,0,0.9,-0.32,0.82,0.72,0.82);AM(h,PG.t,0xff5a8a,0,0.68,-0.26,0.62,0.62,0.5,Math.PI/2-0.4,0,0);return 0.5;
-  case'stachel':add('kurz',shortEdge);for(let i=0;i<7;i++){const a=i/7*Math.PI*2;AM(h,PG.c,c,Math.cos(a)*0.36,0.82,Math.sin(a)*0.36-0.1,0.4,0.7,0.4,Math.sin(a)*0.55,0,-Math.cos(a)*0.55)}AM(h,PG.c,c,0,1.02,-0.08,0.46,0.8,0.46);return 0.55;
-  default:add('kurz',shortEdge);return 0.12}}
+  case'wellig':put('w',{...B,lo:-2.0,gr:0.012,lang:{s:0.95,b:1.35,wv:0.05}});return 0.15;
+  case'lang':put('l',{...B,lo:-2.1,gr:0.012,lang:{s:1.05,b:1.45}});return 0.12;
+  case'halb':put('h',{...B,lo:-1.95,gr:0.012,lang:{s:0.9,b:1.25,wv:0.03}});bow(0,0.5,-0.95,1.15);return 0.15;
+  case'bob':put('b',{fr:FR,f:0.34,bA:0.035,bN:11,sd:0.74,bk:0.8,ro:1.12,tip:0.04,gr:0.01});return 0.15;
+  case'pixie':put('x',{fr:FR,hi:1.45,f:0.34,bA:0.09,bN:5,bO:-0.25,sd:0.55,bk:0.66,ro:1.12,gr:0.012,x:(x,y,z,d)=>hMin(d,hZug(x,y,z,[[0.02,0.75,0.05],[0.16,1.0,0.18],[0.3,0.98,0.34]],0.15,0.07),0.1)});return 0.2;
+  case'kurz':put('k',{...B,gr:0.012});return 0.12;
+  case'twin':put('t',{...B,w:1.5,lo:-1.15,x:(x,y,z,d)=>{for(const s of[-1,1])d=hMin(d,hZug(x,y,z,[[s*0.72,0.5,-0.26],[s*1.06,0.42,-0.26],[s*1.22,0.0,-0.2],[s*1.16,-0.55,-0.15],[s*1.0,-0.9,-0.1]],0.13,0.09,0.12),0.12);return d}});for(const s of[-1,1]){tie(s*0.84,0.48,-0.26,0,PI/2,0xff5a8a,0.3);bow(s*0.86,0.66,-0.26,0.7,s*PI/2)}return 0.15;
+  case'buns':put('u',{...B,hi:1.3,x:(x,y,z,d)=>{for(const s of[-1,1])d=hMin(d,hEll(x-s*0.66,y-0.8,z+0.1,0.36,0.34,0.36),0.08);return d}});for(const s of[-1,1])AM(h,PG.t,0xff4a6a,s*0.58,0.6,-0.08,0.48,0.48,0.5,PI/2,s*0.6,0);return 0.45;
+  case'dutt':put('d',{...B,hi:1.4,x:(x,y,z,d)=>hMin(d,hEll(x,y-0.9,z+0.34,0.42,0.38,0.42),0.1)});AM(h,PG.t,0xff5a8a,0,0.66,-0.28,0.6,0.6,0.5,PI/2-0.45,0,0);return 0.5;
+  case'puffs':put('a',{fr:FR,w:1.35,hi:1.45,f:0.34,bA:0.04,bN:9,sd:0.55,bk:0.66,ro:1.12,x:(x,y,z,d)=>{for(const s of[-1,1])d=hMin(d,hEll(x-s*0.72,y-0.82,z+0.18,0.5,0.47,0.5)+puffN(x,y,z),0.1);return d}});for(const s of[-1,1])tie(s*0.5,0.6,-0.14,0.5,s*0.9,0xffd23f,0.34);return 0.6;
+  case'pferd':put('p',{...B,bz:-1.65,lo:-1.1,hi:1.0,bO:0.25,x:(x,y,z,d)=>hMin(d,hZug(x,y,z,[[0,0.5,-0.78],[0,0.62,-1.1],[0,0.32,-1.36],[0,-0.25,-1.38],[0.02,-0.8,-1.18]],0.15,0.08,0.14),0.12)});tie(0,0.53,-0.86,-0.45,0,0xff5a8a,0.32);return 0.15;
+  case'seite':put('e',{...B,lo:-1.45,bO:0.25,x:(x,y,z,d)=>hMin(d,hZug(x,y,z,[[0.45,0.35,-0.72],[0.85,0.1,-0.5],[1.02,-0.35,-0.15],[0.98,-0.85,0.15],[0.84,-1.2,0.3]],0.15,0.08,0.14),0.12)});tie(0.56,0.3,-0.7,0.2,-0.9,0xff5a8a,0.3);bow(0.62,0.45,-0.74,0.7,-0.9);return 0.12;
+  case'zopf':put('z',{...B,lo:-1.85,x:(x,y,z,d)=>{for(const s of[-1,1]){let b=1e9;for(let k=0;k<7;k++){const a=k%2?1:-1,y0=-0.02-k*0.2,r=0.15-0.008*k;b=hMin(b,hEll(x-s*(0.9+0.035*a),y-y0,z+0.26-0.03*k,r,r*1.35,r*0.95),0.08)}b=hMin(b,hEll(x-s*0.92,y+1.58,z+0.06,0.1,0.15,0.1),0.04);d=hMin(d,b,0.1)}return d}});for(const s of[-1,1])tie(s*0.92,-1.42,-0.06,PI/2,0,0xff5a8a,0.25);return 0.12;
+  case'locken':{const SPI=[-0.5,-0.17,0.17,0.5].map((cx,j)=>{const cz=-0.95*Math.sqrt(1-cx*cx),P=[];for(let i=0;i<=24;i++){const t=i/24,an=t*PI*5+j,rr=0.11-0.03*t;P.push([cx*1.08+Math.cos(an)*rr,-0.38-0.55*t,cz*1.07+Math.sin(an)*rr])}return{P,cx:cx*1.08,cz:cz*1.07}});put('c',{...B,h:0.04,lo:-1.4,ro:1.13,curl:0.05,lang:{s:0.55,b:0.72,wv:0.06},x:(x,y,z,d)=>{if(y<-0.3&&z<-0.5)for(const S of SPI)if(Math.abs(x-S.cx)<0.26&&Math.abs(z-S.cz)<0.26)d=hMin(d,hZugB(x,y,z,S.P,0.095,0.075,(px,py,pz)=>{const u=px-S.cx,w=pz-S.cz,l=Math.hypot(u,w)||1;return[u/l,0,w/l]},0.015),0.04);return d}});return 0.2}
+  case'stachel':{const D=PI/180,SP=(az,el,of)=>[HRX*(1+of)*Math.cos(el*D)*Math.sin(az*D),HRY*(1+of)*Math.sin(el*D),HRZ*(1+of)*Math.cos(el*D)*Math.cos(az*D)],
+   T=[[-22,56,-12,-26,0.12],[8,60,10,-30,0.14],[34,52,16,-22,0.1],[-72,36,-16,-20,0.13],[78,32,16,-18,0.13],[-112,42,-14,-16,0.11],[116,44,14,-14,0.11],[180,52,0,-26,0.13],[148,62,12,-20,0.11],[-146,60,-12,-20,0.11],[0,82,0,-28,0.14],[-40,74,-10,-24,0.12],[50,72,12,-24,0.12]].map(([az,el,da,de,l])=>[SP(az,el,0.04),SP(az+da,el+de,0.28+l*1.4)]);
+   put('s',{...B,bA:0.05,x:(x,y,z,d)=>{for(const[a_,b_]of T)d=hMin(d,hSeg(x,y,z,a_,b_,0.17,0.05),0.05);return d}});return 0.2}
+  default:put('k',{...B,gr:0.012});return 0.12}}
 function hatOn(h,t,col,hc){switch(t){
  case'kappe':AM(h,capGeo,col,0,0.05,0,1.8,1.7,1.8,-0.12,0,0);AM(h,PG.y,col,0,0.2,0.78,1.2,0.07,0.9);AM(h,PG.s,0xffffff,0,0.92,0,0.2,0.2,0.2);return 0.25;
  case'krone':AM(h,PG.y,0xffd23f,0,0.78,0,1.25,0.34,1.25,0,0,0,0.25);for(let i=0;i<5;i++){const a=i/5*Math.PI*2+Math.PI/2;AM(h,PG.c,0xffd23f,Math.cos(a)*0.55,1.1,Math.sin(a)*0.55,0.3,0.45,0.3,0,0,0,0.25);AM(h,PG.s,[0xff4a6a,0x4aa8ff,0x3ccf6e][i%3],Math.cos(a)*0.63,0.78,Math.sin(a)*0.63,0.18,0.18,0.18,0,0,0,0.5)}return 0.75;
@@ -2769,7 +2816,7 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
   else if(t!=='frosch')AM(body,PG.s,t==='hase'?0xffffff:limb,0,1,-0.58,0.45,0.45,0.45)}
  chibiFace(head,k.face,mz);top=Math.max(top,hatOn(head,k.hat,k.shirt,k.hairC));
  const feen=k.back==='feen',bk=new R.Group();bk.position.set(0,feen?-1.15:-0.35,-0.05);bk.scale.setScalar(feen?0.85:0.65);body.add(bk);backOn(bk,k.back,k.pants);
- const arm=s=>{const p=new R.Group();p.position.set(s*0.43,1.68,0);body.add(p);const q=new R.Group();q.rotation.z=s*0.6;p.add(q);AM(q,PG.y,A?limb:k.shirt,0,-0.3,0,0.3,0.55,0.3);AM(q,PG.s,limb,0,-0.62,0,0.34,0.34,0.34,0,0,0,0.22);return p};
+ const arm=s=>{const p=new R.Group();p.position.set(s*0.42,1.64,0);body.add(p);const q=new R.Group();q.rotation.z=s*(d==='tutu'?0.62:d==='kleid'?0.52:0.4);p.add(q);const sc=A?limb:k.shirt;AM(q,PG.s,sc,0,0,0,0.38,0.38,0.38);AM(q,PG.y,sc,0,-0.28,0,0.3,0.56,0.3);AM(q,PG.s,limb,0,-0.6,0,0.34,0.34,0.34,0,0,0,0.22);return p};
  const leg=s=>{const p=new R.Group();p.position.set(s*0.26,0.82,0);body.add(p);AM(p,PG.y,dress||A?limb:k.pants,0,-0.3,0,0.3,0.6,0.3);AM(p,PG.s,A?limb:dress?k.pants:0x5a4a60,0,-0.64,0.08,0.46,0.34,0.6);return p};
  const armL=arm(-1),armR=arm(1),legL=leg(-1),legR=leg(1);
  const bat=new R.Group();bat.position.set(0.35,-0.51,0);armR.add(bat);P(bat,'cyl',0xc08a4a,0,0,1.6,0.36,3.4,0.36,PI/2,0,0);P(bat,'sph',0xc08a4a,0,0,3.3,0.5,0.5,0.5);bat.visible=false;
@@ -3091,7 +3138,7 @@ function stFountain(L,cx,zf){for(const o of FNT.objs){world.remove(o);if(o.geome
 function fountainFx(dt){if(!FNT.im)return;FNT.t+=dt;const dm=FNT.dm;let i=0;for(const d of FNT.dr){const j=d.j,t=((FNT.t+d.ph)%d.tl);dm.position.set(j.x+j.vx*t,j.y+j.vy*t-4.5*t*t,j.z+j.vz*t);dm.scale.setScalar(0.16);dm.updateMatrix();FNT.im.setMatrixAt(i++,dm.matrix)}FNT.im.instanceMatrix.needsUpdate=true;
  for(const m of FNT.rings){const f=((FNT.t*0.45+m.userData.ph)%1);m.scale.set(0.5+f*5.2,0.5+f*5.2,1);m.material.opacity=0.55*(1-f)}
  if(FNT.mist)FNT.mist.scale.setScalar(0.9+0.15*Math.sin(FNT.t*3))}
-function stFairies(L){for(const f of FAIRY){world.remove(f.m);f.m.traverse(o=>{if(o.userData.merged)o.geometry.dispose();if(o.isSprite)o.material.dispose()})}FAIRY.length=0;
+function stFairies(L){for(const f of FAIRY){world.remove(f.m);f.m.traverse(o=>{if(o.userData.merged)o.geometry.dispose();if(o.isSprite&&!o.userData.km)o.material.dispose()})}FAIRY.length=0;
  if(FST&&FST.im){world.remove(FST.im);FST.im.dispose();FST.im=null}
  const zq=L.zones.find(q=>q.id==='einhorn');if(!zq)return;
  if(!FWG){const sh=new R.Shape();for(let i=0;i<=28;i++){const t=i/28*Math.PI*2,u=(1-Math.cos(t))/2,x=u-0.5,y=0.5*Math.sin(t)*(0.18+0.82*Math.pow(u,0.7));if(i)sh.lineTo(x,y);else sh.moveTo(x,y)}FWG=new R.ShapeGeometry(sh)}
@@ -3140,10 +3187,14 @@ function stFairies(L){for(const f of FAIRY){world.remove(f.m);f.m.traverse(o=>{i
   const glow=new R.Sprite(new R.SpriteMaterial({map:FST.tex,color:cl2,transparent:true,opacity:0.2,depthWrite:false,blending:R.AdditiveBlending}));glow.scale.set(1.7,2.1,1);glow.position.set(0,0.3,0);m.add(glow);
   const dust=[],n0=ni;for(let k=0;k<13;k++)im.setColorAt(ni++,new R.Color([0xfff08a,0xffffff,cl.getHex()][k%3]));
   for(let k=0;k<7;k++)dust.push({x:0,y:-9,z:0,r:k,life:k*0.15,vy:-0.3});
-  m.scale.setScalar(0.95);world.add(m);FAIRY.push({m,wl,wr,gl,glow,wm3,dust,n0,cx:c[0],cz:c[1],rx:c[2],rz:c[3],y:c[4],p:i*2.1,w:i,v:0.32+0.04*(i%4),ph:i*1.3})})}
+  /* dezentes Glitzern wie bei den Spezialtieren */
+  const spk=new R.Group();for(let k=0;k<10;k++){const g_=new R.Sprite(fDot([0xffffff,0xfff07a,0xffe0f4][k%3]));g_.userData={t:k/10,v:rand(0.6,1.1),s:rand(0.18,0.3),km:1};fGlint(g_);g_.scale.setScalar(0.001);spk.add(g_)}m.add(spk);
+  m.scale.setScalar(0.95);world.add(m);FAIRY.push({m,spk,wl,wr,gl,glow,wm3,dust,n0,cx:c[0],cz:c[1],rx:c[2],rz:c[3],y:c[4],p:i*2.1,w:i,v:0.32+0.04*(i%4),ph:i*1.3})})}
 
 // pro Frame: Flugbahn, Flügelschlag, Schimmern, Zauberstab, Sternchen und Feenstaub
-function fairyFx(dt){if(!FAIRY.length)return;const im=FST.im,o=FST.o,setz=(i,x,y,z,s,r)=>{o.position.set(x,y,z);o.scale.setScalar(Math.max(0.001,s));o.rotation.set(0,r,r*0.6);o.updateMatrix();im.setMatrixAt(i,o.matrix)};
+const FDOT={},fDot=c=>FDOT[c]||(FDOT[c]=new R.SpriteMaterial({map:FST.tex,color:c,transparent:true,depthWrite:false}));
+function fGlint(m){const a=rand(0,Math.PI*2),r=rand(0.35,0.75);m.position.set(Math.cos(a)*r,rand(-0.6,1.4),Math.sin(a)*r)}
+function fairyFx(dt){if(!FAIRY.length)return;for(const f of FAIRY)if(f.spk)for(const g_ of f.spk.children){const d=g_.userData;d.t+=dt*d.v;if(d.t>=1){d.t=0;fGlint(g_)}const w=Math.sin(Math.PI*d.t);g_.scale.setScalar(0.001+w*w*d.s)}const im=FST.im,o=FST.o,setz=(i,x,y,z,s,r)=>{o.position.set(x,y,z);o.scale.setScalar(Math.max(0.001,s));o.rotation.set(0,r,r*0.6);o.updateMatrix();im.setMatrixAt(i,o.matrix)};
  for(const f of FAIRY){f.p+=dt*f.v;f.w+=dt*17;const a=f.p,x=f.cx+Math.sin(a)*f.rx,z=f.cz+Math.sin(a*0.7+f.ph)*f.rz,m=f.m,dx=x-m.position.x,dz=z-m.position.z;m.position.set(x,f.y+Math.sin(a*2.3)*0.5,z);if(dx*dx+dz*dz>1e-8)m.rotation.y=Math.atan2(dx,dz);const fl=Math.sin(f.w)*0.75+0.2;f.wl.rotation.y=fl;f.wr.rotation.y=-fl;
   f.gl.scale.setScalar(0.14*(0.8+0.5*nightK)*(0.75+0.25*Math.sin(f.w*0.5)));f.gl.rotation.z+=dt*1.5;
   f.wm3.color.setHSL((f.w*0.006+f.ph*0.15)%1,1,0.8);
@@ -3359,8 +3410,10 @@ const drops=[],traps=[];
 function dropEgg(c){if(!c.carrying)return;const e=c.carrying;uncarry(c);const o=eggMesh(e),x=clamp(c.pos.x,-(TW-1),TW-1),z=Math.min(-1,c.pos.z);o.position.set(x,0,z);const bm=new R.Mesh(beamGeo,beamMats[Math.max(2,e.r)]);bm.position.y=23;o.add(bm);world.add(o);drops.push({e,o,x,z,t:Infinity})}
 function loseEgg(c){if(!c.carrying)return;const e=c.carrying,bb=biomeOf(c.pos.z);if(bb>=0&&bb!==e.b){dropEgg(c);if(c===Pl)chat(`Dein Ei liegt im Biom ${BIOMES[bb].n} – hol es dir zurück!`,'#ffd23f')}else{returnToNest(e);uncarry(c);if(c===Pl)chat('Das Ei ist zurück in seinem Nest.','#ffffff')}}
 function returnToNest(e){const n=nests[e.n];if(n&&!n.egg)setNest(n,e)}
-const TP=140,trailIM=new R.InstancedMesh(new R.BoxGeometry(0.5,0.5,0.5),new R.MeshBasicMaterial(),TP);trailIM.frustumCulled=false;world.add(trailIM);
-const tps=[];for(let i=0;i<TP;i++){tps.push({life:0,x:0,y:0,z:0});trailIM.setColorAt(i,new R.Color(1,1,1))}let tpI=0;const _m4=new R.Matrix4(),_c=new R.Color();
+/* Trail: funkelnde Glitzersternchen statt Würfel, schauen immer zur Kamera */
+const TP=260,trailGeo=(()=>{const sh=new R.Shape(),n=4;for(let i=0;i<=n*2;i++){const a=i/(n*2)*Math.PI*2+Math.PI/2,r=i%2?0.12:0.5,x=Math.cos(a)*r,y=Math.sin(a)*r;if(!i)sh.moveTo(x,y);else{const pa=(i-0.5)/(n*2)*Math.PI*2+Math.PI/2;sh.quadraticCurveTo(Math.cos(pa)*0.1,Math.sin(pa)*0.1,x,y)}}return new R.ShapeGeometry(sh,4)})(),
+ trailIM=new R.InstancedMesh(trailGeo,new R.MeshBasicMaterial({transparent:true,opacity:0.95,depthWrite:false,side:R.DoubleSide}),TP);trailIM.frustumCulled=false;world.add(trailIM);
+const tps=[];for(let i=0;i<TP;i++){tps.push({life:0,max:1,x:0,y:0,z:0,s:1,r:0,vr:0,ph:0,vx:0,vz:0});trailIM.setColorAt(i,new R.Color(1,1,1))}let tpI=0;const _m4=new R.Matrix4(),_c=new R.Color(),_tW=new R.Color(0xffffff),_tq=new R.Quaternion(),_tq2=new R.Quaternion(),_tz=new R.Vector3(0,0,1),_tp=new R.Vector3(),_ts=new R.Vector3();
 
 /* ---------- Aktionen ---------- */
 function caught(c,gd){if(c===Pl&&S.riding){S.riding=0;chat('Das Einhorn hat dich abgeworfen. Mit R steigst du wieder auf.','#ffd23f')}loseEgg(c);c.rag=1.1;c.respawn=true;const dx=c.pos.x-gd.pos.x,dz=c.pos.z-gd.pos.z,d=Math.hypot(dx,dz)||1;c.fling.set(dx/d*14,0,dz/d*14);c.vy=13;
@@ -3462,7 +3515,7 @@ function animChar(c,dt,t){const a=c.av,run=c.moving>0.05||c.tread;c.walk+=dt*(c.
  a.body.position.y=run&&c.pos.y<=0?Math.abs(Math.sin(c.walk))*0.18:0;
  c.g.position.set(c.pos.x+(c.trapped>0?Math.sin(t*40)*0.08:0),c.pos.y+(c.rag>0?0.5:0),c.pos.z);c.g.rotation.y=c.yaw;
  c.sh.position.set(c.pos.x,(c.floor||0)+0.05,c.pos.z);
- if(c.trail>0&&c.moving>0.3&&c.rag<=0){c.partT-=dt;if(c.partT<=0){c.partT=0.035;const qi=tpI,q=tps[qi];tpI=(tpI+1)%TP;q.life=0.7;q.x=c.pos.x+rand(-.4,.4);q.y=0.4+rand(0,.6);q.z=c.pos.z+rand(-.4,.4);const tc=TRAILS[c.trail].c;if(tc<0)_c.setHSL((t*0.6)%1,0.9,0.6);else _c.set(tc);trailIM.setColorAt(qi,_c);trailIM.instanceColor.needsUpdate=true}}}
+ if(c.trail>0&&c.moving>0.3&&c.rag<=0){c.partT-=dt;if(c.partT<=0){c.partT=0.03;for(let n=0;n<2;n++){const qi=tpI,q=tps[qi];tpI=(tpI+1)%TP;q.max=q.life=rand(0.7,1.2);q.x=c.pos.x+rand(-.6,.6);q.y=0.3+rand(0,1.6);q.z=c.pos.z+rand(-.6,.6);q.s=n?rand(0.45,0.8):rand(0.7,1.25);q.r=rand(0,6.3);q.vr=rand(-3,3);q.ph=rand(0,6.3);q.vx=rand(-.4,.4);q.vz=rand(-.4,.4);const tc=TRAILS[c.trail].c;if(tc<0)_c.setHSL((t*0.6+rand(0,0.3))%1,1,0.6);else{_c.set(tc);if(n)_c.lerp(_tW,0.7)}trailIM.setColorAt(qi,_c)}trailIM.instanceColor.needsUpdate=true}}}
 
 /* ---------- Eingabe ---------- */
 let camYaw=0,camPitch=0.4,camDistT=15.5,camYawS=0,camPitchS=0.4,camDistS=15.5;const pts=new Map();let pinch=null;const camT=new R.Vector3(0,3.5,6);
@@ -3759,7 +3812,7 @@ function update(dt){T+=dt;if(festNeu){festBauen();wegNeu()}flutter();stFx(dt);
  act=started?findAct():null;
  stealT=0;
  // Partikel
- for(let i=0;i<TP;i++){const q=tps[i];if(q.life>0){q.life-=dt;q.y+=dt*0.8}const s=Math.max(0,q.life)*1.4;_m4.makeScale(s,s,s).setPosition(q.x,q.y,q.z);trailIM.setMatrixAt(i,_m4)}trailIM.instanceMatrix.needsUpdate=true;
+ for(let i=0;i<TP;i++){const q=tps[i];let s=0;if(q.life>0){q.life-=dt;q.y+=dt*0.5;q.x+=q.vx*dt;q.z+=q.vz*dt;q.r+=q.vr*dt;const k=Math.max(0,q.life/q.max),tw=0.55+0.45*Math.sin(q.ph+T*14);s=q.s*Math.sin(Math.PI*Math.min(1,k*1.15))*tw}_tq2.setFromAxisAngle(_tz,q.r);_tq2.premultiply(camera.quaternion);_tp.set(q.x,q.y,q.z);_ts.setScalar(Math.max(0.0001,s));_m4.compose(_tp,_tq2,_ts);trailIM.setMatrixAt(i,_m4)}trailIM.instanceMatrix.needsUpdate=true;
  const cb=biomeOf(Pl.pos.z);
  for(const pr of PARTS){if(Math.abs(pr.i-Math.max(0,cb))>1)continue;const a=pr.pos,n=a.length/3,z0=-pr.i*BL;for(let k=0;k<n;k++){if(pr.mode==='snow'){a[k*3+1]-=dt*3;a[k*3]+=Math.sin(T+k)*dt*0.5;if(a[k*3+1]<0)a[k*3+1]=30}else{a[k*3+1]+=dt*(pr.mode==='ember'?4:3);a[k*3]+=Math.sin(T*2+k)*dt*0.6;if(a[k*3+1]>30)a[k*3+1]=0}}pr.pts.geometry.attributes.position.needsUpdate=true}
  glowMat.color.setScalar(0.88+0.12*Math.sin(T*2));rainbowMat.color.setHSL((T*0.12)%1,0.85,0.6);for(const n of nests){const v=Math.abs(n.z-camera.position.z)<230;if(n.obj)n.obj.visible=v;if(n.lab)n.lab.visible=v&&!!n.egg}
