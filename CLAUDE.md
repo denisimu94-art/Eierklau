@@ -3,10 +3,10 @@
 Browser-Spiel (three.js r160), komplett in `index.html`. Zwei Freundinnen bauen daran, jede mit ihrem eigenen Claude.
 In diesem Repo ist Claude für die **Tiere** zuständig. Sprache: Deutsch, locker, kurz, ehrlich. Pro-Limit: sparsam arbeiten.
 
-## Stand 14.12.2026, früh morgens (Übergabe)
-- Neu gebaut: 83 von 86 Tieren (`mam`, `sit`, `bird`, `blob`, `dino`, `snake`, `fish`, `turtle`, `igel`, Drachen, Einhörner/Pferde). Alles gepusht.
-- **Offen: 3 Tiere.** `seal` (Robbe), `bug` (Glutkäfer), `star` (Seestern). Am besten gruppenweise.
-- Schlangen, Fische, Schildkröten, Igel und Gürteltier sind abgenommen (20-35k Dreiecke, beim Handy-Test mit prüfen).
+## Stand 14.12.2026, morgens (Übergabe)
+- **Alle 86 Tiere sind neu gebaut** und gepusht.
+- Offene Frage an sie: Die Robbe schwebt beim Laufen wie die Fische (`userData.glide`). Soll sie lieber am Boden rutschen?
+- Die neuen Tiere sind abgenommen (16-35k Dreiecke, beim Handy-Test mit prüfen).
 - Alle 9 Wächter sind abgenommen. Nicht ohne Wunsch anfassen.
 - Das Spiel ist bewusst Single Player: `BOTDEF` ist leer, es gibt keine Computer-Nachbarn.
 - Ihr Gehege: Haus und Schild "Dein Gehege" sind raus (`ohneHaus` in `Base`), der Zaun läuft hinten durch. Kein "Du" mehr über der Figur.
@@ -15,7 +15,7 @@ In diesem Repo ist Claude für die **Tiere** zuständig. Sprache: Deutsch, locke
 - Rückmeldung steht noch aus: Handy-Test (Ruckeln? Dinos haben je 30-40k Dreiecke), bleibt jemand hängen, kommt das Einhorn über den Fluss?
 - Noch nicht entschieden: Augen sehen von der Seite dick aus (sie bespricht das mit Steffi). Nixe Variante B ist vorläufig.
 
-## Wunschliste (14.12., außer den 3 Tieren)
+## Wunschliste (14.12.)
 - Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Feen, Sattel.
 - Wächter sollen schneller zurücklaufen (Wunsch betrifft nur das Zurücklaufen, nicht ihr Aussehen).
 
@@ -27,9 +27,10 @@ In diesem Repo ist Claude für die **Tiere** zuständig. Sprache: Deutsch, locke
 - Ein bisschen frech ist gut, griesgrämig nicht.
 
 ## Arbeitsweise
-- `index.html` nie ganz lesen (rund 376.000 Zeichen): mit grep suchen, gezielt Ausschnitte lesen.
+- `index.html` nie ganz lesen (rund 487.000 Zeichen): mit grep suchen, gezielt Ausschnitte lesen.
 - Vor dem Zeigen selbst rendern (`tools/ek.py`), Gesichter auch in Nahansicht prüfen.
 - Formen-Helfer: `wKit(g,k)` (Ellipsoide, Flächen, Röhren, Büschel), Beispiele in den Wächter-Funktionen.
+- In `makePet`: `schale` (Fläche mit Farbfeldern), `netz` + `smin`/`ell`/`kegel` (Teile verschmelzen zu einer Form, siehe Robbe und Seestern).
 - Nach Änderungen `python3 tools/ek.py pruefen`. Committen und pushen erst nach ihrem OK.
 - Die Freundin baut ebenfalls am Spiel. Schickt sie eine neuere Fassung, zusammenführen und nichts davon überschreiben.
 

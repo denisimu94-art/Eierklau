@@ -1534,15 +1534,35 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0}:null;const sp=spOf(p)
  const nase=(x,y,z,col=0x1a1418,w=0.13,h=0.092,k=1,em)=>{stueck(x,y,z,[w*k,h*k,0.078*k],(a,el)=>[el<0?el/90*0.6:0,0,0],()=>-1,col,col,18,14);if(em)g.children[g.children.length-1].material=pmat(col,em)};
  const rc=new R.Raycaster();
  /* Haut aus einem Stück: fn(u,v) gibt den Punkt, feld() sagt, welche Farbe (cols[k] wo der k-te Wert > 0 ist) */
- const schale=(N,M,fn,cols,feld)=>{const P=[],I=[],U=[];for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){P.push(...fn(i/N,j/M));U.push([i/N,j/M])}
-  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;I.push(a,a+1,b,a+1,b+1,b)}
-  const g0=new R.BufferGeometry();g0.setAttribute('position',new R.Float32BufferAttribute(P,3));g0.setIndex(I);g0.computeVertexNormals();const Nn=g0.attributes.normal.array;
-  for(let i=0;i<=N;i++){const a=i*(M+1)*3,b=a+M*3;for(let d=0;d<3;d++){const v=(Nn[a+d]+Nn[b+d])/2;Nn[a+d]=Nn[b+d]=v}}
-  const V=U.map(([u,v],k)=>[P[k*3],P[k*3+1],P[k*3+2],Nn[k*3],Nn[k*3+1],Nn[k*3+2],...(feld?feld(P[k*3],P[k*3+1],P[k*3+2],u,v):[])]),Q=cols.map(()=>[]);
+ /* Dreiecke entlang der Farbfelder teilen und je Farbe ein Netz bauen */
+ const faerben=(V,I,cols)=>{const Q=cols.map(()=>[]);
   const cut=(poly,k,pos)=>{const o=[];for(let i=0;i<poly.length;i++){const u=poly[i],w=poly[(i+1)%poly.length],iu=pos?u[k]>0:u[k]<=0,iw=pos?w[k]>0:w[k]<=0;if(iu)o.push(u);if(iu!==iw){const f=u[k]/(u[k]-w[k]);o.push(u.map((x,q)=>x+(w[q]-x)*f))}}return o},rein=(l,p)=>{for(let i=1;i<p.length-1;i++)Q[l].push(p[0],p[i],p[i+1])};
   for(let q=0;q<I.length;q+=3){let rest=[V[I[q]],V[I[q+1]],V[I[q+2]]];for(let k=1;k<cols.length&&rest.length>2;k++){rein(k,cut(rest,5+k,true));rest=cut(rest,5+k,false)}rein(0,rest)}
   const out=[];cols.forEach((col,l)=>{if(!Q[l].length)return;const ids=new Map(),p=[],m=[],ix=[];for(const v of Q[l]){const key=v.slice(0,6).map(x=>Math.round(x*1000)).join();let id=ids.get(key);if(id===undefined){id=p.length/3;ids.set(key,id);p.push(v[0],v[1],v[2]);m.push(v[3],v[4],v[5])}ix.push(id)}
    const geo=new R.BufferGeometry();geo.setAttribute('position',new R.Float32BufferAttribute(p,3));geo.setAttribute('normal',new R.Float32BufferAttribute(m,3));geo.setIndex(ix);const me=A('s',col,0,0,0,1,1,1);me.geometry=geo;out.push(me)});return out};
+ const schale=(N,M,fn,cols,feld)=>{const P=[],I=[],U=[];for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){P.push(...fn(i/N,j/M));U.push([i/N,j/M])}
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;I.push(a,a+1,b,a+1,b+1,b)}
+  const g0=new R.BufferGeometry();g0.setAttribute('position',new R.Float32BufferAttribute(P,3));g0.setIndex(I);g0.computeVertexNormals();const Nn=g0.attributes.normal.array;
+  for(let i=0;i<=N;i++){const a=i*(M+1)*3,b=a+M*3;for(let d=0;d<3;d++){const v=(Nn[a+d]+Nn[b+d])/2;Nn[a+d]=Nn[b+d]=v}}
+  const V=U.map(([u,v],k)=>[P[k*3],P[k*3+1],P[k*3+2],Nn[k*3],Nn[k*3+1],Nn[k*3+2],...(feld?feld(P[k*3],P[k*3+1],P[k*3+2],u,v):[])]);
+  return faerben(V,I,cols)};
+ /* Weiche Form aus einem Guss: f(x,y,z)<0 ist innen, Teile verschmelzen mit smin */
+ const smin=(a,b,k)=>{const h=Math.min(1,Math.max(0,0.5+0.5*(b-a)/k));return b+(a-b)*h-k*h*(1-h)};
+ const ell=(x,y,z,a,b,c)=>{const k0=Math.hypot(x/a,y/b,z/c),k1=Math.hypot(x/(a*a),y/(b*b),z/(c*c));return k1?k0*(k0-1)/k1:-Math.min(a,b,c)};
+ const kegel=(x,y,z,a,b,ra,rb_)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],t=Math.min(1,Math.max(0,((x-a[0])*dx+(y-a[1])*dy+(z-a[2])*dz)/(dx*dx+dy*dy+dz*dz)));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t,z-a[2]-dz*t)-(ra+(rb_-ra)*t)};
+ const netz=(f,mn,mx,h,cols,feld)=>{const n=mn.map((m,d)=>Math.ceil((mx[d]-m)/h)+1),[nx,ny,nz]=n,schritt=[1,nx,nx*ny],W=new Float32Array(nx*ny*nz),C=new Int32Array(nx*ny*nz).fill(-1),V=[],I=[],e=0.022;
+  for(let k=0,q=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++,q++)W[q]=f(mn[0]+i*h,mn[1]+j*h,mn[2]+k*h);
+  /* je Zelle am Rand ein Punkt, dann auf die Fläche geschoben */
+  for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const q=i+nx*(j+ny*k),w=[];let innen=0;for(let c=0;c<8;c++){w[c]=W[q+(c&1)+(c>>1&1)*nx+(c>>2)*nx*ny];if(w[c]<0)innen++}
+   if(!innen||innen===8)continue;const m=[0,0,0];let z=0;for(let c=0;c<8;c++)for(let d=0;d<3;d++){const o=c|1<<d;if(o===c||(w[c]<0)===(w[o]<0))continue;const t=w[c]/(w[c]-w[o]);for(let r=0;r<3;r++)m[r]+=(c>>r&1)+(r===d?t:0);z++}
+   let x=mn[0]+(i+m[0]/z)*h,y=mn[1]+(j+m[1]/z)*h,zz=mn[2]+(k+m[2]/z)*h;
+   const grad=()=>[f(x+e,y,zz)-f(x-e,y,zz),f(x,y+e,zz)-f(x,y-e,zz),f(x,y,zz+e)-f(x,y,zz-e)].map(v=>v/(2*e));
+   let g_=grad();const t=f(x,y,zz)/(g_[0]**2+g_[1]**2+g_[2]**2||1);x-=g_[0]*t;y-=g_[1]*t;zz-=g_[2]*t;g_=grad();const l=Math.hypot(...g_)||1;
+   C[q]=V.length;V.push([x,y,zz,g_[0]/l,g_[1]/l,g_[2]/l,...(feld?feld(x,y,zz):[])])}
+  /* jede Gitterkante mit Vorzeichenwechsel verbindet ihre vier Zellen */
+  for(let k=0,q=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++,q++){const at=[i,j,k];for(let d=0;d<3;d++){const u=(d+1)%3,v=(d+2)%3;if(at[d]>=n[d]-1||!at[u]||!at[v]||at[u]>=n[u]-1||at[v]>=n[v]-1||(W[q]<0)===(W[q+schritt[d]]<0))continue;
+     const a=C[q-schritt[u]-schritt[v]],b=C[q-schritt[v]],c=C[q],o=C[q-schritt[u]];if(a<0||b<0||c<0||o<0)continue;if(W[q]<0)I.push(a,b,c,a,c,o);else I.push(a,c,b,a,o,c)}}
+  return faerben(V,I,cols)};
  const strahl=(ms,o,d)=>{g.updateMatrixWorld(true);rc.set(o,d);return rc.intersectObjects(ms,false)[0]};
  const vz=(ms,x,y)=>{const h=strahl(ms,FV(x,y,6),FV(0,0,-1));return h?h.point.z:0},auf=(ms,x,y,l=0.012)=>[x,y,vz(ms,x,y)+l];
  const linie=(ms,pts,r,col=0x3a1e22,l=0.008)=>zug(pts.map(([x,y])=>auf(ms,x,y,l)),[[0,r*0.8],[0.5,r],[1,r*0.8]],col,8,pts.length*5);
@@ -1957,9 +1977,28 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0}:null;const sp=spOf(p)
    schale(16,80,ring,[gold,pmat(0xd9a0ff,0.4)],(x,y,z,u)=>{const w=u*2,k=w<1?w:2-w;return[Math.min(k-0.52,0.68-k)]});
    const stern=pmat(0xffdf5a,0.75),mitte=FV(0,CY,CZ);for(const[az,el,d]of[[62,48,0.21],[96,30,0.12],[-55,52,0.16],[-108,34,0.11],[165,40,0.19],[20,80,0.13]]){const r=FV(Math.cos(el*RAD)*Math.sin(az*RAD),Math.sin(el*RAD),Math.cos(el*RAD)*Math.cos(az*RAD)),h=strahl(K,mitte.clone().addScaledVector(r,6),r.clone().negate());if(!h)continue;const q=h.point,m=h.face.normal;stern3(d,stern,q.x+m.x*0.012,q.y+m.y*0.012,q.z+m.z*0.012);g.children[g.children.length-1].quaternion.setFromUnitVectors(FV(0,0,1),m)}}
   if(zf)SCHLAF.tief=0.28}
- else if(ty==='seal'){A('s',c1,0,0.7,-0.35,1.8,1.3,2.6);A('s',bel,0,0.55,-0.1,1.3,0.8,2.0);A('s',c1,0,1.45,0.75,1.55,1.4,1.4);face(0,1.45,0.75,{ex:0.34,ey:0.12,ez:0.62,mc:lighten(c1,0.6)});
-  for(const s of[-1,1]){for(let k=0;k<2;k++)A('b',0x5a5a66,s*0.45,1.27-k*0.08,1.38,0.42,0.03,0.03,0,s*0.3,s*(0.1-k*0.2));A('s',c1,s*0.82,0.3,0.4,0.35,0.15,0.8,0,s*0.5,s*0.5);A('s',c1,s*0.3,0.2,-1.35,0.32,0.12,0.75,0,s*0.6,0)}
-  for(const[x,z]of[[-.4,-.4],[.35,-.8],[-.2,-1.1],[.45,-.2]])spot(c2,0.7,-0.35,0.9,0.65,1.3,x,z,0.26)}
+ else if(ty==='seal'){const zf=!!SCHLAF,D=0x3a1e22,hell=pmat(mu||rb?bel:lighten(c1,0.7),0.12),H=zf?[0,0.88,1.02]:[0,1.48,0.74],Br=zf?[0,0.72,0.48]:[0,0.94,0.42];
+  /* Körper, Brust, Kopf, Schwanz und Schnurrpolster verschmelzen zu einer Form */
+  const f=(x,y,z)=>{let d=ell(x,y-0.66,z+0.35,0.84,0.66,1.2);d=smin(d,ell(x,y-Br[1],z-Br[2],0.66,0.66,0.62),0.34);d=smin(d,ell(x,y-H[1],z-H[2],0.76,0.69,0.68),0.2);
+    d=smin(d,kegel(x,y,z,[0,0.55,-1.2],[0,0.27,-1.92],0.42,0.13),0.3);d=smin(d,ell(Math.abs(x)-0.17,y-H[1]+0.21,z-H[2]-0.57,0.23,0.18,0.18),0.07);return -smin(-d,y-0.07,0.14)};
+  const flecken=[[-0.42,1.2,-0.3,0.2],[0.3,1.27,-0.72,0.25],[-0.14,1.1,-1.08,0.15],[0.6,1.05,-0.15,0.15],[-0.66,0.9,-0.82,0.16],[0.12,0.86,-1.45,0.12],[0.14,H[1]+0.66,H[2]-0.22,0.13]];
+  const K=netz(f,[-1.05,0,-2.15],[1.05,2.3,1.75],0.066,[c1,hell,c2],(x,y,z)=>{const ax=Math.abs(x),maul=Math.min(1-((ax-0.13)/0.3)**2-((y-H[1]+0.24)/0.23)**2,(z-H[2]-0.3)*5),
+     brust=Math.min(1-(x/0.56)**2-((y-H[1]+0.9)/0.66)**2,(z-0.3)*3);
+    let fl=-1;for(const[a,b,c,r]of flecken){const w=Math.atan2(z-c,x-a);fl=Math.max(fl,r*(1+0.14*Math.sin(3*w+a*9))-Math.hypot(x-a,y-b,z-c))}return[Math.max(maul,brust),fl]});
+  augen(K,0.31,H[1]+0.08,1.12,H[2]);backen(K,0.5,H[1]-0.14);
+  {const p=auf(K,0,H[1]-0.1,0.02);A('s',0x2a2228,p[0],p[1],p[2],0.22,0.15,0.13);A('s',hiM,p[0]-0.045,p[1]+0.035,p[2]+0.055,0.055,0.035,0.04)}
+  linie(K,[0.17,0.21,0.25].map(q=>[0,H[1]-q]),0.016);
+  linie(K,[[-0.15,-0.27],[-0.11,-0.305],[-0.06,-0.305],[0,-0.255],[0.06,-0.305],[0.11,-0.305],[0.15,-0.27]].map(([x,y])=>[x,H[1]+y]),0.019);
+  for(const s of[-1,1]){
+   /* Schnurrhaare wachsen aus den Polstern, darüber zwei Pünktchenbrauen */
+   for(const[x,y,hoch]of[[0.23,-0.13,0.05],[0.27,-0.19,-0.01],[0.23,-0.25,-0.07]]){const p=auf(K,s*x,H[1]+y,-0.01);zug([p,[p[0]+s*0.22,p[1]+hoch*0.7,p[2]+0.02],[p[0]+s*0.44,p[1]+hoch*1.2-0.05,p[2]-0.06]],[[0,0.012],[1,0.004]],0x6a7080,6,14)}
+   for(const[x,y,w]of[[0.24,0.36,0.085],[0.37,0.34,0.065]]){const h=strahl(K,FV(s*x,H[1]+y,6),FV(0,0,-1));if(!h)continue;const q=h.point,m=h.face.normal,b=A('s',c2,q.x-m.x*0.012,q.y-m.y*0.012,q.z-m.z*0.012,w,w*0.8,0.05);b.quaternion.setFromUnitVectors(FV(0,0,1),m)}}
+  /* Flossen: flache Paddel, die Wurzel steckt im Körper */
+  const paddel=(B,T_,W,dick)=>{const a=FV(...B),dir=FV(...T_).sub(a),L=dir.length();dir.normalize();const hoch=FV(0,1,0.15);hoch.addScaledVector(dir,-hoch.dot(dir)).normalize();const quer=new R.Vector3().crossVectors(dir,hoch);
+    const r=u=>u>0.5?Math.sqrt(Math.max(0,1-((u-0.5)/0.5)**2)):0.62+0.38*sm_(u/0.5),sm_=t=>t*t*(3-2*t);
+    haut(20,20,(u,v)=>{const w=v*Math.PI*2,p=a.clone().addScaledVector(dir,L*u).addScaledVector(quer,W/2*r(u)*Math.sin(w)).addScaledVector(hoch,dick/2*r(u)*Math.cos(w)+0.06*Math.sin(Math.PI*u));return[p.x,p.y,p.z]},[[c1,0,1]])};
+  for(const s of[-1,1]){paddel([s*0.55,0.52,0.22],zf?[s*1.18,0.09,0.86]:[s*1.3,0.09,0.55],0.5,0.18);paddel([s*0.05,0.3,-1.74],[s*0.52,0.12,-2.36],0.46,0.14)}
+  if(zf)SCHLAF.tief=0.02}
  else if(ty==='bird'){const n=sp.n,pg=has('penguin'),eule=has('eyerings'),orange=0xff9a2a,mal=(c,k)=>new R.Color(c).multiplyScalar(k).getHex(),dunkel=mal(c1,0.68);
   /* Flügel: liegt an der Körperform [cy,cz,rx,ry,rz] an, unten in drei runde Federspitzen */
   const fluegel=([cy,cz,rx,ry,rz],y0,z0,wk,L,W,teile,glatt,auf=0.1)=>{const pt=(u,v)=>{const a=v*Math.PI*2,q=Math.cos(a),l=u*L*(glatt?1:1-0.2*(1-Math.abs(Math.sin(1.5*Math.PI*(q+1))))),b=q*W/2*Math.pow(Math.sin(Math.PI*(0.07+0.77*u)),0.6),y=y0-l*Math.cos(wk)+b*Math.sin(wk),z=z0-l*Math.sin(wk)-b*Math.cos(wk),h=1-((y-cy)/ry)**2-((z-cz)/rz)**2;
@@ -2494,9 +2533,49 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0}:null;const sp=spOf(p)
    for(const s of[-1,1]){[[[0.62,0.8],1.55],[[0.86,0.5],1.5],[[1,0.18],1.3],[[1,-0.14],1.06],[[0.9,-0.46],0.8]].forEach(([[x,y],len],i)=>feder_([B.x+s*(0.18+i*0.04),B.y+0.2-i*0.09,B.z-0.02+i*0.025],[s*x,y,-0.22],[s*0.22,0,1],len,0.4-i*0.02,i%2?lighten(c2,0.25):c2,gelb));
     [[[0.62,0.8],0.78],[[0.95,0.34],0.76],[[1,-0.12],0.62]].forEach(([[x,y],len],i)=>feder_([B.x+s*0.14,B.y+0.16-i*0.09,B.z+0.07+i*0.012],[s*x,y,-0.14],[s*0.2,0,1],len,0.36,c1))}
    for(const[x,y]of[[-0.6,0.8],[0.1,1],[0.75,0.6]])feder_(E,[x,y,0.15],[0,0,1],0.6,0.2,c2,gelb)}}
- else if(ty==='star'){for(let k=0;k<5;k++){const a=k/5*Math.PI*2;A('s',c1,Math.sin(a)*0.85,1.55+Math.cos(a)*0.85,0,0.8,1.7,0.6,0,0,-a);for(let j=0;j<2;j++)A('s',c2,Math.sin(a)*(0.95+j*0.45),1.55+Math.cos(a)*(0.95+j*0.45),0.24-j*0.04,0.16,0.16,0.1)}A('s',c1,0,1.55,0,1.4,1.4,0.75);face(0,1.55,0,{ex:0.26,ey:0.12,ez:0.36,muzzle:false,nose:false,k:0.8});smile(0,1.38,0.4,1.0)}
- else if(ty==='bug'){A('s',pmat(c1,0.15),0,0.85,-0.15,1.8,1.25,2.05);{const m=new R.Mesh(thinTor,pmat(0x1a1a1a));m.rotation.y=Math.PI/2;m.position.set(0,0.85,-0.15);m.scale.set(2.08,1.28,2.5);g.add(m)}for(const[x,y,z]of[[-.45,1.3,.25],[.45,1.3,.25],[-.6,1.12,-.55],[.6,1.12,-.55],[-.3,1.38,-.35],[.3,1.38,-.35]])A('s',c2,x,y,z,0.34,0.2,0.34);
-  A('s',0x2a2a2a,0,0.82,0.95,1.2,1.0,0.95);face(0,0.82,0.95,{ez:0.42,ex:0.3,muzzle:false,nose:false,bg:0x2a2a2a});for(const s of[-1,1]){A('y',0x2a2a2a,s*0.3,1.45,1.15,0.06,0.6,0.06,0.4,0,-s*0.35);A('s',0xffb020,s*0.42,1.75,1.32,0.2,0.2,0.2,0,0,0,0.8)}for(let k=0;k<3;k++)for(const s of[-1,1]){A('y',0x2a2a2a,s*0.62,0.28,0.35-k*0.5,0.13,0.48,0.13,0,0,s*0.55);A('s',0x2a2a2a,s*0.76,0.07,0.35-k*0.5,0.24,0.12,0.28)}}
+ else if(ty==='star'){const zf=!!SCHLAF,hell=pmat(mu||rb?bel:c2,0.15),tupf=pmat(lighten(c1,0.34),0.12),Y=zf?1.12:1.3,C=[0,Y,0],um=(grad,r,z=0)=>[Math.sin(grad*RAD)*r,Y+Math.cos(grad*RAD)*r,z];
+  /* fünf Arme, jeder mit Gelenk: schlafend neigt sich die obere Spitze wie eine Zipfelmütze */
+  const arme=zf?[[um(9,0.74),um(15,1.33)],[um(88,0.72),um(92,1.33)],[um(143,0.7,0.04),um(143,1.33,0.14)],[um(-143,0.7,0.04),um(-143,1.33,0.14)],[um(-88,0.72),um(-92,1.33)]]
+    :[[um(0,0.74),um(0,1.37)],[um(74,0.72),um(77,1.36)],[um(143,0.7),um(144,1.33)],[um(-143,0.7),um(-144,1.33)],[um(-74,0.72),um(-77,1.36)]];
+  const f=(x,y,z)=>{const q=z*1.32;let d=ell(x,y-Y,q,0.7,0.7,0.62);for(const[m,t]of arme){const a=smin(kegel(x,y,q,[0,Y,0],[m[0],m[1],m[2]*1.32],0.52,0.33),kegel(x,y,q,[m[0],m[1],m[2]*1.32],[t[0],t[1],t[2]*1.32],0.34,0.2),0.09);d=smin(d,a,0.2)}return d};
+  const mund=x=>Y-0.13+0.9*x*x,tupfen=[];
+  arme.forEach(([m,t],i)=>{for(const[w,quer,r]of[[0.2,0.07,0.075],[0.54,-0.07,0.055],[0.8,0.02,0.042]]){const x=m[0]+(t[0]-m[0])*w,y=m[1]+(t[1]-m[1])*w,z=m[2]+(t[2]-m[2])*w,l=Math.hypot(t[0]-m[0],t[1]-m[1])||1,s=i%2?1:-1;tupfen.push([x-(t[1]-m[1])/l*quer*s,y+(t[0]-m[0])/l*quer*s,z,r])}});
+  const K=netz(f,[-1.75,Y-1.5,-0.65],[1.75,Y+1.65,0.95],0.056,[c1,hell],(x,y,z)=>[Math.min(smin(mund(x)-y,1-(x/0.47)**2-((y-Y+0.32)/0.4)**2,0.3),z*4)]);
+  /* Sprenkel: runde Scheibchen, die sich Punkt für Punkt an die Haut schmiegen */
+  for(const[x,y,z,r]of tupfen){const h=strahl(K,FV(x,y,6),FV(0,0,-1));if(!h)continue;const q=h.point,n=h.face.normal,a=new R.Vector3(0,1,0).cross(n).normalize(),b=new R.Vector3().crossVectors(n,a),P=[],N=[],I=[],M=18,e=0.02;
+    const leg=p=>{let g_;for(let k=0;k<3;k++){g_=FV(f(p.x+e,p.y,p.z)-f(p.x-e,p.y,p.z),f(p.x,p.y+e,p.z)-f(p.x,p.y-e,p.z),f(p.x,p.y,p.z+e)-f(p.x,p.y,p.z-e)).multiplyScalar(0.5/e);p.addScaledVector(g_,-f(p.x,p.y,p.z)/(g_.lengthSq()||1))}g_.normalize();p.addScaledVector(g_,0.007);P.push(p.x,p.y,p.z);N.push(g_.x,g_.y,g_.z)};
+    leg(q.clone());for(let i=1;i<=3;i++)for(let j=0;j<M;j++){const w=j/M*Math.PI*2;leg(q.clone().addScaledVector(a,Math.cos(w)*r*i/3).addScaledVector(b,Math.sin(w)*r*i/3))}
+    for(let j=0;j<M;j++){const k=(j+1)%M;I.push(0,1+j,1+k);for(let i=0;i<2;i++){const o=1+i*M,u=o+M;I.push(o+j,u+j,u+k,o+j,u+k,o+k)}}
+    const geo=new R.BufferGeometry();geo.setAttribute('position',new R.Float32BufferAttribute(P,3));geo.setAttribute('normal',new R.Float32BufferAttribute(N,3));geo.setIndex(I);A('s',tupf,0,0,0,1,1,1).geometry=geo}
+  augen(K,0.24,Y+0.13,1.08,0);backen(K,0.43,Y-0.06);
+  linie(K,[-0.19,-0.127,-0.064,0,0.064,0.127,0.19].map(x=>[x,mund(x)]),0.024);
+  if(zf)SCHLAF.tief=0.02}
+ else if(ty==='bug'){const zf=!!SCHLAF,dunkel=mu||rb?bel:c2,glut=pmat(0xff7a1a,0.75),kern=pmat(0xffd23f,0.95),kopfF=new R.Color(dunkel).lerp(new R.Color(c1),0.14).getHex(),sm=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
+  /* Flügeldecken aus einem Guss, mit Naht und kleiner Kerbe hinten */
+  const CY=0.82,CZ=-0.22,rx=0.98,ry=0.82,rz=1.13,yb=0.44,spalt=z=>0.024+0.075*sm(0.55,1,(CZ-z)/rz);
+  const pt=(u,v)=>{const s=Math.cos(u*Math.PI),r=Math.pow(Math.max(0,1-s*s),0.46),ph=v*Math.PI*2-0.6*Math.sin(v*Math.PI*2),co=Math.cos(ph),x=rx*r*Math.sin(ph),y=CY+r*co*((ry+yb)/2+(ry-yb)/2*co),z=CZ+rz*s,
+     k=co>0?1-0.05*Math.max(0,1-Math.abs(x)/(spalt(z)*2.6)):1;return[x*k,CY+(y-CY)*k,z]};
+  const flecken=[];for(const s of[-1,1])for(const[x,y,z,r]of[[0.45,1.5,0.06,0.22],[0.76,1.14,-0.45,0.2],[0.36,1.4,-0.82,0.17]])flecken.push([s*x,y,z,r]);
+  const erstes=g.children.length;
+  schale(72,84,pt,[c1,dunkel,kern,glut],(x,y,z)=>{const naht=y>CY?spalt(z)-Math.abs(x):-1,hals=(z-(CZ+0.66+0.24*(x/rx)**2))*1.5,bauch=CY-0.2-y;
+    let k_=-1,a=-1;for(const[fx,fy,fz,r]of flecken){const d=Math.hypot(x-fx,y-fy,z-fz);k_=Math.max(k_,r*0.55-d);a=Math.max(a,r-d)}
+    const saum=Math.min(y-(CY-0.2),CY-0.08-y);return[Math.max(naht,hals,bauch),k_,Math.max(a,saum)]});
+  /* Kopf mit großen Augen */
+  const H=zf?[0,0.93,1.02]:[0,0.92,1.04],HR=[0.64,0.57,0.52],vorher=g.children.length;
+  stueck(H[0],H[1],H[2],HR,pausbacke(0.06),()=>-1,kopfF,kopfF,48,36);
+  const K=g.children.slice(vorher);
+  augen(K,0.25,H[1]+0.08,1.08,H[2],kopfF);backen(K,0.42,H[1]-0.14);
+  linie(K,[-0.13,-0.085,-0.043,0,0.043,0.085,0.13].map(x=>[x,H[1]-0.2+2.6*x*x]),0.019,0xffd9c8);
+  /* Fühler mit kleinen Flammen */
+  for(const s of[-1,1]){const P=zf?[[s*0.2,H[1]+0.42,H[2]+0.12],[s*0.4,H[1]+0.66,H[2]+0.34],[s*0.66,H[1]+0.56,H[2]+0.58]]:[[s*0.2,H[1]+0.42,H[2]+0.1],[s*0.34,H[1]+0.82,H[2]+0.16],[s*0.56,H[1]+1.0,H[2]+0.3]],[x,y,z]=P[2];
+   zug(P,[[0,0.05],[1,0.038]],dunkel,10,20);
+   flamme([[x-s*0.02,y-0.06,z],[x+s*0.05,y+0.09,z],[x+s*0.01,y+0.27,z-0.04]],0.21,0.17,[[0xff7a1a,0,0.5,0.8],[0xffd23f,0.5,1,0.95]])}
+  /* alles außer den Beinen rückt tiefer, so bleiben nur Stummelbeinchen */
+  for(const m of g.children.slice(erstes))m.position.y-=0.18;
+  for(const s of[-1,1])for(const[z,dz]of[[0.36,0.16],[-0.2,0],[-0.76,-0.14]]){
+   const knie=zf?[s*0.96,0.46,z+dz*0.8]:[s*0.86,0.34,z+dz*0.5],fx=zf?1.14:0.95,fy=zf?0.27:0.09,fz=z+dz*(zf?1.5:0.9);
+   zug([[s*0.42,0.46,z],knie,[s*fx,fy,fz]],[[0,0.12],[0.5,0.11],[1,0.095]],dunkel,12,16);A('s',dunkel,s*(fx+0.02),fy-0.015,fz+0.04,0.27,0.16,0.32)}
+  if(zf)SCHLAF.tief=0.18}
  if(CUTE[sp.n]){g.clear();CUTE[sp.n](A,c1,c2,zug)}
  if(mu||p.u||p.r>=4){const tint=mu?MUT[mu].c:p.u?UNIV[sp.uv||0].lc:RAR[p.r].c,cols=mu==='Regenbogen'||mu==='Glitzer'?['#ff7ad8','#ffe24a','#7ad8ff','#ffffff']:[tint,'#ffffff',tint];
   const spk=new R.Group();spk.userData.keep=1;for(let k=0;k<7;k++){const m=new R.Sprite(glintMat(cols[k%cols.length]));m.userData={t:k/7,v:rand(0.6,1.1),s:rand(0.45,0.8)};glintPos(m);m.scale.setScalar(0.001);spk.add(m)}g.add(spk);g.userData.spark=spk}
