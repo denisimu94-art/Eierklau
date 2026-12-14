@@ -29,6 +29,10 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Elfen: dezente leuchtende Glitzerpunkte (`fDot`, `fGlint`).
 - Avatar-Größe Klein/Mittel/Groß/Riesig (`GRO`, `avatar` skaliert `avatar0`, Skin-Menü "Größe").
 - Sattel neu, 4 Stile im Shop unter Reittier (`SATTEL`, `sattel()`, `S.sattel`): Schale am Rücken statt Klumpen, Decke mit Rand, Zaumzeug + Zügel (`ZAUM`). Reiterin sitzt weiter vorne (0.9 statt 1.4).
+- Reiten: Reiterin sitzt im Sattel (-0.22), Beine gespreizt und beim Reiten verlängert (`legLang`), Füße in den Steigbügeln.
+- Wächter laufen schneller heim (`spd*1.15` im Zustand home).
+- Geräusche unabhängig von der Musik (`sfx`: klau, schlupf, huf). `tick` spielt Musik nur bei `mOn`.
+- Spielfigur blinzelt (`head.userData.eyes`), wippt und winkt im Stehen (`c.idle` in `animChar`).
 
 ## Wunschliste (14.12.)
 - Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Sattel.
