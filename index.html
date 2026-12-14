@@ -3113,13 +3113,32 @@ ZB.teich=(g,H,st)=>{
  [[4,0,5,0.55,0],[4,0,8.5,0.5,2],[9,-0.6,5.5,0.6,4],[-13.5,0.6,3.6,0.8,1],[1,3.2,4.5,0.45,3],[0,0,16.5,0.36,0],[0,0,16.5,0.36,3.14],[0,0,18,0.34,1.6],[0,0,18,0.34,4.7],[3,0,12,0.4,5]].forEach(([x,z,r,q,a],i)=>H.orb(x,z,r,q,a,x+Math.cos(a)*r,z+Math.sin(a)*r*q,{act:'swim',em:'💦',dir:i%2?-1:1,spiel:1}));
  H.sp(IX+1.0,IZ+0.7,0.55,3,2,{act:'sleep',lift:1,sonne:1});H.sp(9.5,2.0,0.55,7,3,{act:'sleep',lift:1,sonne:1});
  for(let k=0;k<26;k++)H.ff(srr(-18,18),srr(0.7,2.8),srr(-6,6),srr(0.8,2.2),srr(0.5,1.8))};
+/* ---- Vulkan: der Berg ist Teil der festen Szene, Lava und Funken sind animiert (stLava, lavaFx) ---- */
+const VK={z:-1.6,h:5.0,na:44,nv:9,adern:[{a:0.86,ph:0.4,ende:[[3.3,2.1],[4.0,3.0]]},{a:1.85,ph:2.1,ende:[[-1.2,2.4],[-0.5,3.0]],tf:[-0.5,3.1,0.85,0.65]},{a:-0.4,ph:4.0,ende:[[4.1,-3.1]],tf:[4.2,-3.0,0.6,0.5]},{a:3.45,ph:1.2,ende:[[-4.3,-2.3]],tf:[-4.2,-1.4,0.55,0.45]}]};
+const vkDiff=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+/* Eckpunkt des Bergs: Winkel a, Höhe v (0 Fuß, 1 Kraterrand) */
+function vkEck(a,v){const k=1+0.07*Math.sin(5*a+v*4)+0.045*Math.sin(11*a-v*9)*(1-v*0.5),r=(1.35+2.85*Math.pow(1-v,1.5))*k;let y=v*VK.h;
+ if(v>0.999){y+=0.45*Math.abs(Math.sin(3.5*a+0.6));for(const q of VK.adern){const d=vkDiff(a,q.a);if(d<0.45)y=lerp(VK.h-0.04,y,clamp((d-0.2)/0.25,0,1))}}
+ return[Math.cos(a)*r,y,VK.z+Math.sin(a)*r*0.86]}
+/* Punkt auf der (eckigen) Bergfläche, damit die Lava genau aufliegt */
+function vkAuf(a,v){const n=VK.na,i=((a/(Math.PI*2))%1+1)%1*n,j=clamp(v,0,0.9999)*VK.nv,i0=Math.floor(i),j0=Math.floor(j),fi=i-i0,fj=j-j0,E=(x,y)=>vkEck(x/n*Math.PI*2,y/VK.nv),p=E(i0,j0),q=E(i0+1,j0),r=E(i0,j0+1),t=E(i0+1,j0+1);
+ return[0,1,2].map(k=>lerp(lerp(p[k],q[k],fi),lerp(r[k],t[k],fi),fj))}
+let VKG=null,VKM=null;
+function vkBerg(){if(VKG)return VKG;const pos=[],col=[],c=new R.Color(),h=i=>{const x=Math.sin(i*91.7+4.1)*4375.5;return x-Math.floor(x)};let f=0;
+ const tri=(p,q,r,hex)=>{c.setHex(hex).multiplyScalar(0.86+0.28*h(f++));for(const v of[p,q,r]){pos.push(...v);col.push(c.r,c.g,c.b)}};
+ const quad=(p,q,r,t,hex)=>{tri(p,r,q,hex);tri(q,r,t,hex)};
+ for(let i=0;i<VK.na;i++){const a=i/VK.na*Math.PI*2,b=(i+1)/VK.na*Math.PI*2;
+  for(let j=0;j<VK.nv;j++){const v=j/VK.nv,w=(j+1)/VK.nv;quad(vkEck(a,v),vkEck(b,v),vkEck(a,w),vkEck(b,w),j>=VK.nv-1?0x6e342a:j>=VK.nv-3?0x5a3c38:h(i*31+j)<0.2?0x3a2c2c:0x4a3a3a)}
+  /* Innenwand des Kraters */
+  const inn=x=>{const p=vkEck(x,1);return[p[0]*0.8,VK.h-0.6,VK.z+(p[2]-VK.z)*0.8]};quad(vkEck(a,1),vkEck(b,1),inn(a),inn(b),0x8a2e16)}
+ VKG=new R.BufferGeometry();VKG.setAttribute('position',new R.Float32BufferAttribute(pos,3));VKG.setAttribute('color',new R.Float32BufferAttribute(col,3));VKG.computeVertexNormals();
+ VKM=new R.MeshStandardMaterial({vertexColors:true,roughness:0.9,metalness:0,flatShading:true,side:2});return VKG}
 ZB.lava=(g,H,st)=>{
- zdisc(g,0,0,6.5,6.3,0x3a2c2a,0.03);zdisc(g,0,0.4,5.0,4.7,0x4a3a38,0.04);zdisc(g,4.0,3.0,2.2,1.6,0x2a1a1a,0.05);zdisc(g,4.0,3.0,1.8,1.25,0xff6a1a,0.07,1);zdisc(g,4.0,3.0,1.0,0.7,0xffd23f,0.08,1);
- const vz=-1.6;P(g,'cone',0x4a3a3a,0,2.5,vz,8.0,5.0,7.0);P(g,'cone',0x3a2c2a,-1.4,1.7,vz-0.4,4.4,3.4,4.0);P(g,'cyl',0xff6a1a,0,4.85,vz,2.2,0.4,2.0,0,0,0,1);P(g,'cyl',0xffd23f,0,4.98,vz,1.2,0.2,1.1,0,0,0,1);
- zbeam(g,0xff6a1a,0.3,4.8,vz+0.8,1.0,0.3,vz+4.2,0.55,1);zbeam(g,0xff8a2a,-0.5,4.7,vz+0.7,-1.6,0.3,vz+3.8,0.4,1);zbeam(g,0xff6a1a,1.0,3.6,vz+0.6,3.4,0.2,vz+2.4,0.3,1);
- for(const[x,z,s]of[[-4.8,-2.8,2.0],[5.0,-3.4,1.8],[-5.2,2.8,1.4],[0,-5.2,1.6],[5.4,0.0,1.3]]){P(g,'dod',0x4a3a3a,x,s*0.4,z,s*1.4,s*1.0,s*1.2);P(g,'box',0xff6a1a,x+s*0.3,s*0.55,z+s*0.5,0.12,s*0.5,0.12,0,0.6,0.3,1)}
+ zdisc(g,0,0,6.5,6.3,0x3a2c2a,0.03);zdisc(g,0,0.4,5.0,4.7,0x4a3a38,0.04);zdisc(g,4.0,3.0,2.2,1.6,0x2a1a1a,0.05);
+ const vz=VK.z;{const geo=vkBerg().clone(),m=new R.Mesh(geo,VKM);g.add(m)}
+ for(let k=0;k<13;k++){const a=k/13*Math.PI*2;if(vkDiff(a,3.95)>0.55)P(g,'dod',k%2?0x4a3a3a:0x2e2222,4.0+Math.cos(a)*1.95,0.14,3.0+Math.sin(a)*1.4,0.7,0.45,0.6,0,a,0)}
+ for(const[x,z,s]of[[-4.8,-2.8,2.0],[5.0,-3.4,1.8],[-5.2,2.8,1.4],[0,-5.2,1.6],[5.4,0.0,1.3]])P(g,'dod',0x4a3a3a,x,s*0.4,z,s*1.4,s*1.0,s*1.2);
  for(const[x,z,h]of[[-3.2,3.6,1.2],[-3.8,4.0,0.8],[3.0,-4.6,1.0],[-2.6,-4.6,1.3]]){P(g,'oct',0x2a2030,x,h*0.5,z,0.6*h,h,0.6*h,0,srr(0,3),0.15);P(g,'oct',0x4a2a5a,x+0.4,h*0.35,z+0.2,0.4*h,0.7*h,0.4*h)}
- for(let k=0;k<10;k++)P(g,'box',0xff6a1a,srr(-5.5,5.5),0.05,srr(-4.5,5.5),srr(0.5,1.8),0.04,0.1,0,srr(0,3),0,1);
  H.sol(0,vz,2.8);H.sol(-4.8,-2.8,1.0);H.sol(5.0,-3.4,0.9);H.sol(-5.2,2.8,0.7);H.sol(0,-5.2,0.8);H.sol(4.0,3.0,1.5,{w:1});
  for(const[x,z,gx,gz]of[[-3.6,0.4,-3.0,2.4],[-2.0,3.4,-1.6,4.8],[2.4,2.8,1.8,4.6],[3.6,-1.2,5.0,-0.2]]){P(g,'dod',0x5a4a46,x,0.12,z,2.1,0.4,1.7);H.sp(x,z,0.3,gx,gz,{act:'sleep'})}};
 ZB.urzeit=(g,H,st)=>{
@@ -3345,7 +3364,7 @@ function stBuild(){
  // Glühwürmchen
  const fm=new R.MeshBasicMaterial({color:0xeaff6a}),hm=new R.MeshBasicMaterial({color:0xcaff4a,transparent:true,opacity:0.3,depthWrite:false});
  for(const f of FFL){const m=new R.Mesh(G.sph,fm);const h=new R.Mesh(G.sph,hm);h.scale.setScalar(3.2);m.add(h);m.scale.setScalar(0.18);world.add(m);f.m=m}
- stFountain(L,cx,zf);stFairies(L);stRiver(L);stSee();stSpiel()}
+ stFountain(L,cx,zf);stFairies(L);stRiver(L);stSee();stSpiel();stLava()}
 /* ---- Fließender Regenbogen-Fluss mit Wasserfall: animiert, deshalb nicht Teil der verschmolzenen Szene ---- */
 const RIV={objs:[],tex:null,tex2:null,gl:[],mist:[],rip:[],mats:[]};
 function stRiver(L){for(const o of RIV.objs){world.remove(o);if(o.geometry&&o.geometry.dispose)o.geometry.dispose()}RIV.objs=[];RIV.gl=[];RIV.mist=[];RIV.rip=[];RIV.mats=[];
@@ -3479,7 +3498,59 @@ function spielPose(o){const u=o.userData,a=u.act,sp=a.sp,Q=o.position,d=SPIEL.de
  if(d.art==='schaukel'){const v=-Math.sin(d.ang)*d.len;Q.x=d.x+Math.sin(d.yaw)*v;Q.y=d.y-Math.cos(d.ang)*d.len;Q.z=d.z+Math.cos(d.yaw)*v;u.yaw=d.yaw;u.schaukelt=1;o.rotation.order='YXZ';o.rotation.set(d.ang,d.yaw,0)}
  else if(d.art==='wippe'){const r=sp.seite*2.4*d.st.s;Q.x=d.x+Math.cos(d.ang)*r;Q.y=d.y+Math.sin(d.ang)*r+0.1;Q.z=d.z;u.yaw=angLerp(u.yaw,sp.seite>0?-Math.PI/2:Math.PI/2,0.2);o.rotation.z=0}
  else{Q.x=sp.x;Q.z=sp.z;u.yaw=angLerp(u.yaw,sp.seite>0?-Math.PI/2:Math.PI/2,0.2);const nah=d.q===undefined?0:Math.max(0,1-(sp.seite>0?1-d.q:d.q)*5);Q.y=0.05+nah*1.1}}
-function stFx(dt){riverFx(dt);seeFx(dt);spielFx(dt);fountainFx(dt);fairyFx(dt);
+/* ---- Lava: fließende Bänder, blubbernde Becken, Funken aus dem Krater ---- */
+const LAVA={objs:[],g:null,bahn:[],see:[],p:[],t:0,boom:2,rest:0};
+function lavaTex(){const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f(x);const t=new R.CanvasTexture(c);t.wrapS=t.wrapT=R.RepeatWrapping;t.colorSpace=R.SRGBColorSpace;return t};
+ const zuf=i=>{const v=Math.sin(i*57.3+1.7)*9631.7;return v-Math.floor(v)};let n=0;const z=(a,b)=>a+(b-a)*zuf(n++);
+ const fleck=(x,w,h,px,py,rx,ry,col)=>{x.fillStyle=col;for(const dx of[-w,0,w])for(const dy of[-h,0,h]){x.beginPath();x.ellipse(px+dx,py+dy,rx,ry,0,0,7);x.fill()}};
+ LAVA.fluss=mk(128,256,x=>{const gr=x.createLinearGradient(0,0,128,0);for(const[o,c]of[[0,'#7a1606'],[0.16,'#e23c08'],[0.5,'#ff8c12'],[0.84,'#e23c08'],[1,'#7a1606']])gr.addColorStop(o,c);x.fillStyle=gr;x.fillRect(0,0,128,256);
+  for(let i=0;i<44;i++)fleck(x,128,256,z(18,110),z(0,256),z(3,9),z(14,40),i%3?'rgba(255,178,30,.6)':'rgba(255,236,120,.75)');
+  for(let i=0;i<10;i++)fleck(x,128,256,i%2?z(0,22):z(106,128),z(0,256),z(4,9),z(18,38),'rgba(80,16,6,.6)');
+  for(let i=0;i<4;i++)fleck(x,128,256,z(40,88),z(0,256),z(3,6),z(12,24),'rgba(150,34,8,.45)')});
+ LAVA.teich=mk(128,128,x=>{x.fillStyle='#ff8410';x.fillRect(0,0,128,128);
+  for(let i=0;i<30;i++)fleck(x,128,128,z(0,128),z(0,128),z(8,20),z(7,16),i%2?'rgba(255,200,40,.7)':'rgba(230,60,8,.7)');
+  for(let i=0;i<5;i++){const px=z(0,128),py=z(0,128),rx=z(6,11),ry=z(5,8);fleck(x,128,128,px,py,rx+3,ry+2,'rgba(255,220,80,.6)');fleck(x,128,128,px,py,rx,ry,'rgba(150,40,8,.75)')}})}
+function stLava(){for(const o of LAVA.objs){world.remove(o);o.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh)m.geometry.dispose()})}LAVA.objs=[];LAVA.bahn=[];LAVA.see=[];LAVA.p=[];LAVA.g=null;
+ const st=ST.find(q=>q.id==='lava');if(!st)return;if(!LAVA.fluss)lavaTex();
+ const g=LAVA.g=new R.Group();g.position.set(st.x,0,st.z);g.scale.setScalar(st.s);world.add(g);LAVA.objs.push(g);
+ const mF=LAVA.mF||(LAVA.mF=new R.MeshBasicMaterial({map:LAVA.fluss,side:2})),mT=LAVA.mT||(LAVA.mT=new R.MeshBasicMaterial({map:LAVA.teich,side:2}));
+ const V=(x,y,z)=>new R.Vector3(x,y,z),UP=V(0,1,0);
+ /* Band entlang von Punkten {p,n,w}: in der Mitte gewölbt, die Ränder liegen auf */
+ const band=(pts,wellen)=>{const S=[-1,-0.55,0,0.55,1],n=pts.length,pos=new Float32Array(n*15),uv=[],idx=[],basis=[];let lang=0;
+  pts.forEach((q,i)=>{if(i)lang+=q.p.distanceTo(pts[i-1].p);const tang=pts[Math.min(n-1,i+1)].p.clone().sub(pts[Math.max(0,i-1)].p).normalize(),seite=tang.clone().cross(q.n).normalize();
+   S.forEach((s,k)=>{const b=q.p.clone().addScaledVector(seite,s*q.w).addScaledVector(q.n,0.06+0.16*(1-s*s)*Math.min(1,q.w*2));basis.push({b,n:q.n,l:lang,m:wellen*(1-s*s)});b.toArray(pos,(i*5+k)*3);uv.push((s+1)/2,lang/3.2)})});
+  for(let i=0;i<n-1;i++)for(let k=0;k<4;k++){const a=i*5+k;idx.push(a,a+5,a+1,a+1,a+5,a+6)}
+  const ge=new R.BufferGeometry();ge.setAttribute('position',new R.BufferAttribute(pos,3));ge.setAttribute('uv',new R.Float32BufferAttribute(uv,2));ge.setIndex(idx);const m=new R.Mesh(ge,mF);m.frustumCulled=false;g.add(m);if(wellen)LAVA.bahn.push({ge,basis})};
+ for(const q of VK.adern){const pts=[],rand_=vkAuf(q.a,1);pts.push({p:V(rand_[0]*0.55,VK.h-0.3,VK.z+(rand_[2]-VK.z)*0.55),n:UP,w:0.3});
+  for(let j=0;j<=18;j++){const v=1-j/18,a=q.a+0.17*Math.sin(v*7+q.ph)*(1-v),p=V(...vkAuf(a,v)),du=V(...vkAuf(a+0.06,v)).sub(V(...vkAuf(a-0.06,v))),dv=V(...vkAuf(a,Math.min(1,v+0.05))).sub(V(...vkAuf(a,Math.max(0,v-0.05)))),nn=dv.cross(du).normalize();if(nn.x*Math.cos(a)+nn.z*Math.sin(a)<0)nn.negate();
+   if(j===18)p.y=0.05;pts.push({p,n:nn,w:0.27+0.36*(1-v)})}
+  let von=pts[pts.length-1].p;for(const[x,z]of q.ende){const nach=V(x,0.05,z);for(let k=1;k<=4;k++)pts.push({p:von.clone().lerp(nach,k/4),n:UP,w:0.62});von=nach}
+  band(pts,0.07)}
+ /* glühende Risse im Boden: gezackt und spitz auslaufend */
+ for(const[a,l]of[[0.35,1.9],[1.35,1.6],[2.35,2.0],[2.95,1.5],[4.1,1.4],[5.1,1.7],[5.55,1.2]]){const p=vkEck(a,0),pts=[];for(let i=0;i<=6;i++){const t=i/6,r=t*l,o=(i%2?0.22:-0.22)*Math.sin(Math.PI*t);pts.push({p:V(p[0]+Math.cos(a)*r-Math.sin(a)*o,0.0,p[2]+Math.sin(a)*r+Math.cos(a)*o),n:UP,w:0.16*(1-t)+0.01})}band(pts,0)}
+ /* Becken: Krater, großer Lavasee und kleine Pfützen */
+ const becken=(cx,y,cz,rx,rz,hub,rund)=>{const N=28,RG=[0,0.4,0.72,1],pos=[],uv=[],idx=[],basis=[];
+  RG.forEach(f=>{for(let i=0;i<N;i++){const a=i/N*Math.PI*2,k=rund?1:1+0.09*Math.sin(3*a+cx)+0.05*Math.sin(7*a),x=cx+Math.cos(a)*rx*f*k,z=cz+Math.sin(a)*rz*f*k;pos.push(x,y,z);uv.push(x/2.4,z/2.4);basis.push({x,y,z,m:f<1?hub:0})}});
+  for(let j=0;j<RG.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,c=a+N,d=b+N;idx.push(a,b,c,b,d,c)}
+  const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(pos,3));ge.setAttribute('uv',new R.Float32BufferAttribute(uv,2));ge.setIndex(idx);const m=new R.Mesh(ge,mT);m.frustumCulled=false;g.add(m);LAVA.see.push({ge,basis})};
+ becken(0,VK.h-0.24,VK.z,1.22,1.05,0.1,true);becken(4.0,0.12,3.0,1.8,1.25,0.07);for(const q of VK.adern)if(q.tf)becken(q.tf[0],0.1,q.tf[1],q.tf[2],q.tf[3],0.04);
+ /* Funken: kleine Splitter in Flugrichtung, ein einziges Netz */
+ const im=new R.InstancedMesh(G.ico,LAVA.mS||(LAVA.mS=new R.MeshBasicMaterial({color:0xffffff})),230),o=LAVA.o=new R.Object3D(),c=new R.Color();im.frustumCulled=false;g.add(im);LAVA.im=im;LAVA.nr=0;
+ for(let i=0;i<230;i++){o.scale.setScalar(0);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,c.setHex([0xffd23f,0xff8a10,0xff4a08,0xffb31a][i%4]));LAVA.p.push({l:0,pos:V(0,0,0),v:V(0,0,0),s:0})}}
+function funke(x,y,z,vx,vy,vz,s,l){const p=LAVA.p[LAVA.nr=(LAVA.nr+1)%LAVA.p.length];p.pos.set(x,y,z);p.v.set(vx,vy,vz);p.s=s;p.l=l}
+function lavaFx(dt){if(!LAVA.g)return;dt=Math.min(dt,0.05);const t=LAVA.t+=dt;
+ LAVA.fluss.offset.y=-(t*0.3)%1;LAVA.teich.offset.set((t*0.035)%1,(Math.sin(t*0.4)*0.08));
+ for(const b of LAVA.bahn){const A=b.ge.attributes.position;b.basis.forEach((q,i)=>{const h=q.m*Math.sin(q.l*3.4-t*3.2);A.setXYZ(i,q.b.x+q.n.x*h,q.b.y+q.n.y*h,q.b.z+q.n.z*h)});A.needsUpdate=true}
+ for(const b of LAVA.see){const A=b.ge.attributes.position;b.basis.forEach((q,i)=>A.setY(i,q.y+q.m*Math.sin(q.x*3.1+t*2.3)*Math.cos(q.z*2.7-t*1.7)));A.needsUpdate=true}
+ const oben=VK.h-0.1,kr=()=>[rand(-0.7,0.7),oben,VK.z+rand(-0.55,0.55)];
+ LAVA.rest+=dt*30;while(LAVA.rest>=1){LAVA.rest--;const[x,y,z]=kr();funke(x,y,z,rand(-1.3,1.3),rand(3,6.5),rand(-1.3,1.3),rand(0.09,0.15),rand(0.7,1.6))}
+ if((LAVA.boom-=dt)<0){LAVA.boom=rand(3.5,6.5);for(let i=0;i<80;i++){const[x,y,z]=kr();funke(x,y,z,rand(-2.8,2.8),rand(5,11),rand(-2.8,2.8),rand(0.1,0.18),rand(1,2.1))}
+  for(let i=0;i<10;i++){const a=rand(0,6.28),r=rand(1,2.8);funke(Math.cos(a)*0.4,oben,VK.z+Math.sin(a)*0.4,Math.cos(a)*r,rand(5.5,8),Math.sin(a)*r,rand(0.22,0.3),2.6)}}
+ if(Math.random()<dt*5)funke(4.0+rand(-1.2,1.2),0.2,3.0+rand(-0.8,0.8),rand(-0.5,0.5),rand(1.5,3),rand(-0.5,0.5),0.05,0.7);
+ const o=LAVA.o,UP=LAVA.up||(LAVA.up=new R.Vector3(0,1,0)),d=LAVA.d||(LAVA.d=new R.Vector3());
+ LAVA.p.forEach((p,i)=>{if(p.l>0){p.l-=dt;p.v.y-=7.5*dt;p.pos.addScaledVector(p.v,dt);const r=Math.hypot(p.pos.x,(p.pos.z-VK.z)/0.86),boden=r>4.2?0.05:VK.h*(1-Math.pow(clamp((r-1.35)/2.85,0,1),1/1.5));if(p.v.y<0&&p.pos.y<(r<1.35?oben-0.2:boden))p.l=0}
+  if(p.l>0){const k=p.s*Math.min(1,p.l*2.5);o.position.copy(p.pos);d.copy(p.v).normalize();o.quaternion.setFromUnitVectors(UP,d);const dick=p.s>0.2;o.scale.set(k*(dick?0.9:1.1),k*(dick?1.4:1.3+p.v.length()*0.35),k*(dick?0.9:1.1))}else o.scale.setScalar(0);o.updateMatrix();LAVA.im.setMatrixAt(i,o.matrix)});LAVA.im.instanceMatrix.needsUpdate=true}
+function stFx(dt){lavaFx(dt);riverFx(dt);seeFx(dt);spielFx(dt);fountainFx(dt);fairyFx(dt);
  for(const f of FFL){f.p+=dt*f.v;const m=f.m;m.position.set(f.cx+Math.sin(f.p*1.3)*f.rx,f.y+Math.sin(f.p*2.1)*0.35,f.cz+Math.cos(f.p*0.9)*f.rz);const k=0.5+0.5*Math.sin(f.p*3.7);m.scale.setScalar((0.28+0.32*nightK)*f.sc*(0.45+0.55*k))}}
 const spotFree=sp=>!sp.o||!sp.o.obj||!sp.o.obj.userData.act||sp.o.obj.userData.act.sp!==sp;
 const WATERN=['Ente','Frosch','Biber','Otter','Schildkröte','Axolotl','Flamingo','Seeschlange','Lavakröte','Astro-Axolotl'],BERGV=['Eule','Schneeeule','Geier','Phönix','Flugsaurier','Greif'],NESTV=['Tukan','Papagei','Pfau'];
