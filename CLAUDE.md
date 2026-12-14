@@ -20,7 +20,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Ihr Gehege: Haus und Schild "Dein Gehege" sind raus (`ohneHaus` in `Base`), der Zaun läuft hinten durch. Kein "Du" mehr über der Figur.
 - Außerdem neu: Schlafpose (`einkuscheln`, `SCHLAF`), Welt ist fest (`festBei`; mit `WEICH` gebaut = durchlaufbar), Wegfindung der Tiere, Trampolin begehbar.
 - Schlafen bei neuen Tieren: Augen (`eyeM` auf `PG.s`) schließen automatisch; Beine bei `SCHLAF` in `SCHLAF.beine` eintragen statt bauen.
-- Rückmeldung steht noch aus: Handy-Test (Ruckeln? Dinos haben je 30-40k Dreiecke, Einhorn-Wiese mit den Elfen), bleibt jemand hängen, kommt das Einhorn über den Fluss?
+- Handy-Test 14.12.: nichts ruckelt. Rückmeldung steht noch aus: bleibt jemand hängen, kommt das Einhorn über den Fluss?
 - Noch nicht entschieden: Augen sehen von der Seite dick aus (sie bespricht das mit Steffi). Nixe Variante B ist vorläufig.
 
 ## Steffis Änderungen (14.12., mittags)
@@ -34,6 +34,11 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Geräusche unabhängig von der Musik (`sfx`: klau, schlupf, huf). `tick` spielt Musik nur bei `mOn`.
 - Spielfigur blinzelt (`head.userData.eyes`), wippt und winkt im Stehen (`c.idle` in `animChar`).
 - Tiere benennen (`p.name`, `petN(p)`, Knopf "✏️ Name" im Gehege) und ein Begleiter-Tier (`p.folgt`, nur eins, `folge()` in `petsUpdate`): läuft schräg hinter ihr her, springt nach, wenn es zu weit weg ist, verdient weiter Geld.
+
+## Zaumzeug umgebaut (14.12., mittags, auf ihren Wunsch, abgenommen)
+- Nasenriemen sitzt schräg und eng um die Schnauze (`ZAUM.nase`). Oben nicht weiter zurücksetzen, sonst verschwindet er im Kopf.
+- Zügel fast waagrecht, unter der Mähne durch, dahinter in die Hände (`sd.userData.zuegel`, `haende`), passt sich Figur und Größe an. Beim Eiertragen enden sie in der Mähne.
+- Der Riemen hoch zu den Ohren ist weg.
 
 ## Wunschliste (14.12.)
 - Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Sattel.
