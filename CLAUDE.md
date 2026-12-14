@@ -13,7 +13,7 @@ In diesem Repo ist Claude für die **Tiere** zuständig. Sprache: Deutsch, locke
 - Noch nicht entschieden: Augen sehen von der Seite dick aus (sie bespricht das mit Steffi). Nixe Variante B ist vorläufig.
 
 ## Wunschliste (14.12., außer den 17 Tieren)
-- Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Haus, Palmen, Feen, Sattel.
+- Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Feen, Sattel.
 - Wächter sollen schneller zurücklaufen (Wunsch betrifft nur das Zurücklaufen, nicht ihr Aussehen).
 
 ## Stil (Wünsche aus dem bisherigen Feedback)

@@ -434,10 +434,10 @@ const beltTex=(()=>{const c=document.createElement('canvas');c.width=32;c.height
 const TTIER=[{n:'Holz',f:0x9a6a3a,b:'#2a2a33',s:'#4a4a58',a:0x3ccf6e},{n:'Stahl',f:0x9aa0ac,b:'#30343c',s:'#5a6270',a:0x4aa8ff},{n:'Sport',f:0xe84a4a,b:'#2a2a33',s:'#ffffff',a:0xffffff},{n:'Turbo',f:0xff8a1a,b:'#2a2220',s:'#ffd23f',a:0xffd23f},{n:'Neon',f:0x22222e,b:'#14141c',s:'#3affd0',a:0x3affd0},
  {n:'Kristall',f:0x9ae0ff,b:'#4a7aa0',s:'#e8faff',a:0xffffff},{n:'Lava',f:0x3a2a2a,b:'#2a1a1a',s:'#ff5a1a',a:0xff5a1a},{n:'Ozean',f:0x1a4a8a,b:'#123050',s:'#4affff',a:0x4affff},{n:'Galaxie',f:0x3a1a6a,b:'#1a0f33',s:'#ff6ad0',a:0xff6ad0},{n:'Regenbogen',f:0xffd23f,b:'#2a2a33',s:'rainbow',a:0xffffff}];
 const beltGeo=new R.BoxGeometry(2.6,0.2,8.6);
-class Base{constructor(cx,col,title){this.cx=cx;this.slots=[];this.col=col;
+class Base{constructor(cx,col,title,ohneHaus){this.cx=cx;this.slots=[];this.col=col;
   const m=plaza;
-  m.add('box',0xf4ecd8,cx,3,PEN_ZH,11,6,7);m.add('roof',col,cx,8.2,PEN_ZH,12/0.70711,4.4,8/0.70711);m.add('box',0x6a4a2a,cx,1.6,PEN_ZH-3.55,2.2,3.2,0.2);m.add('box',0x9ad8ff,cx-3.2,3.6,PEN_ZH-3.55,1.8,1.6,0.2);m.add('box',0x9ad8ff,cx+3.2,3.6,PEN_ZH-3.55,1.8,1.6,0.2);
-  const lb=label(512,128,16);lb.position.set(cx,18,PEN_ZH);world.add(lb);drawLabel(lb,[[title,'#ffffff',60]]);
+  if(!ohneHaus){m.add('box',0xf4ecd8,cx,3,PEN_ZH,11,6,7);m.add('roof',col,cx,8.2,PEN_ZH,12/0.70711,4.4,8/0.70711);m.add('box',0x6a4a2a,cx,1.6,PEN_ZH-3.55,2.2,3.2,0.2);m.add('box',0x9ad8ff,cx-3.2,3.6,PEN_ZH-3.55,1.8,1.6,0.2);m.add('box',0x9ad8ff,cx+3.2,3.6,PEN_ZH-3.55,1.8,1.6,0.2)}
+  const lb=label(512,128,16);lb.position.set(cx,18,PEN_ZH);world.add(lb);drawLabel(lb,[[title,'#ffffff',60]]);lb.visible=!ohneHaus;
   for(let i=0;i<100;i++){const x=cx-7.5+(i%4)*5,z=33+(Math.floor(i/4)%4)*5.2+Math.floor(i/16)*1.3;const sm=new R.Mesh(G.box,lockMat);sm.position.set(x,0.13,z);sm.scale.set(4.3,0.26,4.3);this.slots.push({i,x,z,m:sm,c:null,obj:null,lab:null})}
   this.tread={x:cx-12.5,z:26.5};this.tl=label(384,128,5.6);this.tl.position.set(this.tread.x,6.6,this.tread.z-4.6);world.add(this.tl);this.tg=null;this.beltOn=0;this.lvl=-1;this.setTread(0)}
  setTread(l){if(this.lvl===l)return;this.lvl=l;if(this.tg){world.remove(this.tg);this.beltM.dispose();this.tex.dispose()}
@@ -2492,7 +2492,7 @@ class Guardian{constructor(b){const z0=-b*BL;this.b=b;this.home=new R.Vector3(0,
 
 /* ---------- Spielzustand ---------- */
 const S={saddle:0,riding:0,mountUv:0,money:0,speed:0,treadLvl:0,trail:0,trails:[0],penLvl:0,traps:1,idx:[],boost:0,skin:{...SKIN0},deco:[],inv:{},incuLvl:0,incu:null,wheelAt:0,lager:[],leggs:[],penV:2,styleV:1};
-const pBase=new Base(0,0x2f7cf6,'Dein Gehege');
+const pBase=new Base(0,0x2f7cf6,'Dein Gehege',true);
 /* ---------- Gehege-Stationen: Gebiete verteilt über das ganze Gehege, wachsen mit ---------- */
 const ST=[],PSOL=[],FFL=[];let stG=null,stLB=[];
 const _Yv=new R.Vector3(0,1,0),_bd=new R.Vector3();let _sd=1;const sr=()=>(_sd=_sd*16807%2147483647)/2147483647,srr=(a,b)=>a+sr()*(b-a);
