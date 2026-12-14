@@ -48,6 +48,11 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Vulkan neu (`ZB.lava`, `vkBerg`, `stLava`, `lavaFx`): Berg mit Krater, fließende Lava, Becken, Funken mit Ausbrüchen.
 - Schwebendes repariert: Zelt, Schneestriche am Iglu, Sterne am Mond-Trampolin, Rückgrat im Urzeitgebiet, alte Schaukel.
 
+## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
+- Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
+- Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).
+- Sitzpose `sitzen()` statt `legLang`: Beine gespreizt nach vorn, Saum-Ring beim Reiten aus, Sitzhöhe aus der Körper-Unterkante (`unten()`). Um den Bauch reichen die Chibi-Beine nicht, gestreckt oder gebogen sah furchtbar aus.
+
 ## Wunschliste (14.12.)
 - Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Sattel.
 - Wächter sollen schneller zurücklaufen (Wunsch betrifft nur das Zurücklaufen, nicht ihr Aussehen).

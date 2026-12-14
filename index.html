@@ -1349,8 +1349,8 @@ function lockMesh(g,mt,pts,o){const N=30,M=20,cu=new R.CatmullRomCurve3(pts.map(
  for(let j=1;j<M-1;j++)idx.push(0,j+1,j);
  const geo=new R.BufferGeometry();geo.setAttribute('position',new R.BufferAttribute(pos,3));geo.setAttribute('color',new R.BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();g.add(new R.Mesh(geo,mt));return C}
 const HAIR_ICE=[0xd2eeff,0x9ed8ff,0x66bbf8,0xc0e6ff,0x479de8,0xdff3ff];
-function lockHair(g,palette,me,uv,noTail,warm,wing){const MN=uv===2?HAIR_ICE:palette,mt=glossMat(0.12+me*0.4),tips=[];
- const L=(ci,w,lift,pts,o={})=>{if(wing&&o.hug===undefined&&!o.free)pts=pts.map(([x,y,z])=>{const k=clamp((2.4-y)/0.5,0,1)*clamp((Math.abs(x)-0.2)/0.3,0,1);return[x,y,z<0.3?z+(0.3-z)*0.84*k:z]});if(o.hug===undefined&&!o.free){const y0=pts[0][1];pts=pts.map(([x,y,z])=>[x*0.78,y<y0?y0-(y0-y)*0.87:y,z]);lift*=0.45}const C=lockMesh(g,mt,pts,{w:w*1.1,th:(o.th??w*0.42)*1.08,lift,col:MN[ci%MN.length],ph:(tips.length*2.3)%6.28,side:o.side,free:o.free,hug:o.hug,snug:0.3,round:o.round,hi:noTail?0.34:warm?0.16:undefined});tips.push(C)};
+function lockHair(g,palette,me,uv,noTail,warm,wing,reit){const MN=uv===2?HAIR_ICE:palette,mt=glossMat(0.12+me*0.4),tips=[];
+ const L=(ci,w,lift,pts,o={})=>{/* Reittier: Mähne hinten an den Hals gestrichen, damit die Reiterin nicht darin verschwindet */if(reit&&!o.free&&o.hug===undefined&&pts[0][1]>2.4)pts=pts.map(([x,y,z])=>[x,y,z<0.3&&y<2.7?0.3-(0.3-z)*0.25:z]);if(wing&&o.hug===undefined&&!o.free)pts=pts.map(([x,y,z])=>{const k=clamp((2.4-y)/0.5,0,1)*clamp((Math.abs(x)-0.2)/0.3,0,1);return[x,y,z<0.3?z+(0.3-z)*0.84*k:z]});if(o.hug===undefined&&!o.free){const y0=pts[0][1];pts=pts.map(([x,y,z])=>[x*0.78,y<y0?y0-(y0-y)*0.87:y,z]);lift*=0.45}const C=lockMesh(g,mt,pts,{w:w*1.1,th:(o.th??w*0.42)*1.08,lift,col:MN[ci%MN.length],ph:(tips.length*2.3)%6.28,side:o.side,free:o.free,hug:o.hug,snug:0.3,round:o.round,hi:noTail?0.34:warm?0.16:undefined});tips.push(C)};
  /* Pony: liegt eng am Kopf, vom Horn zu beiden Seiten gestrichen */
  const H=(az,el)=>{const a=az*Math.PI/180,e=el*Math.PI/180,[cx,cy,cz,rx,ry,rz]=HB[1];return[cx+rx*Math.cos(e)*Math.sin(a),cy+ry*Math.sin(e),cz+rz*Math.cos(e)*Math.cos(a)]},
   F=(ci,w,hug,p)=>L(ci,w,0,p.map(q=>H(q[0],q[1])),{hug,th:w*0.34});
@@ -1594,7 +1594,7 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0}:null;const sp=spOf(p)
    if(UV.fx==='ice'){A('o',diaMat,0,hy+0.34,hz+0.63,0.22,0.34,0.18);for(const[x,z]of LEG)A('s',0xe8faff,x,0.2,z+0.04,0.56,0.2,0.6,0,0,0,0.3)}
    if(UV.fx==='fire'){for(const[x,z]of LEG){A('c',0xff5a1a,x,0.36,z,0.5,0.62,0.5,0,0,0,0.95);A('c',0xffd23f,x,0.32,z,0.28,0.42,0.28,0,0,0,1)}for(const[x,z]of[[0.3,-0.4],[-0.3,-0.75],[0,0.05]])A('s',0xff8a2a,x,onE(1.15,-0.3,0.75,0.625,0.975,x,z)-0.05,z,0.26,0.12,0.26,0,0,0,0.9)}
    if(UV.fx==='stars'){for(const[x,y,z]of[[-0.42,1.4,-0.2],[0.45,1.3,-0.7],[0.2,1.75,0.0],[-0.3,1.62,-0.9],[0.38,hy+0.2,hz+0.1],[-0.36,hy+0.28,hz]])A('o',0xfff2a0,x,y,z,0.16,0.24,0.16,0,0.5,0,1);A('t',0xfff2a0,0,hy+1.9,hz+0.55,0.5,0.5,0.4,1.25,0,0,0.8)}for(const t of[0.38,0.56,0.74]){const r=0.14*(1-t),q=-0.7+t*1.4;A('t',0xfff2b0,0,C[1]+ax[1]*q,C[2]+ax[2]*q,2.3*r,2.3*r,0.18,Math.PI/2+0.3,0,0,0.4)}}
-  if(uni||has('pony'))Einhorn.haare(g,MN,me,sp.uv||0,has('kelpie'),has('flame')&&!uni,has('wings'));else uniHair({A,c1,MN,me,hy,hz,hx:0.75,hyy:0.675,hzz:0.7,kelpie:has('kelpie'),g});
+  if(uni||has('pony'))Einhorn.haare(g,MN,me,sp.uv||0,has('kelpie'),has('flame')&&!uni,has('wings'),p.mount);else uniHair({A,c1,MN,me,hy,hz,hx:0.75,hyy:0.675,hzz:0.7,kelpie:has('kelpie'),g});
   if(has('kelpie')){tube([[0,1.35,-1.0],[0,1.25,-1.5],[0,1.05,-1.95]],0.3,0.15,c1);A('s',c2,0,1.08,-2.2,0.16,0.95,0.55,-0.5,0,0);A('s',c2,0,0.88,-2.15,0.16,0.6,0.42,0.7,0,0)}
   if(has('wings')){const fg=(()=>{const g=new R.SphereGeometry(0.5,10,8),P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),t=y+0.5,w=(0.6+0.4*Math.min(1,t/0.45))*(1-0.28*t*t*t);P.setXYZ(i,x*w,t,z)}g.computeVertexNormals();return g})(),tint=lighten(c2,0.5);
    for(const s of[-1,1]){const E=[[0.52,1.55,-0.22],[0.9,2.06,-0.28],[1.18,2.46,-0.46],[1.34,2.62,-0.8]],cv=new R.CatmullRomCurve3(E.map(q=>new R.Vector3(s*q[0],q[1],q[2]))),nrm=new R.Vector3(s*0.88,0.2,0.43).normalize();
@@ -3735,10 +3735,10 @@ function mountLegs(g){const ch=[...g.children],L=[];
  const legs=[];for(const m of L){const px=m.position.x,pz=m.position.z,top=m.position.y+m.scale.y/2,pv=new R.Group();pv.position.set(px,top,pz);pv.userData.keep=1;g.add(pv);legs.push(pv);
   for(const o of ch)if(o.isMesh&&o.parent===g&&(o===m||(Math.abs(o.position.x-px)<0.1&&Math.abs(o.position.z-pz)<0.12&&o.position.y<0.48&&o.position.y<top-0.3))){g.remove(o);o.position.set(o.position.x-px,o.position.y-top,o.position.z-pz);pv.add(o)}}
  g.userData.legs=legs}
-/* Sattel aus einem Guss: Decke (Schabracke) liegt auf dem Rücken, Sitz mit Vorder- und Hinterzwiesel, dazu Steigbügel. Stile: leder, prinzessin, blumen, sterne */
+/* Sattel aus einem Guss: Decke (Schabracke) liegt auf dem Rücken, Sitz mit Vorder- und Hinterzwiesel, ohne Steigbügel. Stile: leder, prinzessin, blumen, sterne */
 /* Zaumzeug: Nasenriemen schräg um die Schnauze (oben bis an die Kante zum Kopf, sonst verschwindet er darin), Zügel fast waagrecht, unter der Mähne durch bis in die Hände */
 const ZAUM={nase:Array.from({length:24},(_,i)=>{const a=i/24*Math.PI*2,z=1.35+0.145*Math.sin(a),k=Math.sqrt(1-((z-1.35)/0.425)**2);return[(0.475*k+0.008)*Math.cos(a),2.2+(0.36*k+0.008)*Math.sin(a),z]}),
- ring:[0.49,2.15,1.33],zuegel:[[0.5,2.15,1.31],[0.58,2.1,1.16],[0.66,2.07,1.0],[0.65,2.06,0.72],[0.69,2.08,0.5],[0.75,2.09,0.25],[0.71,2.05,0.03]],
+ ring:[0.49,2.15,1.33],zuegel:[[0.5,2.15,1.31],[0.58,2.1,1.16],[0.66,2.07,1.0],[0.65,2.06,0.72],[0.69,2.08,0.5],[0.74,2.09,0.28],[0.58,2.05,0.04]],
  ablage:[0.25,2.1,0.34]};
 const SATTEL=[['leder','Klassik'],['prinzessin','Prinzessin'],['blumen','Blumenwiese'],['sterne','Sternenwolke']],SGC={};
 function sattel(sd,typ,tr){const bodyE=(x,y,z)=>hEll(x,y-1.15,z+0.45,0.74,0.62,0.95),T={
@@ -3752,23 +3752,22 @@ function sattel(sd,typ,tr){const bodyE=(x,y,z)=>hEll(x,y-1.15,z+0.45,0.74,0.62,0
  const bx=[-0.95,0.82,-1.1],bX=[0.95,2.05,0.12];
  M(geo(typ+'r',decke(0.06,0,0),bx,bX),T.rand);M(geo(typ+'d',decke(0,0,0),bx,bX),T.dk);
  /* Sitz: liegt wie eine dicke Schale auf dem Rücken, vorne Knauf, hinten Lehne, alles fließend in einem Stück */
- const sh=(x,z)=>{const fz=z+0.5;return 0.08+0.13*Math.exp(-(((z+0.12)/0.1)**2)-((x/0.2)**2))+0.11*Math.exp(-(((z+0.9)/0.09)**2))*(1-0.35*(x/0.36)**2)-0.025*Math.exp(-((fz/0.25)**2)-((x/0.25)**2))};
- const sitz=(x,y,z)=>{const b=bodyE(x,y,z);let d=hMax(b-sh(x,z),-(b-0.04),0.02);d=hMax(d,(Math.hypot(x/0.4,(z+0.5)/0.47)-1)*0.3,0.05);if(T.wolke)d+=0.025*Math.sin(x*21+1)*Math.sin(y*19)*Math.sin(z*21+2)-0.015;return d};
+ const sh=(x,z)=>{const fz=z+0.5;return 0.23+0.13*Math.exp(-(((z+0.12)/0.1)**2)-((x/0.2)**2))+0.11*Math.exp(-(((z+0.9)/0.09)**2))*(1-0.35*(x/0.36)**2)-0.025*Math.exp(-((fz/0.25)**2)-((x/0.25)**2))};
+ const sitz=(x,y,z)=>{const b=bodyE(x,y,z);let d=hMax(b-sh(x,z),-(b-0.04),0.02);d=hMax(d,(Math.hypot(x/0.54,(z+0.5)/0.48)-1)*0.3,0.05);if(T.wolke)d+=0.025*Math.sin(x*21+1)*Math.sin(y*19)*Math.sin(z*21+2)-0.015;return d};
  M(geo(typ+'s',sitz,[-0.7,1.3,-1.1],[0.7,2.2,0.12]),T.sitz);
  /* Sitzpolster: etwas heller, nur in der Mitte */
  M(geo(typ+'k',(x,y,z)=>{const b=bodyE(x,y,z);let d=hMax(b-sh(x,z)-0.012,-(b-0.07),0.02);return hMax(d,(Math.hypot(x/0.26,(z+0.5)/0.27)-1)*0.25,0.04)},[-0.5,1.5,-0.9],[0.5,2.1,-0.1],0.022),T.sitz2);
- /* Riemen und Steigbügel */
- for(const s of[-1,1]){P(sd,'box',T.riem,s*0.57,1.67,-0.42,0.035,0.46,0.08,0,0,s*0.72);P(sd,'tor',T.bug,s*0.73,1.44,-0.38,0.2,0.22,0.08,0,Math.PI/2,s*0.3,0.15);P(sd,'box',T.bug,s*0.75,1.34,-0.38,0.05,0.035,0.17,0,0,s*0.3,0.15)}
  /* Zaumzeug am Kopf: Nasenriemen und Ringe sitzen fest, die Zügel richten sich nach den Händen (ohne Ziel, z. B. beim Eiertragen, enden sie unsichtbar in der Mähne) */
  {const zg=new R.Group();sd.add(zg);const tb=(grp,pts,r,zu=false)=>{const m=new R.Mesh(new R.TubeGeometry(new R.CatmullRomCurve3(pts.map(q=>new R.Vector3(...q)),zu,'centripetal'),48,r,8,zu),pmat(T.riem));m.castShadow=true;grp.add(m)};
   tb(sd,ZAUM.nase,0.032,true);for(const s of[-1,1])P(sd,'tor',T.bug,s*ZAUM.ring[0],ZAUM.ring[1],ZAUM.ring[2],0.12,0.12,0.12,0,Math.PI/2,0,0.2);
   sd.userData.zuegel=ziel=>{for(const m of[...zg.children]){m.geometry.dispose();zg.remove(m)}
    [-1,1].forEach((s,i)=>{const[x,y,z]=ziel?ziel[i]:[s*ZAUM.ablage[0],ZAUM.ablage[1],ZAUM.ablage[2]],vorn=ZAUM.zuegel.filter(q=>q[2]>z+0.18).map(([a,b,c])=>[s*a,b,c]),l=vorn[vorn.length-1];
-    tb(zg,[...vorn,[(l[0]+x)/2+s*0.12,(l[1]+y)/2,(l[2]+z)/2],[x,y,z]],0.028)})};
+    tb(zg,[...vorn,[(l[0]+x)/2+s*0.05,(l[1]+y)/2,(l[2]+z)/2],[x,y,z]],0.028)})};
   sd.userData.zuegel()}
  /* Schmuck je Stil */
- if(typ==='leder')for(const z of[-0.78,-0.86,-0.94])for(const s of[-1,1])P(sd,'sph',0xe8c860,s*0.2,1.99,z+0.08,0.06,0.06,0.06,0,0,0,0.3);
- if(typ==='prinzessin'){const b=new R.Group();b.position.set(0,2.0,-1.0);sd.add(b);for(const s of[-1,1])P(b,'sph',0xff6aa8,s*0.13,0,0,0.2,0.14,0.08,0,0,s*0.4);P(b,'sph',0xff8ac0,0,0,0.02,0.08,0.08,0.07);for(const s of[-1,1])P(b,'cyl',0xff6aa8,s*0.06,-0.14,-0.01,0.04,0.22,0.03,0,0,s*0.3);
+ const oben=(x,z)=>{let y=2.5;while(y>1.5&&sitz(x,y,z)>0)y-=0.01;return y};
+ if(typ==='leder')for(const z of[-0.78,-0.86,-0.94])for(const s of[-1,1])P(sd,'sph',0xe8c860,s*0.2,oben(s*0.2,z-0.04),z-0.04,0.06,0.06,0.06,0,0,0,0.3);
+ if(typ==='prinzessin'){const b=new R.Group();b.position.set(0,oben(0,-0.92),-0.96);sd.add(b);for(const s of[-1,1])P(b,'sph',0xff6aa8,s*0.13,0,0,0.2,0.14,0.08,0,0,s*0.4);P(b,'sph',0xff8ac0,0,0,0.02,0.08,0.08,0.07);for(const s of[-1,1])P(b,'cyl',0xff6aa8,s*0.06,-0.14,-0.01,0.04,0.22,0.03,0,0,s*0.3);
   for(const s of[-1,1])for(const z of[-0.25,-0.75])P(sd,'oct',0xffd23f,s*0.73,1.42,z,0.07,0.09,0.05,0,0,0,0.4)}
  if(typ==='blumen')for(let i=0;i<9;i++){const s=i%2?1:-1,z=-0.12-i*0.095,c=[0xff8ac8,0xffffff,0xffd23f][i%3];const y=1.12,x=s*Math.sqrt(Math.max(0,1-((y-1.15)/0.62)**2-((z+0.45)/0.95)**2))*0.84;
   for(let k=0;k<5;k++){const a=k*1.257;P(sd,'sph',c,x,y+Math.cos(a)*0.05,z+Math.sin(a)*0.05,0.03,0.06,0.06)}P(sd,'sph',0xffe066,x*1.02,y,z,0.03,0.04,0.04)}
@@ -3778,22 +3777,26 @@ function mountBuild(uv,typ){const u=makePet({u:1,uv,s:'u',r:5,size:1,kg:5,mount:
  const g=new R.Group();g.add(u);castAll(g);world.add(g);return{g,u,sd,uv,typ:typ||S.sattel||'leder'}}
 function rideToggle(){if(!S.saddle){chat('Sattel gibt es im Shop unter „Reittier“','#ffd23f');return}
  if(S.riding){S.riding=0;chat('Abgestiegen','#cfc8ff')}else{if(Pl.rag>0||Pl.tread||Pl.trapped>0)return;S.riding=1;chat('Aufgestiegen: schneller, und Eier bremsen dich nur halb so stark','#7dffa6')}save()}
-/* beim Reiten reichen die kurzen Chibi-Beine bis in die Steigbügel: Bein länger, Schuh bleibt gleich */
-function legLang(a,k){for(const l of[a.legL,a.legR]){l.scale.y=k;const sh=l.children[1];if(sh){sh.userData.sy=sh.userData.sy||sh.scale.y;sh.scale.y=sh.userData.sy/k}}}
 /* Hände der Reiterin im Koordinatensystem des Reittiers (je nach Figur und Größe verschieden) */
-function haende(a,hip){a.g.updateMatrixWorld(true);return[a.armL,a.armR].map(arm=>{const h=arm.children[0].children.filter(o=>o.isMesh),v=a.g.worldToLocal(h[h.length-1].getWorldPosition(new R.Vector3()));return[v.x/RIDE_SC,(v.y+1.86*RIDE_SC-hip-0.22)/RIDE_SC,(v.z-0.9)/RIDE_SC]})}
+/* Unterkante des Körpers ohne Beine (in der Sitzpose): damit sitzt jedes Outfit auf dem Sattel auf. Runde Bäuche sinken etwas ein, sonst sieht man darunter durch */
+function unten(a){let y=a.legL.position.y+0.08;for(const o of a.body.children)if(o.isMesh&&o.visible){o.geometry.boundingBox||o.geometry.computeBoundingBox();o.updateMatrix();y=Math.min(y,o.geometry.boundingBox.clone().applyMatrix4(o.matrix).min.y+(o.geometry.type==='SphereGeometry'?0.12:0))}return y*(a.sc||1)}
+/* Sitzpose: Beinchen gespreizt nach vorn und etwas länger, damit die Schuhe neben dem Kleid rausschauen (um den Bauch reichen sie nicht). Der Saum-Ring vom Kleid stünde dabei ab wie ein Schwimmring */
+function sitzen(a,an){for(const[l,s]of[[a.legL,-1],[a.legR,1]]){const sh=l.children[1],k=an?1.02/-sh.position.y:1;sh.userData.sy=sh.userData.sy||sh.scale.y;l.scale.y=k;sh.scale.y=sh.userData.sy/k;l.rotation.z=an?s*0.95:0;if(an)l.rotation.x=-1.25}
+ for(const o of a.body.children)if(o.geometry===PG.t)o.visible=!an}
+function haende(a,ry){a.g.updateMatrixWorld(true);return[a.armL,a.armR].map(arm=>{const h=arm.children[0].children.filter(o=>o.isMesh),v=a.g.worldToLocal(h[h.length-1].getWorldPosition(new R.Vector3()));return[v.x/RIDE_SC,(v.y+ry)/RIDE_SC,(v.z-1.08)/RIDE_SC]})}
 function rideUpdate(dt){const b=$('bRide');if(b){b.style.display=S.saddle?'grid':'none';b.style.opacity=S.riding?1:0.55}
  const on=rideOn()&&!Pl.tread&&!(modalOpen()&&MS.kind==='skins'),a=Pl.av;
- if(!on){if(mnt)mnt.g.visible=false;if(wasRide){wasRide=false;legLang(a,1);a.legL.rotation.z=a.legR.rotation.z=0;a.body.rotation.x=0;Pl.sh.scale.setScalar(1)}return}
+ if(!on){if(mnt)mnt.g.visible=false;if(wasRide){wasRide=false;sitzen(a,false);a.body.rotation.x=0;Pl.sh.scale.setScalar(1)}return}
  if(!mnt||mnt.uv!==S.mountUv||mnt.typ!==(S.sattel||'leder')){if(mnt){world.remove(mnt.g);mnt.g.traverse(o=>{if(o.userData.merged)o.geometry.dispose()})}mnt=mountBuild(S.mountUv)}
  wasRide=true;const mv=Pl.moving>0.05,air=Pl.pos.y>0.08;mntPh+=dt*(mv?clamp(Pl.ms()*0.4,6,13):0);{const st=Math.floor(mntPh/(Math.PI/2));if(mv&&!air&&st!==mntSt)sfx('huf');mntSt=st}
  const lg=mnt.u.userData.legs;if(lg)lg.forEach((l,i)=>{l.rotation.x=air?(i<2?-0.55:0.45):mv?Math.sin(mntPh+(i%2?Math.PI:0)+(i>1?Math.PI:0))*0.65:0});
  const bob=mv&&!air?Math.abs(Math.sin(mntPh))*0.1*RIDE_SC:0;
  mnt.g.visible=true;mnt.g.position.set(Pl.pos.x,Pl.pos.y,Pl.pos.z);mnt.g.rotation.y=Pl.yaw;mnt.u.position.y=bob;mnt.u.rotation.x=mv&&!air?Math.sin(mntPh*2)*0.03:0;
- const hip=a.legL.position.y*(a.sc||1);Pl.g.position.y=Pl.pos.y+1.86*RIDE_SC-hip-0.22+bob;Pl.g.position.x-=Math.sin(Pl.yaw)*0.9;Pl.g.position.z-=Math.cos(Pl.yaw)*0.9;
- a.legL.rotation.x=a.legR.rotation.x=-0.25;a.legL.rotation.z=-1.0;a.legR.rotation.z=1.0;legLang(a,1.8);a.body.rotation.x=mv?0.1:0.02;
+ sitzen(a,true);if(a.unten===undefined)a.unten=unten(a);
+ const ry=1.98*RIDE_SC-a.unten;Pl.g.position.y=Pl.pos.y+ry+bob;Pl.g.position.x-=Math.sin(Pl.yaw)*1.08;Pl.g.position.z-=Math.cos(Pl.yaw)*1.08;
+ a.body.rotation.x=mv?0.1:0.02;
  if(!Pl.carrying){a.armL.rotation.x=a.armR.rotation.x=-0.95;a.armL.rotation.z=0.12;a.armR.rotation.z=-0.12}
- {const k=a.g.uuid+(Pl.carrying?'c':mv?'m':'s');if(mnt.zk!==k){mnt.zk=k;mnt.sd.userData.zuegel(Pl.carrying?null:haende(a,hip))}}
+ {const k=a.g.uuid+(Pl.carrying?'c':mv?'m':'s');if(mnt.zk!==k){mnt.zk=k;mnt.sd.userData.zuegel(Pl.carrying?null:haende(a,ry))}}
  Pl.sh.scale.setScalar(2.4)}
 /* ---------- Bewegung ---------- */
 /* Höhe dessen, worauf man unter einem Punkt steht (0 = Boden) */
