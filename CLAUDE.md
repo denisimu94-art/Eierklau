@@ -120,6 +120,11 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 ## Steffis Änderungen (14.12., gegen 20:00, Nordlichter, hochgeladen)
 - Nordlichter hängen jetzt über dem Schneeland (vorher zu weit zur Mitte). Design unverändert, gefällt ihr so.
 
+## Steffis Änderungen (14.12., gegen 20:10, Ruckeln und Wald, hochgeladen)
+- Tiere ruckelten beim Spielen untereinander (`TREFF`): `petSteer` würfelt die Ausweichseite nur noch bei großem Zielsprung neu, `hin` hat eine Ruhe-Schwelle (`u.steht`), und wer spielt, dreht sich nicht gleichzeitig zur Figur.
+- Ameisen klein mit kurzen Beinen; Futterhaus größer und auf eigenem Pfosten, Vögel sitzen unter dem Dach.
+- **Waldlichtung neu gebaut** (Variante C, mit ihr abgestimmt, noch nicht abgenommen): größer, unregelmäßig, 10 nach rechts. Tunnelhügel mit hohlem Stamm, Höhle unter feiner Trauerweide, große Eiche mit Ast (die Futterhaus-Vögelchen pendeln, mind. 3 bleiben oben), Moosnest, drei Stümpfe, Wippe und Feuer bleiben. Neue Tier-Aktion `act:'bahn'` (`bahnPose`: durch den Stamm tappeln, über die Stümpfe hüpfen). Wiesendeko wird wie beim alten Platz gewürfelt und im Wald nicht gezeichnet (`imWald`), damit nichts verrutscht.
+
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).
