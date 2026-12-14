@@ -164,12 +164,20 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Dino-/Echsen-Vorderbeine (`vorn`) kommen aus einem Stück aus dem Körper: keine Schulterkugeln, nicht dünn-dick-dünn.
 - Kamel: Körper und Höcker sind eine Form (ihre Wahl: Variante B).
 - Liegende Füße: statt Kugeln `fussGeo` (Pfote mit Zehen, Huftiere mit Huf). Abgenommen.
-- **Nächster Wunsch:** Streicheln (Figur streichelt wirklich mit der Hand), Füttern (Essen hinhalten, der Mund kommt hin), Spielen (Ball hin und her schießen, so lange man will), alles flüssig. Steffi hat inzwischen "Ball werfen" gebaut (`werfen`, `holUpdate`): darauf aufbauen und absprechen, nicht daneben bauen.
+- Der Wunsch "Streicheln, Füttern, Spielen" ist gebaut, siehe nächster Abschnitt.
+
+## Schmusen, Füttern, Zuspielen, Nester (14.12., abends, auf ihren Wunsch, hochgeladen, noch nicht abgenommen)
+- Streicheln und Füttern für Landtiere: `schmusStart`/`schmusFx`/`schmusEnde` (`petA.schmus`). Figur und Tier stehen sich frontal gegenüber, Kamera seitlich. Joystick bricht ab.
+- Snacks sind kleine Modelle (`snack`, `SNACKS`) und liegen oben auf der Hand (`userData.sitz`).
+- Große Tiere senken den Kopf (`petPose(s,3)`, `kopfSenken`, `u.senk`). Drachen ohne `eyeM`-Augen nicht, da geht die Hand hoch.
+- "⚽ Zuspielen" (`ballFx`, `BREMS`, `ZUG`): kein Schieß-Knopf, die Figur läuft gegen den Ball (ihr Wunsch). Steffis "🎾 Ball werfen" ist unverändert daneben.
+- Treffer auf der Tier-Oberfläche: `trifft()` statt three-`Raycaster` (stürzte bei manchen Tiernetzen ab).
+- Wassertiere haben noch das alte Füttern/Streicheln. Idee: ans Ufer kommen lassen.
+- Nester sind für Tiere ein Hindernis (`H.sol(...,{tier:1})`, Flag 4 in `pushOut`), die Spielfigur kann durch.
 
 ## Offen (14.12., von ihr gemeldet, noch nicht angefangen)
-- Tiere laufen auf der Einhorn-Wiese noch durch die Nester durch (`znest` ist `WEICH`): sieht komisch aus. Drumherum laufen, nur zum Schlafen reinhüpfen.
 - Erledigt: Rehkitz-Hufe bleiben beim Liegen dunkel. Ursache: die Standard-Beine blieben in `SCHLAF.beine` liegen, wenn `CUTE` das Tier neu baut.
-- Der Torbogen muss größer.
+- Erledigt (Steffi): der Torbogen ist größer.
 - Oase (Steffis Bau): die Tiere sind quasi eingesperrt und kommen schlecht raus. Wege/Ausgang prüfen, mit Steffi absprechen.
 
 ## Später

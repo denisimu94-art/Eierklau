@@ -1277,10 +1277,32 @@ const CUTE={
 /* Größen nach den echten Tieren */
 const BIG='Kamel,Pegasus,Greif,Kelpie,Eisbär,Triceratops,Stegosaurus,Mammutbaby,Knochenkönig,Sternenwal,Eisdrache,Galaxiedrache,Leviathan'.split(','),MID='Rehkitz,Rentierkalb,Glutpony,Säbelzahntiger,Panther,Zerberus,Delfin,Raptor,Flugsaurier,Flamingo,Pfau,Seeschlange,Karakal,Phönix,Robbe'.split(','),TINY='Glutkäfer,Clownfisch,Seepferdchen,Seestern,Weltraumhamster,Lavaschnecke'.split(',');
 const pbar=document.createElement('div');pbar.style.cssText='position:fixed;z-index:3;left:0;top:0;width:0;height:0;display:none';const pbtn=[];
-for(const[a,t]of[['eat','🍎 Füttern'],['pet','🤚 Streicheln'],['play','🎾 Ball werfen'],['bad','🛁 Baden'],['buerste','🪮 Bürsten']]){const b=document.createElement('button');b.className='zb';b.textContent=t;b.style.cssText='position:absolute;left:0;top:0;width:auto;font-size:15px;font-weight:700;padding:0 11px;white-space:nowrap';b.onclick=e=>{e.stopPropagation();petAct(a)};b.addEventListener('pointerdown',e=>e.stopPropagation());pbar.appendChild(b);pbtn.push(b)}
+for(const[a,t]of[['eat','🍎 Füttern'],['pet','🤚 Streicheln'],['play','🎾 Ball werfen'],['kick','⚽ Zuspielen'],['bad','🛁 Baden'],['buerste','🪮 Bürsten']]){const b=document.createElement('button');b.className='zb';b.textContent=t;b.style.cssText='position:absolute;left:0;top:0;width:auto;font-size:15px;font-weight:700;padding:0 11px;white-space:nowrap';b.onclick=e=>{e.stopPropagation();petAct(a)};b.addEventListener('pointerdown',e=>e.stopPropagation());pbar.appendChild(b);pbtn.push(b)}
 document.body.appendChild(pbar);
 const EMO={},FOOD={'Äffchen':'🍌',Kamel:'🌿',Maus:'🧀','Eichhörnchen':'🌰',Otter:'🐟',Pinguin:'🐟',Robbe:'🐟',Schneehase:'🥕',Mondhase:'🥕'},hearts=[];let sel=null,petA=null;
 function emo(ch,sz){if(!EMO[ch]){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.font='96px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,64,70);const t=new R.CanvasTexture(cv);t.colorSpace=R.SRGBColorSpace;EMO[ch]=new R.SpriteMaterial({map:t,transparent:true,depthWrite:false})}const m=new R.Sprite(EMO[ch]);m.scale.set(sz,sz,1);world.add(m);return m}
+/* ---- Snacks: kleine weiche 3D-Modelle statt Emoji (vorne = +z) ---- */
+const SNACKS={};
+function snack(ch){if(!SNACKS[ch]){const g=new R.Group(),lathe=pts=>new R.LatheGeometry(pts.map(([x,y])=>new R.Vector2(x,y)),28);
+ const blattG=new R.SphereGeometry(0.5,16,12);{const P=blattG.attributes.position;for(let i=0;i<P.count;i++){const z=P.getZ(i);P.setXYZ(i,P.getX(i)*0.55*(1-0.75*Math.pow(Math.abs(2*z),3)),P.getY(i)*0.14,z+0.5)}blattG.computeVertexNormals()}
+ const blatt=(par,c,x,y,z,l,rx=0,ry=0,rz=0)=>AM(par,blattG,c,x,y,z,l,l,l,rx,ry,rz);
+ if(ch==='🥕'){const k=new R.Group();k.rotation.x=-Math.PI/2+0.22;g.add(k);AM(k,lathe([[0,-0.36],[0.04,-0.34],[0.08,-0.22],[0.12,-0.04],[0.15,0.12],[0.13,0.21],[0.07,0.245],[0,0.25]]),0xff8c2e,0,0,0);
+   for(const[x,z,c]of[[-0.45,0,0x5cbf4a],[0.45,0,0x4aa83e],[0,0.3,0x7ad35a]])blatt(k,c,0,0.22,0,0.3,-Math.PI/2+z,0,x)}
+ else if(ch==='🐟'){const q=new R.SphereGeometry(0.5,28,20);q.scale(0.22,0.31,0.52);const P=q.attributes.position,C=[],blau=new R.Color(0x55a9e8),hell=new R.Color(0xe6f7ff);for(let i=0;i<P.count;i++){const c=blau.clone().lerp(hell,clamp((-P.getY(i)-0.02)*16,0,1));C.push(c.r,c.g,c.b)}q.setAttribute('color',new R.Float32BufferAttribute(C,3));g.add(new R.Mesh(q,new R.MeshStandardMaterial({vertexColors:true,roughness:0.5,metalness:0.05})));
+   for(const k of[0.55,-0.55]){const f=new R.Group();f.position.set(0,0,-0.22);f.rotation.x=k;g.add(f);blatt(f,0x3f8fd8,0,0,0,0.24,0,Math.PI,Math.PI/2)}
+   const r=new R.Group();r.position.set(0,0.12,0.04);r.rotation.x=-0.6;g.add(r);blatt(r,0x3f8fd8,0,0,0,0.2,0,Math.PI,Math.PI/2);
+   for(const x of[-1,1]){const a=new R.Mesh(PG.s,eyeM);a.position.set(x*0.088,0.035,0.16);a.scale.setScalar(0.07);g.add(a);const h=new R.Mesh(PG.s,hiM);h.position.set(x*0.118,0.055,0.175);h.scale.setScalar(0.026);g.add(h)}}
+ else if(ch==='🧀'){const f=new R.Shape();f.moveTo(-0.2,-0.2);f.lineTo(0.2,-0.2);f.lineTo(0,0.27);f.closePath();const q=new R.ExtrudeGeometry(f,{depth:0.18,bevelEnabled:true,bevelSize:0.035,bevelThickness:0.035,bevelSegments:4});q.translate(0,0,-0.09);q.rotateX(Math.PI/2);AM(g,q,0xffd23f,0,0,0);
+   for(const[x,y,z,a,b,c]of[[-0.07,0.122,-0.08,0.11,0.03,0.11],[0.06,0.122,0.03,0.07,0.025,0.07],[0.02,0.02,-0.232,0.1,0.1,0.03],[-0.11,-0.02,0.01,0.03,0.09,0.09],[0.12,0.02,-0.03,0.03,0.07,0.07]])AM(g,PG.s,0xe59a14,x,y,z,a,b,c)}
+ else if(ch==='🌰'){AM(g,lathe([[0,-0.25],[0.04,-0.235],[0.13,-0.16],[0.18,-0.03],[0.18,0.07],[0.13,0.13],[0,0.14]]),0xd09050,0,0,0);AM(g,lathe([[0,0.06],[0.205,0.07],[0.215,0.12],[0.17,0.2],[0.08,0.245],[0,0.25]]),0x7a4e28,0,0,0);AM(g,PG.y,0x5a3820,0,0.29,0,0.05,0.1,0.05,0,0,0.25)}
+ else if(ch==='🌿'){AM(g,PG.y,0x8a6a3a,0,0,-0.12,0.045,0.22,0.045,Math.PI/2,0,0);for(const[ry,rx,rz,c,l]of[[-0.8,-0.5,-0.5,0x4aa83e,0.46],[0.8,-0.5,0.5,0x5cbf4a,0.46],[0,-1.05,0,0x7ad35a,0.54],[-0.35,-0.8,1.4,0x5cbf4a,0.42],[0.35,-0.25,-1.4,0x7ad35a,0.42]]){const b=blatt(g,c,0,-0.03,-0.06,l,rx,ry,rz);b.scale.set(l*1.35,l*1.6,l)}}
+ else if(ch==='🍌'){const N=16,M=12,P=[],I=[],mitte=t=>{const a=-0.95+1.9*t;return[0,0.34*(1-Math.cos(a))-0.08,0.34*Math.sin(a),a]};
+   for(let i=0;i<=N;i++){const t=i/N,[,y,z,a]=mitte(t),r=0.11*Math.pow(Math.sin(Math.PI*(0.07+0.86*t)),0.45);for(let j=0;j<=M;j++){const w=j/M*Math.PI*2;P.push(Math.cos(w)*r,y+Math.sin(w)*r*Math.cos(a),z-Math.sin(w)*r*Math.sin(a))}}
+   for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;I.push(a,a+1,b,b,a+1,b+1)}const q=new R.BufferGeometry();q.setAttribute('position',new R.Float32BufferAttribute(P,3));q.setIndex(I);q.computeVertexNormals();AM(g,q,0xffd93d,0,0,0);
+   for(const t of[0,1]){const[x,y,z]=mitte(t);AM(g,PG.s,t?0x7a5a22:0xc8a830,x,y,z,0.11,0.11,0.11)}}
+ else{AM(g,lathe([[0,-0.2],[0.08,-0.25],[0.2,-0.21],[0.27,-0.07],[0.28,0.08],[0.22,0.21],[0.11,0.25],[0.03,0.2],[0,0.19]]),0xef4444,0,0,0);AM(g,PG.y,0x7a4a24,0.01,0.26,0,0.05,0.15,0.05,0,0,-0.25);blatt(g,0x5cbf4a,0.02,0.27,0,0.24,-0.5,Math.PI/2,0)}
+ g.traverse(m=>{if(m.isMesh)m.castShadow=true});g.userData.sitz={'🥕':0.23,'🐟':0.23,'🧀':0.2,'🌿':0.15,'🍌':0.19}[ch]||0.3;SNACKS[ch]=g}
+ return SNACKS[ch].clone()}
 /* ---- Ball werfen: das Tier rennt hinterher und bringt ihn zurück ---- */
 let HOL=null,HOLB=null;
 function holBall(){if(!HOLB){HOLB=new R.Group();P(HOLB,'sph',0xff5a7a,0,0,0,0.85,0.85,0.85);P(HOLB,'tor',0xffffff,0,0,0,0.86,0.86,0.5,Math.PI/2,0,0);P(HOLB,'tor',0xffd23f,0,0,0,0.86,0.86,0.5,0,Math.PI/2,0)}return HOLB}
@@ -1294,7 +1316,7 @@ function holEnde(){if(!HOL)return;const u=HOL.o.userData;u.wait=rand(1,2.5);u.mv
 function holLauf(u,Q,dt){const H=HOL;let tx=Q.x,tz=Q.z,nah=0;
  if(H.ph==='hin'){tx=H.ziel.x;tz=H.ziel.z;nah=1.5}else if(H.ph==='zurueck'){tx=Pl.pos.x;tz=Pl.pos.z;nah=3}
  const dx=tx-Q.x,dz=tz-Q.z,d=Math.hypot(dx,dz);u.wait=0;u.mv=0;
- if(H.ph==='hin'||H.ph==='zurueck'){if(d>nah){const v=Math.max(9,u.spd*3.2),st=Math.min(d,v*dt);let ux=dx/d,uz=dz/d;const w=petSteer(Q,dx,dz,u.aq,u,dt);u.tx=tx;u.tz=tz;ux=w[0];uz=w[1];const qx=Q.x,qz=Q.z;Q.x+=ux*st;Q.z+=uz*st;pushOut(Q,Q.x,Q.z,0.55,u.aq?1:0);[Q.x,Q.z]=weiche(qx,qz,Q.x,Q.z,0.6,0.55);u.yaw=angLerp(u.yaw,Math.atan2(ux,uz),Math.min(1,dt*9));u.mv=1}
+ if(H.ph==='hin'||H.ph==='zurueck'){if(d>nah){const v=Math.max(9,u.spd*3.2),st=Math.min(d,v*dt);let ux=dx/d,uz=dz/d;const w=petSteer(Q,dx,dz,u.aq,u,dt);u.tx=tx;u.tz=tz;ux=w[0];uz=w[1];const qx=Q.x,qz=Q.z;Q.x+=ux*st;Q.z+=uz*st;pushOut(Q,Q.x,Q.z,0.55,u.aq?5:4);[Q.x,Q.z]=weiche(qx,qz,Q.x,Q.z,0.6,0.55);u.yaw=angLerp(u.yaw,Math.atan2(ux,uz),Math.min(1,dt*9));u.mv=1}
    if(d<H.best-0.3){H.best=d;H.steht=0}else H.steht+=dt}
  else u.yaw=angLerp(u.yaw,Math.atan2(Pl.pos.x-Q.x,Pl.pos.z-Q.z)*(H.ph==='wurf'?0:1)+(H.ph==='wurf'?H.ziel.a:0),Math.min(1,dt*8))}
 function holUpdate(dt){const H=HOL;if(!H)return;const o=H.o,u=o.userData,Q=o.position,b=holBall(),k=u.sc||1;
@@ -1310,22 +1332,139 @@ function holUpdate(dt){const H=HOL;if(!H)return;const o=H.o,u=o.userData,Q=o.pos
  else{const a=Math.atan2(Q.x-Pl.pos.x,Q.z-Pl.pos.z),[x,z]=vorn(Pl.pos.x,Pl.pos.z,a,1.5),t=Math.min(1,H.t/0.45);b.position.set(lerp(H.fall[0],x,t),lerp(H.fall[1],0.45,t),lerp(H.fall[2],z,t));
   Q.y=0.05+Math.abs(Math.sin(H.t*8))*0.9*(H.t<1.2?1:0);H.h-=dt;if(H.h<=0){H.h=0.3;const m=emo('💗',0.9);m.position.set(Q.x+rand(-1,1)*k,3*k+rand(0,0.8),Q.z+rand(-1,1)*k);hearts.push({m,t:0})}
   if(H.t>1.8)holEnde()}}
-function petAct(kind){if(kind==='bad'||kind==='buerste'){if(sel&&!petA){const s=sel;sel=null;pflege(s,kind);sel=s}return}if(kind==='play'){if(sel&&!petA){const s=sel;sel=null;werfen(s)}return}if(!sel||petA||!sel.obj||!sel.c||sel.c.k!=='pet')return;const o=sel.obj,u0=o.userData;if(u0.act){if(u0.act.sp)u0.act.sp.o=null;u0.act=null;const a0=o.position;o.position.y=0.05;u0.tx=a0.x;u0.tz=a0.z}o.rotation.order='YXZ';u0.wait=3;petA={o,kind,t:0,h:0,it:kind==='eat'?emo(FOOD[spOf(sel.c.p).n]||'🍎',1.5):emo(kind==='play'?'⚽':'🤚',1.4)}}
+function petAct(kind){if(kind==='bad'||kind==='buerste'){if(sel&&!petA){const s=sel;sel=null;pflege(s,kind);sel=s}return}if(kind==='play'){if(sel&&!petA){const s=sel;sel=null;werfen(s)}return}if(!sel||petA||!sel.obj||!sel.c||sel.c.k!=='pet')return;const o=sel.obj,u0=o.userData;if(!u0.aq){const s=sel;sel=null;schmusStart(s,kind);sel=s;return}if(kind==='kick'){float('Dafür muss es an Land sein','#ffd23f',o.position.x,6,o.position.z);return}if(u0.act){if(u0.act.sp)u0.act.sp.o=null;u0.act=null;const a0=o.position;o.position.y=0.05;u0.tx=a0.x;u0.tz=a0.z}o.rotation.order='YXZ';u0.wait=3;petA={o,kind,t:0,h:0,it:kind==='eat'?snack(FOOD[spOf(sel.c.p).n]||'🍎'):emo(kind==='play'?'⚽':'🤚',1.4)};if(kind==='eat')world.add(petA.it)}
 function tapPet(cx,cy){if(!started||!$('modal').hidden||(typeof placing!=='undefined'&&placing))return;let best=null,bd=1e9;const W=innerWidth,H=innerHeight;
  for(const s of pBase.slots)if(s.c&&s.c.k==='pet'&&s.obj){const o=s.obj,sc=o.userData.sc||1,v=new R.Vector3(o.position.x,o.position.y+1.4*sc,o.position.z).project(camera);if(v.z>=1)continue;const ax=(v.x*.5+.5)*W,ay=(-v.y*.5+.5)*H,ppu=H/(2*Math.tan(31*Math.PI/180)*camera.position.distanceTo(o.position)),r=1.7*sc*ppu+26,d=Math.hypot(cx-ax,cy-ay);if(d<r&&d<bd){bd=d;best=s}}
  sel=best}
 function petFx(dt){const ok=sel&&sel.c&&sel.c.k==='pet'&&sel.obj;if(!ok)sel=null;
  if(ok&&started&&$('modal').hidden&&!petA){const o=sel.obj,u=o.userData,v=new R.Vector3(o.position.x,o.position.y+1.5*u.sc,o.position.z).project(camera);
   if(v.z>=1)pbar.style.display='none';else{const W=innerWidth,H=innerHeight,ax=(v.x*.5+.5)*W,ay=(-v.y*.5+.5)*H,ppu=H/(2*Math.tan(31*Math.PI/180)*camera.position.distanceTo(o.position)),Rr=Math.max(95,1.6*u.sc*ppu+55);
-   const Y=[-155,-90,-25].map(a=>ay+Math.sin(a*Math.PI/180)*Rr),ob=Y[1]-50,hoch=Math.max(0,135-ob),unten_=(x,y,i)=>{pbtn[i].style.transform='translate('+x+'px,'+Math.min(y+hoch,H-240)+'px) translate(-50%,-50%)'};[-155,-90,-25].forEach((a,i)=>unten_(clamp(ax+Math.cos(a*Math.PI/180)*Rr*1.2,75,W-75),Y[i],i));unten_(clamp(ax-68,62,W-190),ob,3);unten_(clamp(ax+68,190,W-62),ob,4);pbar.style.display='block'}}
+   const Y=[-155,-90,-25].map(a=>ay+Math.sin(a*Math.PI/180)*Rr),ob=Y[1]-50,hoch=Math.max(0,183-ob),unten_=(x,y,i)=>{pbtn[i].style.transform='translate('+x+'px,'+Math.min(y+hoch,H-240)+'px) translate(-50%,-50%)'};[-155,-90,-25].forEach((a,i)=>unten_(clamp(ax+Math.cos(a*Math.PI/180)*Rr*1.2,75,W-75),Y[i],i));unten_(clamp(ax-68,62,W-190),ob,4);unten_(clamp(ax+68,190,W-62),ob,5);unten_(clamp(ax,70,W-70),ob-48,3);pbar.style.display='block'}}
  else pbar.style.display='none';
  for(let i=hearts.length;i--;){const h=hearts[i];h.t+=dt;h.m.position.y+=dt*2.2;if(h.t>1.1){world.remove(h.m);hearts.splice(i,1)}}
- if(!petA)return;if(petA.kind==='bad'||petA.kind==='buerste'){pflegeFx(dt);return}const{o,kind,it}=petA,t=petA.t+=dt,u=o.userData,k=u.sc,Q=o.position,dx=Pl.pos.x-Q.x,dz=Pl.pos.z-Q.z,L=Math.hypot(dx,dz)||1,nx=dx/L,nz=dz/L;u.wait=Math.max(u.wait,0.5);u.yaw=Math.atan2(nx,nz);o.rotation.y=u.yaw;
- if(kind==='eat'){it.position.set(Q.x+nx*2*k,1.8*k,Q.z+nz*2*k);const z=1.5*Math.max(0,1-t/2.2);it.scale.set(z,z,1);o.rotation.x=0.2*Math.abs(Math.sin(t*9))}
+ if(!petA)return;if(petA.schmus){schmusFx(dt);return}if(petA.kind==='bad'||petA.kind==='buerste'){pflegeFx(dt);return}const{o,kind,it}=petA,t=petA.t+=dt,u=o.userData,k=u.sc,Q=o.position,dx=Pl.pos.x-Q.x,dz=Pl.pos.z-Q.z,L=Math.hypot(dx,dz)||1,nx=dx/L,nz=dz/L;u.wait=Math.max(u.wait,0.5);u.yaw=Math.atan2(nx,nz);o.rotation.y=u.yaw;
+ if(kind==='eat'){it.position.set(Q.x+nx*2*k,1.8*k,Q.z+nz*2*k);it.scale.setScalar(1.5*Math.max(0,1-t/2.2));it.rotation.y=Math.atan2(-nx,-nz);o.rotation.x=0.2*Math.abs(Math.sin(t*9))}
  else if(kind==='pet'){const w=Math.sin(t*7)*0.8*k;it.position.set(Q.x-nz*w+nx*0.8,3.6*k,Q.z+nx*w+nz*0.8);o.rotation.z=Math.sin(t*7)*0.12}
  else{const f=(1.6+(L-1.6)*(0.5-0.5*Math.cos(t*4)))/L;it.position.set(Q.x+dx*f,0.6+Math.abs(Math.sin(t*6))*2,Q.z+dz*f);Q.y=0.05+Math.abs(Math.sin(t*6))*1.1*k;if(t>1.8)o.rotation.y=u.yaw+(t-1.8)*7.85}
  petA.h-=dt;if(petA.h<=0&&t>0.4){petA.h=0.28;const m=emo(kind==='eat'?'💗':kind==='pet'?'💖':'✨',0.9);m.position.set(Q.x+rand(-1,1)*k,3*k+rand(0,0.8),Q.z+rand(-1,1)*k);hearts.push({m,t:0})}
  if(t>2.6){world.remove(it);o.rotation.x=o.rotation.z=0;petA=null;sel=null}}
+/* ---- Schmusen & Spielen: echtes Streicheln, Füttern aus der Hand, Ball zuspielen ---- */
+const sv=(x,y,z)=>new R.Vector3(x,y,z),sanft=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
+let SBAR=null;
+function schmusBar(){if(!SBAR){SBAR=document.createElement('div');SBAR.style.cssText='position:fixed;z-index:4;left:50%;bottom:200px;transform:translateX(-50%);display:none;gap:10px';
+  for(const[t,f]of[['✖ Fertig',schmusEnde]]){const b=document.createElement('button');b.className='zb';b.textContent=t;b.style.cssText='position:static;width:auto;font-size:17px;font-weight:700;padding:0 16px;white-space:nowrap';b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();f()};SBAR.appendChild(b)}document.body.appendChild(SBAR)}return SBAR}
+/* Oberfläche des Tiers treffen (Funkelsterne und Schilder zählen nicht). Selbst gerechnet: der Raycaster von three stürzt bei manchen Tiernetzen ab */
+function trifft(o,von,richt){const welt=new R.Ray(von,richt),ray=new R.Ray(),inv=new R.Matrix4(),a=sv(0,0,0),b=sv(0,0,0),c=sv(0,0,0),p=sv(0,0,0);let best=null,bd=1e9;
+ o.updateMatrixWorld(true);o.traverseVisible(m=>{if(!m.isMesh)return;const g=m.geometry,P=g.attributes.position,I=g.index,n=I?I.count:P.count;ray.copy(welt).applyMatrix4(inv.copy(m.matrixWorld).invert());if(!g.boundingSphere)g.computeBoundingSphere();if(!ray.intersectsSphere(g.boundingSphere))return;
+  for(let i=0;i<n;i+=3){a.fromBufferAttribute(P,I?I.getX(i):i);b.fromBufferAttribute(P,I?I.getX(i+1):i+1);c.fromBufferAttribute(P,I?I.getX(i+2):i+2);if(ray.intersectTriangle(a,b,c,false,p)){p.applyMatrix4(m.matrixWorld);const d=p.distanceTo(von);if(d<bd){bd=d;best=p.clone()}}}});
+ return best}
+function augenOrt(o){const b=new R.Box3();o.updateMatrixWorld(true);o.traverseVisible(m=>{if(m.isMesh&&m.material===eyeM){m.geometry.boundingBox||m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld))}});
+ if(!b.isEmpty())return b.getCenter(new R.Vector3());const g=new R.Box3().setFromObject(o),c=g.getCenter(new R.Vector3());c.y=lerp(g.min.y,g.max.y,0.7);return c}
+/* Arm zur Stelle T strecken; die Füße bleiben stehen. Gibt zurück, wo die Hand gelandet ist */
+function armZu(T,w,links){const a=Pl.av,arm=links?a.armL:a.armR,q=arm.children[0],hand=q.children[1],sc=a.sc||1;
+ a.body.rotation.set(0,0,0);a.body.position.set(0,-clamp(1.55-T.y/sc,0,0.45)*w,0);arm.rotation.set(0,0,0);q.scale.set(1,1,1);a.g.updateMatrixWorld(true);
+ const S=arm.getWorldPosition(sv(0,0,0)),streck=1+(clamp(S.distanceTo(T)/(hand.position.length()*sc),1,2.4)-1)*w;
+ q.scale.y=streck;if(hand.userData.sy===undefined)hand.userData.sy=hand.scale.y;hand.scale.y=hand.userData.sy/streck;
+ const v=hand.position.clone().multiply(q.scale).applyQuaternion(q.quaternion).normalize(),ziel=a.body.worldToLocal(T.clone()).sub(arm.position).normalize();
+ arm.quaternion.identity().slerp(new R.Quaternion().setFromUnitVectors(v,ziel),w);a.g.updateMatrixWorld(true);Pl.idle=0;return hand.getWorldPosition(sv(0,0,0))}
+function figurFrei(){const a=Pl.av;for(const arm of[a.armL,a.armR]){arm.rotation.set(0,0,0);arm.children[0].scale.set(1,1,1);const h=arm.children[0].children[1];if(h.userData.sy!==undefined)h.scale.y=h.userData.sy}a.body.rotation.set(0,0,0);a.body.position.set(0,0,0);a.head.rotation.set(0,0,0);a.legL.rotation.x=a.legR.rotation.x=0;Pl.idle=0}
+function geheZu(x,z,dt){const dx=x-Pl.pos.x,dz=z-Pl.pos.z,d=Math.hypot(dx,dz),k=Math.min(1,dt*7);Pl.pos.x+=dx*k;Pl.pos.z+=dz*k;if(d>0.4){const s=Math.sin(petA.t*16)*0.7;Pl.av.legL.rotation.x=s;Pl.av.legR.rotation.x=-s}else Pl.av.legL.rotation.x=Pl.av.legR.rotation.x=0}
+function schmusStart(slot,kind){const o=slot.obj,u=o.userData,Q=o.position;
+ if(Pl.carrying){float('Erst das Ei wegbringen','#ffd23f',Pl.pos.x,6,Pl.pos.z);return}
+ if(Math.hypot(Pl.pos.x-Q.x,Pl.pos.z-Q.z)>18){float('Geh ein bisschen näher ran','#ffd23f',Q.x,6,Q.z);return}
+ if(Pl.boot||Pl.rut)return;if(HOL&&HOL.o===o)holEnde();if(rideOn())rideToggle();aufstehen();
+ if(u.act){if(u.act.zurueck)u.act.zurueck();if(u.act.sp)u.act.sp.o=null;u.act=null}u.treff=null;u.heimweg=null;u.wait=3;u.mv=0;if(u.pose)petPose(slot,0);Q.y=0.05;o.rotation.order='YXZ';o.rotation.x=o.rotation.z=0;
+ /* seitlich zur Kamera, damit man beide sieht */
+ const cx=camera.position.x-Q.x,cz=camera.position.z-Q.z,L=Math.hypot(cx,cz)||1,vx=cx/L,vz=cz/L;let rx=vz,rz=-vx;if((Pl.pos.x-Q.x)*rx+(Pl.pos.z-Q.z)*rz<0){rx=-rx;rz=-rz}
+ const A={o,kind,slot,schmus:1,t:0,h:0,rx,rz,vx,vz,ende:kind==='eat'?4.2:4.6};
+ if(kind==='kick'){/* Ball liegt vor der Figur Richtung Tier: einfach dagegenlaufen */
+  const zum=Math.atan2(Q.x-Pl.pos.x,Q.z-Pl.pos.z);let B=null;for(const w of[0,0.6,-0.6,1.3,-1.3,2.2,-2.2,3.14]){const x=Pl.pos.x+Math.sin(zum+w)*2,z=Pl.pos.z+Math.cos(zum+w)*2;if(!solidAt(x,z,0,0.5)){B=[x,z];break}}
+  if(!B){float('Hier ist zu wenig Platz zum Spielen','#ffd23f',Q.x,6,Q.z);return}
+  A.ball=holBall().clone();A.ball.position.set(B[0],0.45,B[1]);A.g=A.ball;world.add(A.ball);A.it=new R.Group();A.ph='wartet';A.pt=0;A.cd=0.6;A.zahl=0;A.vx=A.vz=A.vy=0;A.tritt=0;A.lp=[Pl.pos.x,Pl.pos.z];
+  schmusBar().style.display='flex';float('Lauf gegen den Ball! ⚽','#ffffff',B[0],4,B[1])}
+
+ else{const sc=u.sc||1,asc=Pl.av.sc||1;
+  /* Gesicht zu Gesicht: das Tier dreht sich zur Figur, die Figur stellt sich genau davor */
+  let ax=Pl.pos.x-Q.x,az=Pl.pos.z-Q.z;{const d=Math.hypot(ax,az);if(d<0.3){ax=rx;az=rz}else{ax/=d;az/=d}}
+  {const a0=Math.atan2(ax,az);for(const k of[0,0.6,-0.6,1.2,-1.2,1.9,-1.9,3.14]){const x=Math.sin(a0+k),z=Math.cos(a0+k);if([2,3,4].every(d=>!solidAt(Q.x+x*d*sc,Q.z+z*d*sc,0,0.4))){ax=x;az=z;break}}}
+  A.ax=ax;A.az=az;A.P=[Q.x,Q.z];A.yaw=u.yaw=Math.atan2(ax,az);A.fy=Math.atan2(-ax,-az);o.rotation.y=u.yaw;o.scale.setScalar(sc);o.updateMatrixWorld(true);
+  /* von welcher Seite schaut die Kamera? Auf der Seite ist auch der Arm */
+  let sx=az,sz=-ax;if(sx*vx+sz*vz<0){sx=-sx;sz=-sz}A.seite=Math.atan2(sx,sz);A.seite+=0.25*Math.sign(Math.sin(A.fy-A.seite)); /* etwas zur Figur gedreht, damit man ihr Gesicht sieht */A.links=Math.cos(A.fy)*sx-Math.sin(A.fy)*sz<0;
+  /* große Tiere nehmen den Kopf runter, bis die Figur drankommt */
+  const hoch=(kind==='eat'?2.1:2.25)*asc;{const y=augenOrt(o).y;let hat=0;o.traverseVisible(m=>{if(m.material===eyeM)hat=1});if(y>2.7*asc&&hat&&artVon(spOf(slot.c.p).n)){u.senk=+clamp((y-2.35*asc)/sc,0.25,1.6).toFixed(2);A.senk=1;petPose(slot,3);o.updateMatrixWorld(true)}}
+  let n=0;{const l=o.worldToLocal(augenOrt(o)).multiplyScalar(sc);while(n<0.26&&l.y*Math.cos(n)-l.z*Math.sin(n)-0.4*sc*Math.sin(n)>hoch+0.1)n+=0.02}
+  A.neig=n;o.rotation.x=n;Q.y=0.05-0.4*sc*Math.sin(n);o.updateMatrixWorld(true);const E=augenOrt(o);
+  const vorn=y=>trifft(o,sv(Q.x+ax*9,y,Q.z+az*9),sv(-ax,0,-az)),laengs=q=>(q.x-Q.x)*ax+(q.z-Q.z)*az;
+  /* wie weit ragt das Tier auf Kopfhöhe der Figur nach vorn? Damit sich die Köpfe nicht treffen */
+  let kopf=0;for(const y of[1.9,2.3,2.8,3.3]){const q=vorn(y*asc);if(q)kopf=Math.max(kopf,laengs(q))}
+  let D;
+  if(kind==='pet'){let yo=clamp(E.y+0.15*sc,0.9*asc,hoch),yu=Math.max(0.6*asc,yo-0.45*asc),weit=0;A.weg=[];
+   /* liegt die Schnauze deutlich höher (Drachen), streckt sie sich dort hoch */
+   if(!A.senk&&E.y>2.7*asc){const P=[];for(let y=yu;y<=2.75*asc;y+=0.1){const q=vorn(y);P.push([y,q?laengs(q):0])}const bw=Math.max(...P.map(q=>q[1]));if(bw-P[0][1]>0.6){const u_=P.find(q=>q[1]>bw-0.3)[0];yu=u_+0.05;yo=u_+0.35}}
+   for(let i=0;i<=6;i++){const y=lerp(yo,yu,i/6),q=vorn(y)||sv(Q.x+ax*0.8*sc,y,Q.z+az*0.8*sc);q.x+=ax*0.13*asc;q.z+=az*0.13*asc;weit=Math.max(weit,laengs(q));A.weg.push(o.worldToLocal(q))}
+   D=Math.min(Math.max(weit+1.1*asc,kopf+1.12*asc),weit+1.35*asc);A.it=new R.Group()}
+  else{let M=null;for(const k of[0.42,0.6,0.28,0.8]){M=vorn(E.y-k*sc);if(M)break}if(!M)M=sv(E.x+ax*0.6*sc,E.y-0.4*sc,E.z+az*0.6*sc);
+   const vor=laengs(M),weit=0.6+vor+0.75*asc;A.schritt=0.6;A.F=sv(Q.x+ax*weit,clamp(M.y,0.95*asc,2.05*asc),Q.z+az*weit);
+   D=Math.min(Math.max(weit+1.2*asc,kopf+A.schritt+1.3*asc),weit+1.45*asc);A.it=snack(FOOD[spOf(slot.c.p).n]||'🍎');A.it.visible=false;world.add(A.it)}
+  A.stand=[Q.x+ax*D,Q.z+az*D];if(A.senk)petPose(slot,0)}
+ /* Kamera: beim Ballspiel hinter die Figur, sonst nur etwas näher ran; danach wieder wie vorher */
+ A.cam=[camPitch,camDistT];if(kind!=='kick'){camYaw+=Math.atan2(Math.sin(A.seite-camYaw),Math.cos(A.seite-camYaw));camPitch=0.3}if(kind==='kick'){const y=Math.atan2(Pl.pos.x-Q.x,Pl.pos.z-Q.z)+0.55;camYaw+=Math.atan2(Math.sin(y-camYaw),Math.cos(y-camYaw));camPitch=0.65;camDistT=20}else camDistT=10.5+2.2*(u.sc||1);
+ petA=A;pbar.style.display='none'}
+/* Ball zuspielen: rollt wirklich, wird beim Schießen ein Stück zum Tier gezogen, das Tier läuft hin und spielt zurück */
+const BREMS=1.1,ZUG=0.6;
+/* wo stellt sich das Tier hin, damit es Platz zum Zuspielen gibt (etwa 9 von der Figur weg) */
+function abstand(A){const Q=A.o.position,h=Math.atan2(Q.x-Pl.pos.x,Q.z-Pl.pos.z);for(const k of[0,0.5,-0.5,1.1,-1.1,1.8,-1.8,2.6,-2.6]){const x=Pl.pos.x+Math.sin(h+k)*9,z=Pl.pos.z+Math.cos(h+k)*9;if(z>1&&!solidAt(x,z,0,0.8))return[x,z]}return null}
+function ballFx(dt){const A=petA,{o}=A,u=o.userData,Q=o.position,sc=u.sc||1,asc=Pl.av.sc||1,b=A.ball.position,t=A.t;
+ if(!o.parent||Pl.rag>0||Pl.carrying||rideOn()||Pl.pos.z<0||Pl.sitz||schauk||Pl.boot||Pl.tread||Math.hypot(Pl.pos.x-Q.x,Pl.pos.z-Q.z)>34){schmusEnde();return}
+ u.wait=Math.max(u.wait,0.5);u.mv=0;o.rotation.order='YXZ';A.cd-=dt;A.pt+=dt;
+ /* Figur läuft gegen den Ball (Strecke seit dem letzten Bild, damit auch die Schnellen ihn treffen) */
+ const[ax,az]=A.lp,sx=Pl.pos.x-ax,sz=Pl.pos.z-az,weg=Math.hypot(sx,sz);A.lp=[Pl.pos.x,Pl.pos.z];
+ const q=weg>0?clamp(((b.x-ax)*sx+(b.z-az)*sz)/(weg*weg),0,1):0,nah=Math.hypot(b.x-ax-sx*q,b.z-az-sz*q),reich=0.55+0.75*asc;
+ if(A.cd<=0&&weg>0.02&&Pl.pos.y<1.5&&nah<reich&&sx*(b.x-ax)+sz*(b.z-az)>0){let a=Math.atan2(sx,sz);const d=Math.hypot(Q.x-b.x,Q.z-b.z);let zum=Math.atan2(Q.x-b.x,Q.z-b.z)-a;zum=Math.atan2(Math.sin(zum),Math.cos(zum));a+=zum*(Math.abs(zum)<1.6?ZUG:0.2);
+  const v=clamp(Math.max(d*BREMS*1.1,weg/Math.max(dt,0.001)*1.15),9,32);A.vx=Math.sin(a)*v;A.vz=Math.cos(a)*v;A.vy=5;A.cd=0.35;A.tritt=0.3;A.ph='holt';A.pt=0;A.ziel=null;sfx('huf')}
+ else if(weg<=0.02&&Math.hypot(b.x-Pl.pos.x,b.z-Pl.pos.z)<reich&&(Pl.pos.x-b.x)*A.vx+(Pl.pos.z-b.z)*A.vz>0){A.vx*=-0.12;A.vz*=-0.12}
+ /* Ball rollen, hüpfen, an Hindernissen abprallen */
+ const fest=(x,z)=>Math.abs(x)>SZW-1.5||z<0.8||z>SZD-1.5||solidAt(x,z,0,0.4),frei_=!fest(b.x,b.z);let nx=b.x+A.vx*dt,nz=b.z+A.vz*dt;
+ if(frei_&&fest(nx,b.z)){A.vx*=-0.6;nx=b.x}if(frei_&&fest(nx,nz)){A.vz*=-0.6;nz=b.z}b.x=nx;b.z=nz;
+ const br=Math.exp(-BREMS*dt);A.vx*=br;A.vz*=br;let v=Math.hypot(A.vx,A.vz);if(v<0.4){A.vx=A.vz=v=0}
+ A.vy-=26*dt;b.y+=A.vy*dt;if(b.y<0.45){b.y=0.45;A.vy=A.vy<-2?-A.vy*0.45:0}
+ if(v>0)A.ball.rotateOnWorldAxis(sv(A.vz/v,0,-A.vx/v),v*dt/0.43);
+ /* Tier: hinlaufen, wo der Ball hinrollt, und zurückspielen */
+ const laufe=(x,z,tempo)=>{const dx=x-Q.x,dz=z-Q.z,d=Math.hypot(dx,dz);if(d<0.15)return false;const s=Math.min(tempo*dt,d),px=Q.x+dx/d*s,pz=Q.z+dz/d*s,raus=solidAt(Q.x,Q.z,0,0.4);
+  if(raus||!solidAt(px,pz,0,0.4)){Q.x=px;Q.z=pz}else if(!solidAt(px,Q.z,0,0.4))Q.x=px;else if(!solidAt(Q.x,pz,0,0.4))Q.z=pz;else return false;return true};
+ let lauf=false;const r=1+0.7*sc;
+ if(A.ph==='holt'){let zx=b.x,zz=b.z;if(v>1){const s=clamp(((Q.x-b.x)*A.vx+(Q.z-b.z)*A.vz)/v,0,v/BREMS*0.9);zx+=A.vx/v*s;zz+=A.vz/v*s}
+  if(Math.hypot(Q.x-zx,Q.z-zz)>r*0.6)lauf=laufe(zx,zz,v>8?15:11);
+  /* kommt es nicht ran (Zaun dazwischen), wird die Reichweite mit der Zeit größer */
+  if(A.pt>0.06&&Math.hypot(b.x-Q.x,b.z-Q.z)<r+Math.max(0,A.pt-3)*4){const d=Math.hypot(Pl.pos.x-b.x,Pl.pos.z-b.z),a=Math.atan2(Pl.pos.x-b.x,Pl.pos.z-b.z)+rand(-0.18,0.18),w=clamp((d-1.6)*BREMS,7,28);
+   A.vx=Math.sin(a)*w;A.vz=Math.cos(a)*w;A.vy=5.5;A.ph='wartet';A.pt=0;A.zahl++;
+   A.ziel=abstand(A);sfx('huf');sticker(Math.random()<0.5?'💖':'✨',Q.x,3.4*sc,Q.z);if(A.zahl%5===0)float(A.zahl+' Pässe! 🎉','#ffd23f',Q.x,6,Q.z)}}
+ else{if(!A.ziel&&v<1&&Math.hypot(Pl.pos.x-Q.x,Pl.pos.z-Q.z)<6)A.ziel=abstand(A);if(A.ziel){lauf=laufe(A.ziel[0],A.ziel[1],10);if(!lauf)A.ziel=null}}
+ u.yaw=angLerp(u.yaw,Math.atan2(b.x-Q.x,b.z-Q.z),Math.min(1,dt*12));o.rotation.y=u.yaw;Q.y=0.05+(lauf?Math.abs(Math.sin(t*14))*0.3:0);
+ o.rotation.x=A.ph==='wartet'&&A.zahl&&A.pt<0.3?Math.sin(A.pt/0.3*Math.PI)*0.22:0;
+ if(A.tritt>0){A.tritt-=dt;Pl.av.legR.rotation.x=-Math.sin(clamp(1-A.tritt/0.3,0,1)*Math.PI)*1.4;Pl.av.legL.rotation.x=0}}
+function schmusEnde(){const A=petA;if(!A||!A.schmus)return;petA=null;if(A.senk&&A.o.userData.pose===3)petPose(A.slot,0);A.o.scale.setScalar(A.o.userData.sc||1);if(A.g)world.remove(A.g);if(A.it)world.remove(A.it);A.o.rotation.x=A.o.rotation.z=0;A.o.position.y=0.05;A.o.userData.wait=1.5;if(SBAR)SBAR.style.display='none';[camPitch,camDistT]=A.cam;figurFrei();sel=null}
+function schmusFx(dt){const A=petA,{o,kind}=A,u=o.userData,Q=o.position,sc=u.sc||1,asc=Pl.av.sc||1,t=A.t+=dt;
+ if(kind==='kick'){ballFx(dt);return}
+ if(!o.parent||Pl.rag>0||Pl.carrying||rideOn()||Pl.pos.z<0||Math.hypot(joy.x,joy.y)>0.25||keys.w||keys.a||keys.s||keys.d||Pl.vy>1){schmusEnde();return}
+ u.wait=Math.max(u.wait,0.5);u.mv=0;o.rotation.order='YXZ';const herz=(z,alle)=>{A.h-=dt;if(A.h<=0){A.h=alle;sticker(z,Q.x+rand(-1,1)*sc,3*sc+rand(0,0.8),Q.z+rand(-1,1)*sc)}};
+ const w=sanft(t/0.6)*sanft((A.ende-t)/0.35),ax=A.ax,az=A.az;u.yaw=A.yaw;o.rotation.y=A.yaw;
+ geheZu(A.stand[0],A.stand[1],dt);Pl.yaw=A.fy;Pl.av.g.rotation.y=Pl.yaw;Pl.av.g.position.copy(Pl.pos);
+ if(A.senk){const unten=t>0.2&&t<A.ende-0.25;if(unten!==(u.pose===3))petPose(A.slot,unten?3:0)}
+ const duck=A.senk?Math.max(0,1-Math.abs(t-0.2)/0.16,1-Math.abs(t-A.ende+0.25)/0.16):0;o.scale.set(sc*(1+0.07*duck),sc*(1-0.12*duck),sc*(1+0.07*duck));
+ /* zu großen Tieren schaut sie hoch */
+ const hochT=A.F?A.F.y:o.localToWorld(A.weg[0].clone()).y;Pl.av.head.rotation.set(lerp(0.1,-0.22,clamp((hochT/asc-1.65)/0.45,0,1))*w,0,0);
+ if(kind==='eat'){const komm=sanft((t-0.55)/0.9),kau=sanft((t-1.45)/0.2)*sanft((3.6-t)/0.2),happ=kau*Math.max(0,Math.sin(t*9))*0.45,weg=A.schritt*komm+happ;Q.x=A.P[0]+ax*weg;Q.z=A.P[1]+az*weg;
+  o.rotation.x=A.neig+happ*0.12;Q.y=0.05-0.4*sc*Math.sin(o.rotation.x)+(komm>0.02&&komm<0.98?Math.abs(Math.sin(t*12))*0.18:0);
+  /* der Snack liegt oben auf der Hand, ein Stück zum Tier hin */
+  const hand=armZu(sv(A.F.x+ax*0.1*asc,A.F.y-0.22*asc,A.F.z+az*0.1*asc),w,A.links),rest=1-Math.floor(clamp((t-1.7)/0.65,0,3))/3,gr=asc*(0.45+0.55*rest);
+  A.it.position.set(hand.x-ax*0.12*asc,hand.y+A.it.userData.sitz*gr,hand.z-az*0.12*asc);A.it.rotation.y=A.fy;A.it.scale.setScalar(gr);A.it.visible=rest>0.01&&w>0.5;
+  if(t>1.5&&t<3.6)herz('💗',0.4);if(t>3.6&&!A.lecker){A.lecker=1;u.hopT=0.5;float('Mmmh! 😋','#ffd0a0',Q.x,6,Q.z)}}
+ else{const s=0.5-0.5*Math.cos(Math.max(0,t-0.6)*4),i=Math.min(5,Math.floor(s*6)),f=s*6-i;Q.x=A.P[0];Q.z=A.P[1];o.rotation.x=A.neig*sanft((A.ende-t)/0.35);Q.y=0.05-0.4*sc*Math.sin(o.rotation.x);o.updateMatrixWorld(true);
+  armZu(o.localToWorld(A.weg[i].clone().lerp(A.weg[i+1],f)),w,A.links);
+  const g=sanft((t-0.6)/0.4)*sanft((A.ende-t)/0.4);o.rotation.z=Math.sin(t*4)*0.05*g;const b=Math.sin(t*4)*0.02*g;o.scale.x*=1+b;o.scale.y*=1-b;o.scale.z*=1+b;
+  if(t>0.8&&t<4.2)herz('💖',0.45)}
+ if(t>=A.ende)schmusEnde()}
 /* ---------- Spiel & Spaß: Baden, Bürsten, Marshmallows, Tiere untereinander ---------- */
 const aufTiere=()=>pBase.slots.filter(s=>s.obj&&s.c&&s.c.k==='pet');
 const landFrei=s=>{const u=s.obj.userData;return!u.aq&&!u.heimweg&&!u.fliegt&&!u.act&&!s.c.p.folgt&&!(HOL&&HOL.o===s.obj)&&!(petA&&petA.o===s.obj)};
@@ -1363,7 +1502,7 @@ function pflegeFx(dt){const A=petA,{o,kind,br,ho,bx,bz}=A,t=A.t+=dt,u=o.userData
   if(t>5){float('So flauschig! 💕','#ffd0ec',Q.x,ho+2,Q.z);pflegeEnde();sel=null}}}
 /* Spiele untereinander: ein Schritt auf ein Ziel zu */
 function hin(u,Q,tx,tz,v,dt,nah){const dx=tx-Q.x,dz=tz-Q.z,d=Math.hypot(dx,dz);u.wait=0.5;if(d<=(nah||0.5)){u.mv=0;return d}
- const st=Math.min(d,v*dt),w=petSteer(Q,dx,dz,u.aq,u,dt),qx=Q.x,qz=Q.z,[bx0,bx1]=pBase.bounds();u.tx=tx;u.tz=tz;Q.x+=w[0]*st;Q.z+=w[1]*st;pushOut(Q,Q.x,Q.z,0.55,u.aq?1:0);[Q.x,Q.z]=weiche(qx,qz,Q.x,Q.z,0.6,0.55);Q.x=clamp(Q.x,bx0+2.5,bx1-2.5);Q.z=clamp(Q.z,PEN_Z0+2.5,PEN_Z1-2);u.yaw=angLerp(u.yaw,Math.atan2(w[0],w[1]),Math.min(1,dt*8));u.mv=1;return d}
+ const st=Math.min(d,v*dt),w=petSteer(Q,dx,dz,u.aq,u,dt),qx=Q.x,qz=Q.z,[bx0,bx1]=pBase.bounds();u.tx=tx;u.tz=tz;Q.x+=w[0]*st;Q.z+=w[1]*st;pushOut(Q,Q.x,Q.z,0.55,u.aq?5:4);[Q.x,Q.z]=weiche(qx,qz,Q.x,Q.z,0.6,0.55);Q.x=clamp(Q.x,bx0+2.5,bx1-2.5);Q.z=clamp(Q.z,PEN_Z0+2.5,PEN_Z1-2);u.yaw=angLerp(u.yaw,Math.atan2(w[0],w[1]),Math.min(1,dt*8));u.mv=1;return d}
 /* ---- Tiere spielen untereinander: fangen, Ball zuspielen, begrüßen, in der Reihe laufen ---- */
 const TREFF={h:3,list:[]};
 function treffEnde(e){const i=TREFF.list.indexOf(e);if(i>=0)TREFF.list.splice(i,1);if(e.ball)world.remove(e.ball);for(const s of e.p)if(s.obj&&s.obj.userData.treff===e){const u=s.obj.userData;u.treff=null;u.wait=rand(1,3);u.tx=s.obj.position.x;u.tz=s.obj.position.z}}
@@ -1403,7 +1542,7 @@ function mallowUpdate(dt){const q=Pl.sitz;if(!q||!q.rost){if(MALLOW.g&&MALLOW.g.
  MALLOW.mm.color.set(0xfffaf0).lerp(tmpC.set(0xd8944a),clamp((t-1.5)/4.5,0,1));
  if(t-dt<6&&t>=6)float('Goldbraun! 🔥','#ffc060',q.x,6,q.z);if(t-dt<7.8&&t>=7.8){float('Mmmh! 😋','#ffd0a0',q.x,6,q.z);for(let i=0;i<4;i++)sticker('💛',q.x+rand(-1,1),rand(3,4.5),q.z+rand(-1,1),0.8)}if(t>9.6)MALLOW.t=0}
 function spassUpdate(dt){treffUpdate(dt);mallowUpdate(dt);besuchUpdate(dt)}
-function spassAus(){if(petA&&(petA.kind==='bad'||petA.kind==='buerste'))pflegeEnde();for(const e of[...TREFF.list])treffEnde(e)}
+function spassAus(){schmusEnde();if(petA&&(petA.kind==='bad'||petA.kind==='buerste'))pflegeEnde();for(const e of[...TREFF.list])treffEnde(e)}
 function petSize(p){const n=spOf(p).n;return p.u||BIG.includes(n)?1.7:MID.includes(n)?1.35:TINY.includes(n)?0.85:1}
 /* Seidige Mähne & Schweif: glatte, glänzende Strähnen, die über den Körper fallen */
 const HB=[[0,1.15,-0.3,0.75,0.625,0.975],[0,2.45,0.8,0.75,0.675,0.7],[0,2.2,1.35,0.475,0.36,0.425]],HNA=new R.Vector3(0,1.396,0.139),HND=new R.Vector3(0,0.904,0.621),_hq=new R.Vector3(),HX=new R.Vector3(1,0,0);
@@ -1611,6 +1750,15 @@ function fussGeo(huf){const key=huf?'huf':'pfote';if(FUSSGEO[key])return FUSSGEO
   else{const a=Math.atan2(x,z),f=Math.abs(a)<0.975?0.86+0.19*Math.abs(Math.cos(a*Math.PI/0.65)):0.86;x*=f*(1+0.3*z);z*=f;if(y>0)y*=1-0.55*Math.max(0,z)}
   if(!huf&&y<0)y*=0.55;P.setXYZ(i,x,y,z)}
  q.computeVertexNormals();return FUSSGEO[key]=q}
+const artVon=n=>/Einhorn|Glutpony|Pegasus|Kelpie|Kamel|Rehkitz|Rentierkalb/.test(n)?'huf':n==='Weltraumhamster'?'helm':SITZER.test(n)?'sitz':LIEGER.test(n)?'tier':/^(Echse|Feuersalamander|Chamäleon|Triceratops|Stegosaurus|Axolotl|Astro-Axolotl)$/.test(n)?'dino':n==='Nixenkätzchen'?'nixe':null;
+/* Huftiere: der stehende Hals ist weg, ein neuer läuft im Bogen vom Rumpf in den Kopf */
+function neuerHals(weg,A,c1,C,ziel,ab){if(weg.length){const H=halsBogen(C,ziel,ab),cv=new R.CatmullRomCurve3([0,0.2,0.4,0.6,0.8,0.92].map(H.ort)),m=A('s',c1,0,0,0,1,1,1),N=24,M=20,ge=new R.TubeGeometry(cv,N,0.4,M,false),P=ge.attributes.position,q=new R.Vector3(),mi=new R.Vector3();
+   for(let i=0;i<=N;i++){cv.getPointAt(i/N,mi);const f=1.08-0.2*i/N;for(let j=0;j<=M;j++){const x=i*(M+1)+j;q.fromBufferAttribute(P,x).sub(mi).multiplyScalar(f).add(mi);P.setXYZ(x,q.x,q.y,q.z)}}m.geometry=ge}}
+/* Große Tiere nehmen beim Schmusen den Kopf runter: stehen bleiben, Augen offen, nur der Kopf kommt um "senk" tiefer */
+function kopfSenken(g,A,c1,art,senk){g.updateMatrixWorld(true);const C=new R.Vector3();let n=0;g.traverse(m=>{if(m.isMesh&&m.material===eyeM){const b=new R.Box3().setFromObject(m);C.add(b.getCenter(new R.Vector3()));n++}});if(!n||!art)return;
+ C.divideScalar(n).add(new R.Vector3(0,-0.1,-0.55));const ziel=new R.Vector3(C.x,C.y-senk,C.z+0.2+senk*0.25),rot=new R.Quaternion().setFromEuler(new R.Euler(0.2,0,0,'ZXY')),weg=[];let ab;
+ if(art==='huf'||art==='dino')g.traverse(m=>{if(m.userData.hals){weg.push(m);ab=m.userData.ab||ab}});for(const m of weg)m.parent.remove(m);
+ schlafKopf(g,C,ziel,rot,art==='sitz'||art==='helm'?{hals:0.9,vorn:0.75}:{boden:0,ab,starr:art==='dino'});neuerHals(weg,A,c1,C,ziel,ab)}
 function einkuscheln(g,A,S_,c1,art){g.updateMatrixWorld(true);const lider=[];g.traverse(m=>{if(m.isMesh&&m.material===eyeM&&m.geometry!==PG.s&&m.geometry.type!=='TubeGeometry')lider.push(m)});const augen=[],klein=[],haut=[],hell=m=>m.color?0.299*m.color.r+0.587*m.color.g+0.114*m.color.b:1;
  g.traverse(m=>{if(!m.isMesh)return;const mt=m.material;if(m.geometry===PG.s&&m.scale.x>0.15&&(mt===eyeM||mt.color&&mt.color.getHex()===0x1d1724))augen.push(m);
   else if(mt===hiM||(m.geometry===PG.s&&mt.color&&mt.color.getHex()===0xffffff&&m.scale.x<0.42))klein.push(m);else if(mt!==blushM&&!mt.transparent&&!m.userData.schwanz)haut.push(m)});
@@ -1634,12 +1782,11 @@ function einkuscheln(g,A,S_,c1,art){g.updateMatrixWorld(true);const lider=[];g.t
   const weg=[];let ab;if(art==='huf'||art==='dino')g.traverse(m=>{if(m.userData.hals){weg.push(m);ab=m.userData.ab||ab}});for(const m of weg)m.parent.remove(m);
   schlafKopf(g,C,ziel,rot,art==='sitz'||art==='helm'?{hals:0.9,vorn:0.75}:{boden:tief,ab,starr:art==='dino'});
   /* Huftiere: der stehende Hals ist weg, ein neuer läuft im Bogen vom Rumpf in den abgelegten Kopf */
-  if(weg.length){const H=halsBogen(C,ziel,ab),cv=new R.CatmullRomCurve3([0,0.2,0.4,0.6,0.8,0.92].map(H.ort)),m=A('s',c1,0,0,0,1,1,1),N=24,M=20,ge=new R.TubeGeometry(cv,N,0.4,M,false),P=ge.attributes.position,q=new R.Vector3(),mi=new R.Vector3();
-   for(let i=0;i<=N;i++){cv.getPointAt(i/N,mi);const f=1.08-0.2*i/N;for(let j=0;j<=M;j++){const x=i*(M+1)+j;q.fromBufferAttribute(P,x).sub(mi).multiplyScalar(f).add(mi);P.setXYZ(x,q.x,q.y,q.z)}}m.geometry=ge}for(const e of augen)e.position.sub(C).applyQuaternion(rot).add(ziel)}
+  neuerHals(weg,A,c1,C,ziel,ab);for(const e of augen)e.position.sub(C).applyQuaternion(rot).add(ziel)}
  g.userData.tief=tief;g.userData.augen=augen.length;if(augen.length){const m=new R.Vector3();for(const e of augen)m.add(e.getWorldPosition(new R.Vector3()));g.userData.auge=m.divideScalar(augen.length).toArray()}}
 /* wie: 0 stehen, 1 schlafen, 2 wach hingekuschelt (Beine eingeklappt, Kopf oben, Augen offen) */
 function petPose(s,wie){const o=s.obj,u=o.userData,L=u.lagen||(u.lagen={});
- if(wie&&!L[wie]){const z=makePet({...s.c.p,schlaf:wie},u.sc),n=new R.Group();n.userData.keep=1;for(const ch of[...z.children])if(ch!==z.userData.spark)n.add(ch);if(!u.tags)u.tags=o.children.filter(ch=>ch!==u.spark);L[wie]={g:n,tief:z.userData.tief};o.add(n)}
+ if(wie&&!L[wie]){const z=makePet(wie===3?{...s.c.p,senk:u.senk}:{...s.c.p,schlaf:wie},u.sc),n=new R.Group();n.userData.keep=1;for(const ch of[...z.children])if(ch!==z.userData.spark)n.add(ch);if(!u.tags)u.tags=o.children.filter(ch=>ch!==u.spark);L[wie]={g:n,tief:z.userData.tief||0};o.add(n)}
  for(const k in L)L[k].g.visible=+k===wie;for(const ch of u.tags)ch.visible=!wie;u.tief=wie?L[wie].tief:0;u.pose=wie;u.schlaeft=wie===1}
 /* ---- Fliegende Vögel: Flügel ausbreiten, Runden im Gebiet drehen ---- */
 const FLUGV=['Eule','Schneeeule','Geier','Tukan','Papagei','Pfau','Phönix','Flugsaurier','Kometenvogel','Greif'];
@@ -2868,7 +3015,7 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0,wach:p.schlaf===2}:nul
  if(CUTE[sp.n]){g.clear();if(SCHLAF)SCHLAF.beine.length=0;CUTE[sp.n](A,c1,c2,zug)}
  if(mu||p.u||p.r>=4){const tint=mu?MUT[mu].c:p.u?UNIV[sp.uv||0].lc:RAR[p.r].c,cols=mu==='Regenbogen'||mu==='Glitzer'?['#ff7ad8','#ffe24a','#7ad8ff','#ffffff']:[tint,'#ffffff',tint];
   const spk=new R.Group();spk.userData.keep=1;for(let k=0;k<7;k++){const m=new R.Sprite(glintMat(cols[k%cols.length]));m.userData={t:k/7,v:rand(0.6,1.1),s:rand(0.45,0.8)};glintPos(m);m.scale.setScalar(0.001);spk.add(m)}g.add(spk);g.userData.spark=spk}
- if(SCHLAF){const art=/Einhorn|Glutpony|Pegasus|Kelpie|Kamel|Rehkitz|Rentierkalb/.test(sp.n)?'huf':sp.n==='Weltraumhamster'?'helm':SITZER.test(sp.n)?'sitz':LIEGER.test(sp.n)?'tier':/^(Echse|Feuersalamander|Chamäleon|Triceratops|Stegosaurus|Axolotl|Astro-Axolotl)$/.test(sp.n)?'dino':sp.n==='Nixenkätzchen'?'nixe':null;einkuscheln(g,A,SCHLAF,c1,art);SCHLAF=null}
+ if(SCHLAF){const art=artVon(sp.n);einkuscheln(g,A,SCHLAF,c1,art);SCHLAF=null}else if(p.senk)kopfSenken(g,A,c1,artVon(sp.n),p.senk);
  if(p.mount)mountLegs(g);mergeGroup(g);g.userData.sc=sc;if(kann)g.userData.fw=flug;g.userData.glide=ty==='snake'||ty==='fish'||has('jelly')||has('ghost')||has('snail')||ty==='seal';g.scale.setScalar(sc);return g}
 function petBed(p){const g=new R.Group(),c=lighten(spOf(p).c[0],0.55),d=new R.Color(c).multiplyScalar(0.8).getHex();P(g,'cyl',c,0,0.32,0,2.5,0.18,2.5);P(g,'tor',d,0,0.42,0,2.6,2.6,1.8,Math.PI/2,0,0);return g}
 
@@ -4124,7 +4271,7 @@ ZB.einhorn=(g,H,st)=>{
  for(let k=0;k<46;k++){const a=srr(0,6.283),r=Math.sqrt(sr()),x=Math.cos(a)*r*13.2,z=Math.sin(a)*r*6.2;if(Math.abs(x)<1.9)continue;if(Math.hypot(x+12.6,z-4.9)<4.8)continue;if(x>-13&&x<7.6&&Math.abs(z-zRivZ(x))<2.4)continue;if(Math.hypot(x-pcx,(z-pcz)*1.3)<4.6)continue;
   if(k%3===0)P(g,'oct',0xfff08a,x,0.17,z,0.5,0.12,0.5,0,srr(0,3),0,0.9);else zflw(g,x,z,[0xff8ac8,0xffffff,0xc79aff,0xffc2a0,0xffe066][k%5],srr(0.9,1.4))}
  // Nester zum Kuscheln
- znest(g,-9.0,-3.6,1.15);znest(g,-3.6,-4.8,1.0);znest(g,8.4,3.4,1.1);
+ for(const[x,z,n]of[[-9.0,-3.6,1.15],[-3.6,-4.8,1.0],[8.4,3.4,1.1]]){znest(g,x,z,n);H.sol(x,z,1.6*n,{tier:1})}/* Tiere laufen drumherum und hüpfen nur zum Schlafen rein; die Spielfigur darf weiter durch */
  for(const[x,z,r]of[[-11.4,-0.8,0.8],[11.7,3.9,0.8],[-6.4,-5.4,0.6],[4.6,5.3,0.6],[-12.4,-5.2,0.5],[-3.0,6.0,0.8],[5.9,5.8,0.7],[pcx,pcz,2.5]])H.sol(x,z,r);
  H.sol(-13.6,4.9,3.1);for(const sd of[-1,1])for(const i of[0,8]){H.sol(bx+sd*1.0,dk[i][0],0.3)}
  /* Schlafhöhe = knapp unter der Kissenkuppe (0.875*Nestgröße), sonst versinken die Tiere; lift:2 = reinhüpfen */
@@ -4738,25 +4885,25 @@ function slotSync(base,s){if(s.obj){world.remove(s.obj);s.obj.traverse(o=>{if(o.
 const petN=p=>p.name||spOf(p).n;
 function petLabel(s){const p=s.c.p;drawLabel(s.lab,[[petN(p)+(p.mut?' · '+p.mut:''),p.mut?MUT[p.mut].c:RAR[p.r].c,30],[cash(petInc(p)*idxBonus())+'/s','#7dffa6',36]])}
 function petsUpdate(base,dt){const[bx0,bx1]=base.bounds(),x0=bx0+2.5,x1=bx1-2.5,z0=PEN_Z0+2.5,z1=PEN_Z1-2,ps=[],eggs=[];for(const s of base.slots)if(s.c&&s.obj){if(s.c.k==='pet')ps.push(s);else eggs.push(s)}
- for(const s of ps){const o=s.obj,u=o.userData,Q=o.position,qx=Q.x,qz=Q.z;if(u.aq===undefined){const q=base===pBase?stOf(s.c.p):null;u.aq=q&&q.id==='teich'?1:0;u.heim=q||null;if(u.frisch){u.frisch=0;if(q&&!s.c.p.folgt){const[hx,hz]=u.aq&&SEE.d?pickSee():pickPt(q.x-q.hw*0.6,q.x+q.hw*0.6,q.z-q.hh*0.6,q.z+q.hh*0.6,0);u.heimweg={x:hx,z:hz,t:-1.6,w:null}}}else if(u.aq&&SEE.d&&!s.c.p.folgt){const[px,pz]=pickSee();Q.x=px;Q.z=pz;u.wait=rand(0,2)}}const hl=!!HOL&&HOL.o===o,fo=!hl&&base===pBase&&!!s.c.p.folgt&&!(u.act&&(u.act.sp.ger||u.act.besuch)),busy=!hl&&!fo&&base===pBase&&u.act?actStep(s,dt):false,hold=busy&&(u.act.ph==='up'||u.act.ph==='down'||u.act.ph==='flug'),yKeep=Q.y;
+ for(const s of ps){const o=s.obj,u=o.userData,Q=o.position,qx=Q.x,qz=Q.z;if(u.aq===undefined){const q=base===pBase?stOf(s.c.p):null;u.aq=q&&q.id==='teich'?1:0;u.heim=q||null;if(u.frisch){u.frisch=0;if(q&&!s.c.p.folgt){const[hx,hz]=u.aq&&SEE.d?pickSee():pickPt(q.x-q.hw*0.6,q.x+q.hw*0.6,q.z-q.hh*0.6,q.z+q.hh*0.6,0);u.heimweg={x:hx,z:hz,t:-1.6,w:null}}}else if(u.aq&&SEE.d&&!s.c.p.folgt){const[px,pz]=pickSee();Q.x=px;Q.z=pz;u.wait=rand(0,2)}}const hl=!!HOL&&HOL.o===o,fo=!hl&&!(petA&&petA.schmus&&petA.o===o)&&base===pBase&&!!s.c.p.folgt&&!(u.act&&(u.act.sp.ger||u.act.besuch)),busy=!hl&&!fo&&base===pBase&&u.act?actStep(s,dt):false,hold=busy&&(u.act.ph==='up'||u.act.ph==='down'||u.act.ph==='flug'),yKeep=Q.y;
   if(hl)holLauf(u,Q,dt);else if(fo)folge(u,Q,dt);else if(u.heimweg&&!u.act)heimweg(s,dt);else if(u.treff&&!u.act)spassLauf(s,dt);else if(!busy){if(u.wait>0){u.wait-=dt;u.mv=0;if(u.wait<=0){if(!(base===pBase&&Math.random()<(u.fw?0.85:0.5)&&actPlan(s))){const t=u.aq&&SEE.d&&Math.random()<0.85?pickSee():u.heim&&Math.random()<0.92?pickPt(Math.max(x0,u.heim.x-u.heim.hw),Math.min(x1,u.heim.x+u.heim.hw),Math.max(z0,u.heim.z-u.heim.hh),Math.min(z1,u.heim.z+u.heim.hh),u.aq):pickPt(x0,x1,z0,z1,u.aq);u.tx=t[0];u.tz=t[1]}}}
   else{const dx=u.tx-Q.x,dz=u.tz-Q.z,d=Math.hypot(dx,dz);if(d<0.5||(u.mt=(u.mt||0)+dt)>9){u.mt=0;u.wait=rand(1.5,5);u.mv=0}else{const st=Math.min(d,u.spd*(u.act&&u.act.besuch?2:1)*dt);let ux=dx/d,uz=dz/d;if(base===pBase&&!(u.act&&u.act.weg)){const w=petSteer(Q,dx,dz,u.aq,u,dt);ux=w[0];uz=w[1]}Q.x+=ux*st;Q.z+=uz*st;u.yaw=angLerp(u.yaw,Math.atan2(ux,uz),Math.min(1,dt*5));u.mv=1}}
-  for(const q of ps)if(q!==s&&!q.obj.userData.fliegt){const ox=Q.x-q.obj.position.x,oz=Q.z-q.obj.position.z,d=Math.hypot(ox,oz);if(d<2.6&&d>0.001){const k=(2.6-d)*dt*2/d;Q.x+=ox*k;Q.z+=oz*k}}
+  const nah=petA&&petA.schmus&&petA.o===o;for(const q of ps)if(!nah&&q!==s&&!q.obj.userData.fliegt){const ox=Q.x-q.obj.position.x,oz=Q.z-q.obj.position.z,d=Math.hypot(ox,oz);if(d<2.6&&d>0.001){const k=(2.6-d)*dt*2/d;Q.x+=ox*k;Q.z+=oz*k}}
   for(const e of eggs){const ox=Q.x-e.obj.position.x,oz=Q.z-e.obj.position.z,d=Math.hypot(ox,oz);if(d<2.2&&d>0.001){const k=(2.2-d)*dt*3/d;Q.x+=ox*k;Q.z+=oz*k}}
-  for(const c of chars){const ox=Q.x-c.pos.x,oz=Q.z-c.pos.z,d=Math.hypot(ox,oz);if(d<2.6&&d>0.001){const k=(2.6-d)*dt*4/d;Q.x+=ox*k;Q.z+=oz*k}if(u.wait>0&&d<6)u.yaw=angLerp(u.yaw,Math.atan2(-ox,-oz),Math.min(1,dt*4))}
-  pushOut(Q,Q.x,Q.z,0.55,u.aq?1:0);[Q.x,Q.z]=weiche(qx,qz,Q.x,Q.z,0.6,0.55);Q.x=clamp(Q.x,x0,x1);Q.z=clamp(Q.z,z0,z1)}
+  for(const c of chars){const ox=Q.x-c.pos.x,oz=Q.z-c.pos.z,d=Math.hypot(ox,oz);if(!nah&&d<2.6&&d>0.001){const k=(2.6-d)*dt*4/d;Q.x+=ox*k;Q.z+=oz*k}if(u.wait>0&&d<6)u.yaw=angLerp(u.yaw,Math.atan2(-ox,-oz),Math.min(1,dt*4))}
+  pushOut(Q,Q.x,Q.z,0.55,u.aq?5:4);[Q.x,Q.z]=weiche(qx,qz,Q.x,Q.z,0.6,0.55);Q.x=clamp(Q.x,x0,x1);Q.z=clamp(Q.z,z0,z1)}
   u.ph+=dt*(u.mv?(u.glide?5:9):2.6);const k=Math.sin(u.ph),sc=u.sc;
   if(u.glide){Q.y=0.17+Math.sin(u.ph*0.6)*0.12;o.scale.set(sc*(1+0.03*k),sc*(1-0.03*k),sc*(1+0.03*k))}
   else if(u.mv){const q=Math.abs(k);Q.y=0.05+q*0.42;o.scale.set(sc*(1+0.05*(1-q)),sc*(0.94+0.1*q),sc*(1+0.05*(1-q)))}
   else{Q.y=0.05;o.scale.set(sc*(1-0.03*k),sc*(1+0.05*k),sc*(1-0.03*k))}
   if(u.hopT>0){u.hopT-=dt;Q.y+=Math.sin(Math.PI*clamp(1-u.hopT/0.5,0,1))*1.5}
-  if(hold)Q.y=yKeep;o.rotation.y=u.yaw;o.rotation.z=u.mv&&!u.glide?Math.sin(u.ph)*0.08:0;const da=u.act&&u.act.ph==='stay'?u.act.sp:null,lage=da&&da.act==='sleep'?1:da&&da.sitz?2:0;if(lage!==(u.pose||0))petPose(s,lage);if(u.schaukelt){o.rotation.x=0;u.schaukelt=0}if(u.act)actPose(o);if(u.fw){u.ft=(u.ft||0)+dt;const fl=!!(busy&&u.act&&(u.act.ph==='flug'||u.act.ph==='up'||u.act.ph==='down'));u.fliegt=fl;fliegPose(o,fl);if(fl){u.schaukelt=1;o.scale.setScalar(sc);o.rotation.order='YXZ';o.rotation.x=0.2;o.rotation.z=u.act.ph==='flug'?-0.2*u.act.dir:0}}if(u.spark)for(const m of u.spark.children){const d=m.userData;d.t+=dt*d.v;if(d.t>=1){d.t=0;glintPos(m)}const w=Math.sin(Math.PI*d.t);m.scale.setScalar(0.001+w*w*d.s)}
+  if(hold)Q.y=yKeep;o.rotation.y=u.yaw;o.rotation.z=u.mv&&!u.glide?Math.sin(u.ph)*0.08:0;const da=u.act&&u.act.ph==='stay'?u.act.sp:null,lage=petA&&petA.schmus&&petA.o===o?u.pose||0:da&&da.act==='sleep'?1:da&&da.sitz?2:0;if(lage!==(u.pose||0))petPose(s,lage);if(u.schaukelt){o.rotation.x=0;u.schaukelt=0}if(u.act)actPose(o);if(u.fw){u.ft=(u.ft||0)+dt;const fl=!!(busy&&u.act&&(u.act.ph==='flug'||u.act.ph==='up'||u.act.ph==='down'));u.fliegt=fl;fliegPose(o,fl);if(fl){u.schaukelt=1;o.scale.setScalar(sc);o.rotation.order='YXZ';o.rotation.x=0.2;o.rotation.z=u.act.ph==='flug'?-0.2*u.act.dir:0}}if(u.spark)for(const m of u.spark.children){const d=m.userData;d.t+=dt*d.v;if(d.t>=1){d.t=0;glintPos(m)}const w=Math.sin(Math.PI*d.t);m.scale.setScalar(0.001+w*w*d.s)}
   if(base===pBase)wasserPet(s,dt);
   if(s.lab){s.lab.visible=!fo;s.lab.position.set(Q.x,Q.y+5.2,Q.z)}}}
 /* Lieblingstier: läuft dir überallhin nach (schräg hinter dir), springt nach, wenn es zu weit weg ist */
 function folge(u,Q,dt){const P=Pl.pos,fx=Math.sin(Pl.yaw),fz=Math.cos(Pl.yaw),tx=P.x-fx*3.4+fz*1.6,tz=P.z-fz*3.4-fx*1.6,dx=tx-Q.x,dz=tz-Q.z,d=Math.hypot(dx,dz),dp=Math.hypot(P.x-Q.x,P.z-Q.z);
  u.fw=dp>22?(u.fw||0)+dt:0;if(dp>45||u.fw>1.5){Q.x=tx;Q.z=tz;u.fw=0;u.yaw=Pl.yaw;u.mv=0;return}
- if(d>0.8){const st=Math.min(d,Math.max(u.spd*1.6,Math.min(d*2.4,40))*dt),ux=dx/d,uz=dz/d,qx=Q.x,qz=Q.z;Q.x+=ux*st;Q.z+=uz*st;u.yaw=angLerp(u.yaw,Math.atan2(ux,uz),Math.min(1,dt*6));u.mv=1;pushOut(Q,Q.x,Q.z,0.55,1);[Q.x,Q.z]=weiche(qx,qz,Q.x,Q.z,0.6,0.55)}
+ if(d>0.8){const st=Math.min(d,Math.max(u.spd*1.6,Math.min(d*2.4,40))*dt),ux=dx/d,uz=dz/d,qx=Q.x,qz=Q.z;Q.x+=ux*st;Q.z+=uz*st;u.yaw=angLerp(u.yaw,Math.atan2(ux,uz),Math.min(1,dt*6));u.mv=1;pushOut(Q,Q.x,Q.z,0.55,5);[Q.x,Q.z]=weiche(qx,qz,Q.x,Q.z,0.6,0.55)}
  else{u.mv=0;if(dp>0.1)u.yaw=angLerp(u.yaw,Math.atan2(P.x-Q.x,P.z-Q.z),Math.min(1,dt*4))}
  if(dp<2.2&&dp>0.001){const k=(2.2-dp)*dt*4/dp;Q.x+=(Q.x-P.x)*k;Q.z+=(Q.z-P.z)*k}}
 function rollMut(moon){if(moon&&Math.random()<0.3)return'Mond';const x=Math.random();return x<0.008?'Regenbogen':x<0.033?'Glitzer':x<0.058?'Diamant':x<0.118?'Gold':null}
@@ -5147,7 +5294,7 @@ function placeOk(id,x,z){const r=DECO[id].r;if(z<2.5)return false;for(const b of
 function updatePlacing(t){if(!placing)return;const x=clamp(Pl.pos.x+Math.sin(Pl.yaw)*4.2,-(SZW-3),SZW-3),z=clamp(Pl.pos.z+Math.cos(Pl.yaw)*4.2,2.5,SZD-3);placing.x=x;placing.z=z;placing.ok=Pl.pos.z>=0&&placeOk(placing.id,x,z);placing.g.position.set(x,0,z);placing.g.rotation.y=placing.ry;placing.g.visible=placing.ok||(t*5%2<1.2)}
 function putDeco(){if(!placing||!placing.ok)return;const id=placing.id;if(!(S.inv[id]>0)){cancelPlace();return}S.inv[id]--;const d={id,x:placing.x,z:placing.z,ry:placing.ry};S.deco.push(d);addDecoObj(d);float(DECO[id].n+' steht!','#7dffa6',d.x,4,d.z);if(!(S.inv[id]>0))cancelPlace();save()}
 function packDeco(i){const d=S.deco[i];if(!d)return;world.remove(decoObjs[i]);decoObjs.splice(i,1);S.deco.splice(i,1);wegNeu();S.inv[d.id]=(S.inv[d.id]||0)+1;float('Eingepackt','#ffffff',d.x,4,d.z);save()}
-function pushOut(o,x,z,rr,fl){fl=fl||0;for(const q of PSOL){if((fl&1&&q.w)||(fl&2&&q.p)||(q.top&&o.jy>=q.top-0.3))continue;const r=q.r+(q.top?0.35:rr),dx=o.x-q.x,dz=o.z-q.z,dd=Math.hypot(dx,dz);if(dd<r&&dd>0.001){o.x=q.x+dx/dd*r;o.z=q.z+dz/dd*r}}for(const d of S.deco){const D=DECO[d.id];if(D.nocol)continue;const r=D.r+rr,dx=o.x-d.x,dz=o.z-d.z,dd=Math.hypot(dx,dz);if(dd<r&&dd>0.001){o.x=d.x+dx/dd*r;o.z=d.z+dz/dd*r}}}
+function pushOut(o,x,z,rr,fl){fl=fl||0;for(const q of PSOL){if((fl&1&&q.w)||(fl&2&&q.p)||(q.top&&o.jy>=q.top-0.3)||(q.tier&&!(fl&4)))continue;const r=q.r+(q.top?0.35:q.tier?0.3:rr),dx=o.x-q.x,dz=o.z-q.z,dd=Math.hypot(dx,dz);if(dd<r&&dd>0.001){const w=q.tier?Math.min(r,dd+0.25):r;o.x=q.x+dx/dd*w;o.z=q.z+dz/dd*w}}for(const d of S.deco){const D=DECO[d.id];if(D.nocol)continue;const r=D.r+rr,dx=o.x-d.x,dz=o.z-d.z,dd=Math.hypot(dx,dz);if(dd<r&&dd>0.001){o.x=d.x+dx/dd*r;o.z=d.z+dz/dd*r}}}
 
 /* Brutkasten */
 const glassMat=new R.MeshLambertMaterial({color:0xcfefff,transparent:true,opacity:0.3,depthWrite:false});
@@ -5289,7 +5436,7 @@ function update(dt){T+=dt;if(festNeu){festBauen();wegNeu()}flutter();stFx(dt);
  // Kamera
  const skv=modalOpen()&&MS.kind==='skins';if(skv&&Pl.moving<0.05&&!Pl.tread){if(MS.dragT>0)MS.dragT-=dt;else MS.spin+=dt*0.45;Pl.yaw=MS.cy+MS.spin}
  camYawS=angLerp(camYawS,skv?MS.cy:camYaw,Math.min(1,dt*(skv?5:20)));camDistS=lerp(camDistS,skv?11:camDistT,Math.min(1,dt*7));camPitchS=lerp(camPitchS,skv?0.12:camPitch,Math.min(1,dt*(skv?5:20)));
- camT.lerp(_v2.set(Pl.pos.x,Pl.pos.y*0.5+(skv?2.5:3.2+(rideOn()?1.5:0)),Pl.pos.z),Math.min(1,dt*10));const cp=Math.cos(camPitchS);camera.position.set(camT.x+Math.sin(camYawS)*cp*camDistS,camT.y+Math.sin(camPitchS)*camDistS,camT.z+Math.cos(camYawS)*cp*camDistS);camera.lookAt(camT);
+ const mit=petA&&petA.schmus&&petA.kind!=='kick'?petA.o.position:Pl.pos;camT.lerp(_v2.set((Pl.pos.x+mit.x)/2,Pl.pos.y*0.5+(skv?2.5:3.2+(rideOn()?1.5:0)),(Pl.pos.z+mit.z)/2),Math.min(1,dt*10));const cp=Math.cos(camPitchS);camera.position.set(camT.x+Math.sin(camYawS)*cp*camDistS,camT.y+Math.sin(camPitchS)*camDistS,camT.z+Math.cos(camYawS)*cp*camDistS);camera.lookAt(camT);
  camera.near=skv?Math.max(0.5,camDistS-3.5):0.5;if(skv){const land=innerWidth>innerHeight&&innerHeight<560;camera.setViewOffset(innerWidth,innerHeight,land?innerWidth*0.22:0,land?0:innerHeight*0.25,innerWidth,innerHeight)}else if(camera.view&&camera.view.enabled)camera.clearViewOffset();else camera.updateProjectionMatrix();
  // Zone
  if(cb!==lastB){lastB=cb;if(started&&T>1){const zn=$('zone');if(cb<0){$('zoneN').textContent='Safe Zone';$('zoneS').textContent='Hier bist du sicher';$('zoneS').style.color='#d8ffb0'}else{const B=BIOMES[cb];let slow=Pl.eff()<B.req;$('zoneN').textContent=B.n;{const n0=needSpeed(cb,0),n3=needSpeed(cb,3),e=Pl.eff();$('zoneS').textContent=e<n0?`Zu langsam! Gewöhnliche Eier ab ca. ${fmt(n0)} Speed`:e<n3?`Gewöhnliche Eier: ✓ · Legendäre ab ca. ${fmt(n3)} Speed`:'Du bist schnell genug für legendäre Eier';slow=e<n0}$('zoneS').style.color=slow?'#ff8a9a':'#d8ffb0'}zn.classList.add('on');zoneT=2.2}}
