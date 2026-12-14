@@ -1546,8 +1546,9 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0}:null;const sp=spOf(p)
  const strahl=(ms,o,d)=>{g.updateMatrixWorld(true);rc.set(o,d);return rc.intersectObjects(ms,false)[0]};
  const vz=(ms,x,y)=>{const h=strahl(ms,FV(x,y,6),FV(0,0,-1));return h?h.point.z:0},auf=(ms,x,y,l=0.012)=>[x,y,vz(ms,x,y)+l];
  const linie=(ms,pts,r,col=0x3a1e22,l=0.008)=>zug(pts.map(([x,y])=>auf(ms,x,y,l)),[[0,r*0.8],[0.5,r],[1,r*0.8]],col,8,pts.length*5);
- const augen=(ms,ex,y,es=1,hz=0)=>face(0,y,hz,{muzzle:false,nose:false,blush:false,ex,ey:0,ez:vz(ms,ex,y)-hz-0.035,es});
+ const augen=(ms,ex,y,es=1,hz=0,bg)=>face(0,y,hz,{bg,muzzle:false,nose:false,blush:false,ex,ey:0,ez:vz(ms,ex,y)-hz-0.035,es});
  const backen=(ms,x,y,k=1)=>{for(const s of[-1,1]){const h=strahl(ms,FV(s*x,y,6),FV(0,0,-1));if(!h)continue;const p=h.point,m=h.face.normal;const b=A('s',blushM,p.x-m.x*0.02,p.y-m.y*0.02,p.z-m.z*0.02,0.23*k,0.125*k,0.085*k);b.quaternion.setFromUnitVectors(FV(0,0,1),m)}};
+ const weich=T_=>t=>{const m=k=>k<=0?(T_[1][1]-T_[0][1])/(T_[1][0]-T_[0][0]):k>=T_.length-1?0:(T_[k+1][1]-T_[k-1][1])/(T_[k+1][0]-T_[k-1][0]);let i=0;while(i<T_.length-2&&t>T_[i+1][0])i++;const[a,ra]=T_[i],[b,rn]=T_[i+1],h=b-a,u=Math.min(1,Math.max(0,(t-a)/h)),u2=u*u,u3=u2*u;return ra*(2*u3-3*u2+1)+h*m(i)*(u3-2*u2+u)+rn*(3*u2-2*u3)+h*m(i+1)*(u3-u2)};
  const ty=sp.t;
  if(ty==='mam'&&has('camel')){
   const hy=2.8,hz=1.15,hell=mu?bel:0xf6dba8;
@@ -1852,11 +1853,70 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0}:null;const sp=spOf(p)
   else{A('s',mc,0,hy-0.25*k,hz+0.6*k,0.8*k,0.54*k,0.55*k);nase(0,hy-0.12*k,hz+0.875*k,nc,nw,nh,k);zug([[0,hy-0.2*k,mz(0,hy-0.2*k)],[0,my,mz(0,my)]],[[0,0.015],[1,0.015]],d,8,8)}
   zug([-0.17,-0.085,0,0.085,0.17].map((x,i)=>{const y=my+[0.02,-0.028,0,-0.028,0.02][i]*k;return[x*k,y,mz(x*k,y)]}),[[0,0.016],[1,0.016]],d,8,32);
   if(zahn)for(const s of[-1,1])stueck(s*0.058*k,my-0.115*k,mz(0.06*k,my-0.04*k)-0.022,[0.056*k,0.098*k,0.036*k],(a,el)=>{const q=Math.abs(Math.sin(2*el*RAD));return[0.26*q,Math.sign(el)*0.012*q,0]},()=>-1,0xffffff,0xffffff,16,12)}
- else if(ty==='igel'){const fc=c2,bands=has('bands');A('s',fc,0,0.72,0.15,1.6,1.32,1.7);A('s',c1,0,0.9,-0.25,1.9,1.6,1.85);
-  if(bands){const dk=new R.Color(c1).multiplyScalar(0.72).getHex();for(let k=0;k<5;k++){const dz=(k-2)*0.34,f=Math.sqrt(Math.max(0,1-(dz/0.95)**2));const m=new R.Mesh(thinTor,pmat(dk));m.position.set(0,0.9,-0.25+dz);m.scale.set(1.93*f,1.63*f,3);g.add(m)}A('c',c1,0,0.55,-1.25,0.3,0.9,0.3,-Math.PI/2+0.3,0,0)}
-  else for(let i=0;i<95;i++){const z=rand(-1,0.32),a=rand(0,Math.PI*2),r=Math.sqrt(1-z*z);_n.set(Math.cos(a)*r,Math.sin(a)*r,z);if(_n.y<-0.25)continue;const px=_n.x*0.92,py=0.9+_n.y*0.78,pz=-0.25+_n.z*0.9;_n.z-=0.5;_n.y+=0.05;_n.normalize();const m=A('c',i%3?c1:lighten(c1,0.18),px+_n.x*0.18,py+_n.y*0.18,pz+_n.z*0.18,0.3,0.72,0.3);m.quaternion.setFromUnitVectors(_up,_n)}
-  face(0,0.74,0.15,{ex:0.3,ey:0.14,ez:0.75,muzzle:false,nose:false,bg:fc});A('c',fc,0,0.66,1.1,0.44,0.62,0.44,Math.PI/2,0,0);A('s',0x2a1a1a,0,0.66,1.42,0.22,0.19,0.19);
-  for(const s of[-1,1]){if(bands)A('s',fc,s*0.42,1.42,0.4,0.28,0.55,0.16,0,0,-s*0.25);else A('s',0xe8b090,s*0.5,1.28,0.44,0.3,0.32,0.18);A('s',0x5a3a26,s*0.4,0.12,0.55,0.32,0.22,0.4);A('s',0x5a3a26,s*0.45,0.12,-0.55,0.32,0.22,0.4)}}
+ else if(ty==='igel'){const zf=!!SCHLAF,guertel=has('bands'),D=0x3a1e22,misch=(a,b,k)=>new R.Color(a).lerp(new R.Color(b),k).getHex(),sm=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
+  const haut_=mu||rb?bel:c2,hell=pmat(haut_,0.15),zufall=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+  const zehen=(a,el)=>{const m=a<90?0.2*Math.abs(Math.cos(a*2.4*RAD))-0.06:0;return[m,0,m]};
+  /* Bein und Pfote: die Oberkante steckt im Körper */
+  const bein_=(von,nach,dick,col,krallen)=>{const[x,y,z]=nach;zug([von,[(von[0]+x)/2*1.04,(von[1]+y)/2+(zf?0.04:0),(von[2]+z)/2],nach],[[0,dick*1.2],[1,dick]],col,14,12);
+    stueck(x,y-0.01,z+0.07,[dick*1.35,0.11,dick*1.6],zehen,()=>-1,col,col,24,10);if(krallen)for(const k of[-1,0,1])A('k',0xfff3dc,x+k*0.09,y-0.035,z+0.07+dick*1.6-Math.abs(k)*0.03,0.08,0.11,0.065,Math.PI/2,0,-k*0.35)};
+  const nase_=(x,y,z,w,h,d,col)=>{A('s',col,x,y,z,w,h,d);A('s',hiM,x-w*0.2,y+h*0.24,z+d*0.4,w*0.24,h*0.2,d*0.3)};
+  if(!guertel){
+   /* Igel: Kopf und Körper aus einem Stück, Gesicht herzförmig */
+   const Wt=weich([[-1,0.9],[-0.5,1.06],[0,1.03],[0.45,0.93],[0.75,0.82],[1,0.74]]),Yt=weich([[-1,0.68],[0,0.78],[0.6,0.8],[1,0.76]]);
+   const pt=(u,v)=>{const th=u*Math.PI,s=Math.cos(th),r=Math.sin(th)*Wt(s),ph=v*Math.PI*2,co=Math.cos(ph),x=r*Math.sin(ph),y=Yt(s)+r*co*(0.785+0.165*co);
+     return[x,y,-0.025+1.225*s+0.34*Math.exp(-((x/0.27)**2)-(((y-0.72)/0.22)**2))*sm(0.6,0.82,s)]};
+   const gesicht=(x,y,z)=>{const h=Math.min(1,Math.max(-0.4,(y-0.78)/0.8));return Math.max(z-(0.36+0.36*h+0.17*Math.exp(-((x/0.19)**2))),0.45-y)};
+   const erstes=g.children.length;
+   const K=schale(72,80,pt,[c1,hell],(x,y,z)=>[gesicht(x,y,z)]);
+   /* Stachelkleid: viele kurze Stacheln, alle nach hinten gestrichen, helle Spitzen */
+   {const U={P:[],N:[],I:[]},O={P:[],N:[],I:[]},ohr=[FV(0.6,1.38,0.52),FV(-0.6,1.38,0.52)],M=6,n_=560;
+    for(let i=0;i<n_;i++){const s=1-2*(i+0.5)/n_,u=Math.min(0.975,Math.max(0.025,Math.acos(s)/Math.PI)),v=(i*0.6180339887+(zufall(i)-0.5)*0.012+1)%1,P=FV(...pt(u,v)),f=gesicht(P.x,P.y,P.z);
+     if(f>-0.05||P.y<0.42||ohr.some(o=>o.distanceTo(P)<0.24))continue;
+     const du=FV(...pt(u+0.01,v)).sub(FV(...pt(u-0.01,v))),dv=FV(...pt(u,v+0.01)).sub(FV(...pt(u,v-0.01))),n=dv.cross(du).normalize();
+     const d=n.clone().add(FV((zufall(i+7)-0.5)*0.25,0.1,-0.78)).normalize(),L=(0.3+0.16*zufall(i+3))*(0.72+0.28*sm(0.05,0.35,-f))*(zf?0.92:1),r=0.085;
+     const a=new R.Vector3().crossVectors(d,n).normalize(),b=new R.Vector3().crossVectors(d,a),B=P.clone().addScaledVector(n,-0.05),C=P.clone().addScaledVector(d,L*0.62).addScaledVector(n,0.035),T=P.clone().addScaledVector(d,L).addScaledVector(n,0.02);
+     const ring=(G,c,rr)=>{const k0=G.P.length/3;for(let j=0;j<M;j++){const w=j/M*Math.PI*2,q=a.clone().multiplyScalar(Math.cos(w)).addScaledVector(b,Math.sin(w));G.P.push(c.x+q.x*rr,c.y+q.y*rr,c.z+q.z*rr);q.addScaledVector(d,0.25).normalize();G.N.push(q.x,q.y,q.z)}return k0};
+     const q0=ring(U,B,r),q1=ring(U,C,r*0.42);for(let j=0;j<M;j++){const k=(j+1)%M;U.I.push(q0+j,q0+k,q1+j,q0+k,q1+k,q1+j)}
+     const t0=ring(O,C,r*0.42),t1=ring(O,T,0.008);for(let j=0;j<M;j++){const k=(j+1)%M;O.I.push(t0+j,t0+k,t1+j,t0+k,t1+k,t1+j)}}
+    for(const[G,col]of[[U,c1],[O,mu||rb?bel:misch(c1,c2,0.52)]]){const geo=new R.BufferGeometry();geo.setAttribute('position',new R.Float32BufferAttribute(G.P,3));geo.setAttribute('normal',new R.Float32BufferAttribute(G.N,3));geo.setIndex(G.I);A('s',col,0,0,0,1,1,1).geometry=geo}}
+   ohren(0,{typ:'rund',b:[0.58,1.33,0.55],d:[0.55,0.85,0.12],L:0.34,W:0.38,T:0.15,col:haut_,innen:0xe89488});
+   augen(K,0.31,1.04,1,0.5,haut_);backen(K,0.5,0.84);
+   nase_(0,0.775,1.52,0.21,0.17,0.15,0x2a1a1c);
+   linie(K,[[0,0.67],[0,0.61],[0,0.56]],0.014);
+   linie(K,[-0.17,-0.115,-0.058,0,0.058,0.115,0.17].map(x=>[x,0.55+1.7*x*x]),0.022);
+   /* alles außer den Beinen rückt näher an den Boden */
+   for(const m of g.children.slice(erstes))m.position.y-=0.1;
+   const pfote=misch(c2,0x9a5040,0.45);
+   for(const s of[-1,1]){
+    if(!zf){bein_([s*0.42,0.45,0.55],[s*0.5,0.11,0.68],0.16,pfote);bein_([s*0.55,0.42,-0.6],[s*0.7,0.11,-0.6],0.17,pfote)}
+    else{bein_([s*0.36,0.38,0.62],[s*0.35,0.25,1.04],0.15,pfote);bein_([s*0.55,0.42,-0.6],[s*0.95,0.25,-0.6],0.15,pfote)}}
+   if(zf)SCHLAF.tief=0.14}
+  else{
+   /* Gürteltier: ein Panzer mit Gürteln, Schulter- und Hüftschild */
+   const CY=0.74,CZ=-0.2,rx=0.99,ry=0.91,rz=1.18,fugen=[-0.62,-0.39,-0.16,0.07,0.3],rille=mal_=>new R.Color(c1).multiplyScalar(mal_).getHex();
+   const stufen=[];for(let i=0;i<=30;i++)stufen.push(Math.cos(i/30*Math.PI));for(const f of fugen)for(const o of[-0.045,-0.028,-0.012,0,0.012,0.028,0.045,0.115])stufen.push((f+o-CZ)/rz);stufen.sort((a,b)=>b-a);
+   const N=stufen.length-1,panzer=(x,y,z)=>Math.min(y-(0.46+0.14*Math.exp(-(((z-CZ)/0.55)**2))),(0.42+0.36*Math.min(1,Math.max(0,(y-0.7)/0.9)))-z),nahe=z=>Math.min(...fugen.map(f=>Math.abs(z-f)));
+   const pt=(u,v)=>{const s=stufen[Math.round(u*N)],r=Math.pow(Math.max(0,1-s*s),0.43),ph=v*Math.PI*2,co=Math.cos(ph),x=rx*r*Math.sin(ph),y=CY+r*co*((ry+0.55)/2+(ry-0.55)/2*co),z=CZ+rz*s;
+     const p=sm(-0.04,0.03,panzer(x,y,z)),i=fugen.findIndex((f,i)=>z>=f&&z<(fugen[i+1]??f)),band=i>=0&&i<fugen.length-1?Math.sin(Math.PI*(z-fugen[i])/(fugen[i+1]-fugen[i])):0,k=1+p*(0.065+0.035*band-0.035*Math.max(0,1-nahe(z)/0.045));
+     return[x*k,CY+(y-CY)*k,z]};
+   schale(N,64,pt,[hell,rille(0.62),c1],(x,y,z)=>{const p=panzer(x,y,z);return[Math.min(p-0.05,0.022-nahe(z)),p]});
+   /* Kopf mit langer Schnauze und Stirnschild */
+   const H=zf?[0,0.82,1.12]:[0,1.06,1.12],Wt=weich([[-1,0.55],[-0.3,0.6],[0.2,0.56],[0.6,0.4],[1,0.24]]),vorher=g.children.length;
+   const kp=(u,v)=>{const th=u*Math.PI,s=Math.cos(th),r=Math.sin(th)*Wt(s),ph=v*Math.PI*2,co=Math.cos(ph),x=r*Math.sin(ph),cy=H[1]-0.2*sm(0,1,s),y=cy+r*co*0.95;
+     return[x,y,H[2]+0.6*s+0.3*Math.exp(-((x/0.2)**2)-(((y-H[1]+0.2)/0.18)**2))*sm(0.55,0.82,s)]};
+   const stirn=(x,y,z)=>y-(H[1]+0.25+1.5*Math.max(0,z-H[2]-0.1)+0.25*x*x);
+   const K=schale(48,56,kp,[hell,c1],(x,y,z)=>[stirn(x,y,z)]);
+   augen(K,0.29,H[1]+0.07,1,H[2]);backen(K,0.42,H[1]-0.12,0.95);
+   nase_(0,H[1]-0.2,H[2]+0.9,0.22,0.19,0.12,0xd8857c);for(const s of[-1,1])A('s',D,s*0.045,H[1]-0.2,H[2]+0.958,0.038,0.05,0.025);
+   linie(K,[-0.15,-0.1,-0.05,0,0.05,0.1,0.15].map(x=>[x,H[1]-0.37+1.9*x*x]),0.021);
+   ohren(0,{typ:'blatt',b:[0.3,H[1]+0.4,H[2]-0.18],d:[0.46,0.88,-0.14],L:0.68,W:0.37,T:0.12,col:misch(haut_,c1,0.35),innen:0xe8908a,dreh:0.35});
+   /* Schwanz mit Ringen */
+   {const hoch=zf?0.15:0;sweep([[0,0.6,-1.1],[0,0.36+hoch,-1.55],[0.1,0.2+hoch,-1.92],[0.36,0.14+hoch,-2.12]],[[0,0.27],[0.45,0.17],[1,0.025]],[0,0.22,0.27,0.42,0.47,0.62,0.67,0.8,0.85],[c1,rille(0.68),c1,rille(0.68),c1,rille(0.68),c1,rille(0.68),c1],60,16,5)}
+   const pfote=misch(c2,c1,0.3);
+   for(const s of[-1,1]){
+    if(!zf){bein_([s*0.5,0.6,0.36],[s*0.62,0.11,0.48],0.18,pfote,1);bein_([s*0.55,0.55,-0.72],[s*0.7,0.11,-0.72],0.19,pfote,1)}
+    else{bein_([s*0.44,0.46,0.6],[s*0.42,0.27,1.14],0.17,pfote,1);bein_([s*0.6,0.5,-0.72],[s*0.98,0.27,-0.74],0.17,pfote,1)}}
+   if(zf)SCHLAF.tief=0.16}}
  else if(ty==='turtle'){const sat=has('saturn'),zf=!!SCHLAF,D=0x3a1e22,mal=(c,k)=>new R.Color(c).multiplyScalar(k).getHex(),sh=c2,creme=0xfff3dc;
   const hell=pmat(mu||rb?bel:(sat?0xdcd2ff:0xdcf59c),0.15),CY=0.64,CZ=-0.2,rx=1.14,ry=0.98,rz=1.24,sm=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
   /* Panzer aus einem Stück: Platten mit Rillen, Randwulst, flache Unterseite */
@@ -2039,7 +2099,6 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0}:null;const sp=spOf(p)
   const paddel=(B,dir,nor,len,W,T,col)=>{const y=FV(...dir).normalize(),z=FV(...nor);z.addScaledVector(y,-z.dot(y)).normalize();const x=new R.Vector3().crossVectors(y,z);
     haut(16,18,(u,v)=>{const a=v*Math.PI*2,r=Math.pow(Math.max(0,Math.sin(Math.PI*(0.16+0.84*u))),0.65);return FV(...B).addScaledVector(y,len*u).addScaledVector(x,W/2*r*Math.sin(a)).addScaledVector(z,T/2*r*Math.cos(a)).toArray()},[[col,0,1]])};
 
-  const weich=T_=>t=>{const m=k=>k<=0?(T_[1][1]-T_[0][1])/(T_[1][0]-T_[0][0]):k>=T_.length-1?0:(T_[k+1][1]-T_[k-1][1])/(T_[k+1][0]-T_[k-1][0]);let i=0;while(i<T_.length-2&&t>T_[i+1][0])i++;const[a,ra]=T_[i],[b,rn]=T_[i+1],h=b-a,u=Math.min(1,Math.max(0,(t-a)/h)),u2=u*u,u3=u2*u;return ra*(2*u3-3*u2+1)+h*m(i)*(u3-2*u2+u)+rn*(3*u2-2*u3)+h*m(i+1)*(u3-u2)};
   if(n==='Clownfisch'){const cy=1.35,r=[0.76,0.88,1.15],schwarz=0x2a1a22,weiss=mu||rb?c2:0xfffaf0;
    const band=(y,z,z0,b,hw)=>hw-Math.abs(z-z0-b*((y-cy)/r[1])**2);
    const K=schale(84,64,rumpf(r,cy,0,0.52),[c1,weiss,schwarz],(x,y,z)=>{const w=Math.max(band(y,z,0.34,-0.22,0.14),band(y,z,-0.42,0.16,0.12),band(y,z,-0.94,0.06,0.075));return[w,w+0.05]});
