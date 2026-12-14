@@ -125,6 +125,13 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Ameisen klein mit kurzen Beinen; Futterhaus größer und auf eigenem Pfosten, Vögel sitzen unter dem Dach.
 - **Waldlichtung neu gebaut** (Variante C, mit ihr abgestimmt, noch nicht abgenommen): größer, unregelmäßig, 10 nach rechts. Tunnelhügel mit hohlem Stamm, Höhle unter feiner Trauerweide, große Eiche mit Ast (die Futterhaus-Vögelchen pendeln, mind. 3 bleiben oben), Moosnest, drei Stümpfe, Wippe und Feuer bleiben. Neue Tier-Aktion `act:'bahn'` (`bahnPose`: durch den Stamm tappeln, über die Stümpfe hüpfen). Wiesendeko wird wie beim alten Platz gewürfelt und im Wald nicht gezeichnet (`imWald`), damit nichts verrutscht.
 
+## Steffis Änderungen (14.12., gegen 21:30, Nest-Eiche, hochgeladen)
+- Waldlichtung: statt des runden Baums vorne eine zweite Eiche mit geflochtenem Nest auf einer Astgabel (`nesteiche`), hinten neben der großen Eiche ein weicher Busch (`laubbusch`). Krone und Busch kommen aus `krone` (eine Form mit Blättchen).
+- Alle Flugvögel (`fw`, bis Größe 1.35, also ohne Greif) fliegen aus jedem Gebiet ins Nest und schlafen dort (Spots `vogel:1`, `flugStart(s,st,bett)`): nachts fast immer, tags ab und zu, max. 3.
+- Nest-Ast geht unterm Nest durch und endet seitlich und vorne mit Blätterbüschel.
+- Trauerweide: Knubbel hinten weg (Strähnen rundherum statt bei z=-11.2 abgeschnitten, hinter dem Zaun erst ab Höhe 2.6).
+- Futterhaus hat eine Schale mit Körnern. Laubhaufen in der Höhle (`laubhaufen`), dort kuscheln nur Igel (`nur:'Igel'`).
+
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).
