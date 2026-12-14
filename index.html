@@ -4932,7 +4932,7 @@ function moveChar(c,dx,dz,dt){const m=Math.hypot(dx,dz),px=c.pos.x,pz=c.pos.z;
  const y0=c.pos.y;if(c.boing>0)c.boing-=dt;c.vy-=42*dt;c.pos.y+=c.vy*dt;
  c.floor=c===Pl?floorAt(c.pos.x,c.pos.z,y0):0;if(c.pos.y<=c.floor&&c.vy<=0){c.pos.y=c.floor;const hops=c.floor>0&&aufTramp(c.pos.x,c.pos.z,c.pos.y)&&c.vy<-4&&c.rag<=0&&c.trapped<=0;c.vy=hops?(c.boing>0?23:12.5):0;if(hops)c.boing=0}
  if(c.pos.z<0){if(pz>=0&&Math.abs(c.pos.x)>TW-1)c.pos.z=0.01;else c.pos.x=clamp(c.pos.x,-(TW-1),TW-1)}else{c.pos.x=clamp(c.pos.x,-(SZW-1),SZW-1);c.pos.z=Math.min(c.pos.z,SZD-1)}
- c.pos.z=Math.max(c.pos.z,-NB*BL+3);if(c===Pl&&c.pos.z>0){const o={x:c.pos.x,z:c.pos.z,jy:c.pos.y};pushOut(o,o.x,o.z,0.8,3);for(const[q,r]of[[INC,3.4],[WHEEL,2.2]]){const dx=o.x-q.x,dz=o.z-q.z,d=Math.hypot(dx,dz);if(d<r&&d>0.001){o.x=q.x+dx/d*r;o.z=q.z+dz/d*r}}c.pos.x=o.x;c.pos.z=o.z}
+ c.pos.z=Math.max(c.pos.z,-NB*BL+3);if(c===Pl&&c.pos.z>0){const o={x:c.pos.x,z:c.pos.z,jy:c.pos.y};pushOut(o,o.x,o.z,0.8,3);for(const[q,r]of[[INC,3.4]]){const dx=o.x-q.x,dz=o.z-q.z,d=Math.hypot(dx,dz);if(d<r&&d>0.001){o.x=q.x+dx/d*r;o.z=q.z+dz/d*r}}radBlock(o);c.pos.x=o.x;c.pos.z=o.z}
  if(c===Pl)[c.pos.x,c.pos.z]=weiche(px,pz,c.pos.x,c.pos.z,c.pos.y+0.75,rideOn()?1.1:0.6)}
 function animChar(c,dt,t){const a=c.av,run=c.moving>0.05||c.tread;c.walk+=dt*(c.tread?15:c.moving*13);const s=run?Math.sin(c.walk)*0.95:0;
  a.legL.rotation.x=s;a.legR.rotation.x=-s;
@@ -5164,6 +5164,9 @@ function incuHatch(){const c=S.incu;if(!c||c.g<c.T)return;const fs=pBase.slots.s
 
 /* Glücksrad */
 const PRIZES=[{n:'Geld',w:24,c:'#3ccf6e'},{n:'Speed',w:16,c:'#4aa8ff'},{n:'Trank',w:12,c:'#36c2d9'},{n:'Dünger',w:12,c:'#b07a40'},{n:'Ei',w:14,c:'#ffb020'},{n:'Viel Geld',w:9,c:'#1f8a44'},{n:'Mega-Speed',w:10,c:'#9a5aff'},{n:'Einhorn-Ei',w:3,c:'#ff6ad0'}];
+/* Glücksrad ist fest: Scheibe, Pfosten und Sockel zusammen als ein Kasten, man rutscht außen herum */
+function radBlock(o){const m=rideOn()?0.6:0,x0=WHEEL.x-1.9-m,x1=WHEEL.x+3+m,z0=WHEEL.z-4.9-m,z1=WHEEL.z+4.9+m;if(o.x<=x0||o.x>=x1||o.z<=z0||o.z>=z1)return;
+ const d=[o.x-x0,x1-o.x,o.z-z0,z1-o.z],k=d.indexOf(Math.min(...d));if(k===0)o.x=x0;else if(k===1)o.x=x1;else if(k===2)o.z=z0;else o.z=z1}
 const wheelG=new R.Group();wheelG.position.set(WHEEL.x,0,WHEEL.z);world.add(wheelG);
 const spinG=new R.Group();spinG.position.set(-0.4,5.4,0);wheelG.add(spinG);
 {const W=PRIZES.reduce((a,p)=>a+p.w,0),cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d');let a=-Math.PI/2;
@@ -5304,13 +5307,17 @@ function hud(night){$('night').style.opacity=nightK.toFixed(2);$('money').textCo
  const stl=act&&act.t==='steal'&&act.n.egg,need=stl?1.1+act.n.egg.r*0.18:1;b.style.setProperty('--p',stl?Math.min(1,stealT/need).toFixed(3):0)}
 function render(){renderer.render(scene,camera)}
 let last=performance.now(),perfT=0,perfN=0;
-function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(0.05,raw);last=now;update(dt);render();
+function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=clamp(raw,0,0.05);last=now;update(dt);render();
+ if(warm&&!--warm){const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));bereit()}
  if(started&&!document.hidden&&raw<0.5){perfT+=raw;perfN++;if(perfT>2.5){const avg=perfT/perfN;if(avg>1/38&&PR>1){PR=Math.max(1,PR-0.25);renderer.setPixelRatio(PR);resize()}else if(avg>1/30&&sun.castShadow){sun.castShadow=false}perfT=0;perfN=0}}}
 
 /* ---------- Start ---------- */
 resetEggs(true);const earned=load();Pl.setSkin(S.skin);pBase.setTread(S.treadLvl);featuresLoad();heimbringen();
 if(earned>1)$('welcome').textContent=`Willkommen zurück! Deine Pets haben in der Zwischenzeit ${cash(earned)} verdient.`;
-const go=$('go');go.disabled=false;go.textContent="Los geht's";
+const go=$('go');
+/* der Knopf geht erst auf, wenn die Welt einmal fertig gezeichnet ist, sonst steht man kurz im Leeren */
+let warm=3;function bereit(){go.disabled=false;go.textContent="Los geht's"}
+if(TEST)bereit();
 go.addEventListener('click',()=>{$('start').hidden=true;started=true;T=0;lastB=-2;if(!S.idx.length&&!pBase.slots.some(s=>s.c))setTimeout(()=>banner('Tipp: Lauf durchs START-Tor in den Wald','#ffd23f','Tipp an einem Nest auf die Aktionstaste, um ein Ei zu klauen'),600)});
 document.fonts&&document.fonts.ready.then(()=>{for(const sp of LABELS)if(sp.userData.lines){const u=sp.userData,l=u.lines;u.key='';drawLabel(sp,l,u.bg)}});
 camera.position.set(0,10,24);camera.lookAt(0,3,0);

@@ -113,6 +113,10 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Tiere werden nirgends mehr hingezaubert: `besuchStart`/`besuchUpdate` (Baden, Schlamm, Decke, Feuer, Wippe, Korbschaukel, Kuppel) holt sie nach und nach aus der Nähe zu Fuß, mal mehr, mal weniger. Merker am Besuch: `act.besuch` (nicht am Spot).
 - Marshmallows: Stock sitzt in der Hand, Tiere setzen sich ums Feuer (`petPose(s,2)`: Beine eingeklappt, wach, Augen offen). `ROSTSOL` hält Laufende vom Stock fern.
 
+## Steffis Änderungen (14.12., gegen 20:00, hochgeladen)
+- Glücksrad ist fest (`radBlock`, Kasten um Scheibe und Sockel, beim Reiten etwas größer).
+- Start: "Los geht's" geht erst auf, wenn die Welt einmal gezeichnet ist (`warm`, `bereit`), damit man nicht kurz im Leeren hängt. `dt` kann nicht mehr negativ werden. Ursache ist vermutet, am Handy noch prüfen.
+
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).
