@@ -41,7 +41,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Der Riemen hoch zu den Ohren ist weg.
 
 ## Steffis Änderungen (14.12., nachmittags)
-- Haare neu (Hybrid, `hairOn`/`HSTIL`): glatte Kappe mit 1024er Canvas-Textur (Pony, Strähnen, gezacktes Glanzlicht), nur Zöpfe, Dutts, lange Hinterhaare als 3D (`hLocke`, `hVorhang`, `hKnoten`). `hairForm` ist raus.
+- (Überholt, siehe "Haare im Stil der Mähne") Haare neu (Hybrid, `hairOn`/`HSTIL`): glatte Kappe mit 1024er Canvas-Textur (Pony, Strähnen, gezacktes Glanzlicht), nur Zöpfe, Dutts, lange Hinterhaare als 3D (`hLocke`, `hVorhang`, `hKnoten`). `hairForm` ist raus.
 - Großer See (`ZB.teich`, `stSee`, `seeFx`, `wasserPet`): viel größer, Insel, Wasserfall, Steg, Boot. Wassertiere schwimmen eingetaucht, Delfine/Wal/Fische springen, Wal bläst, 2 wilde Delfine.
 - Einhorn-Wiese größer (Skala 1.55, `hc=24`), große rosa Bäume, breiterer Fluss mit Blüten und hüpfenden Fischlein.
 - Spielgeräte (`stSpiel`, `spielPose`): Brettschaukeln (Dschungel), Wippe (Waldlichtung), Ball zu zweit (Oase, Schneeland).
@@ -72,6 +72,14 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Bauch, Schulterschrägen und beim Kleid auch der Rock sind eine Form (`rumpf`, `schultern`, Surface Nets über `hairMesh`). Die runden Schulterkugeln sind raus, nicht wieder einbauen.
 - Die Arme (`armForm`) drehen sich um die Schultermitte und sind dort so rund wie die Schulter (0.008 kleiner, sonst flimmert es). Radius immer an beiden Stellen ändern.
 - Latzhose (`latzhose`, Träger kreuzen am Rücken) und Hoodie-Tasche (`bauchtasche`) schmiegen sich über `aufRumpf` an den Rumpf. Ohne Rock ist der Po weich gerundet (`hWeich`), damit keine Bein-Oberkanten rausschauen.
+
+## Haare im Stil der Mähne (14.12., nachmittags, auf ihren Wunsch, abgenommen)
+- Ersetzt die Canvas-Haare komplett. Alle 15 Frisuren: breite, flache Glanzsträhnen (`hStraehne`) plus Kappe, pro Frisur und Farbe EIN Netz (`haarBau`, `haarNetz`, `hairMat`).
+- Straff gebundene Frisuren: Rillen direkt in der Kappe (`hKappe` mit `HTIE`), keine aufgeklebten Strähnen (gab Blätter und Risse).
+- Gummis folgen der Kopfform (`hGummiKopf`), Schleifen liegen an. Schwänze (`HSCHWANZ`) starten am Kopf und fallen an ihm entlang.
+- Flechtzöpfe (`hFlecht`, `HZOPF`) und Seitenzopf (`hSchweif`) sind je EINE Form. Puffs sind Wolken (`hWolke`).
+- Unter Hüten legen sich die Haare an (`hDruck`, Maße passen zu `hatOn`: bei Hut-Änderungen mitziehen).
+- Ihre Wünsche: Pony lang genug, Augen frei; nichts Strähniges oder "im Wind"; keine Würste; Zöpfe und Gummis immer am Kopf.
 
 ## Wunschliste (14.12.)
 - Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Sattel.
