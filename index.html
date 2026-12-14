@@ -101,6 +101,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #bDrop{display:none;right:116px;bottom:88px;width:74px;height:46px;border-radius:16px;background:#ff4d6a;color:#fff;font-size:12px;font-weight:700}body.carrying #bDrop{display:grid}
 #bBat{right:116px;bottom:6px;width:72px;height:72px;background:#ff8a3a;color:#fff}
 #bRot,#bCancel{display:none;width:64px;height:64px;font-size:14px}#bRot{right:120px;bottom:10px;background:#fff}#bCancel{right:118px;bottom:86px;background:var(--r);color:#fff}body.placing #bRot,body.placing #bCancel{display:grid}body.placing #bJump{display:none}
+#bPack{display:none;right:116px;bottom:88px;width:88px;height:46px;border-radius:16px;background:#fff;font-size:12px;font-weight:700}
 #bJump{right:120px;bottom:10px;width:66px;height:66px;background:#fff}
 #bTrap{right:104px;bottom:92px;width:62px;height:62px;background:#c9c2e0;font-size:13px}
 #bTrap b{display:block;font-size:15px}
@@ -112,6 +113,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <button class="rb" id="bRot" aria-label="Deko drehen">Drehen</button>
   <button class="rb" id="bCancel" aria-label="Platzieren beenden">Fertig</button>
     <button class="rb" id="bDrop" aria-label="Ei fallen lassen">Fallen lassen</button>
+    <button class="rb" id="bPack" aria-label="Deko umstellen">📦 Umstellen</button>
     <button class="rb" id="bAct" aria-label="Aktion"><span id="actL">–</span></button>
 </div>
 
@@ -5307,7 +5309,7 @@ const endP=e=>{const tp=tapS.get(e.pointerId);tapS.delete(e.pointerId);if(tp&&e.
 touch.addEventListener('pointerup',endP);touch.addEventListener('pointercancel',endP);
 touch.addEventListener('wheel',e=>{camDistT=clamp(camDistT*(1+e.deltaY*0.0012),7,34);e.preventDefault()},{passive:false});
 const btn=(id,down,up)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(started)down()});if(up){b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)}b.addEventListener('contextmenu',e=>e.preventDefault())};
-btn('zIn',()=>{camDistT=clamp(camDistT/1.25,7,34)});btn('zOut',()=>{camDistT=clamp(camDistT*1.25,7,34)});btn('bAct',()=>{actHeld=true;doAction()},()=>{actHeld=false});btn('bJump',jump);btn('bDrop',dropOwn);btn('bRot',()=>{if(placing)placing.ry+=Math.PI/4});btn('bCancel',cancelPlace);
+btn('zIn',()=>{camDistT=clamp(camDistT/1.25,7,34)});btn('zOut',()=>{camDistT=clamp(camDistT*1.25,7,34)});btn('bAct',()=>{actHeld=true;doAction()},()=>{actHeld=false});btn('bJump',jump);btn('bDrop',dropOwn);btn('bPack',umstellen);btn('bRot',()=>{if(placing)placing.ry+=Math.PI/4});btn('bCancel',cancelPlace);
 function dropOwn(){if(!Pl.carrying||Pl.rag>0||Pl.pos.z>=0)return;dropEgg(Pl);float('Ei fallen gelassen','#ffd23f',Pl.pos.x,6,Pl.pos.z);save()}
 let hintT=-9;function jump(){if(Pl.boot||Pl.rut)return;if(Pl.sitz){aufstehen();return}if(Pl.tread){Pl.tread=false;Pl.offT=1.2;Pl.vy=15;Pl.hopT=0.7;Pl.hopX=0;Pl.hopZ=-12;Pl.yaw=Math.PI;return}if(Pl.rag>0||Pl.trapped>0)return;const f=floorAt(Pl.pos.x,Pl.pos.z,Pl.pos.y);if(aufTramp(Pl.pos.x,Pl.pos.z,Pl.pos.y)){Pl.boing=0.7;if(Pl.pos.y<=f+0.1)Pl.vy=23}else if(Pl.pos.y<=f+0.01)Pl.vy=15}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen()){closeModal();return}if(e.key==='Escape'&&placing){cancelPlace();return}if(placing&&(e.key==='r'||e.key==='R')){placing.ry+=Math.PI/4;return}if(!started||modalOpen())return;const k=e.key.toLowerCase();keys[k]=true;if(e.repeat)return;if(k==='e'){actHeld=true;doAction()}if(k===' '){jump();e.preventDefault()}if(k==='q')dropOwn();if(k==='r')rideToggle();if(k==='+'||k==='=')camDistT=clamp(camDistT/1.25,7,34);if(k==='-')camDistT=clamp(camDistT*1.25,7,34)});
@@ -5339,7 +5341,6 @@ function findAct(){if(Pl.rut)return null;const p=Pl;if(p.rag>0||p.trapped>0)retu
  if(!Pl.carrying&&!S.riding&&kuppelBei(px,pz))return{t:'schweben',l:'Schweben'};
  {const q=sitzplatz(px,pz);if(q)return{t:'sitzen',q,l:q.bad==='quelle'?'Baden':q.bad?'Schlammbad':'Hinsetzen'}}
  {const f=!Pl.carrying&&feuerOrt();if(f&&d2(f.x,f.z)<5.8*5.8)return{t:'rosten',f,l:'Marshmallows rösten'}}
- for(let i=0;i<S.deco.length;i++){const d=S.deco[i];if(d2(d.x,d.z)<(DECO[d.id].r+1.8)**2)return{t:'pack',i,l:'Einpacken'}}
  if(!HOL&&pz>PEN_Z0+3){const s=pBase.slots.find(q=>q.obj&&q.c&&q.c.k==='pet'&&q.c.p.folgt);if(s)return{t:'werfen',s,l:'Ball werfen'}}
  return null}
 function doAction(){if(!act||modalOpen())return;switch(act.t){
@@ -5483,12 +5484,15 @@ function addDecoObj(d){const o=decoMesh(d.id);o.position.set(d.x,0,d.z);o.rotati
 function rebuildDecos(){for(const o of decoObjs)world.remove(o);decoObjs.length=0;for(const d of S.deco)addDecoObj(d)}
 let placing=null;
 function startPlace(id){closeModal();cancelPlace();const gh=decoMesh(id);gh.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=0.55;o.material.depthWrite=false}});world.add(gh);placing={id,g:gh,ry:Math.PI,ok:false,x:0,z:0};document.body.classList.add('placing')}
+/* eigener Knopf neben der Aktion, damit man Deko auch wegnehmen kann, wenn dort "Hinsetzen" o.ä. steht */
+function decoNah(){if(!started||placing||Pl.carrying||Pl.sitz||schauk||Pl.rut||Pl.rag>0||Pl.trapped>0)return-1;let best=-1,bd=1e9;S.deco.forEach((d,i)=>{const w=Math.hypot(d.x-Pl.pos.x,d.z-Pl.pos.z);if(DECO[d.id]&&w<DECO[d.id].r+1.8&&w<bd){bd=w;best=i}});return best}
+function umstellen(){const i=decoNah();if(i<0)return;const{id,ry}=S.deco[i];packDeco(i);startPlace(id);if(placing)placing.ry=ry}
 function cancelPlace(){if(!placing)return;world.remove(placing.g);placing=null;document.body.classList.remove('placing')}
 function blockers(){const L=STATIONS.map(s=>({x:s.x,z:s.z,r:3.6}));L.push({x:pBase.tread.x,z:pBase.tread.z,r:5.5},{x:pBase.cx,z:PEN_ZH,r:7},{x:INC.x,z:INC.z,r:4.5},{x:WHEEL.x,z:WHEEL.z,r:5.5});for(const q of PSOL)if(!q.p)L.push(q);return L}
 function placeOk(id,x,z){const r=DECO[id].r;if(z<2.5)return false;for(const b of blockers())if(Math.hypot(b.x-x,b.z-z)<b.r+r)return false;for(const d of S.deco)if(Math.hypot(d.x-x,d.z-z)<DECO[d.id].r+r+0.3)return false;return true}
 function updatePlacing(t){if(!placing)return;const x=clamp(Pl.pos.x+Math.sin(Pl.yaw)*4.2,-(SZW-3),SZW-3),z=clamp(Pl.pos.z+Math.cos(Pl.yaw)*4.2,2.5,SZD-3);placing.x=x;placing.z=z;placing.ok=Pl.pos.z>=0&&placeOk(placing.id,x,z);placing.g.position.set(x,0,z);placing.g.rotation.y=placing.ry;placing.g.visible=placing.ok||(t*5%2<1.2)}
 function putDeco(){if(!placing||!placing.ok)return;const id=placing.id;if(!(S.inv[id]>0)){cancelPlace();return}S.inv[id]--;const d={id,x:placing.x,z:placing.z,ry:placing.ry};S.deco.push(d);addDecoObj(d);float(DECO[id].n+' steht!','#7dffa6',d.x,4,d.z);if(!(S.inv[id]>0))cancelPlace();save()}
-function packDeco(i){const d=S.deco[i];if(!d)return;world.remove(decoObjs[i]);decoObjs.splice(i,1);S.deco.splice(i,1);wegNeu();S.inv[d.id]=(S.inv[d.id]||0)+1;float('Eingepackt','#ffffff',d.x,4,d.z);save()}
+function packDeco(i){const d=S.deco[i];if(!d)return;world.remove(decoObjs[i]);decoObjs.splice(i,1);S.deco.splice(i,1);wegNeu();S.inv[d.id]=(S.inv[d.id]||0)+1;float('Im Rucksack','#ffffff',d.x,4,d.z);save()}
 function pushOut(o,x,z,rr,fl){fl=fl||0;for(const q of PSOL){if((fl&1&&q.w)||(fl&2&&q.p)||(q.top&&o.jy>=q.top-0.3)||(q.tier&&!(fl&4)))continue;const r=q.r+(q.top?0.35:q.tier?0.3:rr),dx=o.x-q.x,dz=o.z-q.z,dd=Math.hypot(dx,dz);if(dd<r&&dd>0.001){const w=q.tier?Math.min(r,dd+0.25):r;o.x=q.x+dx/dd*w;o.z=q.z+dz/dd*w}}for(const d of S.deco){const D=DECO[d.id];if(D.nocol)continue;const r=D.r+rr,dx=o.x-d.x,dz=o.z-d.z,dd=Math.hypot(dx,dz);if(dd<r&&dd>0.001){o.x=d.x+dx/dd*r;o.z=d.z+dz/dd*r}}}
 
 /* Brutkasten */
@@ -5616,6 +5620,7 @@ function update(dt){T+=dt;if(festNeu){festBauen();wegNeu()}flutter();stFx(dt);
  // Aktion
  updatePlacing(T);updateWheel(dt);if(S.incu&&S.incu.g<S.incu.T)S.incu.g=Math.min(S.incu.T,S.incu.g+dt*INC_SPD[S.incuLvl]*gm);if(incuEgg){incuEgg.rotation.z=S.incu&&S.incu.g>=S.incu.T?Math.sin(T*9)*0.14:0;incuEgg.rotation.y+=dt*0.6}incuG.userData.lamp.scale.y=0.6+(S.incu?Math.sin(T*4)*0.1:0);
  act=started?findAct():null;
+ {const b=$('bPack'),an=decoNah()>=0?'grid':'none';if(b.style.display!==an)b.style.display=an}
  stealT=0;
  // Partikel
  for(let i=0;i<TP;i++){const q=tps[i];let s=0;if(q.life>0){q.life-=dt;q.y+=dt*0.5;q.x+=q.vx*dt;q.z+=q.vz*dt;q.r+=q.vr*dt;const k=Math.max(0,q.life/q.max),tw=0.55+0.45*Math.sin(q.ph+T*14);s=q.s*Math.sin(Math.PI*Math.min(1,k*1.15))*tw}_tq2.setFromAxisAngle(_tz,q.r);_tq2.premultiply(camera.quaternion);_tp.set(q.x,q.y,q.z);_ts.setScalar(Math.max(0.0001,s));_m4.compose(_tp,_tq2,_ts);trailIM.setMatrixAt(i,_m4)}trailIM.instanceMatrix.needsUpdate=true;

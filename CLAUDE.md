@@ -132,6 +132,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Trauerweide: Knubbel hinten weg (Strähnen rundherum statt bei z=-11.2 abgeschnitten, hinter dem Zaun erst ab Höhe 2.6).
 - Futterhaus hat eine Schale mit Körnern. Laubhaufen in der Höhle (`laubhaufen`), dort kuscheln nur Igel (`nur:'Igel'`).
 
+## Steffis Änderungen (14.12., gegen 21:20, Deko umstellen, hochgeladen)
+- Aufgestellte Deko ließ sich oft nicht mehr einpacken, weil "Hinsetzen", "Rösten" usw. den Aktions-Knopf belegten. Jetzt eigener Knopf "📦 Umstellen" (`bPack`, `umstellen`): packt ein und startet gleich das Platzieren, "Fertig" lässt es im Rucksack. "Einpacken" auf dem Aktions-Knopf ist raus.
+
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).
