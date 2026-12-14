@@ -65,7 +65,16 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Bank: eigene Sitzbeine (`sitzBeine`), knicken über die Kante und baumeln. Weg, Laternen (x ±3.6), Bänke (±7.4) und Brunnenplatz breiter.
 - Schneeland neu und größer (20x19, zum Tor gedreht): Rutschhügel mit Treppe und Eisrinne (`eisBerg`, `EIS`, `eisOrt`, Spielfigur und Tiere rutschen), Eisfläche, Angelloch (`stEis`/`eisFx`: Pinguine angeln und fressen den Fisch, `act:'angeln'`, Spots mit `nur:`), Nordlichter (nachts kräftig).
 - Spielfigur kann die Dschungel-Schaukeln benutzen (`schaukeln`, `schaukelUpdate`).
-- Offen: Oase/Wüste gefällt Nisi nicht, erst Ideen abstimmen, dann neu bauen.
+- Oase neu (Wunsch abgestimmt): Dünen (`sandHoehe`, `zsand`), Teich in Uferform, gefiederte Palmen, blühende Kakteen, Hängematte (`zmatte`, `art:'matte'`, Spielfigur und kleine Tiere, `klein:1`).
+
+## Steffis Änderungen (14.12., spät nachmittags, zum Ansehen hochgeladen, noch nicht abgenommen)
+- Natur weich statt eckig: `zkr` (knubbelige Kronen), `zstamm`, `zpine`, `zfrond` (gebogene Blätter), `zpalm`, `zfels`/`zrock`. Neue Bäume/Felsen bitte damit bauen, nicht mit `ico`/`dod`.
+- Vorderseite zum Tor: Dschungel, Schneeland, Vogelbaum, Oase, Vulkan, Adlerberg.
+- Vulkanland voller: Basaltsäulen, verkohlte Bäume, Thermalquelle zum Baden, Drachenei-Nest, Rauch. Adlerberg ist ein Berg aus einem Guss (`zgipfel`).
+- See größer (`br` 74), dafür Gehege tiefer (`PEN_Z1` 106).
+- Ball werfen: Tier holt ihn zurück (`werfen`, `holLauf`, `holUpdate`), Knopf am Tier und beim Begleiter.
+- Hängematte: erst vorne auf der Kante sitzen (Beine baumeln davor), Knopf "Hinlegen" legt die Figur längs rein (`matteUpdate`, `zmatteForm` lässt die Ränder nachgeben, Rückenteil `ruecken` ist im Liegen aus).
+- Gebietsgrenzen und Wege: A/B/C gefallen ihr nicht, wirkt zu platziert, "wie im Zoo". Sie bespricht das erst mit Nisi, bis dahin nichts bauen.
 
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
