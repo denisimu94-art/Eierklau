@@ -204,6 +204,15 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - `#pbar` sitzt fest unten über Joystick und Sprung (3x2, `pbtn`), nicht mehr am Tier (ihr Wunsch: nicht wieder mitwandern lassen). Neue Knöpfe dort ins Raster.
 - Solange offen: Tier bleibt stehen und schaut zur Figur, `#zoom` ist ausgeblendet. Zu über ✕, Tippen daneben oder Weglaufen.
 
+## Einhorn-Wiese neu (14.12., abends, auf ihren Wunsch, hochgeladen, gefällt ihr; am Handy noch testen)
+- Größere, unregelmäßige Wiese in Pastellrosa (`EWB`, `EWFARBE`: rosa/flieder/mint). Wiesendeko bleibt draußen (`imWiese`, wird nur gewürfelt).
+- Quellfelsen aus Steinstufen mit Regenbogen-Wasserfall (`zquellfels`, `felsF`), Fluss als Kurve (`EWF`, `zRivT`) mit Sandufer, Zauberteich, begehbare Brücke, Kristallgruppen verteilt (`zkristall`).
+- Wolkenschaukel am Regenbogen (`art:'wolke'`, `zwolkenschaukel`), vier Hüpfpilze als Treppe (`zpilzGross`, `PILZE`), geflochtene Nester (`zkuschelnest`).
+- Rosa Weide ist die feine aus der Waldlichtung, die dafür eine eigene Funktion wurde (`zfeinweide`, Wald sieht aus wie vorher).
+- Fluss lebendig (Runde 2): ein Wassernetz mit Strömungs-Shader (`wasserForm`, `wasserAb`, `wasserMat`, `FALL_VS/FS`), runde Ufer (`zufer`), Steine im Fluss, Gischt und Dunst in `riverFx`, Wasserfall kommt aus einer Grotte (`felsBogen`).
+- Nachts leuchten Pilzpunkte (`ZGLPUNKT`), Kristalle (`ZKM`) mit Lichtschein am Boden und sanft der Regenbogen (`ZBOGM`, `bogenSchein`, ein paar Sternchen).
+- Pilz-Melodie (`pilzHopp`, `pilzTon`): vier Töne passend zur Musik, **nur wenn die Spielfigur** landet, nie bei Tieren. Selbes Weiterfedern bleibt still, erst neuer Pilz oder Sprung-Taste klingt.
+
 ## Offen (14.12., von ihr gemeldet, noch nicht angefangen)
 - Erledigt: Rehkitz-Hufe bleiben beim Liegen dunkel. Ursache: die Standard-Beine blieben in `SCHLAF.beine` liegen, wenn `CUTE` das Tier neu baut.
 - Erledigt (Steffi): der Torbogen ist größer.
