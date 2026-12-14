@@ -3407,7 +3407,7 @@ function stLayout(cx,b0,b1,tx){const xa=b0+3.5,xb=b1-3.5,za=PEN_Z0+4,zb=PEN_Z1-1
  put('jungle',1,0,2,22,12);put('teich',1,5,2,52,28,74,-3.5);
  put('oase',0,0,1,15,15);put('lava',0,1,1,12,12);put('wald',0,2,1,17,17);put('urzeit',0,4,1,17,17);put('iglu',0,5,1,20,19);put('berg',0,6,1,12,12);put('nest',1,2,1,12,12);put('kosmos',1,4,1,12,12);
  /* Oase und Vulkanland reichen hinten bis zum Zaun: ez = Mitte der Grundfläche (lokal) */
- Object.assign(zones.find(q=>q.id==='oase'),{dw:20,dh:23,ez:-3.6});Object.assign(zones.find(q=>q.id==='lava'),{dw:19,dh:23,ez:-3.6});
+ Object.assign(zones.find(q=>q.id==='oase'),{dw:24,dh:23,ez:-3.6});Object.assign(zones.find(q=>q.id==='lava'),{dw:19,dh:23,ez:-3.6});
  /* beide Reihen mit etwas Luft zum Zaun: r = hinterer Rand der Grundfläche (lokal), in der Mitte bleibt Wiese */
  for(const[id,r]of[['oase',14.6],['lava',14.6],['wald',8.4],['urzeit',8.4],['iglu',9.6],['berg',6.3]]){const q=zones.find(v=>v.id===id);q.z=PEN_Z0+4.5+r*q.s}
  for(const[id,r]of[['jungle',7],['nest',6.5]]){const q=zones.find(v=>v.id===id);q.z=PEN_Z1-4-r*q.s}
@@ -3522,31 +3522,6 @@ ZB.wald=(g,H,st)=>{
  /* Schlafplätze im Kreis ums Feuer */
  for(const a of[-0.25,0.75,1.57,2.4,3.4]){const x=WL.fx+Math.cos(a)*2.25,z=WL.fz+Math.sin(a)*2.1;H.sp(x,z,0.05,WL.fx+Math.cos(a)*3.3,WL.fz+Math.sin(a)*3.0,{act:'sleep',hin:[st.x+WL.fx*st.s,st.z+WL.fz*st.s]})}
  H.sp(0.4,6.7,1.2,0.4,8.2,{act:'sit',lift:1,em:'🍃'})};
-/* ---- 1001-Nacht-Zelt: hinten Stoffwand, vorne offen, Kissen zum Hinsetzen, Laternen ---- */
-function znachtzelt(g,H,st,cx,cz){const A=0x7a4ab8,B=0xd84a7a,GO=0xffc83a,DEG=Math.PI/180;
- const flaeche=(N,M,fn,col,weich)=>{const P_=[],I=[];for(let i=0;i<=N;i++)for(let j=0;j<=M;j++)P_.push(...fn(i/N,j/M));for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;I.push(a,a+1,b,a+1,b+1,b)}
-  const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setIndex(I);ge.computeVertexNormals();const m=new R.Mesh(ge,matDS(col));if(weich)m.userData.weich=1;g.add(m)};
- const um=(w,r,y)=>[cx+Math.sin(w)*r,y,cz+Math.cos(w)*r];
- WEICH++;zdisc(g,cx,cz+0.5,3.4,3.5,0xb8324a,0.09);zdisc(g,cx,cz+0.5,2.9,3.0,GO,0.1);zdisc(g,cx,cz+0.5,2.6,2.7,0x8a2a5a,0.11);zdisc(g,cx,cz+0.5,1.4,1.45,0x3a8a9a,0.12);WEICH--;
- /* Stoffwand hinten in Bahnen, mit goldenem Saum */
- for(let k=0;k<7;k++){const w0=(110+k*20)*DEG,w1=w0+20*DEG;flaeche(4,6,(u,v)=>um(lerp(w0,w1,v),2.7+Math.sin(v*Math.PI)*0.14,u*4.55),k%2?A:B);flaeche(1,6,(u,v)=>um(lerp(w0,w1,v),2.76+Math.sin(v*Math.PI)*0.14,0.05+u*0.3),GO)}
- for(const w of[-70,70,-112,112,180]){const[x,,z]=um(w*DEG,2.75,0);P(g,'cyl',GO,x,2.3,z,0.22,4.6,0.22);H.sol(x,z,0.35)}
- H.sol(cx,cz-2.3,1.2);H.sol(cx-2.2,cz-1.3,0.7);H.sol(cx+2.2,cz-1.3,0.7);
- /* Dach: Zwiebelform mit Streifen, Zaddelrand, Spitze mit Halbmond */
- WEICH++;const prof=[[3.15,4.55],[2.85,5.0],[2.0,5.45],[1.05,5.85],[0.5,6.4],[0.2,6.95],[0.06,7.2]],cv=new R.CatmullRomCurve3(prof.map(([r,y])=>new R.Vector3(r,y,0)));
- for(let k=0;k<14;k++){const w0=k/14*Math.PI*2,w1=(k+1)/14*Math.PI*2;flaeche(18,4,(u,v)=>{const p=cv.getPoint(u);return um(lerp(w0,w1,v),p.x*(1+0.04*Math.sin(v*Math.PI)*(1-u)),p.y)},k%2?A:B,1);
-  flaeche(3,6,(u,v)=>um(lerp(w0,w1,v),3.17,4.55-u*(0.12+0.34*Math.sin(v*Math.PI))),GO,1)}
- {const[x,y,z]=[cx,7.2,cz];P(g,'cyl',GO,x,y+0.15,z,0.12,0.5,0.12);P(g,'sph',GO,x,y+0.5,z,0.42,0.42,0.42,0,0,0,0.3);zschlauch(g,[[x-0.05,y+0.66,z],[x-0.34,y+0.98,z],[x-0.14,y+1.36,z],[x+0.24,y+1.34,z]],[0.07,0.13,0.1,0.02],GO,16,8)}
- /* Vorhänge, zurückgebunden */
- for(const e of[-1,1]){zschlauch(g,[um(e*66*DEG,2.66,4.5),um(e*72*DEG,2.55,3.0),um(e*76*DEG,2.72,1.7),um(e*68*DEG,2.66,0.9),um(e*65*DEG,2.7,0.15)],[0.34,0.26,0.13,0.3,0.42],0xf4d8f0,24,12);const[x,y,z]=um(e*76*DEG,2.72,1.7);P(g,'tor',GO,x,y,z,0.34,0.34,0.34,Math.PI/2,0,0)}
- /* Laternen an den vorderen Stangen, mit Arm und Kette */
- for(const e of[-1,1]){const[x,,z]=um(e*70*DEG,2.75,0),lx=x+e*0.15,lz=z+0.75;zbeam(g,GO,x,3.5,z,lx,3.55,lz,0.09);zbeam(g,GO,lx,3.55,lz,lx,3.05,lz,0.035);P(g,'cone',GO,lx,2.95,lz,0.55,0.3,0.55);P(g,'oct',0xffe48a,lx,2.5,lz,0.5,0.72,0.5,0,0,0,0.9);P(g,'cyl',GO,lx,2.1,lz,0.3,0.12,0.3)}
- /* Kissen und Teetablett */
- for(const[x,z,w,c]of[[-0.95,0.1,0,0x3ab0b8],[0.95,0.1,0,0xffa83a],[-1.5,-1.3,0.5,0xd84a7a],[0.1,-1.75,0,0x7a4ab8],[1.55,-1.25,-0.5,0x4ac08a]]){P(g,'sph',c,cx+x,0.3,cz+z,1.45,0.55,1.25,0,w,0);P(g,'sph',GO,cx+x,0.57,cz+z,0.2,0.1,0.2)}
- P(g,'cyl',GO,cx,0.3,cz+1.6,1.3,0.08,1.3);P(g,'cyl',0xa87838,cx,0.16,cz+1.6,0.7,0.22,0.7);P(g,'sph',0xf0c060,cx-0.2,0.62,cz+1.55,0.55,0.55,0.55);P(g,'cone',0xf0c060,cx-0.2,0.98,cz+1.55,0.2,0.3,0.2);zschlauch(g,[[cx+0.02,0.55,cz+1.55],[cx+0.28,0.7,cz+1.55],[cx+0.36,0.92,cz+1.55]],[0.08,0.06,0.04],0xf0c060,8,8);
- for(const x of[0.3,0.48])P(g,'cyl',x>0.4?0x3ab0b8:0xd84a7a,cx+x,0.44,cz+1.85,0.16,0.22,0.16);WEICH--;
- for(const x of[-0.95,0.95])SITZ.push({x:st.x+(cx+x)*st.s,z:st.z+(cz+0.1)*st.s,yaw:x<0?0.2:-0.2,y:0.52*st.s,vor:0})}
-function zfackel(g,x,z,y){zbeam(g,0x7a4e2a,x,y,z,x,y+2.3,z,0.2);P(g,'cyl',0xffc83a,x,y+0.5,z,0.34,0.14,0.34);P(g,'cyl',0xffc83a,x,y+2.3,z,0.4,0.14,0.4);P(g,'cyl',0x5a3a2a,x,y+2.52,z,0.55,0.34,0.55)}
 const FACKEL={objs:[],l:[],bl:[],t:0};
 function stFackel(){for(const o of FACKEL.objs)world.remove(o);FACKEL.objs=[];FACKEL.l=[];FACKEL.bl=[];FACKEL.sterne=[];
  for(const st of ST)if(st.kuppel){const k=kuppelOrt(st),haut=new R.Mesh(new R.SphereGeometry(1,40,16,0,Math.PI*2,0,Math.PI/2),new R.MeshStandardMaterial({color:0x9adcff,transparent:true,opacity:0.16,roughness:0.08,metalness:0.1,side:R.DoubleSide,depthWrite:false,emissive:0x5a6aff,emissiveIntensity:0.18}));
@@ -3563,7 +3538,7 @@ const OASE={teich:[2.3,-2.0,3.8,2.8],matte:{a:[0.4,5.3,-0.8],b:[6.6,4.0,0.8],y:2
 function sandHoehe(x,z){let h=0;for(const[pts,H]of OASE.duenen){let best=1e9,seite=0,lang=0,at=0,sum=0;for(let k=0;k<pts.length-1;k++){const[ax,az]=pts[k],[bx,bz]=pts[k+1],vx=bx-ax,vz=bz-az,L=Math.hypot(vx,vz),t=clamp(((x-ax)*vx+(z-az)*vz)/(L*L),0,1),d=Math.hypot(x-ax-vx*t,z-az-vz*t);if(d<best){best=d;at=sum+t*L;seite=vx*(z-az)-vz*(x-ax)}sum+=L}
   const u=best/(seite>0?1.15:2.5),ende=0.45+0.55*Math.sin(Math.PI*clamp(at/sum,0.02,0.98));if(u<1)h=Math.max(h,H*ende*Math.pow(1-u,seite>0?1.25:1.7)*(1+0.0*u))}return h}
 function zsand(g){const R_=26,N=112,P_=[],C=[],I=[],hell=new R.Color(0xfbe6a8),grund=new R.Color(0xeccb82),tief=new R.Color(0xc8964e),c=new R.Color();
- for(let i=0;i<=R_+1;i++){const q=Math.min(1,i/R_);for(let j=0;j<=N;j++){const a=j/N*Math.PI*2,wob=1+0.035*Math.sin(a*5+1)+0.025*Math.sin(a*9),hi=Math.max(0,-Math.sin(a)),x=Math.cos(a)*(8.5+1.7*hi)*q*wob,z=Math.sin(a)*(Math.sin(a)<0?14.6:8.1)*q*wob,rand_=i>R_;const h=rand_?0:sandHoehe(x,z);
+ for(let i=0;i<=R_+1;i++){const q=Math.min(1,i/R_);for(let j=0;j<=N;j++){const a=j/N*Math.PI*2,wob=1+0.035*Math.sin(a*5+1)+0.025*Math.sin(a*9),hi=Math.max(0,-Math.sin(a)),x=Math.cos(a)*(Math.cos(a)<0?12.8:8.5+1.7*hi)*q*wob,z=Math.sin(a)*(Math.sin(a)<0?14.6:8.1)*q*wob,rand_=i>R_;const h=rand_?0:sandHoehe(x,z);
    P_.push(x*(rand_?1.015:1),rand_?-0.06:0.04+h,z*(rand_?1.015:1));const rippel=Math.sin(x*2.6+z*1.4+Math.sin(z*1.3)*1.6);c.copy(grund);if(h>0.03)c.lerp(sandHoehe(x-0.25,z-0.35)>h?hell:tief,Math.min(1,Math.abs(sandHoehe(x-0.25,z-0.35)-h)*3)).lerp(hell,clamp(h/2.4,0,0.6));c.lerp(rippel>0?hell:tief,Math.abs(rippel)*(h>0.03?0.1:0.16));if(q>0.93)c.lerp(tief,0.3);C.push(c.r,c.g,c.b)}}
  for(let i=0;i<=R_;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j,b=a+N+1;I.push(a,a+1,b,a+1,b+1,b)}
  g.add(new R.Mesh(glatt(netzGe(P_,C,I)),WM))}
@@ -3586,6 +3561,31 @@ function zfeige(g,x,z,sz){const y=sandHoehe(x,z),ohr=(dx,dy,sx,sy,dreh)=>zfels(g
  zblume(g,x-0.6*sz,y+2.34*sz,z,0xff4f9a,0.34*sz);zblume(g,x+0.5*sz,y+1.9*sz,z,0xff8a2a,0.32*sz,0xffd88a);for(const[dx,dy]of[[0.14,1.14],[-0.86,1.8]])zfels(g,0xe0405a,x+dx*sz,y+dy*sz,z+0.05,0.26*sz,0.34*sz,0.26*sz,0,0)}
 function zschilf(g,x,z,n){for(let k=0;k<n;k++){const a=k*2.4+x,r=0.12+0.09*(k%3),px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r,h=0.9+0.25*(k%4);zfrond(g,k%2?0x4aa83c:0x6cbe4a,px,0.08,pz,Math.cos(a)*0.22,1,Math.sin(a)*0.22,h,0.22,0.12)}
  for(let k=0;k<2;k++){const px=x+(k?0.14:-0.1),h=1.25+k*0.25;zbeam(g,0x5a8a3a,px,0.05,z,px,h,z,0.05);zfels(g,0x8a5230,px,h+0.14,z,0.18,0.44,0.18,0,0)}}
+/* ---- Pyramide mit Eingang und Sitzkissen ---- */
+function zkissen(g,st,x,y,z,c){WEICH++;P(g,'sph',c,x,y+0.26,z,1.25,0.5,1.1);P(g,'sph',0xffc83a,x,y+0.5,z,0.18,0.1,0.18);WEICH--;SITZ.push({x:st.x+x*st.s,z:st.z+z*st.s,yaw:0,y:(y+0.48)*st.s,vor:0})}
+function zpyramide(g,H,st,cx,cz){const W=3.15,HH=5.7,pz=cz-0.7,OBEN=0.8,NU=88,NV=80,P_=[],C=[],I=[],c=new R.Color(),stein=new R.Color(0xeac27a),fuge=new R.Color(0xb98a4c),
+  hash=(a,b,d)=>{const s=Math.sin(a*12.9898+b*78.233+d*37.719)*43758.5453;return s-Math.floor(s)},RH=HH*OBEN/8;
+ for(let f=0;f<4;f++){const a=f*Math.PI/2,dx=Math.round(Math.sin(a)),dz=Math.round(Math.cos(a)),tx=dz,tz=-dx,L=Math.hypot(HH,W),nx=dx*HH/L,ny=W/L,nz=dz*HH/L,start=P_.length/3;
+  for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const v=j/NV*OBEN,u=i/NU*2-1,y=v*HH,halb=W*(1-v),s=u*halb,reihe=Math.min(7,Math.floor(y/RH)),fv=y/RH-reihe,br=1.15,q=(s+(reihe%2)*br/2+9*br)/br,blk=Math.floor(q),fu=q-blk;
+   const e=clamp(Math.min(fu,1-fu)*br/0.11,0,1)*clamp(Math.min(fv,1-fv)*RH/0.1,0,1),rand_=clamp((halb-Math.abs(s))/0.22,0,1),d=0.11*Math.sqrt(e)*rand_;
+   P_.push(cx+dx*halb+tx*s+nx*d,y+ny*d,pz+dz*halb+tz*s+nz*d);c.copy(stein).offsetHSL(0,0,(hash(blk,reihe,f)-0.5)*0.09);c.lerp(fuge,(1-Math.sqrt(e))*0.85);C.push(c.r,c.g,c.b)}
+  for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const q=start+j*(NU+1)+i,b=q+NU+1;I.push(q,q+1,b,q+1,b+1,b)}}
+ {const ge=netzGe(P_,C,I);ge.computeVertexNormals();g.add(new R.Mesh(ge,WM))}
+ /* goldene Spitze */
+ {const h=W*(1-OBEN)*1.04,y=HH*OBEN-0.02,E_=[[-h,h],[h,h],[h,-h],[-h,-h]],V=[];for(let k=0;k<4;k++){const[ax,az]=E_[k],[bx,bz]=E_[(k+1)%4];V.push(cx+ax,y,pz+az,cx+bx,y,pz+bz,cx,HH+0.12,pz)}
+  const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(V,3));ge.computeVertexNormals();g.add(new R.Mesh(ge,mat(0xffcc33,0.25)))}
+ /* Eingang: Säulen, Sturz mit Sonnenscheibe, warmes Licht */
+ {const vz=pz+W,hell=0xf4d494,GO=0xffc83a,BL_=0x3a72b8;
+  P(g,'box',0xe2b870,cx,1.15,vz-0.55,1.9,2.3,1.5);
+  const bogen=(w,h,col,z,em)=>{const s=new R.Shape();s.moveTo(-w,0);s.lineTo(-w,h);s.absarc(0,h,w,Math.PI,0,true);s.lineTo(w,0);s.lineTo(-w,0);const m=new R.Mesh(new R.ShapeGeometry(s,20),mat(col,em));m.position.set(cx,0.02,z);g.add(m)};
+  bogen(0.66,1.2,0x5a3420,vz+0.212,0);bogen(0.46,1.15,0xffb648,vz+0.224,0.55);bogen(0.26,1.05,0xffdf8a,vz+0.236,0.7);
+  for(const e of[-1,1]){const x=cx+e*1.12,z=vz+0.36;P(g,'cyl',0xd8a860,x,0.13,z,0.62,0.26,0.62);P(g,'cyl',hell,x,1.2,z,0.4,2.0,0.4);for(const[y,col]of[[0.5,BL_],[0.66,GO],[1.92,BL_]])P(g,'cyl',col,x,y,z,0.45,0.1,0.45);P(g,'cone',GO,x,2.26,z,0.66,0.34,0.66,Math.PI,0,0)}
+  P(g,'box',hell,cx,2.56,vz-0.12,2.9,0.34,1.4);P(g,'box',BL_,cx,2.8,vz-0.12,3.05,0.14,1.5);P(g,'box',hell,cx,2.94,vz-0.12,3.2,0.14,1.6);
+  P(g,'sph',0xff8a3a,cx,2.56,vz+0.62,0.34,0.34,0.14,0,0,0,0.35);for(const e of[-1,1])zschlauch(g,[[cx+e*0.16,2.55,vz+0.62],[cx+e*0.55,2.64,vz+0.6],[cx+e*1.05,2.6,vz+0.6]],[0.09,0.08,0.02],GO,12,8);
+  for(const[z,w]of[[vz+0.75,2.3],[vz+1.1,2.8]])P(g,'box',0xd8a860,cx,0.14-(z-vz-0.75)*0.2,z,w,0.14,0.4)}
+ H.sol(cx,pz,2.7);H.sol(cx,pz+W,1.2);for(const[ex,ez]of[[-2.3,-2.3],[2.3,-2.3],[-2.3,2.3],[2.3,2.3]])H.sol(cx+ex,pz+ez,0.8);
+ for(const e of[-1,1])zkissen(g,st,cx+e*2.1,0.02,pz+W+1.2,e<0?0x3ab0b8:0xd84a7a);
+ return[[cx-0.9,pz+W+2.0],[cx+0.9,pz+W+2.0]]}
 ZB.oase=(g,H,st)=>{const[cx,cz,rx,rz]=OASE.teich,ufer=(a,q)=>[cx+Math.cos(a)*rx*q*oaseForm(a),cz+Math.sin(a)*rz*q*oaseForm(a)];
  zsand(g);zteich(g);
  /* Seerosen mit Lotusblüte */
@@ -3596,21 +3596,20 @@ ZB.oase=(g,H,st)=>{const[cx,cz,rx,rz]=OASE.teich,ufer=(a,q)=>[cx+Math.cos(a)*rx*
  for(let k=0;k<14;k++){const a=k*0.47+0.2,[x,z]=ufer(a,1.17+0.06*(k%3));if(k%3)for(let j=0;j<4;j++){const w=j*1.57+k;zfrond(g,0x6cbe4a,x,0.08,z,Math.cos(w)*0.5,1,Math.sin(w)*0.5,0.45,0.2,0.3)}else zflw(g,x,z,[0xff8ac8,0xffffff,0xffd23f][k%9/3|0],0.6)}
  /* Palmen */
  const{a:MA,b:MB,y:MY}=OASE.matte;
- zpalm(g,-2.6,-8.4,6.4,1.1);zpalm(g,5.2,-7.0,5.6,-0.9);zpalm(g,0.6,-10.8,4.8,-0.8,0x4faf4a);zpalm(g,-9.0,-5.6,5.0,0.9,0x4faf4a);zpalm(g,MA[0],MA[1],6.0,MA[2]);zpalm(g,MB[0],MB[1],5.2,MB[2],0x4faf4a);
+ zpalm(g,-2.6,-8.4,6.4,1.1);zpalm(g,5.2,-7.0,5.6,-0.9);zpalm(g,0.6,-10.8,4.8,-0.8,0x4faf4a);zpalm(g,-8.6,-9.3,5.0,0.9,0x4faf4a);zpalm(g,MA[0],MA[1],6.0,MA[2]);zpalm(g,MB[0],MB[1],5.2,MB[2],0x4faf4a);
  /* Kakteen */
  zsaguaro(g,6.7,0.9,2.9,0xff5fa0);zsaguaro(g,7.8,-5.0,2.4,0xffb02a);zsaguaro(g,3.2,-10.2,2.0,0xff6ac0);
  zfeige(g,8.3,-0.8,0.85);zkugel(g,-1.5,6.2,0.85,0xff5fa0);zkugel(g,-2.6,6.0,0.55,0xffd23f);zkugel(g,6.9,-2.2,0.75,0xc070ff);zkugel(g,3.8,6.4,0.6,0xff8a2a);zkugel(g,-4.8,-10.0,0.8,0xffd23f);zfeige(g,-1.6,-12.0,0.85);
- /* Zelt seitlich, mit Fackeln links und rechts vom Eingang */
- const TX=-5.9,TZ=-3.0;znachtzelt(g,H,st,TX,TZ);
- for(const[x,z]of[[TX-2.7,1.4],[TX+2.9,1.5]]){zfackel(g,x,z,sandHoehe(x,z));H.sol(x,z,0.3);st.fackeln=[...(st.fackeln||[]),[x,sandHoehe(x,z)+2.75,z]]}
- for(const[x,z]of[[-2.6,-8.4],[5.2,-7.0],[0.6,-10.8],[-9.0,-5.6],[MA[0],MA[1]],[MB[0],MB[1]]])H.sol(x,z,0.45);
+ /* Pyramide links, damit zum Teich hin Platz zum Laufen bleibt */
+ const BETT=zpyramide(g,H,st,-8.2,-3.0);
+ for(const[x,z]of[[-2.6,-8.4],[5.2,-7.0],[0.6,-10.8],[-8.6,-9.3],[MA[0],MA[1]],[MB[0],MB[1]]])H.sol(x,z,0.45);
  H.sol(cx-1.3,cz,2.6,{w:1});H.sol(cx+1.3,cz,2.6,{w:1});
  for(const[x,z,r]of[[-7.6,-10.0,1.6],[-5.0,-12.2,1.5],[3.0,-12.6,1.5],[6.2,-10.4,1.6],[7.8,-5.0,0.7],[6.7,0.9,0.7],[8.3,-0.8,0.8]])H.sol(x,z,r);
  /* Ball zu zweit, Hängematte für kleine Tiere und die Spielfigur */
  st.anim=[{art:'ball',key:'bo',lx:0.6,ly:0.45,lz:-7.0,weit:1.8},{art:'matte',key:'hm',lx:(MA[0]+MB[0])/2+(MA[2]+MB[2])*0.075,ly:MY,lz:(MA[1]+MB[1])/2,qx:MB[0]-MA[0]+(MB[2]-MA[2])*0.15,qz:MB[1]-MA[1],len:OASE.matte.tief}];
  for(const e of[-1,1])H.sp(0.6+e*1.8,-7.0,0,0.6+e*1.8,-7.4,{act:'play',ger:'bo',seite:e,paar:'bo',spiel:1,em:'⭐'});
  H.sp((MA[0]+MB[0])/2,(MA[1]+MB[1])/2,0,(MA[0]+MB[0])/2,(MA[1]+MB[1])/2+1.6,{act:'sit',ger:'hm',seite:1,klein:1,spiel:1,em:'🎵'});
- H.sp(TX,TZ-0.7,0.05,TX,TZ+3.6,{act:'sleep'});H.sp(TX+0.2,TZ+1.0,0.05,TX+0.4,TZ+4.0,{act:'sleep'});H.sp(-0.8,3.9,0.05,-0.8,5.4,{act:'sleep'});H.sp(3.6,-7.6,0.05,2.6,-6.6,{act:'sleep'})};
+ for(const[x,z]of BETT)H.sp(x,z,0.05,x,z+1.6,{act:'sleep'});H.sp(-0.8,3.9,0.05,-0.8,5.4,{act:'sleep'});H.sp(3.6,-7.6,0.05,2.6,-6.6,{act:'sleep'})};
 const EIS={mx:-5.4,mz:-2.6,H:4.2,fuss:[-9.9,-2.6],T:[2.0,0.5,1.9,0.45,3.5],
  weg:[[-5.4,4.2,-1.8],[-5.3,3.85,-0.7],[-4.9,2.9,0.5],[-4.1,1.8,1.6],[-3.0,0.9,2.4],[-1.7,0.42,2.9],[-0.4,0.28,3.1]],
  rueck:[[0.3,3.3],[-2.4,5.3],[-6.0,4.4],[-9.0,1.4],[-9.9,-2.6]],loch:[5.0,2.2]};

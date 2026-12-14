@@ -101,6 +101,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Bugfix `H.sol`: der Radius-Parameter hieß `r` und verdeckte die Gebiets-Drehung `r`, dadurch standen alle Hindernisse (`PSOL`) falsch (man kam in den Adlerberg). Geprüft: alle Plätze und Geräte sind erreichbar.
 - Aktions-Knopf: lange Wörter werden kleiner geschrieben und bleiben mittig (`actText`).
 
+## Steffis Änderungen (14.12., gegen 19:00, hochgeladen)
+- Oase: 1001-Nacht-Zelt und Fackeln sind raus (ihr Wunsch). Dafür eine Pyramide (`zpyramide`, Eingang mit Säulen, zwei Sitzkissen) weiter links, Sand dort breiter.
+
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).
