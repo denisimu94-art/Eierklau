@@ -3,6 +3,7 @@
   python3 tools/ek.py pruefen            alle Tiere + Mutationen + Wächter bauen, Fehler melden
   python3 tools/ek.py tiere [typ|Namen]  Übersicht aller Tiere (oder ein Typ wie mam, sit, bird, blob, oder "Fuchs,Eule")
   python3 tools/ek.py tier "Fuchs"       ein Tier aus 4 Blickwinkeln
+  python3 tools/ek.py schlaf [typ|Namen] Schlafposen aller Tiere
   python3 tools/ek.py waechter yeti      ein Wächter aus 4 Blickwinkeln (bear frog scorp gorilla yeti golem octo trex dragon)
   python3 tools/ek.py spiel 4            Wächter im Spiel testen (Biom 0-8)
 Einrichten: cd tools && npm i ; pip install playwright pillow ; playwright install chromium
@@ -37,6 +38,8 @@ JS={
 'pruefen':"()=>{"+BASIS+r"""const f=[];for(const x of alle)for(const mut of [undefined,'Gold','Diamant','Mond','Glitzer','Regenbogen']){try{EK.makePet({...x.p,mut},1)}catch(e){f.push(x.n+' '+mut+': '+e.message)}}
  for(const k in GD){try{GD[k]()}catch(e){f.push(k+': '+e.message)}}return{tiere:alle.length,waechter:Object.keys(GD).length,fehler:f.slice(0,10)}}""",
 'tiere':"(typ)=>{"+BASIS+"return alle.filter(x=>!typ||x.t===typ||typ.split(',').includes(x.n)).map(x=>[x.n,bilder(EK.makePet(x.p,1),[0.55])[0]])}",
+'schlaf':"(typ)=>{"+BASIS+"return alle.filter(x=>!typ||x.t===typ||typ.split(',').includes(x.n)).map(x=>[x.n,bilder(EK.makePet({...x.p,schlaf:1},1),[0.8])[0]])}",
+'liegt':"(n)=>{"+BASIS+"return n.split(',').flatMap(m=>{const x=alle.find(x=>x.n===m);return bilder(EK.makePet({...x.p,schlaf:1},1),[0,0.8,1.57,2.6]).map(u=>[m,u])})}",
 'tier':"(n)=>{"+BASIS+"const x=alle.find(x=>x.n===n);if(!x)return alle.map(x=>x.n);return bilder(EK.makePet(x.p,1),[0,0.75,1.57,3.14]).map(u=>[n,u])}",
 'waechter':"(k)=>{"+BASIS+"return bilder(GD[k](),[0,0.6,1.57,3.14]).map(u=>[k,u])}",
 'spiel':r"""([mode,b])=>{const E=window.EK,R=THREE,G=E.guardians.find(q=>q.b===b),cam=E.camera,p=G.home;
@@ -70,6 +73,8 @@ async def main(was,arg):
         await pg.wait_for_function('!!window.EK',timeout=90000)
         if was=='pruefen': print(await pg.evaluate(JS[was]))
         elif was=='tiere': blatt(await pg.evaluate(JS[was],arg),'tiere_'+('auswahl' if arg and ',' in arg else arg or 'alle'),6)
+        elif was=='schlaf': blatt(await pg.evaluate(JS[was],arg),'schlaf_'+('auswahl' if arg and ',' in arg else arg or 'alle'),8)
+        elif was=='liegt': blatt(await pg.evaluate(JS[was],arg),'liegt',4)
         elif was in('tier','waechter'):
             r=await pg.evaluate(JS[was],arg)
             if r and isinstance(r[0],str): print('Unbekannt. Namen:',', '.join(r))

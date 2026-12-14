@@ -56,6 +56,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Vögel fliegen (`FLUGV`, `flugAuf`, `flugStart`, `act.ph==='flug'`): Flügel breiten sich aus, Runden im Gebiet, Landung im Nest. Pinguin, Dodo, Ente, Flamingo bleiben am Boden.
 - Urzeit größer: Langhals mit Rutsche (`zlanghals`, `RUT`, `rutschOrt`, Tiere `act:'rutsch'`, Spielfigur `Pl.rut`), Dino-Babys in den Eiern (`stDino`, `dinoFx`). Glatte Deko-Röhren: `zschlauch`.
 - Oase größer: 1001-Nacht-Zelt (`znachtzelt`) mit Sitzkissen statt altem Zelt.
+- Gehege tiefer (`PEN_Z1` 96). See neu in Uferform (`SEEFORM`, `seeFlaeche`, `seeIn`): Buchten, Wasserfall hinten (vom Weg aus von vorne zu sehen), Steg und Boot vorne.
+- Boot: Innenboden über der Wasserlinie (`ringe(0.12,0.37)`), sonst steht Wasser im Rumpf.
+- Schlafposen: Kopf wird weich abgelegt (`schlafKopf`, `KOPFAB`), Huftiere mit Hals, Liegetiere (`LIEGER`), Sitztiere nicken ein (`SITZER`). Prüfen mit `ek.py schlaf` / `ek.py liegt "Name"`.
 
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
