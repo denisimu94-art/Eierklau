@@ -2617,7 +2617,7 @@ const MC2={};function mat2(c,e,i){const k=c+'/'+e+'/'+i;return MC2[k]||(MC2[k]=n
 
 /* Avatare & Skins */
 const COLS=[0x2f7cf6,0xe84a4a,0x2ec46a,0xffd23f,0xff7ac0,0x9a5aff,0xff8a3a,0x3ad0d0,0x222228,0xffffff,0x8a5a32,0x7a8a9a];
-const SKIN0={skin:0xffd6b4,shirt:0x4ab870,pants:0x2f7a4a,hair:'wellig',hairC:0xff7ac0,hat:'blumen',face:'smile',back:'feen',figur:'chibi',kleid:'kleid',tier:'keins'};
+const SKIN0={skin:0xffd6b4,shirt:0x4ab870,pants:0x2f7a4a,hair:'wellig',hairC:0xff7ac0,hat:'blumen',face:'smile',back:'feen',figur:'chibi',kleid:'kleid',tier:'keins',gro:'mittel'};
 const OUTFITS=[
  {n:'Waldfee',k:SKIN0},
  {n:'Erdbeerfee',k:{shirt:0xe84a5a,pants:0xff9ac8,hair:'twin',hairC:0xc8642a,kleid:'tutu'}},
@@ -2641,14 +2641,14 @@ const OUTFITS=[
  {n:'Galaxie',k:{skin:0x8ad0ff,shirt:0x5a2ab0,pants:0x1a1040,hair:'stachel',hairC:0xff7ac0,hat:'keiner',face:'cool',back:'umhang'}},
  {n:'Kätzchen',k:{skin:0xf9d7b8,shirt:0xff9a3a,pants:0xffffff,hair:'dutt',hairC:0xc8642a,hat:'katze',face:'cat',back:'keiner'}},
  {n:'Partygast',k:{skin:0xe8b48a,shirt:0xffd23f,pants:0x2f7cf6,hair:'locken',hairC:0x5a3a1a,hat:'party',face:'grin',back:'keiner'}}];
-const SK_OPTS={tier:[['keins','Mensch'],['katze','Katze'],['hase','Hase'],['fuchs','Fuchs'],['baer','Bär'],['panda','Panda'],['frosch','Frosch']],kleid:[['kleid','Kleid'],['tutu','Tutu'],['latz','Latzhose'],['hoodie','Hoodie']],figur:[['fee','Fee'],['klassisch','Klassisch']],face:[['smile','Lächeln'],['grin','Grinsen'],['happy','Fröhlich'],['wink','Zwinkern'],['cool','Cool'],['wow','Staunen'],['cat','Katze']],
+const SK_OPTS={gro:[['klein','Klein'],['mittel','Mittel'],['gross','Groß'],['riesig','Riesig']],tier:[['keins','Mensch'],['katze','Katze'],['hase','Hase'],['fuchs','Fuchs'],['baer','Bär'],['panda','Panda'],['frosch','Frosch']],kleid:[['kleid','Kleid'],['tutu','Tutu'],['latz','Latzhose'],['hoodie','Hoodie']],figur:[['fee','Fee'],['klassisch','Klassisch']],face:[['smile','Lächeln'],['grin','Grinsen'],['happy','Fröhlich'],['wink','Zwinkern'],['cool','Cool'],['wow','Staunen'],['cat','Katze']],
  skin:[0xffd6b4,0xffd93b,0xf9d7b8,0xe8b48a,0xc68a5a,0x8d5a3a,0x5a3a26,0x8ad0ff,0x9be07a],
  hair:[['wellig','Wellig'],['lang','Lang'],['halb','Halb hoch'],['bob','Bob'],['pixie','Pixie'],['kurz','Kurz'],['pferd','Pferdeschwanz'],['seite','Seitenzopf'],['twin','Hohe Zöpfe'],['zopf','Zöpfe'],['buns','Space Buns'],['puffs','Puffs'],['dutt','Dutt'],['locken','Locken'],['stachel','Stachelig'],['keine','Keine']],
  hairC:[0x3a2a1a,0x1a1a1a,0xf0c040,0xc8642a,0xffffff,0xff7ac0,0x4aa8ff,0x2ec46a,0x9a5aff],shirt:[0x4ab870,...COLS],pants:[0x2f7a4a,...COLS],
  hat:[['keiner','Nichts'],['kappe','Kappe'],['krone','Krone'],['zylinder','Zylinder'],['katze','Katzenohren'],['hoerner','Hörner'],['heiligenschein','Heiligenschein'],['kopfhoerer','Kopfhörer'],['party','Partyhut'],['astro','Astronautenhelm'],['ninja','Ninja-Band'],['pirat','Piratenhut'],['blumen','Blumenkranz']],
  back:[['keiner','Nichts'],['umhang','Umhang'],['fluegel','Flügel'],['rucksack','Rucksack'],['jetpack','Jetpack'],['feen','Feenflügel']]};
 OUTFITS.forEach(o=>{if(o.k!==SKIN0&&!o.k.kleid&&!o.k.figur)o.k.kleid=o.n==='Prinzessin'||o.n==='Engel'?'kleid':'hoodie';o.k={...SKIN0,...o.k}});
-const SK_SEC=[['tier','Tier-Avatar'],['kleid','Kleidung'],['face','Gesicht'],['skin','Hautfarbe'],['hair','Frisur'],['hairC','Haarfarbe'],['shirt','Oberteil'],['pants','Hose / Schuhe'],['hat','Kopf'],['back','Rücken']];
+const SK_SEC=[['gro','Größe'],['tier','Tier-Avatar'],['kleid','Kleidung'],['face','Gesicht'],['skin','Hautfarbe'],['hair','Frisur'],['hairC','Haarfarbe'],['shirt','Oberteil'],['pants','Hose / Schuhe'],['hat','Kopf'],['back','Rücken']];
 const FM={};
 function faceMat(t){if(FM[t])return FM[t];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.scale(2,2);const INK='#1d1724';x.fillStyle=x.strokeStyle=INK;x.lineCap='round';x.lineJoin='round';x.lineWidth=4.5;
  const eye=(ex,r=11.5,ey=55)=>{const gr=x.createRadialGradient(ex-2,ey-3,1,ex,ey,r);gr.addColorStop(0,'#3a3046');gr.addColorStop(1,INK);x.fillStyle=gr;x.beginPath();x.ellipse(ex,ey,r,r*1.08,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(ex-r*0.32,ey-r*0.38,r*0.36,0,7);x.fill();x.beginPath();x.arc(ex+r*0.3,ey+r*0.35,r*0.15,0,7);x.fill();x.fillStyle=INK},
@@ -2821,7 +2821,10 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
  const armL=arm(-1),armR=arm(1),legL=leg(-1),legR=leg(1);
  const bat=new R.Group();bat.position.set(0.35,-0.51,0);armR.add(bat);P(bat,'cyl',0xc08a4a,0,0,1.6,0.36,3.4,0.36,PI/2,0,0);P(bat,'sph',0xc08a4a,0,0,3.3,0.5,0.5,0.5);bat.visible=false;
  castAll(g);return{g,body,head,armL,armR,legL,legR,bat,top:top*HS-1.5}}
-function avatar(k){k={...SKIN0,...k};if(k.figur==='chibi')return chibiAvatar(k);const g=new R.Group();g.rotation.order='YXZ';const body=new R.Group();g.add(body);
+/* Größe der Spielfigur: der ganze Körper wird skaliert */
+const GRO={klein:0.8,mittel:1,gross:1.2,riesig:1.4};
+function avatar(k){const r=avatar0(k),sc=GRO[(k&&k.gro)||'mittel']||1;r.top0=r.top;r.sc=sc;if(sc!==1){r.body.scale.setScalar(sc);r.top=r.top*sc+(sc-1)*5.6}return r}
+function avatar0(k){k={...SKIN0,...k};if(k.figur==='chibi')return chibiAvatar(k);const g=new R.Group();g.rotation.order='YXZ';const body=new R.Group();g.add(body);
  const fee=k.figur==='fee';
  if(fee){AM(body,PG.c,k.shirt,0,1.62,0,1.94,1.75,1.62);AM(body,PG.y,k.shirt,0,2.37,0,0.65,0.7,0.56)}
  else{const tor=new R.Mesh(avBodyGeo,pmat(k.shirt));tor.position.y=1.0;body.add(tor);const hem=new R.Mesh(avHemGeo,pmat(k.pants));hem.position.y=0.98;body.add(hem)}
@@ -2841,12 +2844,12 @@ class Char{constructor(o){Object.assign(this,o);this.av=avatar(o.look||SKIN0);th
   this.vy=0;this.yaw=Math.PI;this.carrying=null;this.eggObj=null;this.rag=0;this.trapped=0;this.respawn=false;this.fling=new R.Vector3();this.swingT=0;this.batCd=0;this.walk=0;this.moving=0;this.tread=false;this.stepT=0;this.boostT=0;this.partT=0;
   this.lab=label(256,64,4.4);this.lab.position.y=7.2+this.av.top;this.g.add(this.lab);drawLabel(this.lab,[[o.name,o.isBot?'#ffffff':'#ffd23f',40]]);this.lab.visible=!!o.isBot;
   this.sh=new R.Mesh(shadowGeo,shadowMat);this.sh.rotation.x=-Math.PI/2;world.add(this.sh);chars.push(this)}
- setSkin(k){const old=this.g;this.av=avatar(k);this.g=this.av.g;this.g.rotation.copy(old.rotation);this.g.position.copy(old.position);this.g.add(this.lab);if(this.eggObj){this.eggObj.position.y=5.6+this.av.top;this.av.body.add(this.eggObj)}this.lab.position.y=this.eggObj?7.2+this.av.top+this.eggObj.userData.s*1.7+0.8:7.2+this.av.top;world.remove(old);world.add(this.g)}
+ setSkin(k){const old=this.g;this.av=avatar(k);this.g=this.av.g;this.g.rotation.copy(old.rotation);this.g.position.copy(old.position);this.g.add(this.lab);if(this.eggObj){this.eggObj.position.y=5.6+this.av.top0;this.av.body.add(this.eggObj)}this.lab.position.y=this.eggObj?7.2+this.av.top+this.eggObj.userData.s*1.7+0.8:7.2+this.av.top;world.remove(old);world.add(this.g)}
  spawnAt(){return this.isBot?[this.base.cx,0,24]:[0,0,6]}
  eff(){return this.speed*TRAILS[this.trail].m}
  ms(){let s=moveSpeed(this.eff());const rd=!this.isBot&&rideOn();if(this.carrying)s*=1-slowOf(this.carrying)*(rd?0.5:1);if(rd)s*=RIDE_M;return s}}
 
-function carry(c,e){c.carrying=e;c.eggObj=eggMesh(e);c.eggObj.position.set(0,5.6+c.av.top,0);c.eggObj.scale.setScalar(0.85);c.av.body.add(c.eggObj);c.lab.position.y=7.2+c.av.top+c.eggObj.userData.s*1.7+0.8}
+function carry(c,e){c.carrying=e;c.eggObj=eggMesh(e);c.eggObj.position.set(0,5.6+c.av.top0,0);c.eggObj.scale.setScalar(0.85);c.av.body.add(c.eggObj);c.lab.position.y=7.2+c.av.top+c.eggObj.userData.s*1.7+0.8}
 function uncarry(c){if(c.eggObj)c.av.body.remove(c.eggObj);c.eggObj=null;c.carrying=null;c.lab.position.y=7.2+c.av.top}
 
 /* ---------- Wächter ---------- */
@@ -2884,7 +2887,7 @@ class Guardian{constructor(b){const z0=-b*BL;this.b=b;this.home=new R.Vector3(0,
   this.sign.position.y=this.h+2.6+Math.sin(t*3)*0.3}}
 
 /* ---------- Spielzustand ---------- */
-const S={saddle:0,riding:0,mountUv:0,money:0,speed:0,treadLvl:0,trail:0,trails:[0],penLvl:0,traps:1,idx:[],boost:0,skin:{...SKIN0},deco:[],inv:{},incuLvl:0,incu:null,wheelAt:0,lager:[],leggs:[],penV:2,styleV:1};
+const S={saddle:0,riding:0,mountUv:0,sattel:'leder',money:0,speed:0,treadLvl:0,trail:0,trails:[0],penLvl:0,traps:1,idx:[],boost:0,skin:{...SKIN0},deco:[],inv:{},incuLvl:0,incu:null,wheelAt:0,lager:[],leggs:[],penV:2,styleV:1};
 const pBase=new Base(0,0x2f7cf6,'Dein Gehege',true);
 /* ---------- Gehege-Stationen: Gebiete verteilt über das ganze Gehege, wachsen mit ---------- */
 const ST=[],PSOL=[],FFL=[];let stG=null,stLB=[];
@@ -3475,22 +3478,53 @@ function mountLegs(g){const ch=[...g.children],L=[];
  const legs=[];for(const m of L){const px=m.position.x,pz=m.position.z,top=m.position.y+m.scale.y/2,pv=new R.Group();pv.position.set(px,top,pz);pv.userData.keep=1;g.add(pv);legs.push(pv);
   for(const o of ch)if(o.isMesh&&o.parent===g&&(o===m||(Math.abs(o.position.x-px)<0.1&&Math.abs(o.position.z-pz)<0.12&&o.position.y<0.48&&o.position.y<top-0.3))){g.remove(o);o.position.set(o.position.x-px,o.position.y-top,o.position.z-pz);pv.add(o)}}
  g.userData.legs=legs}
-function mountBuild(uv){const u=makePet({u:1,uv,s:'u',r:5,size:1,kg:5,mount:1},RIDE_SC),sd=new R.Group();sd.position.z=-0.5;u.add(sd);
- const tr=parseInt((UNIV[uv].lc||'#ff7ad8').slice(1),16),lt=0x8a4a2a,lt2=0xd8884a;
- P(sd,'sph',tr,0,1.72,-0.28,0.74,0.2,0.94);P(sd,'sph',lt2,0,1.81,-0.28,0.5,0.15,0.64);P(sd,'sph',lt2,0,1.88,-0.03,0.2,0.18,0.15);P(sd,'sph',lt2,0,1.9,-0.56,0.36,0.22,0.13);
- for(const s of[-1,1]){P(sd,'sph',lt,s*0.6,1.6,-0.28,0.16,0.62,0.7,0,0,s*0.5);P(sd,'sph',0xe8d27a,s*0.76,1.46,-0.28,0.12,0.12,0.12);P(sd,'box',lt,s*0.8,1.2,-0.28,0.05,0.56,0.12,0,0,s*0.1);P(sd,'tor',0xd8d8e4,s*0.84,0.88,-0.28,0.2,0.24,0.07,0,Math.PI/2,0);P(sd,'cyl',0x4a2a1a,s*0.16,2.07,0.52,0.04,0.86,0.04,1.13,0,0)}
- const g=new R.Group();g.add(u);castAll(g);world.add(g);return{g,u,uv}}
+/* Sattel aus einem Guss: Decke (Schabracke) liegt auf dem Rücken, Sitz mit Vorder- und Hinterzwiesel, dazu Steigbügel. Stile: leder, prinzessin, blumen, sterne */
+const ZAUM={nase:Array.from({length:17},(_,i)=>{const a=i/16*Math.PI*2;return[Math.cos(a)*0.49,2.2+Math.sin(a)*0.37,1.38-0.06*Math.sin(a)]}),
+ kopf:[[0.48,2.15,1.38],[0.68,2.25,1.02],[0.78,2.42,0.72],[0.55,2.95,0.72],[0,3.17,0.7],[-0.55,2.95,0.72],[-0.78,2.42,0.72],[-0.68,2.25,1.02],[-0.48,2.15,1.38]],
+ ring:[0.5,2.12,1.4],zuegel:[[0.52,2.1,1.42],[0.64,2.24,1.05],[0.62,2.45,0.55],[0.5,2.45,0.15],[0.34,2.26,-0.2]]};
+const SATTEL=[['leder','Klassik'],['prinzessin','Prinzessin'],['blumen','Blumenwiese'],['sterne','Sternenwolke']],SGC={};
+function sattel(sd,typ,tr){const bodyE=(x,y,z)=>hEll(x,y-1.15,z+0.45,0.74,0.62,0.95),T={
+ leder:{dk:tr,rand:0xe8c860,sitz:0x8a4a2a,sitz2:0xc8783a,bug:0xd8b850,riem:0x5a3018},
+ prinzessin:{dk:0xffb0d8,rand:0xffffff,sitz:0xfff0f6,sitz2:0xff8ac0,bug:0xffd23f,riem:0xff8ac0,zack:1},
+ blumen:{dk:0x9ad8a0,rand:0xfff6d8,sitz:0x7ac06a,sitz2:0xfff2d0,bug:0xe8c860,riem:0x5a9a4a},
+ sterne:{dk:0x4a3aa0,rand:0xb9a8ff,sitz:0xf2eeff,sitz2:0xd8ccff,bug:0xd8dde6,riem:0x6a5ac0,wolke:1}}[typ]||{};
+ const geo=(k,f,mn,mx,h=0.028)=>SGC[k]||(SGC[k]=hairMesh(f,mn,mx,h)),M=(g,c,em=0)=>{const m=new R.Mesh(g,pmat(c,em));sd.add(m);return m};
+ /* Decke: dünne Schale auf dem Körper, mit runden Ecken; Prinzessin mit gewelltem Rand */
+ const decke=(grow,dz,dy)=>(x,y,z)=>{let d=Math.abs(bodyE(x,y,z)-0.045+grow*0.25)-0.028;const zz=Math.abs(z+0.5),unten=1.02-grow+(T.zack?0.05*Math.cos(z*34):0);d=hMax(d,zz-0.42-grow-dz,0.08);return hMax(d,unten-y+dy,0.08)};
+ const bx=[-0.95,0.82,-1.1],bX=[0.95,2.05,0.12];
+ M(geo(typ+'r',decke(0.06,0,0),bx,bX),T.rand);M(geo(typ+'d',decke(0,0,0),bx,bX),T.dk);
+ /* Sitz: liegt wie eine dicke Schale auf dem Rücken, vorne Knauf, hinten Lehne, alles fließend in einem Stück */
+ const sh=(x,z)=>{const fz=z+0.5;return 0.08+0.13*Math.exp(-(((z+0.12)/0.1)**2)-((x/0.2)**2))+0.11*Math.exp(-(((z+0.9)/0.09)**2))*(1-0.35*(x/0.36)**2)-0.025*Math.exp(-((fz/0.25)**2)-((x/0.25)**2))};
+ const sitz=(x,y,z)=>{const b=bodyE(x,y,z);let d=hMax(b-sh(x,z),-(b-0.04),0.02);d=hMax(d,(Math.hypot(x/0.4,(z+0.5)/0.47)-1)*0.3,0.05);if(T.wolke)d+=0.025*Math.sin(x*21+1)*Math.sin(y*19)*Math.sin(z*21+2)-0.015;return d};
+ M(geo(typ+'s',sitz,[-0.7,1.3,-1.1],[0.7,2.2,0.12]),T.sitz);
+ /* Sitzpolster: etwas heller, nur in der Mitte */
+ M(geo(typ+'k',(x,y,z)=>{const b=bodyE(x,y,z);let d=hMax(b-sh(x,z)-0.012,-(b-0.07),0.02);return hMax(d,(Math.hypot(x/0.26,(z+0.5)/0.27)-1)*0.25,0.04)},[-0.5,1.5,-0.9],[0.5,2.1,-0.1],0.022),T.sitz2);
+ /* Riemen und Steigbügel */
+ for(const s of[-1,1]){P(sd,'box',T.riem,s*0.77,1.17,-0.5,0.04,0.56,0.1,0,0,s*0.06);P(sd,'tor',T.bug,s*0.75,0.86,-0.5,0.22,0.26,0.09,0,Math.PI/2,0,0.15);P(sd,'box',T.bug,s*0.75,0.76,-0.5,0.05,0.04,0.2,0,0,0,0.15)}
+ /* Zaumzeug am Kopf und Zügel bis zu den Händen der Reiterin */
+ {const tb=(pts,r,c)=>{const g=new R.TubeGeometry(new R.CatmullRomCurve3(pts.map(q=>new R.Vector3(...q))),24,r,8,false);M(g,c)};
+  tb(ZAUM.nase,0.035,T.riem);tb(ZAUM.kopf,0.035,T.riem);for(const s of[-1,1]){P(sd,'tor',T.bug,s*ZAUM.ring[0],ZAUM.ring[1],ZAUM.ring[2],0.12,0.12,0.12,0,Math.PI/2,0,0.2);tb(ZAUM.zuegel.map(([x,y,z])=>[s*x,y,z]),0.028,T.riem)}}
+ /* Schmuck je Stil */
+ if(typ==='leder')for(const z of[-0.78,-0.86,-0.94])for(const s of[-1,1])P(sd,'sph',0xe8c860,s*0.2,1.99,z+0.08,0.06,0.06,0.06,0,0,0,0.3);
+ if(typ==='prinzessin'){const b=new R.Group();b.position.set(0,2.0,-1.0);sd.add(b);for(const s of[-1,1])P(b,'sph',0xff6aa8,s*0.13,0,0,0.2,0.14,0.08,0,0,s*0.4);P(b,'sph',0xff8ac0,0,0,0.02,0.08,0.08,0.07);for(const s of[-1,1])P(b,'cyl',0xff6aa8,s*0.06,-0.14,-0.01,0.04,0.22,0.03,0,0,s*0.3);
+  for(const s of[-1,1])for(const z of[-0.25,-0.75])P(sd,'oct',0xffd23f,s*0.73,1.42,z,0.07,0.09,0.05,0,0,0,0.4)}
+ if(typ==='blumen')for(let i=0;i<9;i++){const s=i%2?1:-1,z=-0.12-i*0.095,c=[0xff8ac8,0xffffff,0xffd23f][i%3];const y=1.12,x=s*Math.sqrt(Math.max(0,1-((y-1.15)/0.62)**2-((z+0.45)/0.95)**2))*0.84;
+  for(let k=0;k<5;k++){const a=k*1.257;P(sd,'sph',c,x,y+Math.cos(a)*0.05,z+Math.sin(a)*0.05,0.03,0.06,0.06)}P(sd,'sph',0xffe066,x*1.02,y,z,0.03,0.04,0.04)}
+ if(typ==='sterne')for(let i=0;i<8;i++){const z=-0.15-i*0.1,s=i%2?1:-1,y=1.3+(i%3)*0.12,x=s*Math.sqrt(Math.max(0,1-((y-1.15)/0.62)**2-((z+0.45)/0.95)**2))*0.84;P(sd,'oct',0xffe24a,x,y,z,0.035,0.08,0.08,0,0,0,0.6)}}
+function mountBuild(uv,typ){const u=makePet({u:1,uv,s:'u',r:5,size:1,kg:5,mount:1},RIDE_SC),sd=new R.Group();u.add(sd);
+ sattel(sd,typ||S.sattel||'leder',parseInt((UNIV[uv].lc||'#ff7ad8').slice(1),16));
+ const g=new R.Group();g.add(u);castAll(g);world.add(g);return{g,u,uv,typ:typ||S.sattel||'leder'}}
 function rideToggle(){if(!S.saddle){chat('Sattel gibt es im Shop unter „Reittier“','#ffd23f');return}
  if(S.riding){S.riding=0;chat('Abgestiegen','#cfc8ff')}else{if(Pl.rag>0||Pl.tread||Pl.trapped>0)return;S.riding=1;chat('Aufgestiegen: schneller, und Eier bremsen dich nur halb so stark','#7dffa6')}save()}
 function rideUpdate(dt){const b=$('bRide');if(b){b.style.display=S.saddle?'grid':'none';b.style.opacity=S.riding?1:0.55}
  const on=rideOn()&&!Pl.tread&&!(modalOpen()&&MS.kind==='skins'),a=Pl.av;
  if(!on){if(mnt)mnt.g.visible=false;if(wasRide){wasRide=false;a.legL.rotation.z=a.legR.rotation.z=0;a.body.rotation.x=0;Pl.sh.scale.setScalar(1)}return}
- if(!mnt||mnt.uv!==S.mountUv){if(mnt){world.remove(mnt.g);mnt.g.traverse(o=>{if(o.userData.merged)o.geometry.dispose()})}mnt=mountBuild(S.mountUv)}
+ if(!mnt||mnt.uv!==S.mountUv||mnt.typ!==(S.sattel||'leder')){if(mnt){world.remove(mnt.g);mnt.g.traverse(o=>{if(o.userData.merged)o.geometry.dispose()})}mnt=mountBuild(S.mountUv)}
  wasRide=true;const mv=Pl.moving>0.05,air=Pl.pos.y>0.08;mntPh+=dt*(mv?clamp(Pl.ms()*0.4,6,13):0);
  const lg=mnt.u.userData.legs;if(lg)lg.forEach((l,i)=>{l.rotation.x=air?(i<2?-0.55:0.45):mv?Math.sin(mntPh+(i%2?Math.PI:0)+(i>1?Math.PI:0))*0.65:0});
  const bob=mv&&!air?Math.abs(Math.sin(mntPh))*0.1*RIDE_SC:0;
  mnt.g.visible=true;mnt.g.position.set(Pl.pos.x,Pl.pos.y,Pl.pos.z);mnt.g.rotation.y=Pl.yaw;mnt.u.position.y=bob;mnt.u.rotation.x=mv&&!air?Math.sin(mntPh*2)*0.03:0;
- const hip=a.legL.position.y;Pl.g.position.y=Pl.pos.y+1.86*RIDE_SC-hip+0.2+bob;Pl.g.position.x-=Math.sin(Pl.yaw)*1.4;Pl.g.position.z-=Math.cos(Pl.yaw)*1.4;
+ const hip=a.legL.position.y*(a.sc||1);Pl.g.position.y=Pl.pos.y+1.86*RIDE_SC-hip+0.2+bob;Pl.g.position.x-=Math.sin(Pl.yaw)*0.9;Pl.g.position.z-=Math.cos(Pl.yaw)*0.9;
  a.legL.rotation.x=a.legR.rotation.x=-1.15;a.legL.rotation.z=-0.42;a.legR.rotation.z=0.42;a.body.rotation.x=mv?0.1:0.02;
  if(!Pl.carrying){a.armL.rotation.x=a.armR.rotation.x=-0.95;a.armL.rotation.z=0.12;a.armR.rotation.z=-0.12}
  Pl.sh.scale.setScalar(2.4)}
@@ -3585,7 +3619,7 @@ function renderModal(){const t=$('mTitle'),tabs=$('mTabs'),body=$('mBody');let t
   if(MS.tab==='deko')h=DECOL.map(d=>{const n=S.inv[d.id]||0;return`<div class="row"><div class="sw" style="background:${swc(d.c)}"></div><div class="tx"><b>${d.n}</b><small>${d.d}${n?' · '+n+'× im Rucksack':''}</small></div><span style="display:grid;gap:6px">${n?`<button class="buy alt" data-a="dplace" data-k="${d.id}">Platzieren</button>`:''}<button class="buy" data-a="dbuy" data-k="${d.id}" data-cost="${d.cost}">${cash(d.cost)}</button></span></div>`}).join('')+'<p class="note">Nach dem Kauf stellst du die Deko vor dir ab. Mit „Drehen" drehst du sie, später kannst du sie in der Nähe wieder „Einpacken".</p>';
   if(MS.tab==='mount'){const lock=S.treadLvl<SADDLE_TREAD;
    if(!S.saddle)h=`<div class="row"><div class="sw" style="background:#c4733a"></div><div class="tx"><b>Reit-Sattel</b><small>${lock?'Ab Laufband-Stufe '+(SADDLE_TREAD+1)+' · du hast Stufe '+(S.treadLvl+1):'Reite dein Einhorn: ×'+RIDE_M+' Tempo, schwere Eier bremsen nur halb so stark'}</small></div>${lock?'<button class="buy" disabled>Gesperrt</button>':`<button class="buy" data-a="saddle" data-cost="${SADDLE_COST}">${cash(SADDLE_COST)}</button>`}</div>`;
-   else h=`<div class="row"><div class="sw" style="background:#c4733a"></div><div class="tx"><b>Reiten: ${S.riding?'an':'aus'}</b><small>Taste R oder der Einhorn-Knopf rechts · beim Laufband bitte absteigen</small></div><button class="buy alt" data-a="rideTog">${S.riding?'Absteigen':'Aufsteigen'}</button></div>`+UNIV.map((v,i)=>{const own=i===0||S.idx.includes('u'+i);return`<div class="row"><div class="sw" style="background:${v.lc}"></div><div class="tx"><b>${v.n}</b><small>${own?'Reittier-Farbe':'Erst im Pet-Index freischalten'}</small></div>${!own?'<button class="buy" disabled>Gesperrt</button>':S.mountUv===i?'<button class="buy alt" disabled>Ausgewählt</button>':`<button class="buy alt" data-a="mountuv" data-i="${i}">Auswählen</button>`}</div>`}).join('')}
+   else h=`<div class="row"><div class="sw" style="background:#c4733a"></div><div class="tx"><b>Reiten: ${S.riding?'an':'aus'}</b><small>Taste R oder der Einhorn-Knopf rechts · beim Laufband bitte absteigen</small></div><button class="buy alt" data-a="rideTog">${S.riding?'Absteigen':'Aufsteigen'}</button></div>`+UNIV.map((v,i)=>{const own=i===0||S.idx.includes('u'+i);return`<div class="row"><div class="sw" style="background:${v.lc}"></div><div class="tx"><b>${v.n}</b><small>${own?'Reittier-Farbe':'Erst im Pet-Index freischalten'}</small></div>${!own?'<button class="buy" disabled>Gesperrt</button>':S.mountUv===i?'<button class="buy alt" disabled>Ausgewählt</button>':`<button class="buy alt" data-a="mountuv" data-i="${i}">Auswählen</button>`}</div>`}).join('')+'<div class="sec"><span>Sattel-Stil</span></div><div class="opts">'+SATTEL.map(([k,n])=>`<button class="chip${(S.sattel||'leder')===k?' on':''}" data-a="sattel" data-k="${k}">${n}</button>`).join('')+'</div>'}
   if(MS.tab==='items'){const pc=Math.max(150,Math.round(income*60)),fc=Math.max(100,Math.round(income*40));h=`   <div class="row"><div class="sw" style="background:#7cd3ff"></div><div class="tx"><b>Speed-Trank</b><small>Laufband gibt 3 Minuten lang doppelt so viel Speed${S.boost>0?' · aktiv: '+fmtT(S.boost):''}</small></div><button class="buy" data-a="potion" data-cost="${pc}">${cash(pc)}</button></div>
    <div class="row"><div class="sw" style="background:#8a5a32"></div><div class="tx"><b>Wachstums-Dünger</b><small>Alle wachsenden Eier sofort 60 s weiter</small></div><button class="buy" data-a="fert" data-cost="${fc}">${cash(fc)}</button></div>`}}
  if(MS.kind==='pets'){const sl=pBase.slots.slice(0,pBase.unlocked());t.innerHTML=`Pets<small>${sl.length-freeSlots()} von ${sl.length} Plätzen belegt · ${esc(cash(income))}/s</small>`;tl=[['gehege','Gehege'],['lager','Lager ('+lagerN()+')'],['fusion','Fusion']];
@@ -3598,7 +3632,7 @@ function renderModal(){const t=$('mTitle'),tabs=$('mTabs'),body=$('mBody');let t
  if(MS.kind==='index'){const done=Math.round((idxBonus()-1)*10);t.innerHTML=`Index<small>${S.idx.length} von ${PET_TOTAL} entdeckt · Bonus +${done*10}% Einkommen</small>`;tl=[];
   h='<p class="note">Jedes neue Pet gibt Speed. Ein komplettes Biom gibt dauerhaft +10% Einkommen.</p>'+BIOMES.map((B,i)=>{const n=PETS[i].length,got=PETS[i].filter((_,k)=>S.idx.includes(i+'-'+k)).length;return`<div class="sec"><span>${B.n} <small>· ab ${fmt(B.req)} Speed</small></span><b>${got}/${n}${got===n?' · +10%':''}</b></div><div class="grid">${PETS[i].map((pt,k)=>[pt,k]).sort((a,b)=>tierOf(i,a[1])-tierOf(i,b[1])||a[1]-b[1]).map(([pt,k])=>{const g=S.idx.includes(i+'-'+k),tr=tierOf(i,k);return`<div class="cell${g?' got':''}" style="${g?'color:'+RAR[tr].d:''}">${g?pt.n:'???'}<br><small style="font-weight:500;font-size:13px">${RAR[tr].n}</small></div>`}).join('')}</div>`}).join('')+`<div class="sec"><span>Einhörner <small>· Einhorn-Eier tauchen manchmal beim Eier-Reset auf</small></span><b>${UNIV.filter((_,i)=>S.idx.includes('u'+i)).length}/${UNIV.length}</b></div><div class="grid">${UNIV.map((v,i)=>{const got=S.idx.includes('u'+i);return`<div class="cell${got?' got':''}" style="${got?'color:'+v.lc:''}">${got?v.n:'???'}<br><small style="font-weight:500;font-size:13px">Geheim · ${v.w}%</small></div>`}).join('')}</div><p class="note" style="margin-top:22px"><button class="buy red" data-a="reset">${MS.armed?'Wirklich alles löschen?':'Spielstand zurücksetzen'}</button></p>`}
  if(MS.kind==='skins'){t.innerHTML='Skins<small>Gratis · oben übers Bild wischen zum Drehen</small>';tl=[['outfits','Outfits'],['anpassen','Anpassen']];
-  if(MS.tab==='outfits'){const cur=JSON.stringify(S.skin);h='<div class="outfits">'+OUTFITS.map((o,i)=>`<button class="of${JSON.stringify({...SKIN0,...o.k})===cur?' on':''}" data-a="outfit" data-i="${i}"><span class="dots"><i style="background:${swc(o.k.skin)}"></i><i style="background:${swc(o.k.shirt)}"></i><i style="background:${swc(o.k.pants)}"></i><i style="background:${swc(o.k.hairC)}"></i></span>${o.n}</button>`).join('')+'</div><p class="note">Unter „Anpassen" kannst du jedes Teil einzeln ändern.</p>'}
+  if(MS.tab==='outfits'){const cur=JSON.stringify(S.skin);h='<div class="outfits">'+OUTFITS.map((o,i)=>`<button class="of${JSON.stringify({...SKIN0,...o.k,gro:S.skin.gro||'mittel'})===cur?' on':''}" data-a="outfit" data-i="${i}"><span class="dots"><i style="background:${swc(o.k.skin)}"></i><i style="background:${swc(o.k.shirt)}"></i><i style="background:${swc(o.k.pants)}"></i><i style="background:${swc(o.k.hairC)}"></i></span>${o.n}</button>`).join('')+'</div><p class="note">Unter „Anpassen" kannst du jedes Teil einzeln ändern.</p>'}
   else h=SK_SEC.map(([k,n])=>`<div class="sec"><span>${n}</span></div><div class="opts">${SK_OPTS[k].map(o=>typeof o==='number'?`<button class="swb${S.skin[k]===o?' on':''}" data-a="sk" data-k="${k}" data-v="${o}" style="background:${swc(o)}" aria-label="${n}"></button>`:`<button class="chip${S.skin[k]===o[0]?' on':''}" data-a="sk" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`).join('')}
  tabs.innerHTML=tl.map(([k,n])=>`<button data-tab="${k}" class="${MS.tab===k?'on':''}">${n}</button>`).join('');body.innerHTML=h;refreshBuy()}
 function refreshBuy(){$('mBody').querySelectorAll('[data-cost]').forEach(b=>{b.disabled=S.money<+b.dataset.cost})}
@@ -3613,6 +3647,7 @@ $('mBody').addEventListener('click',e=>{const sy=$('mBody').scrollTop;const b=e.
   case'saddle':if(pay()){S.saddle=1;S.riding=1;banner('Sattel gekauft!','#ffd23f','Mit R aufsteigen und losreiten');chat('Reittier freigeschaltet: Taste R oder Einhorn-Knopf','#7dffa6')}break;
   case'rideTog':rideToggle();break;
   case'mountuv':S.mountUv=i;break;
+  case'sattel':S.sattel=b.dataset.k;break;
   case'trap':if(pay())S.traps++;break;
   case'potion':if(pay())S.boost=180;break;
   case'fert':if(pay()){for(const s of pBase.slots)if(s.c&&s.c.k==='egg')s.c.g=Math.min(s.c.T,s.c.g+60)}break;
@@ -3633,7 +3668,7 @@ $('mBody').addEventListener('click',e=>{const sy=$('mBody').scrollTop;const b=e.
   case'eincu':{if(!S.incuLvl||S.incu)break;const e=S.leggs.splice(i,1)[0];if(e){S.incu={e,g:0,T:hatchT(e)};incuSync();incuLabel()}}break;
   case'lsell':{const p=S.lager.splice(i,1)[0];if(p)S.money+=petInc(p)*40}break;
   case'best':{const ps=pBase.slots.slice(0,pBase.unlocked()).filter(q=>!q.c||q.c.k==='pet'),all=[...ps.filter(q=>q.c).map(q=>q.c.p),...S.lager].sort((a,b)=>petInc(b)-petInc(a));ps.forEach((q,k)=>{q.c=all[k]?{k:'pet',p:all[k]}:null;slotSync(pBase,q)});S.lager=all.slice(ps.length);recalc()}break;
-  case'outfit':S.skin={...SKIN0,...OUTFITS[i].k};Pl.setSkin(S.skin);break;
+  case'outfit':S.skin={...SKIN0,...OUTFITS[i].k,gro:S.skin.gro||'mittel'};Pl.setSkin(S.skin);break;
   case'sk':{const k=b.dataset.k,v=b.dataset.v;S.skin={...S.skin,[k]:/^\d+$/.test(v)?+v:v};if(k==='tier'||k==='kleid')S.skin.figur='chibi';Pl.setSkin(S.skin)}break}
  save();renderModal();$('mBody').scrollTop=sy});
 

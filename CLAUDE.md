@@ -27,6 +27,8 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Spielfigur: Arme mit runder Schulter fest am Körper. Haare komplett neu als eine Form aus einem Guss (`hairForm`/`hairMesh`, Surface Nets wie `netz`), flache Ponysträhnen (`hBand`/`hZugB`), Farbverlauf + Glanzring (`hairShade`). 15 Frisuren, neu: Halb hoch, Pixie, Pferdeschwanz, Seitenzopf, Puffs.
 - Trails: funkelnde Glitzersternchen statt Würfel (`trailGeo`).
 - Elfen: dezente leuchtende Glitzerpunkte (`fDot`, `fGlint`).
+- Avatar-Größe Klein/Mittel/Groß/Riesig (`GRO`, `avatar` skaliert `avatar0`, Skin-Menü "Größe").
+- Sattel neu, 4 Stile im Shop unter Reittier (`SATTEL`, `sattel()`, `S.sattel`): Schale am Rücken statt Klumpen, Decke mit Rand, Zaumzeug + Zügel (`ZAUM`). Reiterin sitzt weiter vorne (0.9 statt 1.4).
 
 ## Wunschliste (14.12.)
 - Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Sattel.
