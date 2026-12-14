@@ -197,7 +197,7 @@ body.skinmode .hud,body.skinmode #btns,body.skinmode #joy{display:none!important
     <h1>Eierklau <span>3D</span></h1>
     <p>Klau Eier aus bewachten Nestern, renn zurück in die Safe Zone und brüte sie in deinem Gehege zu Pets aus. Pets bringen Geld, Geld bringt Upgrades, Upgrades bringen Speed, und mit Speed kommst du in die nächsten Biome.</p>
     <ul>
-      <li>Stell dich in deinem Gehege aufs <b>Laufband</b>, um Speed zu trainieren.</li>
+      <li>Stell dich vor deinem Gehege aufs <b>Laufband</b>, um Speed zu trainieren.</li>
       <li>Jedes Biom hat einen Wächter. Bist du zu langsam, jagt er dich zurück zum Start.</li>
       <li>Handy: links ziehen zum Laufen, rechts ziehen für die Kamera.</li>
       <li>PC: WASD, Maus ziehen, E Aktion, Leertaste Sprung, Mausrad Zoom.</li>
@@ -436,30 +436,22 @@ for(const s of STATIONS){plazaGl.add('tor',s.c,s.x,0.1,s.z,6,6,1.4,Math.PI/2,0,0
 
 const lockMat=new R.MeshLambertMaterial({color:0x8a8a8a}),soilMat=new R.MeshLambertMaterial({color:0x8a5a32}),grassMat=new R.MeshLambertMaterial({color:0x6acc4a});
 const beltTex=(()=>{const c=document.createElement('canvas');c.width=32;c.height=64;const x=c.getContext('2d');x.fillStyle='#2a2a33';x.fillRect(0,0,32,64);x.fillStyle='#4a4a58';for(let y=0;y<64;y+=16)x.fillRect(0,y,32,7);const t=new R.CanvasTexture(c);t.wrapS=t.wrapT=R.RepeatWrapping;t.repeat.set(1,3);t.colorSpace=R.SRGBColorSpace;return t})();
-const TTIER=[{n:'Holz',f:0x9a6a3a,b:'#2a2a33',s:'#4a4a58',a:0x3ccf6e},{n:'Stahl',f:0x9aa0ac,b:'#30343c',s:'#5a6270',a:0x4aa8ff},{n:'Sport',f:0xe84a4a,b:'#2a2a33',s:'#ffffff',a:0xffffff},{n:'Turbo',f:0xff8a1a,b:'#2a2220',s:'#ffd23f',a:0xffd23f},{n:'Neon',f:0x22222e,b:'#14141c',s:'#3affd0',a:0x3affd0},
- {n:'Kristall',f:0x9ae0ff,b:'#4a7aa0',s:'#e8faff',a:0xffffff},{n:'Lava',f:0x3a2a2a,b:'#2a1a1a',s:'#ff5a1a',a:0xff5a1a},{n:'Ozean',f:0x1a4a8a,b:'#123050',s:'#4affff',a:0x4affff},{n:'Galaxie',f:0x3a1a6a,b:'#1a0f33',s:'#ff6ad0',a:0xff6ad0},{n:'Regenbogen',f:0xffd23f,b:'#2a2a33',s:'rainbow',a:0xffffff}];
+/* Laufband-Stufen: die 9 Biome in ihrer Reihenfolge, dazu Regenbogen (Einhorn-Wiese) */
+const TTIER=[{n:'Wald',f:0x8a5a32,b:'#4f7a3a',a:0x6cc85a},{n:'See',f:0xa8845a,b:'#2f6f9a',a:0x6fd0ff},{n:'Wüste',f:0xe2bc72,b:'#c99a52',a:0xff9a4a},{n:'Dschungel',f:0xc8b450,b:'#2a5a32',a:0xff5a8a},{n:'Schnee',f:0x9a7a5a,b:'#8fb4d8',a:0x8fd8ff},
+ {n:'Vulkan',f:0x4a3c3c,b:'#2a1c1c',a:0xff6a1a},{n:'Tiefsee',f:0x2a5a8a,b:'#123a5e',a:0x4affd8},{n:'Urzeit',f:0xeadfc2,b:'#6a5a3a',a:0xc8a24a},{n:'Kosmos',f:0x8f86b8,b:'#1c1240',a:0xff8ae0},{n:'Regenbogen',f:0xfff4fa,b:'rainbow',a:0xffc23f}];
 const beltGeo=new R.BoxGeometry(2.6,0.2,8.6);
 class Base{constructor(cx,col,title,ohneHaus){this.cx=cx;this.slots=[];this.col=col;this.ohneHaus=ohneHaus;
   const m=plaza;
   if(!ohneHaus){m.add('box',0xf4ecd8,cx,3,PEN_ZH,11,6,7);m.add('roof',col,cx,8.2,PEN_ZH,12/0.70711,4.4,8/0.70711);m.add('box',0x6a4a2a,cx,1.6,PEN_ZH-3.55,2.2,3.2,0.2);m.add('box',0x9ad8ff,cx-3.2,3.6,PEN_ZH-3.55,1.8,1.6,0.2);m.add('box',0x9ad8ff,cx+3.2,3.6,PEN_ZH-3.55,1.8,1.6,0.2)}
   const lb=label(512,128,16);lb.position.set(cx,18,PEN_ZH);world.add(lb);drawLabel(lb,[[title,'#ffffff',60]]);lb.visible=!ohneHaus;
   for(let i=0;i<100;i++){const x=cx-7.5+(i%4)*5,z=33+(Math.floor(i/4)%4)*5.2+Math.floor(i/16)*1.3;const sm=new R.Mesh(G.box,lockMat);sm.position.set(x,0.13,z);sm.scale.set(4.3,0.26,4.3);this.slots.push({i,x,z,m:sm,c:null,obj:null,lab:null})}
-  this.tread={x:cx-12.5,z:26.5};this.tl=label(384,128,5.6);this.tl.position.set(this.tread.x,6.6,this.tread.z-4.6);world.add(this.tl);this.tg=null;this.beltOn=0;this.lvl=-1;this.setTread(0)}
- setTread(l){if(this.lvl===l)return;this.lvl=l;if(this.tg){world.remove(this.tg);this.beltM.dispose();this.tex.dispose()}
-  const T=this.tread,t=TTIER[l],g=new R.Group(),gl=l>=4;g.position.set(T.x,0,T.z);
-  P(g,'box',t.f,0,0.2,0,3.4,0.4,9.4,0,0,0,l>=5?0.12:0);
-  const c=document.createElement('canvas');c.width=32;c.height=64;const x=c.getContext('2d');x.fillStyle=t.b;x.fillRect(0,0,32,64);const RB=['#ff5a5a','#ffd23f','#4ade80','#4aa8ff'];for(let i=0;i<4;i++){x.fillStyle=t.s==='rainbow'?RB[i]:t.s;x.fillRect(0,i*16,32,gl?4:7)}
-  const tex=new R.CanvasTexture(c);tex.wrapS=tex.wrapT=R.RepeatWrapping;tex.repeat.set(1,3);tex.colorSpace=R.SRGBColorSpace;this.tex=tex;this.beltM=gl?new R.MeshBasicMaterial({map:tex}):new R.MeshLambertMaterial({map:tex});
-  const belt=new R.Mesh(beltGeo,this.beltM);belt.position.y=0.45;g.add(belt);
-  const pc=l>=1?t.f:0x8a8a9a;for(const s of[-1,1]){P(g,'box',pc,s*1.5,1.9,-4.2,0.3,3.6,0.3);P(g,'box',pc,s*1.5,3.6,-3.4,0.25,0.25,1.8)}P(g,'box',t.a,0,3.7,-4.3,3.3,0.35,0.35,0,0,0,gl?0.8:0);
-  if(l>=1){P(g,'box',0x1a1a22,0,3.05,-4.1,1.7,1.0,0.2,-0.35,0,0);P(g,'box',t.a,0,3.08,-4.0,1.35,0.65,0.06,-0.35,0,0,1)}
-  if(l>=2)for(const s of[-1,1])P(g,'box',t.a,s*1.78,0.55,0,0.18,0.25,9.2,0,0,0,gl?1:0);
-  if(l>=3)for(const s of[-1,1]){P(g,'cyl',0x9aa0ac,s*1.1,0.6,4.95,0.75,0.9,0.75,Math.PI/2,0,0);P(g,'cone',l>=6?t.a:0xff8a1a,s*1.1,0.6,5.75,0.6,0.8,0.6,Math.PI/2,0,0,1)}
-  if(gl)P(g,'box',t.a,0,0.03,0,3.9,0.04,9.9,0,0,0,1);
-  if(l>=6){for(const s of[-1,1])P(g,'box',t.f,s*2.3,3.8,1.5,0.5,7.6,0.5,0,0,0,0.15);P(g,'box',t.a,0,7.7,1.5,5.1,0.45,0.6,0,0,0,1)}
-  this.ring=l>=8?P(g,'tor',t.a,0,9.4,1.5,3,3,1.4,Math.PI/2,0,0,1):null;
-  if(l>=9)for(let k=0;k<5;k++){const a=k/5*Math.PI*2;P(g,'oct',[0xff5a5a,0xffd23f,0x4ade80,0x4aa8ff,0xb56aff][k],Math.cos(a)*3.4,5+Math.sin(k*2)*0.6,1.5+Math.sin(a)*3.4,0.7,1.1,0.7,0,0,0,1)}
-  castAll(g);world.add(g);this.tg=g;drawLabel(this.tl,[['LAUFBAND','#7cd3ff',58],['Stufe '+(l+1)+' · '+t.n,'#'+(t.a===0xffffff?0xffd23f:t.a).toString(16).padStart(6,'0'),40]])}
+  this.tread={x:cx+22,z:11.6};this.tl=label(384,128,5.6);world.add(this.tl);this.tg=null;this.beltOn=0;this.lvl=-1}
+ setTread(l){if(this.lvl===l)return;this.lvl=l;if(this.tg){world.remove(this.tg);this.tg.traverse(o=>{if(o.isMesh&&o.userData.merged)o.geometry.dispose()});this.beltM.dispose();this.tex.dispose()}
+  const T=this.tread,t=TTIER[l],g=new R.Group();g.position.set(T.x,0,T.z);
+  const tex=laufTex(l,t);this.tex=tex;this.beltM=l>=5?new R.MeshBasicMaterial({map:tex}):new R.MeshLambertMaterial({map:tex});
+  this.ring=zlauf(g,l,t);mergeGroup(g);castAll(g);
+  const belt=new R.Mesh(beltGeo,this.beltM);belt.position.y=0.04;g.add(belt);world.add(g);this.tg=g; // Band erst nach dem Verschmelzen, sonst fehlen die UVs
+  this.tl.position.set(T.x,l>=6?10.4:6.6,T.z-4.6);drawLabel(this.tl,[['LAUFBAND','#7cd3ff',58],['Stufe '+(l+1)+' · '+t.n,'#'+t.a.toString(16).padStart(6,'0'),40]])}
  unlocked(){return PEN_CAP[this.penLvl]||6}
  bounds(){const w=PEN_W(this.penLvl||0);return[this.cx-w,this.cx+w]}
  buildFence(){if(this.fg){const sp=[];this.fg.traverse(o=>{if(o.isSprite)sp.push(o)});sp.forEach(dropLabel);world.remove(this.fg)}const g=new R.Group(),cx=this.cx,[x0,x1]=this.bounds(),m=new Merger();
@@ -3635,6 +3627,100 @@ function tannGe(sn){const key='t'+(sn?1:0);if(NG[key])return NG[key];const P_=[]
    for(const[u,l,a,f]of[[0,0,0.025,0.95],[1,0.45,0.045,1.04],[0,1,0.06,1.14],[-1,0.45,0.045,1.04]]){const aus=r+L*l*0.62+a;P_.push(cw*aus-sw*br*u,y-L*l*0.5+a,sw*aus+cw*br*u);C.push(Math.min(1,c.r*f),Math.min(1,c.g*f),Math.min(1,c.b*f))}
    I.push(o,o+1,o+2,o,o+2,o+3)}}
  return NG[key]=glatt(netzGe(P_,C,I))}
+/* ---- Laufband: Band-Muster je Biom ---- */
+function laufTex(l,t){const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d'),RB=['#ff7a8a','#ffb24a','#ffe066','#7ade8a','#6ac0ff','#b88aff'];
+ if(t.b==='rainbow')for(let i=0;i<6;i++){x.fillStyle=RB[i];x.fillRect(0,i*128/6,128,128/6+1)}else{x.fillStyle=t.b;x.fillRect(0,0,128,128)}
+ const P2=[[34,30,0.5],[92,62,-0.6],[44,104,0.2]],m=(col,fn)=>{for(const[px,py,w]of P2){x.save();x.translate(px,py);x.rotate(w);x.fillStyle=x.strokeStyle=col;x.lineWidth=6;x.lineCap='round';fn();x.restore()}};
+ const oval=(a,b,rx,ry,w)=>{x.beginPath();x.ellipse(a,b,rx,ry,w||0,0,6.29);x.fill()},stern=(r,n)=>{x.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n,q=i%2?r*0.42:r;x.lineTo(Math.sin(a)*q,-Math.cos(a)*q)}x.fill()};
+ if(l===0||l===3)m(l?'#4f9a4a':'#8ac05a',()=>{x.beginPath();x.moveTo(0,-18);x.quadraticCurveTo(17,-2,0,18);x.quadraticCurveTo(-17,-2,0,-18);x.fill()});
+ if(l===1||l===2){x.strokeStyle=l===1?'#7fd0f0':'#f0cf8a';x.lineWidth=7;x.lineCap='round';for(let y=16;y<128;y+=32){x.beginPath();for(let a=0;a<=128;a+=8)x.lineTo(a,y+Math.sin(a*Math.PI/32)*6);x.stroke()}}
+ if(l===4)m('#f4fbff',()=>{for(let i=0;i<3;i++){x.rotate(Math.PI/3);x.beginPath();x.moveTo(0,-15);x.lineTo(0,15);x.stroke()}});
+ if(l===5){x.strokeStyle='#ff6a1a';x.lineWidth=5;x.lineCap='round';for(const y of[20,64,108]){x.beginPath();x.moveTo(0,y);x.lineTo(30,y-10);x.lineTo(62,y+9);x.lineTo(96,y-7);x.lineTo(128,y);x.stroke()}}
+ if(l===6)m('#5ae8d8',()=>{oval(0,0,14,8);x.beginPath();x.moveTo(-11,0);x.lineTo(-22,-9);x.lineTo(-22,9);x.fill()});
+ if(l===7)m('#cbb27a',()=>{oval(0,6,9,11);for(const k of[-1,0,1])oval(k*11,-11+Math.abs(k)*4,4,9,k*0.45)});
+ if(l===8){m('#ffe680',()=>stern(14,5));x.fillStyle='#cfc4ff';for(const[a,b]of[[70,20],[14,70],[112,104],[76,96],[108,16]])oval(a,b,3,3)}
+ if(l===9)m('#ffffff',()=>stern(13,4));
+ const tx=new R.CanvasTexture(c);tx.wrapS=tx.wrapT=R.RepeatWrapping;tx.repeat.set(1,3);tx.colorSpace=R.SRGBColorSpace;tx.anisotropy=4;return tx}
+/* ---- Laufband: Gestell und Deko je Biom. Konsole bei -z, gelaufen wird Richtung START ---- */
+function zlauf(g,l,t){const glow=(k,c,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,e=0.8)=>P(g,k,c,x,y,z,sx,sy,sz,rx,ry,rz,e),
+  rohr=(pts,r,c,N=24)=>zschlauch(g,pts,r,c,N,10),stein=(c,x,y,z,sx,sy,sz,ry=0,a=0.13)=>zfels(g,c,x,y,z,sx,sy,sz,ry,a),
+  bluete=(x,y,z,c,sz,i)=>zblume(g,x,y,z,c,sz,i),blatt=(c,x,y,z,dx,dy,dz,len,w,h)=>zfrond(g,c,x,y,z,dx,dy,dz,len,w,h);
+ /* Boden-Fleck unter dem Band, rundlich und unregelmäßig */
+ const BODEN=[0x6fb84e,0xd9c99a,0xeccb82,0x4f9a44,0xf2f7ff,0x54423e,0x4a86a8,0xa89a62,0x9a93b8,0xffd9ea][l],fleck=(c,y,rx,rz,ph)=>{const P_=[0,y,0],C=[],I=[],N=44,a=new R.Color(c),b=a.clone().multiplyScalar(0.86);C.push(a.r,a.g,a.b);
+   for(let i=0;i<=N;i++){const w=i/N*6.283,f=1+Math.sin(w*3+ph)*0.07+Math.sin(w*5+ph*2)*0.05;P_.push(Math.cos(w)*rx*f,y,Math.sin(w)*rz*f);C.push(b.r,b.g,b.b)}for(let i=1;i<=N;i++)I.push(0,i+1,i);const m=new R.Mesh(netzGe(P_,C,I),BM);m.geometry.computeVertexNormals();g.add(m)};
+ fleck(BODEN,0.056,3.5,6.1,l);
+ if(l===1)fleck(0x6cc4e8,0.064,3.1,5.65,l);
+ /* Grasbüschel und Kiesel am Rand, damit der Fleck nicht wie aufgeklebt wirkt */
+ {const HALM=[0x5ab84a,0x7a9a4a,0xc9a85a,0x57b84a,null,null,0x3aa878,0x7a9a3a,null,0x8ad8a0][l],KIES=[0x9a9a92,0xb8a888,0xd8a060,0x7a8a6a,0xffffff,0x3e3234,0x7a8aaa,0x8a7a5a,0x8a84a8,0xffffff][l];
+  for(let k=0;k<11;k++){const w=k/11*6.283+0.3,cw=Math.cos(w),sw=Math.sin(w),x=cw*3.15,z=sw*5.55;if(HALM&&k%2)for(let q=0;q<5;q++){const a=q*1.257+k;blatt(HALM,x,0.05,z,Math.cos(a)*0.5,1,Math.sin(a)*0.5,0.6+(q%2)*0.2,0.17,0.3)}else stein(KIES,x*0.97,0.1,z*0.97,0.34+(k%3)*0.09,0.2,0.3,k,0.14)}}
+ /* Holme links und rechts, Walzen vorne und hinten */
+ const HOLM=[0x8a5a32,0xa8845a,0xe2bc72,0xb9a63c,0x9a7a5a,0x3e3234,0x2a5a8a,0xeadfc2,0x8f86b8,0xfff4fa][l];
+ for(const s of[-1,1]){const x=s*1.6;
+  if(l===3){for(let k=0;k<4;k++){const a=-4.5+k*2.25;rohr([[x,0.24,a+0.04],[x,0.24,a+1.12],[x,0.24,a+2.21]],[0.27,0.24,0.27],HOLM,8);P(g,'cyl',0x7a6a26,x,0.24,a+2.23,0.58,0.12,0.58,Math.PI/2)}}
+  else if(l===7){rohr([[x,0.25,-4.4],[x,0.23,0],[x,0.25,4.4]],[0.27,0.19,0.27],HOLM);for(const z of[-4.5,4.5])for(const q of[-0.18,0.18])stein(HOLM,x+q,0.27,z,0.55,0.5,0.6,0,0)}
+  else rohr([[x,0.23,-4.5],[x+s*0.04,0.25,-1.5],[x-s*0.03,0.24,1.6],[x,0.23,4.5]],[0.27,0.29,0.26,0.27],HOLM);
+  if(l===0)for(const z of[-4.52,4.52])P(g,'cyl28',0xd9a86a,x,0.23,z+Math.sign(z)*0.24,0.46,0.06,0.46,Math.PI/2);
+  if(l===4)rohr([[x,0.47,-4.3],[x+s*0.06,0.5,-1.4],[x,0.47,1.5],[x,0.48,4.3]],[0.13,0.2,0.16,0.13],0xffffff);
+  if(l===5)glow('box',t.a,x+s*0.25,0.3,0,0.08,0.09,8.2);
+  if(l===8||l===6)glow('box',t.a,x+s*0.26,0.28,0,0.07,0.08,8.4)}
+ for(const z of[-4.4,4.4])P(g,'cyl28',0x5a5260,0,0.0,z,0.36,2.9,0.36,0,0,Math.PI/2);
+ /* Griffbügel */
+ const PFOST=[0x8a5a32,0x8a6a44,0xd8ae66,0xb9a63c,0x9a7a5a,0x3e3234,0xff7a8a,0xeadfc2,0xb8b0e0,0xffffff][l];
+ for(const s of[-1,1]){rohr([[s*1.6,0.3,-3.9],[s*1.72,1.7,-4.3],[s*1.64,3.05,-4.3],[s*1.52,3.55,-3.7],[s*1.48,3.5,-2.5]],[0.24,0.19,0.17,0.16,0.15],PFOST,30);
+  rohr([[s*1.485,3.5,-3.0],[s*1.48,3.5,-2.42]],[0.215,0.215],l===9?0xff8ab8:0x4a3a44,8);stein(t.a,s*1.48,3.5,-2.28,0.34,0.34,0.3,0,0)}
+ rohr([[-1.66,3.1,-4.3],[0,3.22,-4.36],[1.66,3.1,-4.3]],[0.14,0.14,0.14],PFOST);
+ /* Anzeige: ovales Schild mit Schirm */
+ stein(PFOST,0,3.2,-4.2,2.0,1.25,0.42,0,0);stein(0x26202e,0,3.22,-3.99,1.55,0.88,0.16,0,0);glow('sph',t.a,-0.38,3.27,-3.9,0.3,0.3,0.06);for(let k=0;k<3;k++)glow('box',0xffffff,0.3,3.42-k*0.2,-3.89,0.55-k*0.1,0.075,0.03,0,0,0,0.5);
+ let ring=null;
+ /* der große Bogen ab Tiefsee steht vorne (bei -z), damit er im Blick von hinten nichts verdeckt */
+ const vorne=fn=>{const G0=g;g=new R.Group();g.rotation.y=Math.PI;G0.add(g);fn();g=G0};
+ /* Deko je Biom. top = Schmuck oben auf der Anzeige (sitzt bei y 3.8) */
+ if(l===0){{const p=new R.Group();p.position.set(0,3.78,-4.2);g.add(p);zmush(p,0,0,0.3)}for(const s of[-1,1]){rohr([[s*1.6,3.3,-4.25],[s*1.9,3.8,-4.25]],[0.09,0.05],0x8a5a32,6);for(const d of[-1,0,1])blatt(d?0x5ab84a:0x7ad05a,s*1.82,3.7,-4.25,s,0.6+d*0.2,d*0.8,0.8,0.6,0.2)}
+  zmush(g,-2.55,-3.6,0.85);zmush(g,-3.0,-2.4,0.48,0xd8903a);zmush(g,2.75,-1.2,0.42);zfern(g,2.6,-3.7,0.75);zfern(g,-2.6,3.9,0.6);zflw(g,2.5,2.2,0xffffff,0.8);zflw(g,2.85,3.1,0xffe066,0.65);stein(0x8a8a86,2.55,0.3,4.5,1.0,0.7,0.9,0.4,0.2);stein(0x6aa84a,2.45,0.63,4.5,0.7,0.22,0.6,0.4,0.2)}
+ if(l===1){bluete(0,3.84,-4.2,0xffffff,0.34,0xffd9ee);
+  for(const[x,z,h]of[[-2.6,-3.8,2.6],[-2.95,-3.2,1.9],[-2.35,-3.1,1.5],[2.7,3.6,2.2],[2.4,4.2,1.5]]){rohr([[x,0,z],[x+0.08,h*0.6,z],[x+0.2,h,z]],[0.07,0.06,0.04],0x5a9a4a,10);rohr([[x+0.16,h*0.72,z],[x+0.21,h*0.98,z]],[0.17,0.17],0x8a5a32,6);blatt(0x6ab85a,x,0.1,z,0.5,1,0.4,h*0.8,0.3,0.4)}
+  for(const[x,z,r,c]of[[2.45,-2.4,0.72,0x4a9a4a],[2.65,-0.9,0.48,0x5ab85a],[-2.5,1.8,0.66,0x4a9a4a],[-2.45,0.5,0.4,0x5ab85a]]){const m=new R.Mesh(new R.CircleGeometry(r,22,x+z,5.7),mat(c));m.rotation.x=-Math.PI/2;m.position.set(x,0.1,z);g.add(m)}bluete(2.45,0.18,-2.4,0xff9ac8,0.6,0xffd9ee);bluete(-2.5,0.18,1.8,0xffffff,0.5,0xffd9ee)}
+ if(l===2){const kaktus=(x,z,s)=>{rohr([[x,0,z],[x,1.2*s,z],[x,2.1*s,z]],[0.34*s,0.34*s,0.28*s],0x4a9a5a,14);for(const d of[-1,1])rohr([[x,(0.9+d*0.2)*s,z],[x+d*0.62*s,(1.05+d*0.2)*s,z],[x+d*0.7*s,(1.65+d*0.2)*s,z]],[0.2*s,0.19*s,0.17*s],0x4a9a5a,12);bluete(x,2.34*s,z,0xff6a9a,0.32*s,0xffc2dd)};
+  kaktus(-2.75,-3.5,1.15);kaktus(2.75,3.7,0.8);rohr([[0,3.75,-4.2],[0,4.2,-4.2]],[0.17,0.15],0x4a9a5a,8);bluete(0,4.34,-4.2,0xff6a9a,0.3,0xffc2dd);
+  for(const[x,z,s]of[[2.6,-3.6,1.2],[2.95,-2.7,0.7],[-2.55,3.5,0.9]]){stein(0xd8a060,x,s*0.24,z,s,s*0.62,s*0.9,x,0.16);stein(0xecc080,x-0.08,s*0.6,z,s*0.66,s*0.34,s*0.6,z,0.16)}}
+ if(l===3){for(const d of[-1,0,1])blatt(0x3d9a45,0,3.8,-4.25,d,0.55,-0.2,1.0,0.7,0.35);bluete(0,3.95,-4.15,0xff4a7a,0.45,0xffb0c8);
+  for(const s of[-1,1]){for(let k=0;k<4;k++){const a=k*1.4+s;blatt(k%2?0x3d9a45:0x57b84a,s*2.6,0.05,-3.6,Math.cos(a)*0.8+s*0.3,1.1,Math.sin(a)*0.8,2.3,1.0,0.55)}
+   rohr([[s*1.7,0.6,-4.0],[s*1.95,1.3,-4.25],[s*1.55,2.0,-4.3],[s*1.85,2.7,-4.28],[s*1.6,3.2,-4.3]],[0.06,0.06,0.06,0.06,0.05],0x3d8a3a,30);for(const y of[1.3,2.7])blatt(0x6ac85a,s*1.9,y,-4.26,s,0.3,0.4,0.6,0.45,0.3)}
+  zfern(g,2.6,3.6,0.85);zfern(g,-2.55,3.9,0.65);bluete(2.55,0.45,2.0,0xffa03a,0.55);bluete(-2.6,0.4,-2.2,0xff4a7a,0.5,0xffb0c8)}
+ if(l===4){stein(0xffffff,0,3.78,-4.2,1.6,0.36,0.6,0,0.07);stein(0xffffff,0,4.32,-4.2,0.72,0.68,0.66,0,0);stein(0xffffff,0,4.86,-4.2,0.5,0.48,0.46,0,0);P(g,'cone',0xff8a2a,0,4.85,-3.9,0.13,0.34,0.13,Math.PI/2);for(const s of[-1,1])P(g,'sph',0x26202e,s*0.1,4.96,-3.98,0.075,0.075,0.05);
+  zpine(g,-2.75,-3.6,3.4,1);zpine(g,2.8,3.8,2.4,1);zpine(g,-2.7,3.9,1.6,1);for(const[x,z,s]of[[2.6,-3.6,1.3],[2.9,-2.7,0.8],[-2.6,0.6,0.8]])stein(0xffffff,x,s*0.14,z,s,s*0.56,s*0.9,x,0.1);
+  for(const s of[-1,1])for(const d of[0.45,0.85,1.2])P(g,'cone',0xcfeeff,s*d,3.03-(d>1?0.04:0),-4.3,0.11,d===0.85?0.46:0.3,0.11,Math.PI)}
+ if(l===5){const glut=(x,z,s)=>{for(const[dx,dz,h,w]of[[0,0,1.6,0],[0.32,0.18,1.0,-0.35],[-0.3,0.12,0.8,0.4]]){glow('cyl',0xff8a2a,x+dx*s,h*s*0.4,z+dz*s,0.3*s,h*s*0.8,0.3*s,0,0,w*0.5,0.7);glow('cone4',0xffc24a,x+dx*s-Math.sin(w*0.5)*h*s*0.5,h*s*0.9,z+dz*s,0.3*s,h*s*0.35,0.3*s,0,0,w*0.5,0.9)}stein(0x3e3234,x,0.16*s,z,1.2*s,0.5*s,1.0*s,x,0.22)};
+  glut(-2.7,-3.5,1.15);glut(2.7,3.7,0.85);stein(0x3e3234,0,3.9,-4.2,0.9,0.35,0.5,0,0.2);glow('oct',0xffa03a,0,4.35,-4.2,0.5,0.9,0.5);
+  for(const s of[-1,1])for(const[z,h]of[[-1.6,1.0],[1.4,0.75]]){stein(0x3e3234,s*2.45,h*0.45,z+s*0.4,0.75,h,0.7,s+z,0.2);glow('sph',0xff6a1a,s*2.45,h*0.92,z+s*0.4,0.3,0.12,0.28)}
+  stein(0x2e2426,2.75,0.45,-3.4,1.2,1.1,1.0,0.6,0.22)}
+ if(l===6){const koralle=(x,z,c,s)=>{const ast=(px,py,pz,a,q,len,r,tief)=>{const dx=Math.sin(q)*Math.cos(a),dy=Math.cos(q),dz=Math.sin(q)*Math.sin(a),ex=px+dx*len,ey=py+dy*len,ez=pz+dz*len;rohr([[px,py,pz],[px+dx*len*0.55,py+dy*len*0.45,pz+dz*len*0.55],[ex,ey,ez]],[r,r*0.86,r*(tief?0.74:0.8)],c,8);if(tief)for(const d of[-1,1])ast(ex,ey,ez,a+d*1.25+x,Math.max(0.12,q*0.5+d*0.3),len*0.68,r*0.74,tief-1)};
+    stein(0x6a7a9a,x,0.1*s,z,0.8*s,0.36*s,0.7*s,x,0.2);for(let k=0;k<3;k++)ast(x,0.08,z,k*2.094+z,0.5,0.66*s,0.17*s,1)};
+  koralle(-2.75,-3.5,0xff7a8a,1.3);koralle(2.75,3.6,0xb88aff,1.0);koralle(2.6,-3.8,0xffa84a,0.8);
+  vorne(()=>{for(const s of[-1,1]){rohr([[s*2.35,0,1.5],[s*2.65,2.2,1.5],[s*2.2,4.6,1.5],[s*2.4,6.4,1.5],[s*1.3,7.6,1.5],[0,7.9,1.5]],[0.3,0.25,0.22,0.19,0.16,0.14],s<0?0x3aa878:0x4ab89a,40);for(const[y,x]of[[2.0,2.62],[3.6,2.38],[5.6,2.32]])blatt(0x5ac89a,s*x,y,1.5,s*0.7,0.8,(y>3?0.5:-0.5),1.2,0.45,0.35)}
+  for(let k=0;k<5;k++){const a=(k-2)*0.45;rohr([[0,7.95,1.5],[Math.sin(a)*0.75,7.95+Math.cos(a)*0.75,1.5]],[0.2,0.09],0xffa0b8,6)}
+  });
+  for(let k=0;k<5;k++){const a=k*1.2566;rohr([[0,4.15,-4.2],[Math.sin(a)*0.55,4.15+Math.cos(a)*0.55,-4.2]],[0.19,0.07],0xffa03a,8)}rohr([[0,3.75,-4.2],[0,4.15,-4.2]],[0.08,0.08],0xffa03a,4);for(const s of[-1,1])P(g,'sph',0x26202e,s*0.11,4.18,-4.0,0.07,0.07,0.05);
+  zfern(g,-2.6,3.7,0.7,0x3aa878);stein(0x6a7a9a,2.7,0.25,0.2,0.9,0.6,0.8,1,0.2)}
+ if(l===7){stein(0xf3ead2,0,4.28,-4.2,0.72,0.95,0.68,0,0);for(const[x,y,q]of[[-0.14,4.42,0.13],[0.17,4.2,0.1],[0.02,4.62,0.08]])P(g,'sph',0x8aa85a,x,y,-3.89,q,q,0.06);rohr([[-0.45,3.82,-4.2],[0,3.9,-4.2],[0.45,3.82,-4.2]],[0.1,0.14,0.1],0x8a7a4a,8);
+  vorne(()=>{for(const z of[0.2,2.4]){const h=z>1?6.6:7.9;for(const s of[-1,1])rohr([[s*2.3,0,z],[s*2.75,h*0.36,z],[s*2.3,h*0.73,z],[s*1.15,h*0.95,z],[s*0.12,h*0.93,z]],[0.34,0.29,0.22,0.15,0.07],0xeadfc2,36)}
+  rohr([[0,7.62,-0.1],[0,7.1,1.3],[0,6.35,2.7]],[0.17,0.19,0.13],0xd8ccaa,14);
+  });
+  zfern(g,-2.75,-3.5,1.0,0x5a8a3a);zfern(g,2.7,3.9,0.75,0x5a8a3a);zfern(g,2.65,-3.7,0.65,0x5a8a3a);for(const[x,z]of[[-2.6,3.6],[-2.95,2.9],[-2.35,2.8]]){stein(0xf3ead2,x,0.34,z,0.5,0.66,0.46,x,0.04);P(g,'sph',0x8aa85a,x+0.1,0.45,z+0.2,0.1,0.1,0.07)}}
+ if(l===8){const planet=(x,y,z,r,c,c2)=>{stein(c,x,y,z,r,r,r,0,0);P(g,'sph',c2,x-r*0.12,y+r*0.14,z+r*0.33,r*0.34,r*0.28,r*0.16)};
+  rohr([[0,3.75,-4.2],[0,4.3,-4.2]],[0.1,0.07],0xb8b0e0,6);planet(0,4.6,-4.2,0.8,0xffa86a,0xffd2a0);P(g,'tor',0xffe680,0,4.6,-4.2,1.25,1.25,0.5,1.25,0.3,0,0.7);
+  vorne(()=>{for(const s of[-1,1]){rohr([[s*2.3,0,1.5],[s*2.55,3.2,1.5],[s*2.2,5.9,1.5],[s*1.2,7.5,1.5],[0,7.95,1.5]],[0.3,0.21,0.18,0.15,0.13],0xb8b0e0,40);for(const[y,x]of[[2.2,2.5],[4.5,2.43],[6.6,1.86]])glow('oct',0xffe680,s*(x+0.22),y,1.5,0.5,0.66,0.3);stein(0x8a84a8,s*2.35,0.28,1.5,1.1,0.7,1.0,s,0.18)}
+  planet(0,8.45,1.5,1.0,0x8f7ae8,0xc0b0ff);const k=new R.Group();k.userData.keep=1;k.position.set(0,8.45,1.5);k.rotation.set(1.3,0.35,0);g.add(k);ring=P(k,'tor',0xff8ae0,0,0,0,1.7,1.7,0.5,0,0,0,0.7);glow('oct',0xfff0a0,0.62,8.5,1.5,0.22,0.3,0.22,0,0,-1.2);
+  });
+  for(const[x,z,s]of[[-2.7,-3.5,1.3],[2.7,3.7,1.0],[2.65,-3.4,0.8]]){stein(0x8a84a8,x,s*0.3,z,s*1.2,s*0.75,s,x,0.2);P(g,'cyl28',0x6a648a,x,s*0.66,z,s*0.45,0.06,s*0.45);glow('oct',s>1?0x8af0ff:0xff8ae0,x+s*0.4,s*0.75,z+0.2,s*0.35,s*0.85,s*0.35,0,0,-0.3,0.7)}}
+ if(l===9){const RB=[0xff7a8a,0xffb24a,0xffe066,0x7ade8a,0x6ac0ff,0xb88aff],wolke=(x,y,z,s)=>{for(const[dx,dy,a]of[[0,0,1.25],[-0.75,-0.15,0.85],[0.75,-0.12,0.9],[0.25,0.35,0.8]])stein(0xffffff,x+dx*s,y+dy*s,z,a*s,a*s*0.8,a*s*0.85,dx,0.08)};
+  vorne(()=>{RB.forEach((c,i)=>{const r=2.75-i*0.19,pts=[];for(let k=0;k<=10;k++){const a=Math.PI*(1-k/10);pts.push([Math.cos(a)*r,0.5+Math.sin(a)*r*2.55,1.5])}rohr(pts,pts.map(()=>0.11),c,48)});
+  for(const s of[-1,1])wolke(s*2.3,0.55,1.5,1.0);
+  const k=new R.Group();k.userData.keep=1;k.position.set(0,8.0,1.5);g.add(k);for(let i=0;i<5;i++){const a=i*1.2566;zschlauch(k,[[0,0,0],[Math.sin(a)*0.85,Math.cos(a)*0.85,0]],[0.3,0.03],0xffd23f,8,10)}ring=k;
+  });
+  wolke(0,4.05,-4.2,0.55);zkristall(g,-2.7,-3.5,0.9,0xff9ac8,0xc8a0ff,1);zkristall(g,2.75,3.8,0.7,0x8ad8ff,0xa0f0c8,1);
+  for(const[x,z,c]of[[2.55,-3.6,0xff9ac8],[2.9,-2.6,0xc8a0ff],[-2.6,3.6,0x8ad8ff],[-2.9,2.6,0xffc24a],[2.7,-0.6,0xffffff]])bluete(x,0.4,z,c,0.55,0xffd9ee)}
+ return ring}
 function zpine(g,x,z,h,sn){zstamm(g,x,z,h*0.3,h*0.13);for(let k=0;k<3;k++){const w=h*(0.66-0.15*k),y=h*(0.3+0.24*k);wm(g,tannGe(sn),x,y-h*0.09,z,w*0.54,h*(k===2?0.48:0.44),w*0.54,k*0.7+x,BM)}}
 /* gebogenes Blatt: Ansatz x,y,z, Richtung d, hängt zur Spitze hin durch */
 function zfrond(g,col,x,y,z,dx,dy,dz,len,w,hang){const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;let sx=-dz,sz=dx;const sl=Math.hypot(sx,sz)||1;sx/=sl;sz/=sl;const P_=[],C=[],I=[],N=14,a=new R.Color(col),b=a.clone().lerp(new R.Color(0xe8ff9a),0.35),c=new R.Color(),H=hang===undefined?0.32:hang,feder=w>0.6&&hang>0.6;
@@ -5510,7 +5596,7 @@ function stBuild(){
  if(stG){world.remove(stG);stG.traverse(o=>{if(o.isMesh&&o.userData.merged)o.geometry.dispose()});stG=null}
  for(const l of stLB)dropLabel(l);stLB=[];for(const f of FFL)world.remove(f.m);FFL.length=0;ST.length=0;PSOL.length=0;SITZ.length=0;spassAus();schwebEnde();if(sitzZ||schauk){aufstehen();rutschEnde()}
  for(const s of pBase.slots)if(s.obj){const u=s.obj.userData;if(u.act){u.act=null;s.obj.position.y=0.05;u.wait=rand(0.5,2)}u.aq=undefined}
- _sd=7;const[b0,b1]=pBase.bounds(),cx=pBase.cx,L=stLayout(cx,b0,b1,pBase.tread.x),g=new R.Group();stG=g;
+ _sd=7;const[b0,b1]=pBase.bounds(),cx=pBase.cx,L=stLayout(cx,b0,b1,cx-12.5),g=new R.Group();stG=g;
  const inZ=(x,z,m)=>L.zones.some(q=>{const w=q.id==='wald',a=(w?17:q.dw)*q.s/2+m,b=(w?17:q.dh)*q.s/2+m;return((x-q.x+(w?10:0))/a)**2+((z-q.z-(q.ez||0)*q.s)/b)**2<1}),
  imWald=(x,z)=>{const q=L.zones.find(v=>v.id==='wald'),u=(x-q.x)/q.s,v=(z-q.z)/q.s;return u>-14.5&&u<14.5&&v>-12&&v<22.5},imWiese=(x,z)=>{const q=L.zones.find(v=>v.id==='einhorn'),u=(x-q.x)/q.s,v=(z-q.z)/q.s;return u>-21.2&&u<15.4&&v>-14.4&&v<12.6},inBeule=(x,z)=>L.zones.some(q=>q.id==='kosmos'&&Math.hypot((x-q.x)/q.s-KBEULE.x,(z-q.z)/q.s-KBEULE.z)<KBEULE.R+1.2)||L.zones.some(q=>q.id==='jungle'&&[[2,7,6],[10,8,8],[17,6,9],[13.6,-4.6,4]].some(([a,b,r])=>Math.hypot((q.x-x)/q.s-a,(q.z-z)/q.s-b)<r)),inE=(x,z)=>L.zones.some(q=>(q.ez||q.frei)&&((x-q.x)/(q.dw*q.s/2+0.5))**2+((z-q.z-(q.ez||0)*q.s)/(q.dh*q.s/2+0.5))**2<1);
  // Boden-Rahmen: breite Wege und Wiese
@@ -5531,7 +5617,7 @@ function stBuild(){
  const grove=(x,z,rad,n)=>{for(let k=0;k<n;k++){const a=srr(0,6.28),r=Math.sqrt(sr())*rad,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r*0.85;if(px<L.xa||px>L.xb||pz<L.za||pz>L.zb||(Math.abs(px-cx)<8&&pz>PEN_ZH-4.5)||imSee(px,pz,3.5)||beiWeide(px,pz,9)||inE(px,pz))continue;const q=sr(),ziel=imWald(px,pz)||inBeule(px,pz)||imWiese(px,pz)?new R.Group():g;
   if(q<0.28&&treeFree(px,pz)){baum(px,pz,srr(2.6,4.4),srr(1.5,2.4),sr()<0.5?0x3d9a45:0x4aa84a,ziel);if(ziel===g)PSOL.push({x:px,z:pz,r:0.5})}else if(q<0.58)zbush(ziel,px,pz,srr(0.9,1.6),0x3d9a45,sr()<0.35?0xe0483a:0);else if(q<0.72)zmush(ziel,px,pz,srr(0.5,0.9),sr()<0.5?0xe0483a:0xffd23f);else zflw(ziel,px,pz,[0xff8ac8,0xffffff,0xc79aff,0xffd23f][k%4],srr(1,1.4))}};
  for(const q of L.zones){const alt=q.id==='wald' /* wie beim alten, kleinen Wald würfeln */,w=alt?L.cw:q.w,zw=(alt?17:q.dw)*q.s,gap=w-zw;if(gap>3.5)for(const sd of[-1,1])grove(q.x-(alt?10:0)+sd*(zw/2+gap/4+0.4),q.z+srr(-1.5,1.5),Math.min(gap/4,5),Math.round(Math.min(gap,16)*0.8))}
- const tx=pBase.tread.x,zf=L.zf,px=cx;
+ const tx=cx-12.5,zf=L.zf,px=cx;
  // Blumenstreifen, Laternen und Bänke am Weg, in der Mitte ein Brunnen
  const EZ=L.zones.find(q=>q.id==='einhorn').z;
  /* Würfel wie beim alten Streifen verbrauchen (Wiese bleibt gleich), gepflanzt wird spiegelgleich zum Brunnen */
@@ -5550,13 +5636,15 @@ function stBuild(){
  for(let i=0;i<n;i++){const x=srr(L.xa,L.xb),z=srr(L.za,L.zb);if(inZ(x,z,0.9)||imSee(x,z,2.2)||beiWeide(x,z,3))continue;if(Math.abs(x-tx)<3.2&&z<33.5)continue;if(Math.hypot(x-cx,z-zf)<10.4||(Math.abs(x-cx)<11&&(Math.abs(z-29.5)<3.4||Math.abs(z-55)<3.4))||(Math.abs(x-cx)<8&&z>PEN_ZH-4.5))continue;
   const rr=sr();if(Math.abs(x-cx)<5.6)continue;const ziel=imWald(x,z)||inBeule(x,z)||imWiese(x,z)||anBank(x,z)?new R.Group():g; /* im Wald nur würfeln, nicht pflanzen */
   if(rr<0.58)zflw(ziel,x,z,FC[i%6],srr(0.9,1.4));else if(rr<0.76)zbush(ziel,x,z,srr(0.9,1.5),0x3d9a45,sr()<0.4?0xe0483a:0);else if(rr<0.88)zrock(ziel,x,z,srr(0.5,1.0),0x9a9aa8);else if(Math.abs(x-cx)>3.2&&treeFree(x,z)&&!imSee(x,z,4)&&!beiWeide(x,z,9)){baum(x,z,srr(2.6,3.8),srr(1.5,2.2),undefined,ziel);if(ziel===g||anBank(x,z))PSOL.push({x,z,r:0.5})}else zflw(ziel,x,z,FC[i%6],1.1)}
+ /* Lücke, wo früher das Laufband stand: feste Blumen (ohne Würfel, damit die Wiese nicht verrutscht) */
+ [[-1.9,23.4,0],[0.6,24.8,2],[1.9,22.9,5],[-0.4,27.3,1],[2.1,28.6,3],[-2.2,29.4,4],[0.9,31.6,0],[-1.3,32.3,2]].forEach(([dx,z,k])=>{if(!inZ(tx+dx,z,0.5)&&!imSee(tx+dx,z,1))zflw(g,tx+dx,z,FC[k],1+(k%3)*0.12)});
  for(let i=PSOL.length-1;i>=0;i--)if(PSOL[i].r===0.5&&(imWeg(PSOL[i].x,PSOL[i].z)||anBank(PSOL[i].x,PSOL[i].z)))PSOL.splice(i,1);
  zweide(g,WEIDE.x,WEIDE.z,11,7.2);PSOL.push({x:WEIDE.x,z:WEIDE.z,r:1.5});
  /* Schaukelbaum mit Korbschaukel zwischen Dschungel und Oase: beide Gebiete teilen sich die zwei Plätze */
  zschaukelbaum(g,KB.x,KB.z);PSOL.push({x:KB.x-8,z:KB.z,r:2.0});KORBST={id:'korb',x:KB.x,z:KB.z,s:1,r:1,anim:[{art:'korb',key:'korb',lx:0,ly:10,lz:0,len:8.2}]};
  {const P2=[-1,1].map(e=>({x:KB.x,z:KB.z-e*1.5,y:1.75,gx:KB.x+5,gz:KB.z-e*1.7,o:null,act:'play',lift:2,ger:'korb',seite:e,paar:'korb',spiel:1,max:1.35,em:'🎶'}));for(const id of['jungle','oase'])ST.find(q=>q.id===id).spots.push(...P2)}
- // Laufband sperrt nur die Tiere (der Spieler kann ja drauf)
- for(const dz of[-3.4,0,3.4])PSOL.push({x:tx,z:pBase.tread.z+dz,r:2.3,p:1});
+ 
+ 
  // Einstiegspunkte und Plätze aus Hindernissen und aus dem Zaun heraushalten
  for(const st of ST)for(const sp of st.spots){const aqs=sp.act==='swim';
   for(let it=0;it<3;it++)for(const q of PSOL){if(aqs&&q.w)continue;const dx=sp.gx-q.x,dz=sp.gz-q.z,dd=Math.hypot(dx,dz),m=q.r+1.2;if(dd<m){const k=dd>0.001?m/dd:1;sp.gx=q.x+(dd>0.001?dx*k:m);sp.gz=q.z+(dd>0.001?dz*k:0)}}
@@ -6256,7 +6344,7 @@ touch.addEventListener('wheel',e=>{camDistT=clamp(camDistT*(1+e.deltaY*0.0012),7
 const btn=(id,down,up)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(started)down()});if(up){b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)}b.addEventListener('contextmenu',e=>e.preventDefault())};
 btn('zIn',()=>{camDistT=clamp(camDistT/1.25,7,34)});btn('zOut',()=>{camDistT=clamp(camDistT*1.25,7,34)});btn('bAct',()=>{actHeld=true;doAction()},()=>{actHeld=false});btn('bJump',jump);btn('bDrop',dropOwn);btn('bPack',umstellen);btn('bRot',()=>{if(placing)placing.ry+=Math.PI/4});btn('bCancel',cancelPlace);
 function dropOwn(){if(!Pl.carrying||Pl.rag>0||Pl.pos.z>=0)return;dropEgg(Pl);float('Ei fallen gelassen','#ffd23f',Pl.pos.x,6,Pl.pos.z);save()}
-let hintT=-9;function jump(){if(Pl.boot||Pl.rut)return;if(Pl.sitz){aufstehen();return}if(Pl.tread){Pl.tread=false;Pl.offT=1.2;Pl.vy=15;Pl.hopT=0.7;Pl.hopX=0;Pl.hopZ=-12;Pl.yaw=Math.PI;return}if(Pl.rag>0||Pl.trapped>0||Pl.flug||pilzSprung())return;const f=KL.an?KL.h:floorAt(Pl.pos.x,Pl.pos.z,Pl.pos.y);if(aufTramp(Pl.pos.x,Pl.pos.z,Pl.pos.y)){Pl.boing=0.7;if(Pl.pos.y<=f+0.1)Pl.vy=23}else if(Pl.pos.y<=f+0.01)Pl.vy=15}
+let hintT=-9;function jump(){if(Pl.boot||Pl.rut)return;if(Pl.sitz){aufstehen();return}if(Pl.tread){Pl.tread=false;Pl.offT=1.2;Pl.vy=15;Pl.hopT=0.7;Pl.hopX=0;Pl.hopZ=-10;Pl.yaw=Math.PI;return}if(Pl.rag>0||Pl.trapped>0||Pl.flug||pilzSprung())return;const f=KL.an?KL.h:floorAt(Pl.pos.x,Pl.pos.z,Pl.pos.y);if(aufTramp(Pl.pos.x,Pl.pos.z,Pl.pos.y)){Pl.boing=0.7;if(Pl.pos.y<=f+0.1)Pl.vy=23}else if(Pl.pos.y<=f+0.01)Pl.vy=15}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen()){closeModal();return}if(e.key==='Escape'&&placing){cancelPlace();return}if(placing&&(e.key==='r'||e.key==='R')){placing.ry+=Math.PI/4;return}if(!started||modalOpen())return;const k=e.key.toLowerCase();keys[k]=true;if(e.repeat)return;if(k==='e'){actHeld=true;doAction()}if(k===' '){jump();e.preventDefault()}if(k==='q')dropOwn();if(k==='r')rideToggle();if(k==='+'||k==='=')camDistT=clamp(camDistT/1.25,7,34);if(k==='-')camDistT=clamp(camDistT*1.25,7,34)});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='e')actHeld=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;actHeld=false});
@@ -6548,7 +6636,7 @@ function update(dt){T+=dt;if(festNeu){festBauen();wegNeu()}flutter();stFx(dt);
  // Laufband
  for(const c of chars){const Tr=c.base.tread;if(!c.isBot){const onT=Math.abs(c.pos.x-Tr.x)<1.4&&Math.abs(c.pos.z-Tr.z)<4.3;if(c.offT>0)c.offT-=dt;if(c.carrying||c.rag>0||!onT||(c===Pl&&rideOn()))c.tread=false;else if(!c.tread&&c.pos.y<0.1&&!(c.offT>0))c.tread=true;if(c.tread){c.pos.x=lerp(c.pos.x,Tr.x,dt*8);c.pos.z=lerp(c.pos.z,Tr.z,dt*3);c.yaw=angLerp(c.yaw,Math.PI,dt*10);c.stepT+=dt;if(c.stepT>=0.4){c.stepT-=0.4;const gain=TREAD[S.treadLvl]*(S.boost>0?2:1);S.speed+=gain;float('+'+fmt(gain)+' Speed','#7cd3ff',c.pos.x,7.5,c.pos.z)}}}
   if(c.tread)c.base.beltOn=0.3}
- for(const b of [pBase,...bots.map(b=>b.base)]){if(b.beltOn>0){b.beltOn-=dt;b.tex.offset.y-=dt*(2.2+b.lvl*0.4)}if(b.ring)b.ring.rotation.z+=dt*1.5}
+ for(const b of [pBase,...bots.map(b=>b.base)]){if(b.beltOn>0){b.beltOn-=dt;b.tex.offset.y-=dt*(2.2+b.lvl*0.4)}if(b.ring)b.ring.rotation.z+=dt*(b.lvl===9?0.8:1.5)}
  if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
  for(const b of bots)botUpdate(b,dt);
  for(const c of chars){if(c.rag>0){c.rag-=dt;if(c.rag<=0&&c.respawn){c.respawn=false;c.pos.set(...c.spawnAt());c.vy=0;c.fling.set(0,0,0);if(c.isBot){c.state='train';c.trainT=rand(2,5)}}}if(c.trapped>0)c.trapped-=dt;c.batCd-=dt;if(c.swingT>0)c.swingT-=dt;animChar(c,dt,T)}

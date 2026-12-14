@@ -247,3 +247,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Fleischfressende Pflanze hinten neben dem großen Baumhaus (`FR`, `zfresserFuss`, `frKlappe`, `stFresser`, `fresserFx`): 5 Fliegen schwirren, ab und zu schnappt sie eine. Knopf "Füttern" (`fressStart`/`fressUpdate`): Figur wirft, Pflanze schnappt und kaut.
 - Trommelkreis vorne in der Mitte (`TRO`, `TRD`, `trDjembe`, `ztrommelErde`, `stTrommeln`, `trommelUpdate`): 3 Djemben auf einem Erdfleck (kein Teppich, ihr Wunsch), Knopf "Trommeln", dann "Bumm!" = ein Schlag (Hände abwechselnd, jeder 8. ist ein Klatscher). Die Äffchen kommen zu Fuß, spielen den Rhythmus nach und sonst ihren eigenen Takt (`TRG`), andere Tiere tanzen. Loslaufen beendet. Klänge `trTon` (tiefer Bumm, offener Ton, Klatscher), leiser mit Abstand. Handarme nur drehen, nie strecken.
 - Dschungelpflanzen (`zgruen`, `zblatt`, `zstaude`): Calatheas mit 8 Mustern (`BLATT`, ihre Wunschsorten Triostar, Roseopicta, White Star, White Fusion in `CALA`/`zsorte`), Fensterblatt, Elefantenohr, Helikonien, Bromelien, Orchideen am Stamm. Alles durchlaufbar (`WEICH`).
+
+## Laufband neu (14.12., spätabends, auf Nisis Wunsch, noch nicht abgenommen)
+- Steht auf dem Vorplatz zwischen Verkaufen und Brutkasten (`cx+22`, z 11.6), nicht mehr im Gehege. Links (`cx-22`) ging nicht: dort hängt die Weide vor der Kamera.
+- Die Wiese würfelt weiter mit dem alten Platz (`cx-12.5`), die Lücke dort hat feste Blumen.
+- Stufen = 9 Biome + Regenbogen (`TTIER`, Kosten und Speed unverändert). Bau in `zlauf`, Bandmuster `laufTex`. Ab Tiefsee steht ein Bogen vorne (`vorne`), damit er die Figur nicht verdeckt.
+- Das Band erst nach `mergeGroup` anhängen (sonst fehlen die UVs, Muster unsichtbar).
