@@ -169,8 +169,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 ## Schmusen, Füttern, Zuspielen, Nester (14.12., abends, auf ihren Wunsch, hochgeladen, noch nicht abgenommen)
 - Streicheln und Füttern für Landtiere: `schmusStart`/`schmusFx`/`schmusEnde` (`petA.schmus`). Figur und Tier stehen sich frontal gegenüber, Kamera seitlich. Joystick bricht ab.
 - Snacks sind kleine Modelle (`snack`, `SNACKS`) und liegen oben auf der Hand (`userData.sitz`).
-- Große Tiere senken den Kopf (`petPose(s,3)`, `kopfSenken`, `u.senk`). Drachen ohne `eyeM`-Augen nicht, da geht die Hand hoch.
-- "⚽ Zuspielen" (`ballFx`, `BREMS`, `ZUG`): kein Schieß-Knopf, die Figur läuft gegen den Ball (ihr Wunsch). Steffis "🎾 Ball werfen" ist unverändert daneben.
+- Große Tiere legen sich zum Schmusen/Füttern hin (`petPose(s,2)`, `A.sitzt`). **Nicht** bücken, kippen oder anschleichen lassen (sah für sie verrückt aus). Drachen & Co. bleiben wie sie sind, die Hand geht hoch (Arm streckt bis 3.1x). Beine der Figur nie verlängern.
+- In die Hocke geht nur der Oberkörper (`hocke`), die Schuhe bleiben am Boden.
+- "⚽ Zuspielen" (`ballFx`, `BREMS`, `ZUG`, eigener Fußball `fussball()`, Rückpass flott und bis zu ihr): kein Schieß-Knopf, die Figur läuft gegen den Ball (ihr Wunsch). Steffis "🎾 Ball werfen" ist unverändert daneben.
 - Treffer auf der Tier-Oberfläche: `trifft()` statt three-`Raycaster` (stürzte bei manchen Tiernetzen ab).
 - Wassertiere haben noch das alte Füttern/Streicheln. Idee: ans Ufer kommen lassen.
 - Nester sind für Tiere ein Hindernis (`H.sol(...,{tier:1})`, Flag 4 in `pushOut`), die Spielfigur kann durch.
