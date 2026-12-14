@@ -54,6 +54,8 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Dschungel um 180° gedreht (`r`/`dr` in `stBuild`, `st.r`), Vorderseite mit Schaukeln zeigt zum Weg.
 - Waldlichtung größer (17x17), zwei Baumstämme am Feuer zum Hinsetzen.
 - Vögel fliegen (`FLUGV`, `flugAuf`, `flugStart`, `act.ph==='flug'`): Flügel breiten sich aus, Runden im Gebiet, Landung im Nest. Pinguin, Dodo, Ente, Flamingo bleiben am Boden.
+- Urzeit größer: Langhals mit Rutsche (`zlanghals`, `RUT`, `rutschOrt`, Tiere `act:'rutsch'`, Spielfigur `Pl.rut`), Dino-Babys in den Eiern (`stDino`, `dinoFx`). Glatte Deko-Röhren: `zschlauch`.
+- Oase größer: 1001-Nacht-Zelt (`znachtzelt`) mit Sitzkissen statt altem Zelt.
 
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
