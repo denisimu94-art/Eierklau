@@ -1532,6 +1532,22 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0}:null;const sp=spOf(p)
  const buesche=(lobes,k=1)=>(a,el)=>{const u=(a-54)/62;let m=0;if(u>0&&u<1){const env=u<0.8?Math.pow(u/0.8,1.3):Math.pow((1-u)/0.2,0.7);for(const[e0,am]of lobes){const de=Math.max(0,1-Math.abs(el-e0+13*u*u)/(11-6*u));m=Math.max(m,am*env*Math.pow(de,1.15))}}return[m,-m*0.12*k,m*0.35]};
  const pausbacke=am=>(a,el)=>{const m=am*Math.exp(-(((a-68)/34)**2)-(((el+26)/24)**2));return[m,0,m*0.7]};
  const nase=(x,y,z,col=0x1a1418,w=0.13,h=0.092,k=1,em)=>{stueck(x,y,z,[w*k,h*k,0.078*k],(a,el)=>[el<0?el/90*0.6:0,0,0],()=>-1,col,col,18,14);if(em)g.children[g.children.length-1].material=pmat(col,em)};
+ const rc=new R.Raycaster();
+ /* Haut aus einem Stück: fn(u,v) gibt den Punkt, feld() sagt, welche Farbe (cols[k] wo der k-te Wert > 0 ist) */
+ const schale=(N,M,fn,cols,feld)=>{const P=[],I=[],U=[];for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){P.push(...fn(i/N,j/M));U.push([i/N,j/M])}
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;I.push(a,a+1,b,a+1,b+1,b)}
+  const g0=new R.BufferGeometry();g0.setAttribute('position',new R.Float32BufferAttribute(P,3));g0.setIndex(I);g0.computeVertexNormals();const Nn=g0.attributes.normal.array;
+  for(let i=0;i<=N;i++){const a=i*(M+1)*3,b=a+M*3;for(let d=0;d<3;d++){const v=(Nn[a+d]+Nn[b+d])/2;Nn[a+d]=Nn[b+d]=v}}
+  const V=U.map(([u,v],k)=>[P[k*3],P[k*3+1],P[k*3+2],Nn[k*3],Nn[k*3+1],Nn[k*3+2],...(feld?feld(P[k*3],P[k*3+1],P[k*3+2],u,v):[])]),Q=cols.map(()=>[]);
+  const cut=(poly,k,pos)=>{const o=[];for(let i=0;i<poly.length;i++){const u=poly[i],w=poly[(i+1)%poly.length],iu=pos?u[k]>0:u[k]<=0,iw=pos?w[k]>0:w[k]<=0;if(iu)o.push(u);if(iu!==iw){const f=u[k]/(u[k]-w[k]);o.push(u.map((x,q)=>x+(w[q]-x)*f))}}return o},rein=(l,p)=>{for(let i=1;i<p.length-1;i++)Q[l].push(p[0],p[i],p[i+1])};
+  for(let q=0;q<I.length;q+=3){let rest=[V[I[q]],V[I[q+1]],V[I[q+2]]];for(let k=1;k<cols.length&&rest.length>2;k++){rein(k,cut(rest,5+k,true));rest=cut(rest,5+k,false)}rein(0,rest)}
+  const out=[];cols.forEach((col,l)=>{if(!Q[l].length)return;const ids=new Map(),p=[],m=[],ix=[];for(const v of Q[l]){const key=v.slice(0,6).map(x=>Math.round(x*1000)).join();let id=ids.get(key);if(id===undefined){id=p.length/3;ids.set(key,id);p.push(v[0],v[1],v[2]);m.push(v[3],v[4],v[5])}ix.push(id)}
+   const geo=new R.BufferGeometry();geo.setAttribute('position',new R.Float32BufferAttribute(p,3));geo.setAttribute('normal',new R.Float32BufferAttribute(m,3));geo.setIndex(ix);const me=A('s',col,0,0,0,1,1,1);me.geometry=geo;out.push(me)});return out};
+ const strahl=(ms,o,d)=>{g.updateMatrixWorld(true);rc.set(o,d);return rc.intersectObjects(ms,false)[0]};
+ const vz=(ms,x,y)=>{const h=strahl(ms,FV(x,y,6),FV(0,0,-1));return h?h.point.z:0},auf=(ms,x,y,l=0.012)=>[x,y,vz(ms,x,y)+l];
+ const linie=(ms,pts,r,col=0x3a1e22,l=0.008)=>zug(pts.map(([x,y])=>auf(ms,x,y,l)),[[0,r*0.8],[0.5,r],[1,r*0.8]],col,8,pts.length*5);
+ const augen=(ms,ex,y,es=1,hz=0)=>face(0,y,hz,{muzzle:false,nose:false,blush:false,ex,ey:0,ez:vz(ms,ex,y)-hz-0.035,es});
+ const backen=(ms,x,y,k=1)=>{for(const s of[-1,1]){const h=strahl(ms,FV(s*x,y,6),FV(0,0,-1));if(!h)continue;const p=h.point,m=h.face.normal;const b=A('s',blushM,p.x-m.x*0.02,p.y-m.y*0.02,p.z-m.z*0.02,0.23*k,0.125*k,0.085*k);b.quaternion.setFromUnitVectors(FV(0,0,1),m)}};
  const ty=sp.t;
  if(ty==='mam'&&has('camel')){
   const hy=2.8,hz=1.15,hell=mu?bel:0xf6dba8;
@@ -1841,10 +1857,46 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0}:null;const sp=spOf(p)
   else for(let i=0;i<95;i++){const z=rand(-1,0.32),a=rand(0,Math.PI*2),r=Math.sqrt(1-z*z);_n.set(Math.cos(a)*r,Math.sin(a)*r,z);if(_n.y<-0.25)continue;const px=_n.x*0.92,py=0.9+_n.y*0.78,pz=-0.25+_n.z*0.9;_n.z-=0.5;_n.y+=0.05;_n.normalize();const m=A('c',i%3?c1:lighten(c1,0.18),px+_n.x*0.18,py+_n.y*0.18,pz+_n.z*0.18,0.3,0.72,0.3);m.quaternion.setFromUnitVectors(_up,_n)}
   face(0,0.74,0.15,{ex:0.3,ey:0.14,ez:0.75,muzzle:false,nose:false,bg:fc});A('c',fc,0,0.66,1.1,0.44,0.62,0.44,Math.PI/2,0,0);A('s',0x2a1a1a,0,0.66,1.42,0.22,0.19,0.19);
   for(const s of[-1,1]){if(bands)A('s',fc,s*0.42,1.42,0.4,0.28,0.55,0.16,0,0,-s*0.25);else A('s',0xe8b090,s*0.5,1.28,0.44,0.3,0.32,0.18);A('s',0x5a3a26,s*0.4,0.12,0.55,0.32,0.22,0.4);A('s',0x5a3a26,s*0.45,0.12,-0.55,0.32,0.22,0.4)}}
- else if(ty==='turtle'){const sh=c2,sat=has('saturn');A('s',lighten(c1,0.35),0,0.5,-0.1,1.9,0.55,2.1);A('s',sh,0,0.85,-0.1,2.2,1.55,2.4);A('t',lighten(sh,0.25),0,0.62,-0.1,2.25,2.45,1.4,Math.PI/2,0,0);
-  for(const[x,z]of[[0,-0.1],[0.55,0.3],[-0.55,0.3],[0.55,-0.55],[-0.55,-0.55]])A('s',lighten(sh,0.3),x,1.5,z,0.55,0.18,0.55);for(const[x,z]of[[-.85,.7],[.85,.7],[-.85,-.85],[.85,-.85]])A('s',c1,x,0.28,z,0.6,0.42,0.72);
-  A('s',c1,0,0.95,1.35,1.15,1.0,1.1);face(0,0.95,1.35,{ex:0.27,ey:0.1,ez:0.47,muzzle:false,nose:false,k:0.8});smile(0,0.82,1.86,0.8);A('c',c1,0,0.55,-1.35,0.3,0.6,0.3,-Math.PI/2,0,0);
-  if(sat){const m=new R.Mesh(thinTor,pmat(0xffe8b0,0.45));m.position.set(0,1.05,-0.1);m.rotation.set(Math.PI/2-0.35,0,0.2);m.scale.set(3.3,3.3,3);g.add(m);for(let k=0;k<3;k++)A('o',0xffffff,(k-1)*0.7,1.78,-0.1+(k%2)*0.4,0.15,0.22,0.15,0,0,0,1)}}
+ else if(ty==='turtle'){const sat=has('saturn'),zf=!!SCHLAF,D=0x3a1e22,mal=(c,k)=>new R.Color(c).multiplyScalar(k).getHex(),sh=c2,creme=0xfff3dc;
+  const hell=pmat(mu||rb?bel:(sat?0xdcd2ff:0xdcf59c),0.15),CY=0.64,CZ=-0.2,rx=1.14,ry=0.98,rz=1.24,sm=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
+  /* Panzer aus einem Stück: Platten mit Rillen, Randwulst, flache Unterseite */
+  const zentren=[[0,90],...[0,60,120,180,240,300].map(a=>[a,45])].map(([a,e])=>FV(Math.cos(e*RAD)*Math.sin(a*RAD),Math.sin(e*RAD),Math.cos(e*RAD)*Math.cos(a*RAD)));
+  const nah2=(el,az)=>{const d=FV(Math.cos(el*RAD)*Math.sin(az*RAD),Math.sin(el*RAD),Math.cos(el*RAD)*Math.cos(az*RAD));let a=9,b=9;for(const c of zentren){const w=d.angleTo(c);if(w<a){b=a;a=w}else if(w<b)b=w}return[a,b]};
+  const panzer=(u,v)=>{const el=-90+180*u,az=v*360,s=Math.sin(el*RAD),[d1,d2]=sat?[0,0]:nah2(el,az),relief=sat?1:1+0.045*sm(0,0.2,d2-d1)*sm(14,24,el),hor=Math.pow(Math.max(0,Math.cos(el*RAD)),0.82)*(1+0.085*Math.exp(-(((el-2)/10)**2)))*relief;
+    return[rx*hor*Math.sin(az*RAD),CY+(s>0?ry*Math.pow(s,0.92)*relief:-0.3*Math.pow(-s,0.55)),CZ+rz*hor*Math.cos(az*RAD)]};
+  const unten=pmat(lighten(sh,0.3),0.1),randC=lighten(sh,0.14),
+   K=sat?schale(52,80,panzer,[sh,unten,mal(sh,0.82),lighten(sh,0.2),lighten(sh,0.12)],(x,y,z,u,v)=>{const el=-90+180*u,w=el+4*Math.sin(v*Math.PI*6),band=(a,b)=>Math.min(w-a,b-w);return[-9-el,Math.max(band(26,37),band(58,66))*0.01,Math.min(el+9,13-el)*0.01,Math.max(band(42,52),w-76)*0.01]})
+    :schale(64,96,panzer,[sh,unten,mal(sh,0.58),randC,lighten(sh,0.065)],(x,y,z,u,v)=>{const el=-90+180*u,az=v*360,[d1,d2]=nah2(el,az),rille=Math.min(0.055-(d2-d1),(el-14)*0.01),kante=0.018-Math.abs(el-14.5)*0.012,fuge=Math.min((1.5-Math.abs((az+15)%30-15))*0.02,(13-el)*0.01,(el+9)*0.01);
+      return[-9-el,Math.max(rille,kante,fuge),Math.min(el+9,13-el)*0.01,Math.min(0.21-d1,(el-20)*0.01)]});
+  /* Hals und Kopf */
+  const H=zf?[0,0.98,1.36]:[0,1.14,1.38],HR=[0.66,0.6,0.6];
+  {const X=FV(1,0,0),cv=new R.CatmullRomCurve3([FV(0,0.6,0.6),FV(0,0.7,1.02),FV(0,H[1]-0.12,H[2]-0.08)]);
+   schale(20,32,(u,v)=>{const c=cv.getPointAt(u),T=cv.getTangentAt(u),f=new R.Vector3().crossVectors(T,X).normalize(),w=0.37-0.04*u,a=v*Math.PI*2;return c.addScaledVector(X,-Math.sin(a)*w).addScaledVector(f,Math.cos(a)*w).toArray()},[c1,hell],(x,y,z,u,v)=>[-Math.cos(v*Math.PI*2)-0.45])}
+  const ym=x=>H[1]-0.19+0.34*x*x,vorher=g.children.length;
+  stueck(H[0],H[1],H[2],HR,(a,el)=>[0,0,0.08*Math.exp(-((a/50)**2)-(((el+10)/34)**2))],(a,el)=>{const x=HR[0]*Math.cos(el*RAD)*Math.sin(a*RAD),y=H[1]+HR[1]*Math.sin(el*RAD);return ym(x)-y-2.5*Math.max(0,x-0.43)-0.6*(Math.max(0,a-62)/50)**2},c1,hell,56,40);
+  const kopf=g.children.slice(vorher);
+  augen(kopf,0.3,H[1]+0.13,1.04,H[2]);backen(kopf,0.47,H[1]-0.03);
+  linie(kopf,[-0.43,-0.35,-0.24,-0.12,0,0.12,0.24,0.35,0.43].map(x=>[x,ym(x)]),0.025);
+  for(const s of[-1,1]){const p=auf(kopf,s*0.085,H[1]+0.0,-0.006);A('s',D,p[0],p[1],p[2],0.045,0.04,0.04)}
+  /* Zunge: flach, fängt genau unter der Mundlinie an und liegt am Kinn an */
+  if(!sat&&!zf){const x0=0.13,W=0.064,L=0.122,rund=u=>u<0.45?1:Math.sqrt(Math.max(0,1-((u-0.45)/0.55)**2));
+   const pt=(u,a,d)=>{const x=x0+W*rund(u)*Math.cos(a),y=ym(x)-0.006-u*L;return[x,y,vz(kopf,x,y)+0.006+d*rund(u)*Math.sin(a)]};
+   schale(12,20,(u,v)=>pt(u,v*Math.PI*2,0.017),[pmat(0xff6f8d,0.3)]);
+   zug([0.12,0.3,0.48,0.64].map(u=>{const y=ym(x0)-0.006-u*L;return[x0,y,vz(kopf,x0,y)+0.006+0.018*rund(u)]}),[[0,0.007],[0.5,0.006],[1,0.002]],0xe4546f,8,10)}
+  /* Beine stecken mit der Oberkante im Panzer */
+  const zehen=(a,el)=>{const m=a<90?0.2*Math.abs(Math.cos(a*2.4*RAD))-0.06:0;return[m,0,m]};
+  const krallen=(s,y,z)=>{stueck(s*1.02,y,z+0.06,[0.27,0.11,0.31],zehen,()=>-1,c1,c1,24,10);for(const k of[-1,0,1])A('k',creme,s*1.02+k*0.11,y-0.025,z+0.31-Math.abs(k)*0.035,0.09,0.13,0.07,Math.PI/2,0,-k*0.35)};
+  for(const s of[-1,1])for(const[z0,z1,z2]of[[0.42,0.68,0.78],[-0.82,-1.02,-1.08]]){
+   /* schlafend strecken sich die Beine flach unter dem Panzer heraus (0.28 = Boden) */
+   if(zf){const v=z0>0?0.2:-0.14;zug([[s*0.6,0.62,z0],[s*0.9,0.46,z1+v*0.5],[s*1.01,0.41,z2+v]],[[0,0.26],[0.55,0.22],[1,0.17]],c1,14,16);krallen(s,0.39,z2+v)}
+   else{zug([[s*0.6,0.64,z0],[s*0.93,0.4,z1],[s*1.01,0.15,z2]],[[0,0.3],[0.55,0.27],[1,0.23]],c1,14,16);krallen(s,0.11,z2)}}
+  zug([[0,0.56,-1.28],[0,0.46,-1.62],[0,0.46,-1.84]],[[0,0.18],[1,0.025]],c1,16,12);
+  if(sat){/* Saturnring: kommt hinter dem Kopf aus dem Panzer */
+   const gold=pmat(0xffe9a8,0.45),ring=(u,v)=>{const w=u*2,k=w<1?w:2-w,az=-v*Math.PI*2,vorn=Math.abs(((v*360+180)%360)-180),ra=0.95+0.82*sm(28,88,vorn)*k,x=ra*Math.sin(az),z=ra*1.1*Math.cos(az),y=(w<1?1:-1)*0.04*Math.pow(Math.max(0,Math.sin(Math.PI*k)),0.3),ki=0.2,ro=0.13;
+     return[x*Math.cos(ro)-y*Math.sin(ro),0.9+x*Math.sin(ro)+y*Math.cos(ro)-z*Math.sin(ki),CZ+z*Math.cos(ki)]};
+   schale(16,80,ring,[gold,pmat(0xd9a0ff,0.4)],(x,y,z,u)=>{const w=u*2,k=w<1?w:2-w;return[Math.min(k-0.52,0.68-k)]});
+   const stern=pmat(0xffdf5a,0.75),mitte=FV(0,CY,CZ);for(const[az,el,d]of[[62,48,0.21],[96,30,0.12],[-55,52,0.16],[-108,34,0.11],[165,40,0.19],[20,80,0.13]]){const r=FV(Math.cos(el*RAD)*Math.sin(az*RAD),Math.sin(el*RAD),Math.cos(el*RAD)*Math.cos(az*RAD)),h=strahl(K,mitte.clone().addScaledVector(r,6),r.clone().negate());if(!h)continue;const q=h.point,m=h.face.normal;stern3(d,stern,q.x+m.x*0.012,q.y+m.y*0.012,q.z+m.z*0.012);g.children[g.children.length-1].quaternion.setFromUnitVectors(FV(0,0,1),m)}}
+  if(zf)SCHLAF.tief=0.28}
  else if(ty==='seal'){A('s',c1,0,0.7,-0.35,1.8,1.3,2.6);A('s',bel,0,0.55,-0.1,1.3,0.8,2.0);A('s',c1,0,1.45,0.75,1.55,1.4,1.4);face(0,1.45,0.75,{ex:0.34,ey:0.12,ez:0.62,mc:lighten(c1,0.6)});
   for(const s of[-1,1]){for(let k=0;k<2;k++)A('b',0x5a5a66,s*0.45,1.27-k*0.08,1.38,0.42,0.03,0.03,0,s*0.3,s*(0.1-k*0.2));A('s',c1,s*0.82,0.3,0.4,0.35,0.15,0.8,0,s*0.5,s*0.5);A('s',c1,s*0.3,0.2,-1.35,0.32,0.12,0.75,0,s*0.6,0)}
   for(const[x,z]of[[-.4,-.4],[.35,-.8],[-.2,-1.1],[.45,-.2]])spot(c2,0.7,-0.35,0.9,0.65,1.3,x,z,0.26)}
@@ -1975,24 +2027,9 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0}:null;const sp=spOf(p)
    schweif([[0,0.95,-0.4],[0.56,1.58,-0.82],[1.26,2.14,-0.9],[2.14,2.66,-0.92]],0.6,0.18,[[weiss,0,0.62],[hell,0.62,1]]);
    for(const[x,y,z,r]of[[1.5,1.97,-1.22,0.13],[1.25,2.28,-1.11,0.1],[1.02,1.97,-0.75,0.17],[1.62,2.42,-0.81,0.12],[1.48,2.72,-0.93,0.1],[1.8,2.08,-1.07,0.11]])stern3(r,gelb,x,y,z,0,0,x);
    beine(0.27,0.44,orange)}}
- else if(ty==='fish'){const n=sp.n,D=0x3a1e22,zf=!!SCHLAF,rc=new R.Raycaster(),dunkler=(c,k)=>new R.Color(c).multiplyScalar(k).getHex();
-  /* Haut aus einem Stück: fn(u,v) gibt den Punkt, feld() sagt, welche Farbe (cols[k] wo der k-te Wert > 0 ist) */
-  const schale=(N,M,fn,cols,feld)=>{const P=[],I=[],U=[];for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){P.push(...fn(i/N,j/M));U.push([i/N,j/M])}
-   for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;I.push(a,a+1,b,a+1,b+1,b)}
-   const g0=new R.BufferGeometry();g0.setAttribute('position',new R.Float32BufferAttribute(P,3));g0.setIndex(I);g0.computeVertexNormals();const Nn=g0.attributes.normal.array;
-   for(let i=0;i<=N;i++){const a=i*(M+1)*3,b=a+M*3;for(let d=0;d<3;d++){const v=(Nn[a+d]+Nn[b+d])/2;Nn[a+d]=Nn[b+d]=v}}
-   const V=U.map(([u,v],k)=>[P[k*3],P[k*3+1],P[k*3+2],Nn[k*3],Nn[k*3+1],Nn[k*3+2],...(feld?feld(P[k*3],P[k*3+1],P[k*3+2],u,v):[])]),Q=cols.map(()=>[]);
-   const cut=(poly,k,pos)=>{const o=[];for(let i=0;i<poly.length;i++){const u=poly[i],w=poly[(i+1)%poly.length],iu=pos?u[k]>0:u[k]<=0,iw=pos?w[k]>0:w[k]<=0;if(iu)o.push(u);if(iu!==iw){const f=u[k]/(u[k]-w[k]);o.push(u.map((x,q)=>x+(w[q]-x)*f))}}return o},rein=(l,p)=>{for(let i=1;i<p.length-1;i++)Q[l].push(p[0],p[i],p[i+1])};
-   for(let q=0;q<I.length;q+=3){let rest=[V[I[q]],V[I[q+1]],V[I[q+2]]];for(let k=1;k<cols.length&&rest.length>2;k++){rein(k,cut(rest,5+k,true));rest=cut(rest,5+k,false)}rein(0,rest)}
-   const out=[];cols.forEach((col,l)=>{if(!Q[l].length)return;const ids=new Map(),p=[],m=[],ix=[];for(const v of Q[l]){const key=v.slice(0,6).map(x=>Math.round(x*1000)).join();let id=ids.get(key);if(id===undefined){id=p.length/3;ids.set(key,id);p.push(v[0],v[1],v[2]);m.push(v[3],v[4],v[5])}ix.push(id)}
-    const geo=new R.BufferGeometry();geo.setAttribute('position',new R.Float32BufferAttribute(p,3));geo.setAttribute('normal',new R.Float32BufferAttribute(m,3));geo.setIndex(ix);const me=A('s',col,0,0,0,1,1,1);me.geometry=geo;out.push(me)});return out};
+ else if(ty==='fish'){const n=sp.n,D=0x3a1e22,zf=!!SCHLAF,dunkler=(c,k)=>new R.Color(c).multiplyScalar(k).getHex();
   /* runder Rumpf entlang z, hinten schmaler (t) und auf Wunsch angehoben (heb) */
   const rumpf=([rx,ry,rz],cy,z0,t=0,heb=0)=>(u,v)=>{const th=u*Math.PI,s=-Math.cos(th),q=Math.pow(Math.max(0,Math.sin(th)),0.9),a=v*Math.PI*2,h=s<0?s*s:0,k=q*(1-t*h);return[-rx*k*Math.sin(a),cy+ry*k*Math.cos(a)+heb*h,z0+rz*s]};
-  const strahl=(ms,o,d)=>{g.updateMatrixWorld(true);rc.set(o,d);return rc.intersectObjects(ms,false)[0]};
-  const vz=(ms,x,y)=>{const h=strahl(ms,FV(x,y,6),FV(0,0,-1));return h?h.point.z:0},auf=(ms,x,y,l=0.012)=>[x,y,vz(ms,x,y)+l];
-  const linie=(ms,pts,r,col=D,l=0.008)=>zug(pts.map(([x,y])=>auf(ms,x,y,l)),[[0,r*0.8],[0.5,r],[1,r*0.8]],col,8,pts.length*5);
-  const augen=(ms,ex,y,es=1,hz=0)=>face(0,y,hz,{muzzle:false,nose:false,blush:false,ex,ey:0,ez:vz(ms,ex,y)-hz-0.035,es});
-  const backen=(ms,x,y,k=1)=>{for(const s of[-1,1]){const h=strahl(ms,FV(s*x,y,6),FV(0,0,-1));if(!h)continue;const p=h.point,m=h.face.normal;const b=A('s',blushM,p.x-m.x*0.02,p.y-m.y*0.02,p.z-m.z*0.02,0.23*k,0.125*k,0.085*k);b.quaternion.setFromUnitVectors(FV(0,0,1),m)}};
   /* Fächerflosse: Fläche mit etwas Dicke, Rand auf Wunsch andersfarbig, Strahlen */
   const flosse=(B,aus,hoch,w0,w1,len,form,col,o={})=>{const a_=FV(...aus).normalize(),u_=FV(...hoch);u_.addScaledVector(a_,-u_.dot(a_)).normalize();const nn=new R.Vector3().crossVectors(u_,a_),th=k=>(w0+(w1-w0)*k)*RAD,T=o.T??0.05;
     const pt=(u,k,seite)=>{const r=u*len*form(k),d=seite*T*(1-u*u*0.85)*Math.pow(Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,k)))),0.25);return FV(...B).addScaledVector(a_,Math.cos(th(k))*r).addScaledVector(u_,Math.sin(th(k))*r).addScaledVector(nn,d)};
