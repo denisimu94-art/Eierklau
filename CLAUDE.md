@@ -12,6 +12,10 @@ In diesem Repo ist Claude für die **Tiere** zuständig. Sprache: Deutsch, locke
 - Rückmeldung steht noch aus: Handy-Test (Ruckeln? Dinos haben je 30-40k Dreiecke), bleibt jemand hängen, kommt das Einhorn über den Fluss?
 - Noch nicht entschieden: Augen sehen von der Seite dick aus (sie bespricht das mit Steffi). Nixe Variante B ist vorläufig.
 
+## Wunschliste (14.12., außer den 17 Tieren)
+- Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Haus, Palmen, Feen, Sattel.
+- Wächter sollen schneller zurücklaufen (Wunsch betrifft nur das Zurücklaufen, nicht ihr Aussehen).
+
 ## Stil (Wünsche aus dem bisherigen Feedback)
 - Cute bleibt. Details ins Gesicht, Hände und Füße simpel.
 - Keine "Bubbles" (Kugelketten, Scheibenstapel), nichts Schwebendes, keine sichtbaren Bein-Oberkanten, keine komischen Knicke.
@@ -27,6 +31,6 @@ In diesem Repo ist Claude für die **Tiere** zuständig. Sprache: Deutsch, locke
 - Die Freundin baut ebenfalls am Spiel. Schickt sie eine neuere Fassung, zusammenführen und nichts davon überschreiben.
 
 ## Später
-- Spielstand (`localStorage` `eierklau3d_v1`) zieht nicht auf eine neue Adresse um: Export/Import einbauen.
+- Spielstand sichern/laden ist drin (`bSave`, unten im Index-Menü). Die Freundin braucht für ihren alten Stand (`localStorage` `eierklau3d_v1`) noch einen Export in ihrer alten Version.
 - Handy-Leistung prüfen. Vierbeiner vielleicht noch detaillierter (ihr Wunsch, nicht dringend).
 - Live: https://denisimu94-art.github.io/Eierklau/
