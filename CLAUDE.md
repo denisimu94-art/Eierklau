@@ -125,6 +125,8 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 ## Offen (14.12., von ihr gemeldet, noch nicht angefangen)
 - Tiere laufen auf der Einhorn-Wiese noch durch die Nester durch (`znest` ist `WEICH`): sieht komisch aus. Drumherum laufen, nur zum Schlafen reinhüpfen.
 - Rehe: die dunklen Hufe bekommen beim Liegen die Fellfarbe (Pfotenfarbe in `SCHLAF.beine` prüfen).
+- Der Torbogen muss größer.
+- Oase (Steffis Bau): die Tiere sind quasi eingesperrt und kommen schlecht raus. Wege/Ausgang prüfen, mit Steffi absprechen.
 
 ## Später
 - Spielstand sichern/laden ist drin (`bSave`, unten im Index-Menü). Die Freundin braucht für ihren alten Stand (`localStorage` `eierklau3d_v1`) noch einen Export in ihrer alten Version.
