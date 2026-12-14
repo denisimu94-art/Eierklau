@@ -2445,7 +2445,7 @@ const shadowGeo=new R.CircleGeometry(1.4,16),shadowMat=new R.MeshBasicMaterial({
 const chars=[];
 class Char{constructor(o){Object.assign(this,o);this.av=avatar(o.look||SKIN0);this.g=this.av.g;world.add(this.g);this.pos=new R.Vector3(...this.spawnAt());
   this.vy=0;this.yaw=Math.PI;this.carrying=null;this.eggObj=null;this.rag=0;this.trapped=0;this.respawn=false;this.fling=new R.Vector3();this.swingT=0;this.batCd=0;this.walk=0;this.moving=0;this.tread=false;this.stepT=0;this.boostT=0;this.partT=0;
-  this.lab=label(256,64,4.4);this.lab.position.y=7.2+this.av.top;this.g.add(this.lab);drawLabel(this.lab,[[o.name,o.isBot?'#ffffff':'#ffd23f',40]]);
+  this.lab=label(256,64,4.4);this.lab.position.y=7.2+this.av.top;this.g.add(this.lab);drawLabel(this.lab,[[o.name,o.isBot?'#ffffff':'#ffd23f',40]]);this.lab.visible=!!o.isBot;
   this.sh=new R.Mesh(shadowGeo,shadowMat);this.sh.rotation.x=-Math.PI/2;world.add(this.sh);chars.push(this)}
  setSkin(k){const old=this.g;this.av=avatar(k);this.g=this.av.g;this.g.rotation.copy(old.rotation);this.g.position.copy(old.position);this.g.add(this.lab);if(this.eggObj){this.eggObj.position.y=5.6+this.av.top;this.av.body.add(this.eggObj)}this.lab.position.y=this.eggObj?7.2+this.av.top+this.eggObj.userData.s*1.7+0.8:7.2+this.av.top;world.remove(old);world.add(this.g)}
  spawnAt(){return this.isBot?[this.base.cx,0,24]:[0,0,6]}
