@@ -269,3 +269,10 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Trommelkreis: Beim Trommeln keine Kollision (`!TRO.on` in `moveChar`), sonst läuft die Figur auf der Stelle. Affen halten den Takt durch (`TRO.naechst`, `TRS`), ihr Wunsch: gemeinsam ein Beat. Das Nachspielen (Echo) und die Pause sind raus. Tipps rasten auf Sechzehntel ein.
 - Schräger Stamm zum mittleren Deck ist jetzt eine Astrutsche (`zastrutsche`, Kurve `RU`, klettern `t:'b'` mit `leiter:1`). Hochlaufen geht, rutschen noch nicht.
 - Dafür Schaukel `sw1` nach links (`tx-1.8`) und Teich nach rechts (`JT.x` 11), damit der Schwung frei bleibt.
+
+## Vogeldorf statt Vogelbaum (15.12., auf Nisis Wunsch, noch nicht abgenommen)
+- Ersetzt den alten Vogelbaum komplett (`ZB.nest`, `VD`, Helfer `v...`): knorriger Baum mit Häuschen und Hängenestern, Treppe zum Aussichtsnest (`st.klettern`, `treppe:1`), Laternen. Größer (24x24, s 1.4, `stLayout`). Für die Wiesenwürfel zählt weiter der alte Platz (`q.alt`, `GEIST`, `imNest`).
+- Steffis Vogeltränke ist im neuen Stil neu gebaut (`act:'trink'` bleibt): Steinschale mit zwei Kerben, fließendes Wasser wie beim Brunnen (`vTraenke`, `vWasser`, `vWasserFx`).
+- Küken füttern (`wurmStart`), Pfeifen (`pfiffStart`, `PFZIEL`: Vögel auf Kopf und Händen), Rundflug im Korb (`rundStart`, `rundTick`, `VOG.flug`, Knopf "Landen"). Die Route in `rundStart` geht über die Gebiets-IDs: bei hohen Neubauten die Flughöhe prüfen.
+- Flugvögel schlafen in der Waldlichtung UND im Vogeldorf, wie sie wollen (`actPlan`).
+- Der Stamm wird durchsichtig, wenn er die Figur verdeckt (`vStammTeil`, laub `vstamm`).
