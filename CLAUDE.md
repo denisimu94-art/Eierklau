@@ -33,6 +33,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Wächter laufen schneller heim (`spd*1.15` im Zustand home).
 - Geräusche unabhängig von der Musik (`sfx`: klau, schlupf, huf). `tick` spielt Musik nur bei `mOn`.
 - Spielfigur blinzelt (`head.userData.eyes`), wippt und winkt im Stehen (`c.idle` in `animChar`).
+- Tiere benennen (`p.name`, `petN(p)`, Knopf "✏️ Name" im Gehege) und ein Begleiter-Tier (`p.folgt`, nur eins, `folge()` in `petsUpdate`): läuft schräg hinter ihr her, springt nach, wenn es zu weit weg ist, verdient weiter Geld.
 
 ## Wunschliste (14.12.)
 - Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Sattel.
