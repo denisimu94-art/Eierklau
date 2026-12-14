@@ -13,7 +13,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 ## Stand 14.12.2026, vormittags (Übergabe)
 - **Alle 86 Tiere sind neu gebaut** und gepusht. Die Maus ist jetzt ein Vierbeiner mit kurzen Beinchen (eigener Zweig `sp.n==='Maus'`).
 - Neu und abgenommen: Blumen laufen am hinteren Zaun durch; Brunnenwasser und Elfen aus Steffis Spiel (`stFountain`, `stFairies`, `fairyFx`), Elfen kleiner und niedlicher.
-- Offene Frage an sie: Die Robbe schwebt beim Laufen wie die Fische (`userData.glide`). Soll sie lieber am Boden rutschen?
+- Erledigt: Die Robbe rutscht an Land am Boden statt zu schweben (`userData.rutsch`; `glide` bleibt für Tempo und Wasser).
 - Die neuen Tiere sind abgenommen (16-35k Dreiecke, beim Handy-Test mit prüfen).
 - Alle 9 Wächter sind abgenommen. Nicht ohne Wunsch anfassen.
 - Das Spiel ist bewusst Single Player: `BOTDEF` ist leer, es gibt keine Computer-Nachbarn.
@@ -219,6 +219,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Erledigt: Rehkitz-Hufe bleiben beim Liegen dunkel. Ursache: die Standard-Beine blieben in `SCHLAF.beine` liegen, wenn `CUTE` das Tier neu baut.
 - Erledigt (Steffi): der Torbogen ist größer.
 - Oase (Steffis Bau): die Tiere sind quasi eingesperrt und kommen schlecht raus. Wege/Ausgang prüfen, mit Steffi absprechen.
+
+## Abgehakt (14.12., spätabends)
+- Laut Nisi erledigt: Oase-Ausgang für die Tiere und die ausstehenden Handy-Tests/Abnahmen (u. a. Einhorn-Wiese).
 
 ## Später
 - Spielstand sichern/laden ist drin (`bSave`, unten im Index-Menü). Die Freundin braucht für ihren alten Stand (`localStorage` `eierklau3d_v1`) noch einen Export in ihrer alten Version.

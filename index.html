@@ -3071,7 +3071,7 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0,wach:p.schlaf===2}:nul
  if(mu||p.u||p.r>=4){const tint=mu?MUT[mu].c:p.u?UNIV[sp.uv||0].lc:RAR[p.r].c,cols=mu==='Regenbogen'||mu==='Glitzer'?['#ff7ad8','#ffe24a','#7ad8ff','#ffffff']:[tint,'#ffffff',tint];
   const spk=new R.Group();spk.userData.keep=1;for(let k=0;k<7;k++){const m=new R.Sprite(glintMat(cols[k%cols.length]));m.userData={t:k/7,v:rand(0.6,1.1),s:rand(0.45,0.8)};glintPos(m);m.scale.setScalar(0.001);spk.add(m)}g.add(spk);g.userData.spark=spk}
  if(SCHLAF){const art=artVon(sp.n);einkuscheln(g,A,SCHLAF,c1,art);SCHLAF=null}
- if(p.mount)mountLegs(g);mergeGroup(g);g.userData.sc=sc;if(kann)g.userData.fw=flug;g.userData.glide=ty==='snake'||ty==='fish'||has('jelly')||has('ghost')||has('snail')||ty==='seal';g.scale.setScalar(sc);return g}
+ if(p.mount)mountLegs(g);mergeGroup(g);g.userData.sc=sc;if(kann)g.userData.fw=flug;g.userData.glide=ty==='snake'||ty==='fish'||has('jelly')||has('ghost')||has('snail')||ty==='seal';g.userData.rutsch=ty==='seal';g.scale.setScalar(sc);return g}
 function petBed(p){const g=new R.Group(),c=lighten(spOf(p).c[0],0.55),d=new R.Color(c).multiplyScalar(0.8).getHex();P(g,'cyl',c,0,0.32,0,2.5,0.18,2.5);P(g,'tor',d,0,0.42,0,2.6,2.6,1.8,Math.PI/2,0,0);return g}
 
 const beamMats=RAR.map(r=>new R.MeshBasicMaterial({color:r.c,transparent:true,opacity:0.3,depthWrite:false,blending:R.AdditiveBlending}));
@@ -5421,7 +5421,8 @@ function petsUpdate(base,dt){const[bx0,bx1]=base.bounds(),x0=bx0+2.5,x1=bx1-2.5,
   for(const c of chars){const ox=Q.x-c.pos.x,oz=Q.z-c.pos.z,d=Math.hypot(ox,oz);if(!nah&&d<2.6&&d>0.001){const k=(2.6-d)*dt*4/d;Q.x+=ox*k;Q.z+=oz*k}if(u.wait>0&&!u.treff&&d<6)u.yaw=angLerp(u.yaw,Math.atan2(-ox,-oz),Math.min(1,dt*4))}
   pushOut(Q,Q.x,Q.z,0.55,u.aq?5:4);[Q.x,Q.z]=weiche(qx,qz,Q.x,Q.z,0.6,0.55);Q.x=clamp(Q.x,x0,x1);Q.z=clamp(Q.z,z0,z1)}
   u.ph+=dt*(u.mv?(u.glide?5:9):2.6);const k=Math.sin(u.ph),sc=u.sc;
-  if(u.glide){Q.y=0.17+Math.sin(u.ph*0.6)*0.12;o.scale.set(sc*(1+0.03*k),sc*(1-0.03*k),sc*(1+0.03*k))}
+  if(u.rutsch){Q.y=-0.06*sc;const q=u.mv?k:k*0.3;o.scale.set(sc*(1-0.025*q),sc*(1-0.05*q),sc*(1+0.08*q))}
+  else if(u.glide){Q.y=0.17+Math.sin(u.ph*0.6)*0.12;o.scale.set(sc*(1+0.03*k),sc*(1-0.03*k),sc*(1+0.03*k))}
   else if(u.mv){const q=Math.abs(k);Q.y=0.05+q*0.42;o.scale.set(sc*(1+0.05*(1-q)),sc*(0.94+0.1*q),sc*(1+0.05*(1-q)))}
   else{Q.y=0.05;o.scale.set(sc*(1-0.03*k),sc*(1+0.05*k),sc*(1-0.03*k))}
   if(u.hopT>0){u.hopT-=dt;Q.y+=Math.sin(Math.PI*clamp(1-u.hopT/0.5,0,1))*1.5}
