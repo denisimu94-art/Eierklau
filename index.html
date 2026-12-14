@@ -3778,31 +3778,32 @@ function dBaum(g,H,x,z,h,cr,seed,fade){dStamm(g,x,z,h+cr*0.3,cr*0.46,seed);
 function dDeck(g,x,y,z,rx,rz){zdreh(g,[[0,0],[0.97,0],[1,0.07],[0.96,0.16],[0,0.16]],0x6e4526,x,y-0.2,z,40).scale.set(rx,1,rz);
  const n=Math.round(rz*2/0.55),b=rz*2/n;for(let i=0;i<n;i++){const zz=-rz+b*(i+0.5),w=Math.sqrt(Math.max(0,1-(zz/rz)**2))*rx*2-0.16;if(w>0.4)P(g,'box',[0xd0a064,0xc08c52,0xc99659][i%3],x,y,z+zz,w,0.1,b-0.06)}
  const pts=[],rad=[];for(let i=0;i<=40;i++){const a=i/40*6.2832;pts.push([x+Math.cos(a)*rx*0.99,y-0.05,z+Math.sin(a)*rz*0.99]);rad.push(0.1)}zschlauch(g,pts,rad,0x8a5a32,80,8)}
-/* Geländer: Pfosten mit durchhängendem Seil, offen wo man hoch oder rüber geht */
-function dGelaender(g,x,y,z,rx,rz,offen){const n=14,pt=i=>{const a=i/n*6.2832;return[x+Math.cos(a)*rx*0.94,z+Math.sin(a)*rz*0.94,a]},zu=a=>!offen.some(o=>Math.abs(Math.atan2(Math.sin(a-o),Math.cos(a-o)))<0.42);
- for(let i=0;i<n;i++){const[px,pz,a]=pt(i),[qx,qz,b]=pt(i+1);if(!zu(a))continue;zbeam(g,0x8a5a32,px,y,pz,px,y+1.0,pz,0.18);P(g,'sph',0xd0a064,px,y+1.05,pz,0.27,0.22,0.27);
-  if(zu(b))zschlauch(g,[[px,y+0.86,pz],[(px+qx)/2,y+0.68,(pz+qz)/2],[qx,y+0.86,qz]],[0.055,0.055,0.055],0xe2c488,10,6)}}
-/* Hängebrücke: Bretter, zwei Handseile, Knotenschnüre */
-function dBruecke(g,a,b,br){const dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz),sx=-dz/l*br/2,sz=dx/l*br/2,yaw=-Math.atan2(dz,dx),n=Math.round(l/0.55),
- pt=t=>[a[0]+dx*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*0.45,a[2]+dz*t];
- for(let i=0;i<n;i++){const t=(i+0.5)/n,[x,y,z]=pt(t),[,y1]=pt(t+0.5/n),[,y0]=pt(t-0.5/n);P(g,'box',i%2?0xb98550:0xa87544,x,y,z,l/n*0.86,0.11,br,0,yaw,Math.atan2(y1-y0,l/n))}
- for(const s of[-1,1]){const lauf=[],hand=[];for(let i=0;i<=12;i++){const t=i/12,[x,y,z]=pt(t);lauf.push([x+sx*s,y-0.06,z+sz*s]);hand.push([x+sx*s*1.06,y+1.0-Math.sin(t*Math.PI)*0.12,z+sz*s*1.06])}
-  zschlauch(g,lauf,lauf.map(()=>0.085),0xc8a468,30,6);zschlauch(g,hand,hand.map(()=>0.07),0xe2c488,30,6);
-  for(let i=1;i<12;i+=2)zschlauch(g,[lauf[i],hand[i]],[0.035,0.035],0xe2c488,3,5);
-  for(const i of[0,12]){const[x,y,z]=lauf[i];zbeam(g,0x8a5a32,x,y-0.1,z,x,y+1.2,z,0.2);P(g,'sph',0xd0a064,x,y+1.26,z,0.28,0.24,0.28)}}}
+/* Geländer rund um die Plattform. Lücken = [Ecke, Ecke, eigene Pfosten?]; an Brücken endet das Seil genau am Brückenpfosten */
+function dGelaender(g,x,y,z,rx,rz,luecken){const um=a=>(a%6.2832+6.2832)%6.2832,W=p=>um(Math.atan2((p[1]-z)/rz,(p[0]-x)/rx));
+ const L=luecken.map(([p,q,pf])=>{let a=W(p),b=W(q);if(um(b-a)>Math.PI)[a,b]=[b,a];return{a,b,pf}}).sort((m,n)=>m.a-n.a);
+ L.forEach((l,i)=>{const nx=L[(i+1)%L.length],weit=um(nx.a-l.b),n=Math.max(1,Math.round(weit*(rx+rz)/2/1.45)),pt=k=>{const w=l.b+weit*k/n;return[x+Math.cos(w)*rx*0.94,z+Math.sin(w)*rz*0.94]};
+  for(let k=0;k<=n;k++){const[px,pz]=pt(k);if((k>0&&k<n)||(k===0&&l.pf)||(k===n&&nx.pf)){zbeam(g,0x8a5a32,px,y,pz,px,y+1.0,pz,0.18);P(g,'sph',0xd0a064,px,y+1.05,pz,0.27,0.22,0.27)}
+   if(k<n){const[qx,qz]=pt(k+1);zschlauch(g,[[px,y+0.9,pz],[(px+qx)/2,y+0.72,(pz+qz)/2],[qx,y+0.9,qz]],[0.055,0.055,0.055],0xe2c488,10,6)}}})}
+/* Brückenende auf einer Plattform: so weit außen, dass beide Endpfosten auf dem Rand stehen */
+function brEnde(cx,y,cz,rx,rz,w,br){const r=[Math.cos(w),Math.sin(w)],h=br/2,drin=(d,s)=>((r[0]*d-r[1]*h*s)/(rx*0.94))**2+((r[1]*d+r[0]*h*s)/(rz*0.94))**2<=1;let a=0,b=Math.max(rx,rz);
+ for(let i=0;i<24;i++){const m=(a+b)/2;if(drin(m,1)&&drin(m,-1))a=m;else b=m}
+ return{p:[cx+r[0]*a,y,cz+r[1]*a],r,ecken:[[cx+r[0]*a-r[1]*h,cz+r[1]*a+r[0]*h],[cx+r[0]*a+r[1]*h,cz+r[1]*a-r[0]*h]]}}
+/* Verlauf einer Hängebrücke: verlässt jede Plattform gerade und flach, dazwischen ein weicher Bogen */
+function brPfad(A,B,sag){const a=A.p,b=B.p,k=Math.hypot(b[0]-a[0],b[2]-a[2])*0.36,ax=a[0]+A.r[0]*k,az=a[2]+A.r[1]*k,bx=b[0]+B.r[0]*k,bz=b[2]+B.r[1]*k,p=[];
+ for(let i=0;i<=32;i++){const t=i/32,u=1-t,q=Math.sin(Math.PI*t),f=(v0,v1,v2,v3)=>u*u*u*v0+3*u*u*t*v1+3*u*t*t*v2+t*t*t*v3;p.push([f(a[0],ax,bx,b[0]),a[1]+(b[1]-a[1])*t*t*(3-2*t)-sag*q*q,f(a[2],az,bz,b[2])])}
+ return p}
+/* Hängebrücke: Bretter, zwei Laufseile, zwei Handseile, Knotenschnüre, Endpfosten auf den Plattformen */
+function dBruecke(g,p,br){const h=br/2,s=[0];for(let i=1;i<p.length;i++)s.push(s[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1],p[i][2]-p[i-1][2]));
+ const L=s[s.length-1],at=d=>{let i=1;while(i<p.length-1&&s[i]<d)i++;const a=p[i-1],b=p[i],k=clamp((d-s[i-1])/(s[i]-s[i-1]),0,1),dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1;return[a[0]+dx*k,a[1]+(b[1]-a[1])*k,a[2]+dz*k,dx/l,dz/l,Math.atan2(b[1]-a[1],l)]},n=Math.round(L/0.55);
+ for(let i=0;i<n;i++){const[x,y,z,tx,tz,ni]=at((i+0.5)*L/n);P(g,'box',i%2?0xb98550:0xa87544,x,y,z,L/n*0.86,0.11,br,0,-Math.atan2(tz,tx),ni)}
+ const M=16;for(const e of[-1,1]){const lauf=[],hand=[];for(let i=0;i<=M;i++){const[x,y,z,tx,tz]=at(L*i/M),px=x-tz*h*e,pz=z+tx*h*e;lauf.push([px,y-0.06,pz]);hand.push([px,y+0.95-Math.sin(Math.PI*i/M)*0.1,pz])}
+  zschlauch(g,lauf,lauf.map(()=>0.085),0xc8a468,40,6);zschlauch(g,hand,hand.map(()=>0.07),0xe2c488,40,6);
+  for(let i=2;i<M;i+=2)zschlauch(g,[lauf[i],hand[i]],[0.035,0.035],0xe2c488,3,5);
+  for(const i of[0,M]){const[x,y,z]=lauf[i];zbeam(g,0x8a5a32,x,y-0.1,z,x,y+1.1,z,0.18);P(g,'sph',0xd0a064,x,y+1.14,z,0.27,0.22,0.27)}}}
 function dLeiter(g,a,b,br){const dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,sx=-dz/l*br/2,sz=dx/l*br/2;
  for(const s of[-1,1])zschlauch(g,[[a[0]+sx*s,a[1],a[2]+sz*s],[b[0]+sx*s,b[1]+0.5,b[2]+sz*s]],[0.12,0.1],0x8a5a32,8,8);
  const n=Math.round((b[1]-a[1])/0.55);for(let i=1;i<=n;i++){const t=i/(n+0.3),x=a[0]+dx*t,y=a[1]+(b[1]+0.5-a[1])*t*(b[1]-a[1])/(b[1]+0.5-a[1]),z=a[2]+dz*t,tt=(y-a[1])/(b[1]+0.5-a[1]),xx=a[0]+dx*tt,zz=a[2]+dz*tt;
   zschlauch(g,[[xx+sx,y,zz+sz],[xx-sx,y,zz-sz]],[0.085,0.085],0xc99659,3,7);for(const s of[-1,1])P(g,'sph',0xe2c488,xx+sx*s,y,zz+sz*s,0.28,0.2,0.28)}}
-/* Strohdach in drei Lagen mit Fransen */
-function dDach(g,x,y,z,r,h){for(let k=0;k<3;k++){const r0=r*(1-k*0.27),y0=y+h*k*0.27,y1=y0+h*0.46,P_=[],C=[],I=[],M=44,a=new R.Color(k%2?0xd8ae52:0xe6c066),d=a.clone().multiplyScalar(0.72);
-  for(let i=0;i<=M;i++){const w=i/M*6.2832,z_=i%2?0.13:0,c=Math.cos(w),s=Math.sin(w);for(const[rr,yy,col]of[[r0*(1+z_*0.35),y0-z_,d],[r0*0.82,y0+h*0.1,a],[r0*0.12,y1,a]]){P_.push(x+c*rr,yy,z+s*rr);C.push(col.r,col.g,col.b)}}
-  for(let i=0;i<M;i++)for(let j=0;j<2;j++){const o=i*3+j;I.push(o,o+1,o+3,o+1,o+4,o+3)}wm(g,glatt(netzGe(P_,C,I)),0,0,0,1,1,1,0,BM)}
- P(g,'sph',0xb8863a,x,y+h*1.0,z,r*0.3,h*0.22,r*0.3)}
-/* Bretterwand mit Fenster */
-function dWand(g,x,y,z,len,h,ry,fenster){const n=Math.round(len/0.42),b=len/n,c=Math.cos(ry),s=-Math.sin(ry);for(let i=0;i<n;i++){const u=-len/2+b*(i+0.5),hh=h*(1+0.04*((i*7)%3-1));P(g,'box',[0xe8bc7c,0xd9a866,0xe2b272][i%3],x+c*u,y+hh/2,z+s*u,b-0.04,hh,0.18,0,ry,0)}
- for(const yy of[0.14,h-0.12])P(g,'box',0x8a5a32,x,y+yy,z,len+0.1,0.14,0.26,0,ry,0);
- if(fenster){P(g,'box',0xffe08a,x,y+h*0.56,z,0.8,0.8,0.22,0,ry,0,0.55);for(const yy of[h*0.56-0.44,h*0.56,h*0.56+0.44])P(g,'box',0x6e4526,x,y+yy,z,0.98,0.1,0.28,0,ry,0);for(const u of[-0.44,0,0.44])P(g,'box',0x6e4526,x+c*u,y+h*0.56,z+s*u,0.1,0.98,0.28,0,ry,0)}}
 /* Affenbettchen */
 function dBett(g,x,y,z,ry,farbe,k=1){const c=Math.cos(ry),s=-Math.sin(ry),at=(u,v)=>[x+(c*u-s*v)*k,z+(s*u+c*v)*k],Y=h=>y+h*k,B=(f,u,v,h,w,hh,d)=>{const[px,pz]=at(u,v);P(g,'sph',f,px,Y(h),pz,w*k,hh*k,d*k,0,ry,0)};
  P(g,'box',0x5a3a22,x,Y(0.17),z,2.0*k,0.24*k,1.4*k,0,ry,0);for(const[u,v,hh]of[[-0.98,-0.66,0.85],[-0.98,0.66,0.85],[0.98,-0.66,0.5],[0.98,0.66,0.5]]){const[px,pz]=at(u,v);zbeam(g,0x4a2f1c,px,y,pz,px,Y(hh),pz,0.17*k);B(0xc99659,u,v,hh+0.05,0.22,0.22,0.22)}
@@ -4129,16 +4130,20 @@ ZB.jungle=(g,H,st)=>{
  {const c=Math.cos,w=(i,r)=>[TRO.x+Math.sin(TRD[i].w)*r,TRO.z+c(TRD[i].w)*r];for(let i=0;i<3;i++){const[x,z]=w(i,0.75);H.sol(x,z,0.34)}}
  st.anim.push({art:'jteich'},{art:'fresser'},{art:'trommeln'});
  const bx=-4.2,bz=-1.2,tx=4.2,tz=-1.8,NX=15.6,NZ=5.6;
+ /* Plattformen und Hängebrücken: jede Brücke geht gerade vom Rand ab, die Endpfosten sind Teil des Geländers */
+ const MY=4.45,MR=2.3,MZ=2.2,W1=Math.atan2(tz-bz,tx-bx),
+  A1=brEnde(bx,5.52,bz,3.5,3.2,W1,1.35),B1=brEnde(tx,MY+0.02,tz,MR,MZ,W1+Math.PI,1.35),A2=brEnde(tx,MY+0.02,tz,MR,MZ,0.3,1.35),
+  B2=brEnde(NX,4.66,NZ+0.2,3.6,3.6,Math.atan2(Math.cos(-101*Math.PI/180),Math.sin(-101*Math.PI/180)),1.35),BP1=brPfad(A1,B1,0.14),BP2=brPfad(A2,B2,0.42),
+  LL=brEnde(bx,5.5,bz,3.5,3.2,Math.atan2(2.95,1.4),1.35),LM=brEnde(tx,MY,tz,MR,MZ,Math.atan2(1.8,0.7),1.2);
  /* Baumhaus-Baum links */
  st.anim.push({art:'laub',key:'stamm1',kugeln:[[bx,3,bz,1.1],[bx,5,bz,1.1],[bx,7,bz,1]],bau:g=>dStamm(g,bx,bz,8.6,2.1,1)});laubFade('krone1',[[bx,9.6,bz,7.6,3.6,7],[bx-2.3,8.9,bz+0.6,4.2,2.6,4],[bx+2.4,9.6,bz-0.8,4.2,2.8,4.2],[bx+0.4,10.8,bz-1,3.6,2.2,3.4]],8.0,41,DJF);
- dDeck(g,bx,5.5,bz,3.5,3.2);dGelaender(g,bx,5.55,bz,3.5,3.2,[Math.PI*0.34,0.02]);
- {const hx=bx-2.05,hz=bz-0.9;dWand(g,hx,5.55,hz-0.8,1.7,1.8,0,1);dWand(g,hx-0.85,5.55,hz,1.6,1.8,Math.PI/2,1);dWand(g,hx+0.85,5.55,hz,1.6,1.8,Math.PI/2,0);for(const e of[-0.66,0.66])dWand(g,hx+e,5.55,hz+0.8,0.42,1.8,0,0);P(g,'box',0x8a5a32,hx,7.2,hz+0.8,0.92,0.3,0.22);dDach(g,hx,7.3,hz,1.55,1.4)}
+ dDeck(g,bx,5.5,bz,3.5,3.2);dGelaender(g,bx,5.55,bz,3.5,3.2,[[...LL.ecken,1],[...A1.ecken,0]]);
  dLeiter(g,[bx+1.5,0.05,bz+4.8],[bx+1.4,5.45,bz+2.95],1.15);
  /* mittlerer Baum mit Aussichtsdeck, Brücke und Rampe */
  st.anim.push({art:'laub',key:'stamm2',kugeln:[[tx,2,tz,0.9],[tx,3.6,tz,0.9],[tx,5.4,tz,0.8]],bau:g=>dStamm(g,tx,tz,7.0,1.7,2)});laubFade('krone2',[[tx,7.6,tz,5.8,3.0,5.6],[tx+1.5,8.2,tz+0.3,3.4,2.2,3.4],[tx-1.5,8.0,tz-0.5,3.4,2.2,3.4]],6.4,43,DJF2);
- dDeck(g,tx,4.05,tz,2.1,2.0);
- dBruecke(g,[bx+3.35,5.45,bz-0.2],[tx-2.05,4.02,tz+0.1],1.35);
- zschlauch(g,[[6.9,0.06,0.9],[6.3,2.0,0.25],[5.6,3.98,-0.45]],[0.5,0.42,0.36],0x8a5a32,16,10);for(let k=1;k<7;k++){const t=k/7;P(g,'sph',0x5a9a3a,lerp(6.9,5.6,t),0.06+3.92*t+0.36,lerp(0.9,-0.45,t),0.5,0.14,0.42,0,k,0)}
+ dDeck(g,tx,MY,tz,MR,MZ);dGelaender(g,tx,MY+0.05,tz,MR,MZ,[[...LM.ecken,1],[...B1.ecken,0],[...A2.ecken,0]]);
+ dBruecke(g,BP1,1.35);
+ zschlauch(g,[[6.1,0.06,2.35],[5.55,2.2,1.2],[4.9,MY-0.09,0.0]],[0.5,0.42,0.36],0x8a5a32,16,10);for(let k=1;k<7;k++){const t=k/7;P(g,'sph',0x5a9a3a,lerp(6.1,4.9,t),0.06+(MY-0.15)*t+0.36,lerp(2.35,0.0,t),0.5,0.14,0.42,0,k,0)}
  /* großer Affenbaum in der Ausbuchtung: rundes, rustikales Baumhaus aus dunklem Holz */
  const HX=NX,HZ=NZ+0.2,TZ=HZ-1.5,BY=4.65,HR=3.3,DR=3.6,HH=2.85,
   pol=(a,r)=>[HX+Math.sin(a)*r,HZ+Math.cos(a)*r],grad=d=>d*Math.PI/180;
@@ -4185,19 +4190,19 @@ ZB.jungle=(g,H,st)=>{
  const nester=[-112,-64,64,112].map((d,i)=>{const[px,pz]=pol(grad(d),2.3);dNest(g,px,BY+0.03,pz,0.78,i+1);return[px,pz]});
  {zdreh(g,[[0,0],[0.42,0],[0.56,0.3],[0.5,0.5],[0.42,0.5],[0,0.3]],0xa9782f,HX,BY+0.05,HZ+0.35,16);
   for(let k=0;k<9;k++){const a=k*0.7;zschlauch(g,[[HX+Math.cos(a)*0.34,BY+0.42,HZ+0.35+Math.sin(a)*0.34],[HX+Math.cos(a+0.6)*0.26,BY+0.66+(k%3)*0.05,HZ+0.35+Math.sin(a+0.6)*0.26],[HX+Math.cos(a+1.25)*0.14,BY+0.6,HZ+0.35+Math.sin(a+1.25)*0.14]],[0.05,0.11,0.035],k%2?0xffd23f:0xf2c230,8,7)}}
- dBruecke(g,[tx+2.05,4.05,tz+0.2],[...[pol(grad(-101),DR-0.05)].map(([x,z])=>[x,BY-0.05,z])][0],1.35);
+ dBruecke(g,BP2,1.35);
  dLeiter(g,[HX,0.05,HZ+DR+1.9],[HX,BY-0.1,HZ+DR-0.05],1.25);
  /* Schaukeln hängen an gewachsenen Ästen: Ast läuft genau durch beide Seile */
- const schaukel=(key,lx,ly,lz,len,von,liane)=>{const dx=lx-von[0],dz=lz-von[2],l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l,yaw=Math.atan2(-uz,ux),ox=Math.sin(yaw)*0.2,oz=Math.cos(yaw)*0.2,at=(s,y)=>[lx+ox+ux*s,y,lz+oz+uz*s];
+ const schaukel=(key,lx,ly,lz,len,von,liane,knie)=>{const dx=lx-von[0],dz=lz-von[2],l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l,yaw=Math.atan2(-uz,ux),ox=Math.sin(yaw)*0.2,oz=Math.cos(yaw)*0.2,at=(s,y)=>[lx+ox+ux*s,y,lz+oz+uz*s];
   const ast=g=>{
-  zschlauch(g,[von,[lerp(von[0],lx+ox-ux*1.6,0.55),lerp(von[1],ly,0.72)+0.2,lerp(von[2],lz+oz-uz*1.6,0.55)],at(-1.6,ly+0.1),at(0,ly+0.06),at(1.6,ly+0.08),at(2.3,ly+0.45)],[0.62,0.4,0.28,0.25,0.21,0.1],0x7a4e2a,44,10);
+  zschlauch(g,[von,knie?[lx+ox-ux*knie[0],knie[1],lz+oz-uz*knie[0]]:[lerp(von[0],lx+ox-ux*1.6,0.55),lerp(von[1],ly,0.72)+0.2,lerp(von[2],lz+oz-uz*1.6,0.55)],at(knie?-1.1:-1.6,ly+(knie?-0.15:0.1)),at(0,ly+0.06),at(1.6,ly+0.08),at(2.3,ly+0.45)],[0.62,0.4,0.28,0.25,0.21,0.1],0x7a4e2a,44,10);
   {const[px,py,pz]=at(2.3,ly+0.5);zlaub(g,px,py-0.5,pz,0.42,0x4aa84a,Math.round(lx*3))}
   };
   /* die hohen Lianen-Äste werden durchsichtig, wenn sie oben die Sicht verdecken */
   if(liane===2)st.anim.push({art:'laub',key:'ast'+key,kugeln:[0.25,0.45,0.65,0.85,1].map(q=>[lerp(von[0],lx,q),lerp(von[1],ly,q)+0.3,lerp(von[2],lz,q),0.6]),bau:ast});else ast(g);
   st.anim.push({art:'schaukel',key,lx,ly,lz,len,yaw,liane})};
- schaukel('sw1',tx,5.3,tz+4.6,4.0,[tx,6.3,tz],0);
- schaukel('sw2',bx-2.9,5.7,bz+5.4,4.35,[bx,7.0,bz],0);
+ schaukel('sw1',tx,5.3,tz+4.6,4.0,[tx,2.9,tz],0,[2.2,3.5]);
+ schaukel('sw2',bx-2.9,5.7,bz+5.4,4.35,[bx,3.9,bz],0,[2.6,4.5]);
  schaukel('sw3',8.6,8.4,9.8,5.6,[NX-0.5,9.7,TZ],2);
  schaukel('sw4',22.4,8.2,8.8,5.4,[NX+0.5,9.7,TZ],2);
  for(const nr of[1,2]){const w=TRD[nr].w,x=TRO.x+Math.sin(w)*2.0,z=TRO.z+Math.cos(w)*2.0;H.sp(x,z,0,TRO.x+Math.sin(w)*3.2,TRO.z+Math.cos(w)*3.2,{act:'trommel',nr,em:'🥁',nur:'Äffchen',hin:[st.x+TRO.x*st.s*st.r,st.z+TRO.z*st.s*st.r]})}
@@ -4214,20 +4219,19 @@ ZB.jungle=(g,H,st)=>{
  H.sol(bx,bz,1.1);H.sol(tx,tz,0.9);H.sol(NX,TZ,1.3);
  /* Plätze: Decks, Affenbettchen, Boden, Matschloch */
  H.sp(bx+1.3,bz+1.5,5.65,bx+1.4,bz+5.4,{act:'sit',lift:1,em:'🍌'});H.sp(bx-1.4,bz+1.4,5.65,bx+1.4,bz+5.4,{act:'sit',lift:1,em:'🍌'});H.sp(bx+1.6,bz-0.8,5.65,bx+1.4,bz+5.4,{act:'sit',lift:1,em:'🍌'});
- H.sp(tx+0.7,tz+0.8,4.2,7.6,1.0,{act:'sit',lift:1,em:'🍌'});H.sp(tx-0.9,tz-0.2,4.2,7.6,1.0,{act:'sit',lift:1,em:'🍌'});
+ H.sp(tx-0.9,tz+1.1,MY+0.15,7.6,1.0,{act:'sit',lift:1,em:'🍌'});H.sp(tx-0.9,tz-0.9,MY+0.15,7.6,1.0,{act:'sit',lift:1,em:'🍌'});
  for(const[px,pz]of nester)H.sp(px,pz,4.85,HX,HZ+DR+2.6,{act:'sleep',lift:2,em:'💤'});
  for(const d of[-36,36]){const[px,pz]=pol(grad(d),2.45);H.sp(px,pz,4.75,HX,HZ+DR+2.6,{act:'sit',lift:2,em:'🍌'})}
  for(const[i,x,z]of[[0,-12.55,3.15],[1,-11.3,2.6]]){H.sp(x,z,0,x+0.3,z+0.9,{act:'banane',em:'🍌',nur:'Äffchen',hin:[st.x+x*st.s*st.r,st.z+(z+9)*st.s*st.r]});st.anim.push({art:'banane',key:'ban'+i,nr:i})}
  /* wo man als Spielfigur klettern und laufen kann (Maße in Gebiets-Einheiten) */
  st.klettern=[{t:'k',x:HX,z:HZ,r:DR-0.3,y:BY+0.04,loch:[[NX,TZ,1.3]]},
   {t:'e',x:tx,z:tz,rx:1.9,rz:1.8,y:4.1,loch:[[tx,tz,0.75]]},
-  {t:'e',x:bx,z:bz,rx:3.2,rz:2.9,y:5.58,loch:[[bx,bz,1.15]],haus:[bx-2.9,bx-1.15,bz-1.75,bz]},
+  {t:'e',x:bx,z:bz,rx:3.2,rz:2.9,y:5.58,loch:[[bx,bz,0.95]]},{t:'e',x:tx,z:tz,rx:MR-0.3,rz:MZ-0.3,y:MY+0.08,loch:[[tx,tz,0.75]]},
   {t:'s',a:[HX,0,HZ+DR+1.9],b:[HX,BY+0.04,HZ+DR-0.05],br:1.3,leiter:1},{t:'s',a:[HX,BY+0.04,HZ+DR-0.05],b:[HX,BY+0.04,HZ+DR-0.9],br:1.2},
   {t:'s',a:[bx+1.5,0,bz+4.8],b:[bx+1.4,5.58,bz+2.95],br:1.2,leiter:1},{t:'s',a:[bx+1.4,5.58,bz+2.95],b:[bx+1.2,5.58,bz+2.2],br:1.2},
-  {t:'s',a:[6.9,0,0.9],b:[5.6,4.1,-0.45],br:1.1,leiter:1},{t:'s',a:[5.6,4.1,-0.45],b:[5.0,4.1,-1.05],br:1.0},
-  {t:'s',a:[bx+3.35,5.51,bz-0.2],b:[tx-2.05,4.08,tz+0.1],br:1.15,sag:0.45},{t:'s',a:[bx+2.5,5.56,bz-0.2],b:[bx+3.35,5.53,bz-0.2],br:1.2},{t:'s',a:[tx-2.05,4.1,tz+0.1],b:[tx-1.2,4.1,tz+0.1],br:1.2},
-  {t:'s',a:[tx+2.05,4.11,tz+0.2],b:(()=>{const[x,z]=pol(grad(-101),DR-0.05);return[x,BY+0.01,z]})(),br:1.15,sag:0.45},{t:'s',a:[tx+1.2,4.1,tz+0.2],b:[tx+2.05,4.11,tz+0.2],br:1.2},
-  (()=>{const[x,z]=pol(grad(-101),DR-0.05),[u,v]=pol(grad(-101),DR-1.0);return{t:'s',a:[x,BY+0.01,z],b:[u,BY+0.04,v],br:1.2}})()];
+  {t:'s',a:[6.1,0,2.35],b:[4.9,MY+0.08,0.0],br:1.1,leiter:1},{t:'s',a:[4.9,MY+0.08,0.0],b:[4.6,MY+0.08,-0.6],br:1.0},
+  ...[[BP1,A1,B1],[BP2,A2,B2]].map(([p,a,b])=>{const h=q=>[q[0],q[1]+0.06,q[2]],ein=(q,e)=>h([q[0]-e.r[0]*0.6,q[1],q[2]-e.r[1]*0.6]);return{t:'b',pts:[ein(p[0],a),...p.map(h),ein(p[p.length-1],b)],br:1.35,mitte:0.26}}),
+  {t:'s',a:[B2.p[0],4.68,B2.p[2]],b:[13.5,4.69,5.4],br:1.2}];
  H.sp(-8.4,0.4,0,-7.2,1.4,{act:'sleep'});H.sp(-1.0,2.6,0,-1.0,3.4,{act:'sleep'});H.sp(6.4,-4.2,0,6.4,-3.6,{act:'sleep'});
  H.orb(JT.x-0.2,JT.z,1.2,0.75,0,6.4,5.4,{act:'play',em:'💦'});H.orb(JT.x-0.2,JT.z,1.9,0.9,2.5,6.4,5.4,{act:'play',em:'💦'})};
 ZB.nest=(g,H,st)=>{
@@ -5546,7 +5550,7 @@ function schaukeln(k){aufstehen();rutschEnde();const d=SPIEL.dev[k],mit=d.art===
  const holen=(st,sp,o)=>besuchStart(sp.gx,sp.gz,[s=>{if(!spotFree(sp))return null;GAST=s;return[st,sp]}],{max:sp.max,sicher:1,...o});
  if(mit){const[st,sp]=platzVon(k,-1);if(sp){if(spotFree(sp))holen(st,sp);else{GAST=sp.o;GAST.obj.userData.act.dur=1e9}}}
  else if(d.art==='schaukel'){const[st,sp]=platzVon(k==='sw1'?'sw2':'sw1');if(sp&&spotFree(sp))holen(st,sp,{nurBegleiter:1})}}
-function schaukelEnde(){if(!schauk)return;BESUCH=null;const d=SPIEL.dev[schauk.k],a=Pl.av;schauk=null;gastFrei();sitzen(a,false);{const r=a.body.getObjectByName('ruecken');if(r)r.visible=true;a.head.rotation.set(0,0,0)}Pl.sh.scale.setScalar(1);Pl.g.rotation.order='XYZ';Pl.g.rotation.set(0,Pl.yaw,0);if(d){if(d.art==='wippe')Pl.pos.set(d.x+2.4*d.st.s,0,d.z+2.8);else{const w=d.art==='korb'?5.2:2.4;Pl.pos.set(d.x+Math.sin(d.yaw)*w,0,d.z+Math.cos(d.yaw)*w)}Pl.g.position.copy(Pl.pos)}}
+function schaukelEnde(){if(!schauk)return;BESUCH=null;const d=SPIEL.dev[schauk.k],a=Pl.av;schauk=null;gastFrei();for(const q of[a.armL,a.armR,a.legL,a.legR])q.rotation.set(0,0,0);sitzen(a,false);{const r=a.body.getObjectByName('ruecken');if(r)r.visible=true;a.head.rotation.set(0,0,0)}Pl.sh.scale.setScalar(1);Pl.g.rotation.order='XYZ';Pl.g.rotation.set(0,Pl.yaw,0);if(d){if(d.art==='wippe')Pl.pos.set(d.x+2.4*d.st.s,0,d.z+2.8);else{const w=d.art==='korb'?5.2:2.4;Pl.pos.set(d.x+Math.sin(d.yaw)*w,0,d.z+Math.cos(d.yaw)*w)}Pl.g.position.copy(Pl.pos)}}
 const _mq=new R.Quaternion(),_me=new R.Euler(),_mv=new R.Vector3();
 /* Hängematte: vorne auf der Kante sitzen (Beine baumeln davor) oder längs darin liegen. Alles schwingt mit dem Tuch mit */
 function matteUpdate(d,a){const sc=a.sc||1,s=d.st.s,unten_=-d.len,setze=(lx,ly,lz,yaw,neig)=>{_mv.set(lx,ly,lz).applyQuaternion(d.g.quaternion);Pl.g.position.set(d.x+_mv.x,d.y+_mv.y,d.z+_mv.z);_me.set(neig,yaw,0,'YXZ');Pl.g.quaternion.copy(d.g.quaternion).multiply(_mq.setFromEuler(_me))};
@@ -5556,6 +5560,21 @@ function matteUpdate(d,a){const sc=a.sc||1,s=d.st.s,unten_=-d.len,setze=(lx,ly,l
  else{sitzen(a,false);const m=Math.min(1,(schauk.lt=(schauk.lt||0)+0.05)/0.8);a.body.rotation.x=0;a.legL.rotation.x=-0.2;a.legR.rotation.x=-0.12;a.legL.rotation.z=-0.05;a.legR.rotation.z=0.05;a.armL.rotation.x=a.armR.rotation.x=-0.45;a.armL.rotation.z=-0.3;a.armR.rotation.z=0.3;
   const r=a.body.getObjectByName('ruecken');if(r)r.visible=false;a.head.rotation.set(0.12,-0.5,0);
   setze(2.75*sc,unten_+1.0*sc+(1-m)*1.2,0,Math.PI/2,-Math.PI/2+0.16)}}
+/* An der Liane: die Füße stehen auf dem Knoten, beide Hände halten die Ranke, der Körper lehnt nach hinten und schwingt nach */
+const _lq=new R.Quaternion(),_lv=new R.Vector3(),_lu=new R.Vector3(0,-1,0),_lx=new R.Vector3(1,0,0);
+function handSpitze(a,arm){if(arm.userData.spitze)return arm.userData.spitze;arm.updateMatrixWorld(true);const inv=arm.matrixWorld.clone().invert(),v=new R.Vector3(),pts=[];
+ arm.traverse(m=>{if(!m.isMesh)return;for(let q=m;q&&q!==arm;q=q.parent)if(q===a.bat)return;const A=m.geometry.attributes.position,M=inv.clone().multiply(m.matrixWorld);for(let i=0;i<A.count;i++)pts.push(v.fromBufferAttribute(A,i).applyMatrix4(M).clone())});
+ const max=Math.max(...pts.map(p=>p.length())),fern=pts.filter(p=>p.length()>max*0.8),mitte=new R.Vector3();for(const p of fern)mitte.add(p);mitte.divideScalar(fern.length||1);return arm.userData.spitze=mitte}
+function lianePose(d,a){const sc=a.sc||1,t=SPIEL.t*1.9+d.lx,vor=-Math.cos(t)*Math.min(1,d.w/0.6) /* +1 = schwingt gerade nach vorne */,neig=0.57+0.07*vor,k=Math.min(1,schauk.t*3);
+ sitzen(a,false);Pl.yaw=d.yaw;Pl.pos.set(d.x,0,d.z);Pl.sh.scale.setScalar(0.4);
+ a.body.rotation.set(0,0,0);a.body.position.y=0;a.head.rotation.set(0.2-0.1*vor,0,0);
+ a.legL.rotation.set(0.12+0.22*vor,0,-0.05);a.legR.rotation.set(0.02+0.3*vor,0,0.05);
+ /* Arme zur Ranke drehen (nie strecken): die Ranke läuft bei z=0, der Körper ist um neig nach hinten gekippt */
+ for(const[arm,e]of[[a.armL,-1],[a.armR,1]]){const h=handSpitze(a,arm),L=h.length(),sx=arm.position.x,sy=arm.position.y,c=Math.cos(neig),sn=Math.sin(neig),
+   ry=sy*c,rz=-sy*sn,zx=e*0.11,zz=-0.1/sc,dx=zx-sx,dz=zz-rz,hoch=Math.sqrt(Math.max(0,L*L-dx*dx-dz*dz));
+  _lv.set(dx,hoch*0.8,dz).normalize().applyAxisAngle(_lx,neig);arm.quaternion.setFromUnitVectors(_mv.copy(h).normalize(),_lv)}
+ _lq.setFromAxisAngle(_lx,-neig);Pl.g.quaternion.copy(d.g.quaternion).multiply(_lq);
+ _mv.set(0,-d.len+0.13*d.st.s+(1-k)*0.6,0).applyQuaternion(d.g.quaternion);Pl.g.position.set(d.x+_mv.x,d.y+_mv.y,d.z+_mv.z)}
 function schaukelUpdate(dt){if(!schauk)return;const d=SPIEL.dev[schauk.k],a=Pl.av;if(!d||Pl.rag>0||Pl.trapped>0||Pl.carrying){schaukelEnde();return}
  if(d.art==='matte'){schauk.t+=dt;matteUpdate(d,a);return}
  if(d.art==='korb'||d.art==='wippe'){schauk.t+=dt;sitzen(a,true);if(a.unten===undefined)a.unten=unten(a);const hopp=(1-Math.min(1,schauk.t*3))*0.8,korb=d.art==='korb';
@@ -5563,10 +5582,7 @@ function schaukelUpdate(dt){if(!schauk)return;const d=SPIEL.dev[schauk.k],a=Pl.a
   if(korb){_mv.set(1.5,-d.len-a.unten+0.06+hopp,0).applyQuaternion(d.g.quaternion);Pl.g.position.set(d.x+_mv.x,d.y+_mv.y,d.z+_mv.z);_me.set(0,-0.3,0,'YXZ');Pl.g.quaternion.copy(d.g.quaternion).multiply(_mq.setFromEuler(_me));Pl.yaw=d.yaw;Pl.pos.set(d.x+_mv.x,0,d.z+_mv.z)}
   else{const r=2.4*d.st.s,g_=d.ang||0,x=d.x+Math.cos(g_)*r;Pl.yaw=-Math.PI/2;Pl.pos.set(x,0,d.z);Pl.g.position.set(x,d.y+Math.sin(g_)*r+0.1*d.st.s-a.unten+hopp,d.z);Pl.g.rotation.order='ZYX';Pl.g.rotation.set(0,Pl.yaw,g_)}
   return}
- if(d.art==='liane'){schauk.t+=dt;sitzen(a,false);const w=d.ang||0;Pl.yaw=d.yaw;Pl.pos.set(d.x,0,d.z);Pl.sh.scale.setScalar(0.4);
-  a.body.rotation.x=0;a.armR.rotation.set(-Math.PI+0.15,0,0.28);a.armL.rotation.set(-0.3,0,-1.35+Math.sin(schauk.t*4)*0.15);a.legL.rotation.set(-0.35+w*0.6,0,-0.12);a.legR.rotation.set(-0.1+w*0.9,0,0.12);
-  Pl.g.quaternion.copy(d.g.quaternion);Pl.g.position.set(0,0,0);Pl.g.updateMatrixWorld(true);const bx=new R.Box3().setFromObject(a.armR);
-  _mv.set(0,-d.len+0.15*d.st.s,0).applyQuaternion(d.g.quaternion);const k=Math.min(1,schauk.t*3);Pl.g.position.set(d.x+_mv.x-(bx.min.x+bx.max.x)/2,d.y+_mv.y-bx.max.y+0.25+(1-k)*0.6,d.z+_mv.z-(bx.min.z+bx.max.z)/2);return}
+ if(d.art==='liane'){schauk.t+=dt;lianePose(d,a);return}
  schauk.t+=dt;sitzen(a,true);if(a.unten===undefined)a.unten=unten(a);sitzBeine(a);
  const r=d.len+a.unten,v=-Math.sin(d.ang||0)*r;Pl.yaw=d.yaw;Pl.pos.set(d.x,0,d.z);Pl.g.rotation.order='YXZ';Pl.g.rotation.set(d.ang||0,d.yaw,0);
  const k=Math.min(1,schauk.t*3);Pl.g.position.set(d.x+Math.sin(d.yaw)*v,d.y-Math.cos(d.ang||0)*r+(1-k)*0.6,d.z+Math.cos(d.yaw)*v);
@@ -5857,7 +5873,7 @@ function stSpiel(){for(const o of SPIEL.objs){world.remove(o);o.traverse(m=>{if(
     d.art='liane';const L=l,dreh=(ph,rad,f,c)=>{const pts=[],r_=[];for(let i=0;i<=24;i++){const t=i/24;pts.push([Math.cos(t*L*2.2+ph)*rad,-L*t,Math.sin(t*L*2.2+ph)*rad]);r_.push(f)}zschlauch(g,pts,r_,c,60,6)};
     dreh(0,0.075,0.085,0x4a7a2c);dreh(2.1,0.075,0.07,0x6a4a24);dreh(4.2,0.075,0.06,0x5a8a34);
     P(g,'sph',0x4a6a28,0,-L+0.05,0,0.42,0.36,0.42);for(let k=0;k<3;k++)zschlauch(g,[[0,-L,0],[Math.cos(k*2.1)*0.2,-L-0.45,Math.sin(k*2.1)*0.2]],[0.05,0.02],0x5a8a34,4,5);
-    for(let i=1;i<6;i++){const y=-L*i/7,w=i*2.4;riesenblatt(g,Math.cos(w)*0.38,y,Math.sin(w)*0.38,w,0.6,0.19,i%2?0x58aa44:0x6fbf4a,0.08)}
+    for(let i=1;i<4;i++){const y=-L*i/8,w=i*2.4;riesenblatt(g,Math.cos(w)*0.38,y,Math.sin(w)*0.38,w,0.6,0.19,i%2?0x58aa44:0x6fbf4a,0.08)}
     zschlauch(g,[[0.2,0.05,0],[0,-0.22,0.2],[-0.2,0.05,0],[0,0.3,-0.2],[0.2,0.05,0]],[0.09,0.09,0.09,0.09,0.09],0x4a7a2c,20,6)}
    else{ /* rustikale Brettschaukel: dickes Brett mit Rinde, gedrehte Hanfseile mit Knoten */
     zschlauch(g,[[-1.62,-l-0.14,0.02],[0,-l-0.16,0.02],[1.62,-l-0.14,0.02]],[0.16,0.16,0.16],0x6a4424,12,8);
@@ -5878,7 +5894,7 @@ function spielFx(dt){SPIEL.t+=dt;const t=SPIEL.t;affenFx();laubFx(dt);fresserFx(
     const q=Math.min(1,dt*5);d.sitz+=((ich&&!schauk.lieg?1:0)-d.sitz)*q;d.lieg+=((ich&&schauk.lieg?1:0)-d.lieg)*q;const f=d.sitz.toFixed(2)+d.lieg.toFixed(2);if(f!==d.form){d.form=f;zmatteForm(d.g,d.sitz,d.lieg)}}
   else if(d.art==='schaukel'){d.w+=((b?(ich?0.62:0.5):0.07)-d.w)*Math.min(1,dt*0.8);d.ang=d.w*Math.sin(t*2.2+d.lx);d.g.rotation.x=d.ang;
     const sitz=d.st.spots.find(q=>q.ger===k&&!spotFree(q)),f=ich?0.8*(Pl.av.sc||1):sitz?sitz.o.obj.userData.sc:d.st.s*0.7;d.g.scale.set(f,d.st.s,f)}
-  else if(d.art==='liane'){d.w+=((ich?0.6:b?0.45:0.06)-d.w)*Math.min(1,dt*0.8);d.ang=d.w*Math.sin(t*1.9+d.lx);d.g.rotation.x=d.ang}
+  else if(d.art==='liane'){d.w+=((ich?0.6:b?0.45:0.06)-d.w)*Math.min(1,dt*0.8);d.ang=d.w*Math.sin(t*1.9+d.lx);d.g.rotation.x=d.ang;const dick=ich?d.st.s*0.75:d.st.s;d.g.scale.set(dick,d.st.s,dick)}
   else if(d.art==='wolke'){d.w+=((ich?0.27:0.04)-d.w)*Math.min(1,dt*0.7);d.ang=d.w*Math.sin(t*1.5);d.g.rotation.x=d.ang}
   else if(d.art==='korb'){d.w+=((ich?0.22:b?0.2:0.035)-d.w)*Math.min(1,dt*0.8);d.ang=d.w*Math.sin(t*1.5);d.g.rotation.x=d.ang}
   else if(d.art==='wippe'){const soll=b===3?0.3*Math.sin(t*2.6):ich?-0.24:b===1?-0.24:0.24;d.ang=(d.ang||0.24)+(soll-(d.ang||0.24))*Math.min(1,dt*6);d.g.rotation.z=d.ang}
@@ -5893,20 +5909,21 @@ function affenFx(){for(const b of SPIEL.ban)b.g.visible=false;
  for(const s of pBase.slots){const o=s.obj,a=o&&o.userData.act;if(!o)continue;let ziele=null;
   if(a&&a.ph==='stay'){const d=a.sp.ger&&SPIEL.dev[a.sp.ger];
    if(d&&d.art==='schaukel')ziele={1:[1.32,1.55,0.3],'-1':[-1.32,1.55,0.3]};
-   else if(d&&d.art==='liane')ziele={1:[0.95,3.25,0.1],'-1':[-1.45,1.9,0.35]};
+   else if(d&&d.art==='liane')ziele={1:[0.3,3.3,0.05],'-1':[-0.3,3.3,0.05]};
    else if(a.sp.act==='trommel'&&TRO.drums[a.sp.nr]){const d=TRO.drums[a.sp.nr],sc=o.userData.sc,arm=h=>{const y=trHoch(d,h);return[(h?-1:1)*0.36,(d.H+0.1)/sc+0.1+y*0.6,1.0-y*0.24]};ziele={1:arm(0),'-1':arm(1)}}
    else if(a.sp.act==='banane'){const k=a.t%6,sprung=k<0.9;ziele=sprung?{1:[0.7,3.4,0.55],'-1':[-0.7,3.4,0.55]}:{1:[0.34,1.45,1.0],'-1':[-0.34,1.45,1.0]};
     const b=SPIEL.ban.find(q=>q.st===a.st&&!q.g.visible);if(b){const sc=o.userData.sc;b.g.visible=true;b.g.scale.setScalar(sc*1.1);_ga.set(0,sprung?3.5:1.5+(k%1<0.5?0.12:0),sprung?0.6:1.05).multiplyScalar(sc).applyAxisAngle(_gy,o.rotation.y);b.g.position.copy(o.position).add(_ga);b.g.rotation.y=o.rotation.y}}}
   affeGreif(o,ziele)}}
 /* Krone, Dach und Rückwand werden durchsichtig, wenn sie oben im Kletterpark die Sicht verdecken */
 const _lr=new R.Ray(),_lz=new R.Vector3(),_lh=new R.Vector3();
-function laubFx(dt){for(const L of SPIEL.laub){let ziel=1;if(Math.hypot(Pl.pos.x-L.st.x,Pl.pos.z-L.st.z)<45){_lz.set(Pl.pos.x,Pl.pos.y+2.2,Pl.pos.z);const d=camera.position.distanceTo(_lz);_lr.origin.copy(camera.position);_lr.direction.copy(_lz).sub(camera.position).normalize();
+function laubFx(dt){for(const L of SPIEL.laub){let ziel=1;if(Math.hypot(Pl.pos.x-L.st.x,Pl.pos.z-L.st.z)<45){const wo=schauk?Pl.g.position:Pl.pos /* auf Schaukel und Liane zählt, wo sie gerade schwingt, nicht der Boden darunter */;_lz.set(wo.x,wo.y+2.2,wo.z);const d=camera.position.distanceTo(_lz);_lr.origin.copy(camera.position);_lr.direction.copy(_lz).sub(camera.position).normalize();
    for(const k of L.kugeln)if(k.containsPoint(camera.position)||_lr.intersectSphere(k,_lh)&&camera.position.distanceTo(_lh)<d+0.5){ziel=0.14;break}
    if(L.innen&&KL.an&&Math.hypot(Pl.pos.x-L.innen.x,Pl.pos.z-L.innen.z)<L.innen.r&&Math.abs(Pl.pos.y-L.innen.y)<3)ziel=0.1}
   if(Math.abs(ziel-L.op)<0.005&&ziel===L.op)continue;L.op=Math.abs(ziel-L.op)<0.02?ziel:L.op+(ziel-L.op)*Math.min(1,dt*7);const t=L.op<0.99;for(const m of L.mats){if(m.transparent!==t){m.transparent=t;m.needsUpdate=true}m.opacity=L.op;m.depthWrite=!t}}}
 /* Haltung eines Tiers an einem Spielgerät */
 function spielPose(o){const u=o.userData,a=u.act,sp=a.sp,Q=o.position,d=SPIEL.dev[sp.ger];if(!d)return;
- if(d.art==='liane'){const sc=u.sc;_mv.set(-0.95*sc,-d.len-3.25*sc+0.1,-0.1*sc).applyQuaternion(d.g.quaternion);Q.set(d.x+_mv.x,d.y+_mv.y,d.z+_mv.z);u.yaw=d.yaw;u.schaukelt=1;o.rotation.order='YXZ';o.rotation.set(d.ang,d.yaw,0);return}
+ if(d.art==='liane'){const sc=u.sc,nach=0.3*Math.cos(SPIEL.t*1.9+d.lx)*Math.min(1,d.w/0.45);u.yaw=d.yaw;u.schaukelt=1;o.rotation.order='YXZ';o.rotation.set(d.ang+nach,d.yaw,0);
+  _mv.set(0,-d.len+0.1,0).applyQuaternion(d.g.quaternion);Q.set(d.x+_mv.x,d.y+_mv.y,d.z+_mv.z);_mv.set(0,-3.3*sc,0).applyQuaternion(o.quaternion);Q.add(_mv);return}
  if(d.art==='schaukel'||d.art==='matte'){const v=-Math.sin(d.ang)*d.len;Q.x=d.x+Math.sin(d.yaw)*v;Q.y=d.y-Math.cos(d.ang)*d.len;Q.z=d.z+Math.cos(d.yaw)*v;u.yaw=d.yaw;u.schaukelt=1;o.rotation.order='YXZ';o.rotation.set(d.ang,d.yaw,0)}
  else if(d.art==='korb'){_mv.set(sp.seite*1.5,-d.len,0).applyQuaternion(d.g.quaternion);Q.set(d.x+_mv.x,d.y+_mv.y,d.z+_mv.z);u.yaw=d.yaw-sp.seite*0.3;u.schaukelt=1;o.rotation.order='YXZ';o.rotation.set(d.ang,u.yaw,0)}
  else if(d.art==='wippe'){const r=sp.seite*2.4*d.st.s;Q.x=d.x+Math.cos(d.ang)*r;Q.y=d.y+Math.sin(d.ang)*r+0.1;Q.z=d.z;u.yaw=angLerp(u.yaw,sp.seite>0?-Math.PI/2:Math.PI/2,0.2);o.rotation.z=0}
@@ -6303,14 +6320,17 @@ function rideUpdate(dt){const b=$('bRide');if(b){b.style.display=S.saddle?'grid'
 /* Höhe dessen, worauf man unter einem Punkt steht (0 = Boden) */
 const aufTramp=(x,z,y)=>PSOL.some(q=>q.top&&y>=q.top-0.3&&Math.hypot(x-q.x,z-q.z)<q.r);
 /* Kletterpark: oben darf die Spielfigur nur auf Decks, Brücken und Leitern laufen */
-function klAuf(st,x,z,hAlt){const r=st.r||1,u=(x-st.x)/(st.s*r),v=(z-st.z)/(st.s*r);let best=null;
- for(const f of st.klettern){let y=null,t=0;
+function klAuf(st,x,z,hAlt){const r=st.r||1,u=(x-st.x)/(st.s*r),v=(z-st.z)/(st.s*r);let best=null,deck=null;
+ for(const f of st.klettern){let y=null,t=0,M=null;
   if(f.t==='k'){if(Math.hypot(u-f.x,v-f.z)<f.r)y=f.y}
   else if(f.t==='e'){if(((u-f.x)/f.rx)**2+((v-f.z)/f.rz)**2<1)y=f.y}
+  else if(f.t==='b'){let nah=f.br/2;const p=f.pts;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],dx=b[0]-a[0],dz=b[2]-a[2],k=clamp(((u-a[0])*dx+(v-a[2])*dz)/(dx*dx+dz*dz),0,1),mu=a[0]+dx*k,mv=a[2]+dz*k,o=Math.hypot(u-mu,v-mv);if(o<nah){nah=o;y=a[1]+(b[1]-a[1])*k;M=[mu,mv,o]}}}
   else{const dx=f.b[0]-f.a[0],dz=f.b[2]-f.a[2],l2=dx*dx+dz*dz;t=((u-f.a[0])*dx+(v-f.a[2])*dz)/l2;const e=0.25/Math.sqrt(l2);if(t>=-e&&t<=1+e){t=clamp(t,0,1);if(Math.hypot(u-f.a[0]-dx*t,v-f.a[2]-dz*t)<f.br/2)y=f.a[1]+(f.b[1]-f.a[1])*t-(f.sag?Math.sin(Math.PI*t)*f.sag:0)}}
   if(y===null)continue;if(f.loch&&f.loch.some(([a,b,q])=>Math.hypot(u-a,v-b)<q))continue;if(f.haus&&u>f.haus[0]&&u<f.haus[1]&&v>f.haus[2]&&v<f.haus[3])continue;
-  const h=y*st.s,ab=Math.abs(h-hAlt);if(ab<1.6&&(!best||ab<best.ab))best={h,ab,leiter:f.leiter&&t<0.98?f:null,t}}
- return best}
+  let zug=null;if(M&&M[2]>f.mitte){const[mu,mv,o]=M,k=f.mitte/o;zug=[st.x+(mu+(u-mu)*k)*st.s*r,st.z+(mv+(v-mv)*k)*st.s*r]}
+  const h=y*st.s,ab=Math.abs(h-hAlt);if(ab<1.6&&f.t==='e'&&(!deck||ab<deck.ab))deck={h,ab,leiter:null,t,zug:null};if(ab<1.6&&(!best||ab<best.ab))best={h,ab,leiter:f.leiter&&t<0.98?f:null,t,zug}}
+ /* wo eine Plattform unter den Füßen ist, hält keine Brücke fest */
+ return best&&best.zug&&deck&&deck.ab<0.5?deck:best}
 /* gegen eine Leiter laufen = hochklettern */
 function klEinstieg(c,dx,dz){if(KL.an||c.pos.y>0.6||c.carrying||c.rag>0||c.trapped>0||rideOn()||Pl.sitz||schauk)return;const m=Math.hypot(dx,dz);if(m<0.05)return;
  for(const st of ST)if(st.klettern)for(const f of st.klettern)if(f.leiter){const r=st.r||1,ax=st.x+f.a[0]*st.s*r,az=st.z+f.a[2]*st.s*r;let ux=(f.b[0]-f.a[0])*r,uz=(f.b[2]-f.a[2])*r;const l=Math.hypot(ux,uz);ux/=l;uz/=l;
@@ -6320,7 +6340,7 @@ function klSchritt(c,px,pz,dx,dz){const nx=c.pos.x,nz=c.pos.z;let q=klAuf(KL.st,
  if(!q){/* am Boden vor der Leiter: absteigen */if(KL.h<0.7){KL.an=false;KL.leiter=null;return}
   const sx=nx-px,sz=nz-pz;for(const w of[0.6,-0.6,1.15,-1.15,1.55,-1.55]){const co=Math.cos(w),si=Math.sin(w),ax=px+(sx*co-sz*si)*co,az=pz+(sx*si+sz*co)*co;q=klAuf(KL.st,ax,az,KL.h);if(q){x=ax;z=az;break}}}
  if(!q){x=px;z=pz;q=klAuf(KL.st,px,pz,KL.h)}
- c.pos.x=x;c.pos.z=z;if(q){KL.h=q.h;KL.leiter=q.leiter;
+ c.pos.x=x;c.pos.z=z;if(q){KL.h=q.h;KL.leiter=q.leiter;if(q.zug){const ex=q.zug[0]-x,ez=q.zug[1]-z,e=Math.hypot(ex,ez),k=Math.min(1,0.45/(e||1));c.pos.x=x+ex*k;c.pos.z=z+ez*k}
   if(q.leiter&&q.h<0.25){const f=q.leiter,r=KL.st.r||1;if(dx*(f.b[0]-f.a[0])*r+dz*(f.b[2]-f.a[2])*r<-0.05){KL.an=false;KL.leiter=null}}}
  else{KL.an=false;KL.leiter=null}}
 function klPose(c){const a=c.av,f=KL.leiter,r=KL.st.r||1,yaw=Math.atan2((f.b[0]-f.a[0])*r,(f.b[2]-f.a[2])*r),w=Math.sin(c.walk*0.8);c.yaw=yaw;

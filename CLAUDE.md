@@ -257,3 +257,10 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 ## Steffis Änderungen (15.12., nachts, Schaukel und Waldhügel, hochgeladen)
 - Schwungbereich der Schaukeln freihalten: Bananenbaum (jetzt x -13) und Pflanzen weggerückt. Bei neuer Deko dort den Schwung mitdenken.
 - Tunnelhügel im Wald neu (`ztunnelhuegel`, eine Form über `hairMesh`, Durchgang endet in der Stammwand): Gras, Blümchen, Fliegenpilze, Beerenbusch obendrauf (stand vorher mitten im Tunnel), Ranken über den Eingängen.
+
+## Steffis Änderungen (15.12., nachts, Brücken und Liane, hochgeladen)
+- Linker Dschungelbaum: das kleine Häuschen ist raus (ihr Wunsch, Steg war zu eng). Mittleres Deck größer und höher (`MY`, `MR`, `MZ`).
+- Hängebrücken neu: gehen gerade vom Rand ab und schwingen als weicher Bogen (`brEnde`, `brPfad`, `dBruecke(g,pfad,br)`), Geländer schließt an die Brückenpfosten an (`dGelaender(g,x,y,z,rx,rz,luecken)`). Lauffläche `t:'b'` in `st.klettern`, Plattformen (`t:'e'`) gehen vor.
+- Schaukel-Äste an `sw1`/`sw2` wachsen unter den Plattformen heraus (`knie`), nichts quer über die Stege.
+- Liane: Figur steht auf dem Knoten, hält mit beiden Händen und lehnt sich nach hinten (`lianePose`), Affen hängen mit beiden Händen und schwingen nach.
+- Kronen werden auf Schaukel und Liane danach durchsichtig, wo die Figur gerade schwingt (`laubFx` nimmt `Pl.g.position`).
