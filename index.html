@@ -3844,7 +3844,8 @@ ZB.einhorn=(g,H,st)=>{
  znest(g,-9.0,-3.6,1.15);znest(g,-3.6,-4.8,1.0);znest(g,8.4,3.4,1.1);
  for(const[x,z,r]of[[-11.4,-0.8,0.8],[11.7,3.9,0.8],[-6.4,-5.4,0.6],[4.6,5.3,0.6],[-12.4,-5.2,0.5],[-3.0,6.0,0.8],[5.9,5.8,0.7],[pcx,pcz,2.5]])H.sol(x,z,r);
  H.sol(-13.6,4.9,3.1);for(const sd of[-1,1])for(const i of[0,8]){H.sol(bx+sd*1.0,dk[i][0],0.3)}
- H.sp(-9.0,-3.6,0.36,-9.0,-6.4,{act:'sleep',em:'💤'});H.sp(-3.6,-4.8,0.34,-3.6,-6.6,{act:'sleep',em:'💤'});H.sp(8.4,3.4,0.36,6.0,1.2,{act:'sleep',em:'💤'});
+ /* Schlafhöhe = knapp unter der Kissenkuppe (0.875*Nestgröße), sonst versinken die Tiere; lift:2 = reinhüpfen */
+ H.sp(-9.0,-3.6,0.89,-9.0,-6.4,{act:'sleep',em:'💤',lift:2});H.sp(-3.6,-4.8,0.77,-3.6,-6.6,{act:'sleep',em:'💤',lift:2});H.sp(8.4,3.4,0.85,6.0,1.2,{act:'sleep',em:'💤',lift:2});
  H.sp(-9.6,0.4,0.05,-7.0,-1.6,{act:'sit',em:'💖'});H.sp(9.6,1.2,0.05,7.2,0.2,{act:'sit',em:'💖'});
  H.orb(pcx,pcz,4.9,0.62,0,5.2,-0.4,{act:'play',em:'💧'});
  for(let k=0;k<16;k++)H.ff(srr(-12,12),srr(0.6,2.4),srr(-5,5.5),srr(0.8,1.8),srr(0.8,1.6))};
