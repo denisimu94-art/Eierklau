@@ -104,6 +104,10 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 ## Steffis Änderungen (14.12., gegen 19:00, hochgeladen)
 - Oase: 1001-Nacht-Zelt und Fackeln sind raus (ihr Wunsch). Dafür eine Pyramide (`zpyramide`, Eingang mit Säulen, zwei Sitzkissen) weiter links, Sand dort breiter.
 
+## Steffis Änderungen (14.12., gegen 19:15, hochgeladen)
+- Weg: Baum an der Dschungel-Schaukel, Wiesenbaum vor dem Dschungel und der zwischen See und Urzeit (`WEGBAUM`). See: statt der kleinen Weide eine weiche große wie in der Ecke (`zweide`).
+- Kuppel: Flackern behoben (Boden lag genau auf dem Mondboden). Figur bleibt beim Schweben unter dem Glas (`SCHWEB.rmax/ymax`), nur kleine Tiere schweben.
+
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).
