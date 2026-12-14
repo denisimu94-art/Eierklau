@@ -3446,6 +3446,10 @@ function stLayout(cx,b0,b1,tx){const xa=b0+3.5,xb=b1-3.5,za=PEN_Z0+4,zb=PEN_Z1-1
  put('oase',0,0,1,15,15);put('lava',0,1,1,12,12);put('wald',0,2,1,17,17);put('urzeit',0,4,1,17,17);put('iglu',0,5,1,20,19);put('berg',0,6,1,12,12);put('nest',1,2,1,12,12);put('kosmos',1,4,1,12,12);
  /* Oase und Vulkanland reichen hinten bis zum Zaun: ez = Mitte der Grundfläche (lokal) */
  Object.assign(zones.find(q=>q.id==='oase'),{dw:20,dh:23,ez:-3.6});Object.assign(zones.find(q=>q.id==='lava'),{dw:19,dh:23,ez:-3.6});
+ /* beide Reihen stehen mit dem Rücken am Zaun: r = hinterer Rand der Grundfläche (lokal), so bleibt in der Mitte Platz */
+ for(const[id,r]of[['oase',14.6],['lava',14.6],['wald',8.4],['urzeit',8.4],['iglu',9.6],['berg',6.3]]){const q=zones.find(v=>v.id===id);q.z=PEN_Z0+0.7+r*q.s}
+ for(const[id,r]of[['jungle',6.5],['nest',6.2],['kosmos',6.3]]){const q=zones.find(v=>v.id===id);q.z=PEN_Z1-0.7-r*q.s}
+ zones.find(v=>v.id==='kosmos').x=cx+44.5; /* rückt Richtung See, damit die Kuppel daneben Platz hat */
  zones.push({id:'einhorn',x:cx,z:PEN_ZH-11.4,w:2*hc,h:22,dw:28,dh:14,s:1.55});
  return{xa,xb,za,zb,W,D,C:7,cw,rh,mid:3,Cl:3,R:R2,hc,zones,X,Zc,zf:Zc(0)}}
 /* ---- Die Gebiete (lokale Koordinaten, Vorderseite = +z, werden skaliert) ---- */
@@ -3929,7 +3933,7 @@ ZB.urzeit=(g,H,st)=>{
  for(const[dx,dz]of[[-1.2,-0.3],[0.2,0.6],[1.3,-0.4]])H.sp(6.1+dx,-0.3+dz,0,6.1+dx*2.3,-0.3+dz*3.2+0.8,{act:'swim',wy:0.24*st.s,spiel:1,em:'😄'});
  SITZ.push({x:st.x+6.1*st.s,z:st.z-0.3*st.s,yaw:0,y:0.24*st.s,vor:0,bad:'schlamm',rx:2.3*st.s,rz:1.6*st.s});st.blubb=[[6.1,0.26,-0.3,1.8,1.2,0x8a6440]]};
 /* Schwerelos-Kuppel hinten zwischen Einhorn-Wiese und Weltraum-Gebiet (lokal zum Weltraum): Gerüst hier, Glashaut in stFackel. Tür nach vorne */
-const KUP={x:-6.9,z:9.3,R:4.3,H:5.1,tor:0.6,dreh:Math.PI/2};
+const KUP={x:-10.7,z:1.45,R:4.3,H:5.1,tor:0.6,dreh:Math.PI/2};
 function zkuppel(g,H,st){const{x:cx,z:cz,R:Rk,H:Hk,tor,dreh:D}=KUP,pt=(a,e,q=1)=>[cx+Math.cos(a+D)*Math.cos(e)*Rk*q,Math.sin(e)*Hk*q+0.12,cz+Math.sin(a+D)*Math.cos(e)*Rk*q];
  WEICH++;zdisc(g,cx,cz,Rk+0.5,Rk+0.5,0x6a5ab8,0.05);zdisc(g,cx,cz,Rk-0.7,Rk-0.7,0x2e2668,0.07);
  for(const[x,z,r]of[[-1.9,cz-1.8,0.45],[2.0,cz+1.2,0.36],[0.9,cz-2.5,0.3],[-1.0,cz+2.2,0.32],[0.2,cz+0.2,0.6]]){P(g,'oct',0xfff2a0,cx+x,0.085,z,r,0.04,r);P(g,'oct',0xfff2a0,cx+x,0.087,z,r,0.035,r,0,Math.PI/4,0)}

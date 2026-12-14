@@ -93,6 +93,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Schwerelos-Kuppel hinten zwischen Einhorn-Wiese und Weltraumgebiet (`zkuppel`, `KUP`, `schwebStart`/`schwebUpdate`, `act:'schweb'`).
 - Wege: Trampelpfad-Ideen gefallen Nisi nicht, **Wege lassen wir weg**.
 
+## Steffis Änderungen (14.12., gegen 18:30)
+- Beide Gebietsreihen stehen mit dem Rücken am Zaun (Block nach den `put(...)` in `stLayout`: z aus der hinteren Grundflächengröße), dazwischen ist freie Wiese. Weltraumgebiet rückt Richtung See (x 44.5), Kuppel (`KUP`) daneben.
+
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).
