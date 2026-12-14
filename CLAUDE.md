@@ -40,6 +40,13 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Zügel fast waagrecht, unter der Mähne durch, dahinter in die Hände (`sd.userData.zuegel`, `haende`), passt sich Figur und Größe an. Beim Eiertragen enden sie in der Mähne.
 - Der Riemen hoch zu den Ohren ist weg.
 
+## Steffis Änderungen (14.12., nachmittags)
+- Haare neu (Hybrid, `hairOn`/`HSTIL`): glatte Kappe mit 1024er Canvas-Textur (Pony, Strähnen, gezacktes Glanzlicht), nur Zöpfe, Dutts, lange Hinterhaare als 3D (`hLocke`, `hVorhang`, `hKnoten`). `hairForm` ist raus.
+- Großer See (`ZB.teich`, `stSee`, `seeFx`, `wasserPet`): viel größer, Insel, Wasserfall, Steg, Boot. Wassertiere schwimmen eingetaucht, Delfine/Wal/Fische springen, Wal bläst, 2 wilde Delfine.
+- Einhorn-Wiese größer (Skala 1.55, `hc=24`), große rosa Bäume, breiterer Fluss mit Blüten und hüpfenden Fischlein.
+- Spielgeräte (`stSpiel`, `spielPose`): Reifenschaukeln (Dschungel), Wippe (Waldlichtung), Ball zu zweit (Oase, Schneeland).
+- Schwebendes repariert: Zelt, Schneestriche am Iglu, Sterne am Mond-Trampolin, Rückgrat im Urzeitgebiet, alte Schaukel.
+
 ## Wunschliste (14.12.)
 - Neu machen: Spielfigur, Fluss (durchlaufbar ist er schon), Palmen, Sattel.
 - Wächter sollen schneller zurücklaufen (Wunsch betrifft nur das Zurücklaufen, nicht ihr Aussehen).
