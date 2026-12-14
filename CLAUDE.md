@@ -122,6 +122,10 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Liegende Füße: statt Kugeln `fussGeo` (Pfote mit Zehen, Huftiere mit Huf). Noch nicht von ihr abgenommen.
 - **Nächster Wunsch:** Streicheln (Figur streichelt wirklich mit der Hand), Füttern (Essen hinhalten, der Mund kommt hin), Spielen (Ball hin und her schießen, so lange man will), alles flüssig. Steffi hat inzwischen "Ball werfen" gebaut (`werfen`, `holUpdate`): darauf aufbauen und absprechen, nicht daneben bauen.
 
+## Offen (14.12., von ihr gemeldet, noch nicht angefangen)
+- Tiere laufen auf der Einhorn-Wiese noch durch die Nester durch (`znest` ist `WEICH`): sieht komisch aus. Drumherum laufen, nur zum Schlafen reinhüpfen.
+- Rehe: die dunklen Hufe bekommen beim Liegen die Fellfarbe (Pfotenfarbe in `SCHLAF.beine` prüfen).
+
 ## Später
 - Spielstand sichern/laden ist drin (`bSave`, unten im Index-Menü). Die Freundin braucht für ihren alten Stand (`localStorage` `eierklau3d_v1`) noch einen Export in ihrer alten Version.
 - Handy-Leistung prüfen. Vierbeiner vielleicht noch detaillierter (ihr Wunsch, nicht dringend).
