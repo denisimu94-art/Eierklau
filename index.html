@@ -1907,7 +1907,7 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0}:null;const sp=spOf(p)
   zug(T_,[[0,0.095],[0.6,0.062],[1,zf?0.032:0.026]],rosa,12,56);
   if(zf)SCHLAF.tief=BODEN}
  else if(ty==='mam'){const n=sp.n,trunk=has('trunk'),cer=has('cerberus');
-  A('s',c1,0,1.0,-0.2,1.55,1.3,1.75);A('s',bel,0,0.85,0.25,1.05,0.85,1.0);for(const[x,z]of[[-.36,.26],[.36,.26],[-.36,-.66],[.36,-.66]])bein(A,x,z,c1,has('mask')?c2:c1);
+  A('s',c1,0,1.0,-0.2,1.55,1.3,1.75);A('s',bel,0,0.85,0.25,1.05,0.85,1.0);for(const[x,z]of[[-.36,.26],[.36,.26],[-.36,-.66],[.36,-.66]])bein(A,x,z,c1,has('mask')?c2:n==='Rentierkalb'?0x5a3826:c1);
   if(has('spots'))for(const[x,z]of[[-.3,-.05],[.3,-.4],[-.15,-.72],[.22,-.95],[-.38,-.5]])spot(c2,1.0,-0.2,0.775,0.65,0.875,x,z,0.28);
   /* Streifen liegen flach auf dem Rücken */
   if(has('stripes'))for(const[zc,wt,br]of[[0.02,62,0.085],[-0.34,82,0.11],[-0.7,74,0.1],[-0.96,48,0.075]]){const N=28,M=4,P=[],I=[];for(let i=0;i<=N;i++){const u=i/N*2-1,th=u*wt*RAD,h=br*(1-u*u*u*u);for(let j=0;j<=M;j++){const z=zc+(j/M*2-1)*h,f=Math.sqrt(Math.max(0,1-((z+0.2)/0.875)**2));P.push(0.779*f*Math.sin(th),1.0+0.655*f*Math.cos(th),-0.2+(z+0.2)*1.006)}}
