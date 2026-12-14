@@ -83,6 +83,16 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Mitspielen (`GAST`, `gastHolen`): Korbschaukel und Wippe zu zweit, auf der Dschungelschaukel schaukelt der Begleiter nebenan.
 - Block "Spiel & Spaß": Baden/Bürsten (Knöpfe am Tier, `pflege`), 🎈-Knopf mit Seifenblasen und Verstecken (`seifeStart`, `verstStart`), Marshmallows am Lagerfeuer (`rosten`), Tiere spielen untereinander (`TREFF`: fangen, Ball, begrüßen, Reihe).
 
+## Steffis Änderungen (14.12., spät abends, hochgeladen; Golem-Funken abgenommen, Drachenfeuer noch zu "billig", Kuppel evtl. zu klein)
+- Vordere Gebiete (Oase, Vulkan, Schneeland, Adlerberg usw.) schauen jetzt nach hinten: nur `jungle`/`nest` sind gedreht (`r=-1`).
+- Oase und Vulkanland reichen bis zum vorderen Zaun (`ez` = Versatz der Grundfläche). Zelt steht seitlich mit Fackeln (`zfackel`, `st.fackeln`).
+- Baden in der heißen Quelle und Schlammbad bei den Dinos (`SITZ` mit `bad`, `mitbaden`, `zschlamm`, Blasen über `st.blubb`).
+- Torbogen viel größer (Blumenranke, Lücke cx±7). Vogeltränke im Vogelbaum-Gebiet (`act:'trink'`).
+- Geschlüpfte Tiere schlüpfen am Ei und laufen zu ihrem Gebiet (`heimweg`), statt sofort dort zu sein.
+- Wächter (Aussehen unverändert): Gorilla trommelt (zweites Armpaar `tl`/`tr`, nur dabei sichtbar), Golem spuckt Funken wie der Vulkan (`wFunken`), Drache speit Feuer (`wFeuer`), beides über `u.show`.
+- Schwerelos-Kuppel hinten zwischen Einhorn-Wiese und Weltraumgebiet (`zkuppel`, `KUP`, `schwebStart`/`schwebUpdate`, `act:'schweb'`).
+- Wege: Trampelpfad-Ideen gefallen Nisi nicht, **Wege lassen wir weg**.
+
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
 - Sattel dicker, liegt sichtbar auf der Decke. Steigbügel und Riemen sind raus (ihr Wunsch, nicht wieder einbauen).
