@@ -4668,6 +4668,21 @@ const zkm=c=>ZKM[c]||(ZKM[c]=new R.MeshLambertMaterial({color:c,emissive:c,emiss
 /* Pilz-Melodie: nur die Spielfigur, immer in der Tonart der Musik (vier Töne, die zu jedem Akkord passen) */
 let PILZT=[],PILZ_LETZT=-1;
 function pilzTon(i){try{if(!sfxOn())return;const t=ac.currentTime,tr=[0,2,-3][(mstep>>8)%3],f=440*2**(([72,76,79,81][i]+tr-69)/12);tone(f,t,1.0,0.34,'sine');tone(f*2,t,0.42,0.09,'sine');tone(f*3,t,0.16,0.04,'triangle')}catch(e){}}
+/* Hüpfhilfe: Stick Richtung Nachbarpilz = sie fliegt im Bogen sicher drauf */
+const pilzUnter=c=>PILZT.findIndex(p=>Math.hypot(c.pos.x-p.x,c.pos.z-p.z)<p.r&&c.pos.y>=p.top-0.3);
+function pilzStart(c,p){const y0=c.pos.y,hoch=Math.max(y0,p.top)+1.8,vy=Math.sqrt(84*(hoch-y0));c.flug={t:0,dur:vy/42+Math.sqrt((hoch-p.top)/21),x0:c.pos.x,z0:c.pos.z,y0,vy,p,lx:c.pos.x,lz:c.pos.z};c.boing=0;c.hopT=0;c.vy=vy}
+function pilzZiel(c){const i=pilzUnter(c),dx=c.lx||0,dz=c.lz||0,l=Math.hypot(dx,dz);if(i<0||l<0.3)return false;let best=null,bc=0.42;
+ for(const q of[PILZT[i-1],PILZT[i+1]]){if(!q)continue;const ux=q.x-PILZT[i].x,uz=q.z-PILZT[i].z,k=(ux*dx+uz*dz)/(Math.hypot(ux,uz)*l);if(k>bc){bc=k;best=q}}
+ if(best)pilzStart(c,best);return !!best}
+/* Sprung-Taste: auf dem Pilz zum Nachbarn, vom Boden auf den ersten */
+function pilzSprung(){const c=Pl;if(pilzUnter(c)>=0)return pilzZiel(c);if(c.pos.y>floorAt(c.pos.x,c.pos.z,c.pos.y)+0.05)return false;
+ const l=Math.hypot(c.lx||0,c.lz||0),dx=l>0.3?c.lx/l:Math.sin(c.yaw),dz=l>0.3?c.lz/l:Math.cos(c.yaw);
+ for(const p of PILZT){const ux=p.x-c.pos.x,uz=p.z-c.pos.z,d=Math.hypot(ux,uz),h=p.top-c.pos.y;if(h>0.4&&h<2.4&&d<p.r+4.5&&(ux*dx+uz*dz)/(d||1)>0.35){pilzStart(c,p);return true}}return false}
+function pilzFlug(c,dt){const f=c.flug;if(c.rag>0||c.trapped>0||Math.hypot(c.pos.x-f.lx,c.pos.z-f.lz)>2){c.flug=null;return} /* inzwischen woanders: Flug vergessen */
+ f.t=Math.min(f.dur,f.t+dt);const k=f.t/f.dur;c.pos.x=f.lx=lerp(f.x0,f.p.x,k);c.pos.z=f.lz=lerp(f.z0,f.p.z,k);c.pos.y=f.y0+f.vy*f.t-21*f.t*f.t;c.vy=f.vy-42*f.t;c.moving=0;
+ c.yaw=angLerp(c.yaw,Math.atan2(f.p.x-f.x0,f.p.z-f.z0),Math.min(1,dt*14));
+ if(f.t>=f.dur){c.flug=null;c.pos.y=f.p.top;c.vy=12.5;pilzHopp(c,true)} /* hält sie den Stick weiter, geht es im nächsten Bild zum nächsten */
+ c.floor=floorAt(c.pos.x,c.pos.z,c.pos.y)}
 function pilzHopp(c,hops){const i=PILZT.findIndex(p=>Math.hypot(c.pos.x-p.x,c.pos.z-p.z)<p.r&&Math.abs(c.pos.y-p.top)<0.6);if(i<0){PILZ_LETZT=-1;return}
  if(i!==PILZ_LETZT||(hops&&c.boing>0)){pilzTon(i);PILZ_LETZT=i}}
 ZB.einhorn=(g,H,st)=>{const sd0=_sd;st.hw=13.6*st.s;st.hh=10*st.s;
@@ -4710,13 +4725,13 @@ ZB.einhorn=(g,H,st)=>{const sd0=_sd;st.hw=13.6*st.s;st.hh=10*st.s;
  for(const[x,z]of[[-8.6,5.0],[12.9,-9.2],[5.8,6.0],[-3.8,-11.2]])H.sol(x,z,0.8);
  /* große rosa Weide und Blütenbäume */
  {const sd=_sd;_sd=4711;zfeinweide(g,10.3,1.6,6.4,3.5,(x,z,k)=>0.55+0.35*Math.abs(Math.sin(k*1.7)),WEIDE_ROSA,340,1.2);_sd=sd}H.sol(10.3,1.6,0.9);
- for(const[x,z,h,r,c1,c2,n]of[[-7.2,6.8,2.9,1.55,0xe98ac4,0xffc4e2,1],[4.3,7.9,2.7,1.3,0xc98ae0,0xf4c4ff,2],[-14.8,-8.6,3.4,1.8,0xf57fb4,0xffbcd8,3],[12.2,-11.2,2.3,1.2,0xee8fc8,0xffcbe6,4],[-15.6,0.5,3.0,1.45,0xc98ae0,0xf4c4ff,5]]){zbluete(g,x,z,h,r,c1,c2,n);H.sol(x,z,0.55)}
+ for(const[x,z,h,r,c1,c2,n]of[[-7.2,6.8,4.2,2.15,0xe98ac4,0xffc4e2,1],[4.3,7.9,3.9,1.85,0xc98ae0,0xf4c4ff,2],[-14.8,-8.6,4.8,2.45,0xf57fb4,0xffbcd8,3],[12.2,-11.2,3.6,1.8,0xee8fc8,0xffcbe6,4],[-15.6,0.5,4.3,2.05,0xc98ae0,0xf4c4ff,5]]){zbluete(g,x,z,h,r,c1,c2,n);H.sol(x,z,0.7)}
  /* Hüpfpilze: vom kleinsten zum größten, jeder ist von dem davor aus erreichbar */
  const PILZE=[[-6.0,-8.4,0.95,1.35,0xff6f9e,0xffa8c4],[-9.2,-7.4,1.95,1.5,0xb98af0,0xd9bcff],[-11.9,-5.2,3.0,1.7,0xff9a6a,0xffc49a],[-12.4,-1.7,4.1,1.9,0xff6f9e,0xffa8c4]];
  PILZT=[];PILZE.forEach(([x,z,h,r,c,c2],i)=>{PILZT.push({x:st.x+x*st.s,z:st.z+z*st.s,r:r*st.s,top:h*st.s});zpilzGross(g,x,z,h,r,c,c2,i+1);H.sol(x,z,r*0.92,{top:(h-0.04)*st.s})});
  for(const[x,z,s,c]of[[-4.6,-10.4,0.55,0xc79aff],[-13.9,-4.2,0.8,0xff8ab0],[-9.8,-11.4,0.45,0xffb060],[11.6,5.6,0.7,0xff8ab0],[-9.9,8.8,0.9,0xc79aff]])zpilzGross(g,x,z,0.95*s,0.72*s,c,0xfff0f4,Math.round(x+z+40),true);
  /* Nester zum Kuscheln */
- const NESTER=[[-6.8,-3.2,1.15,0xe8c48e,0xffd6ec],[3.9,-10.0,1.0,0xd9c2ff,0xfff0b8],[4.6,4.3,1.1,0xf6c2da,0xd9e8ff]];
+ const NESTER=[[-6.8,-3.2,1.15,0xe8c48e,0xa8e6cf],[3.9,-10.0,1.0,0xd9c2ff,0xfff0b8],[4.6,4.3,1.1,0xf6c2da,0xd9e8ff]];
  for(const[x,z,n,c,k]of NESTER){zkuschelnest(g,x,z,n,c,k);H.sol(x,z,1.6*n,{tier:1})}
  /* Blumengrüppchen, Grasbüschel und Funkelsternchen */
  [[-13.4,-11.0],[-7.2,-11.7],[2.9,-7.4],[-3.6,-7.0],[-4.4,-4.2],[2.8,-4.9],[7.0,-11.4],[13.0,-4.6],[11.2,8.2],[7.4,8.6],[-5.4,8.8],[-2.9,4.6],[-4.6,5.4],[3.1,3.0],[-10.2,-1.4],[-15.6,-3.4],[-14.4,8.8],[12.6,4.4],[-8.8,-4.9],[6.6,1.6],[-2.6,-1.9],[-11.6,-9.6]].forEach(([x,z],i)=>zgrueppchen(g,x,z,i));
@@ -5566,9 +5581,9 @@ function rideUpdate(dt){const b=$('bRide');if(b){b.style.display=S.saddle?'grid'
 /* Höhe dessen, worauf man unter einem Punkt steht (0 = Boden) */
 const aufTramp=(x,z,y)=>PSOL.some(q=>q.top&&y>=q.top-0.3&&Math.hypot(x-q.x,z-q.z)<q.r);
 function floorAt(x,z,y){let f=0;const h=festH(x,z);if(h&&y>=h-0.75)f=h;for(const q of PSOL)if(q.top&&y>=q.top-0.3&&Math.hypot(x-q.x,z-q.z)<q.r)f=Math.max(f,q.top);return f}
-function moveChar(c,dx,dz,dt){const m=Math.hypot(dx,dz),px=c.pos.x,pz=c.pos.z;
+function moveChar(c,dx,dz,dt){if(c===Pl){c.lx=dx;c.lz=dz;if(c.flug||(c.rag<=0&&c.trapped<=0&&pilzZiel(c))){pilzFlug(c,dt);return}}const m=Math.hypot(dx,dz),px=c.pos.x,pz=c.pos.z;
  if(c.rag>0){c.pos.x+=c.fling.x*dt;c.pos.z+=c.fling.z*dt;c.fling.multiplyScalar(Math.max(0,1-dt*2.5));c.moving=0}
- else if(m>0.05&&c.trapped<=0){const sp=c.ms()*Math.min(1,m);c.pos.x+=dx/m*sp*dt;c.pos.z+=dz/m*sp*dt;c.yaw=angLerp(c.yaw,Math.atan2(dx,dz),Math.min(1,dt*12));c.moving=Math.min(1,m);if(c.pos.z<0)c.speed+=dt*c.moving*TREAD[c.treadLvl]*0.12}else c.moving=0;
+ else if(m>0.05&&c.trapped<=0){const sp=c.ms()*Math.min(1,m)*(c===Pl&&pilzUnter(c)>=0?0.45:1) /* über dem Pilz gemächlich, damit sie nicht runterschießt */;c.pos.x+=dx/m*sp*dt;c.pos.z+=dz/m*sp*dt;c.yaw=angLerp(c.yaw,Math.atan2(dx,dz),Math.min(1,dt*12));c.moving=Math.min(1,m);if(c.pos.z<0)c.speed+=dt*c.moving*TREAD[c.treadLvl]*0.12}else c.moving=0;
  if(c.hopT>0){c.hopT-=dt;c.pos.x+=c.hopX*dt;c.pos.z+=c.hopZ*dt}
  const y0=c.pos.y;if(c.boing>0)c.boing-=dt;c.vy-=42*dt;c.pos.y+=c.vy*dt;
  c.floor=c===Pl?floorAt(c.pos.x,c.pos.z,y0):0;if(c.pos.y<=c.floor&&c.vy<=0){c.pos.y=c.floor;const hops=c.floor>0&&aufTramp(c.pos.x,c.pos.z,c.pos.y)&&c.vy<-4&&c.rag<=0&&c.trapped<=0;c.vy=hops?(c.boing>0?23:12.5):0;if(c===Pl)pilzHopp(c,hops);if(hops)c.boing=0}
@@ -5608,7 +5623,7 @@ touch.addEventListener('wheel',e=>{camDistT=clamp(camDistT*(1+e.deltaY*0.0012),7
 const btn=(id,down,up)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(started)down()});if(up){b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)}b.addEventListener('contextmenu',e=>e.preventDefault())};
 btn('zIn',()=>{camDistT=clamp(camDistT/1.25,7,34)});btn('zOut',()=>{camDistT=clamp(camDistT*1.25,7,34)});btn('bAct',()=>{actHeld=true;doAction()},()=>{actHeld=false});btn('bJump',jump);btn('bDrop',dropOwn);btn('bPack',umstellen);btn('bRot',()=>{if(placing)placing.ry+=Math.PI/4});btn('bCancel',cancelPlace);
 function dropOwn(){if(!Pl.carrying||Pl.rag>0||Pl.pos.z>=0)return;dropEgg(Pl);float('Ei fallen gelassen','#ffd23f',Pl.pos.x,6,Pl.pos.z);save()}
-let hintT=-9;function jump(){if(Pl.boot||Pl.rut)return;if(Pl.sitz){aufstehen();return}if(Pl.tread){Pl.tread=false;Pl.offT=1.2;Pl.vy=15;Pl.hopT=0.7;Pl.hopX=0;Pl.hopZ=-12;Pl.yaw=Math.PI;return}if(Pl.rag>0||Pl.trapped>0)return;const f=floorAt(Pl.pos.x,Pl.pos.z,Pl.pos.y);if(aufTramp(Pl.pos.x,Pl.pos.z,Pl.pos.y)){Pl.boing=0.7;if(Pl.pos.y<=f+0.1)Pl.vy=23}else if(Pl.pos.y<=f+0.01)Pl.vy=15}
+let hintT=-9;function jump(){if(Pl.boot||Pl.rut)return;if(Pl.sitz){aufstehen();return}if(Pl.tread){Pl.tread=false;Pl.offT=1.2;Pl.vy=15;Pl.hopT=0.7;Pl.hopX=0;Pl.hopZ=-12;Pl.yaw=Math.PI;return}if(Pl.rag>0||Pl.trapped>0||Pl.flug||pilzSprung())return;const f=floorAt(Pl.pos.x,Pl.pos.z,Pl.pos.y);if(aufTramp(Pl.pos.x,Pl.pos.z,Pl.pos.y)){Pl.boing=0.7;if(Pl.pos.y<=f+0.1)Pl.vy=23}else if(Pl.pos.y<=f+0.01)Pl.vy=15}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen()){closeModal();return}if(e.key==='Escape'&&placing){cancelPlace();return}if(placing&&(e.key==='r'||e.key==='R')){placing.ry+=Math.PI/4;return}if(!started||modalOpen())return;const k=e.key.toLowerCase();keys[k]=true;if(e.repeat)return;if(k==='e'){actHeld=true;doAction()}if(k===' '){jump();e.preventDefault()}if(k==='q')dropOwn();if(k==='r')rideToggle();if(k==='+'||k==='=')camDistT=clamp(camDistT/1.25,7,34);if(k==='-')camDistT=clamp(camDistT*1.25,7,34)});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='e')actHeld=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;actHeld=false});

@@ -212,6 +212,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Fluss lebendig (Runde 2): ein Wassernetz mit Strömungs-Shader (`wasserForm`, `wasserAb`, `wasserMat`, `FALL_VS/FS`), runde Ufer (`zufer`), Steine im Fluss, Gischt und Dunst in `riverFx`, Wasserfall kommt aus einer Grotte (`felsBogen`).
 - Nachts leuchten Pilzpunkte (`ZGLPUNKT`), Kristalle (`ZKM`) mit Lichtschein am Boden und sanft der Regenbogen (`ZBOGM`, `bogenSchein`, ein paar Sternchen).
 - Pilz-Melodie (`pilzHopp`, `pilzTon`): vier Töne passend zur Musik, **nur wenn die Spielfigur** landet, nie bei Tieren. Selbes Weiterfedern bleibt still, erst neuer Pilz oder Sprung-Taste klingt.
+- Hüpfhilfe (ihr Wunsch, war zu fummelig): Stick Richtung Nachbarpilz oder Sprung-Taste = sicherer Bogen drauf (`pilzZiel`, `pilzFlug`, `pilzSprung`), vom Boden per Sprung auf den ersten. Über dem Pilz läuft sie langsamer. Blütenbäume größer.
 
 ## Offen (14.12., von ihr gemeldet, noch nicht angefangen)
 - Erledigt: Rehkitz-Hufe bleiben beim Liegen dunkel. Ursache: die Standard-Beine blieben in `SCHLAF.beine` liegen, wenn `CUTE` das Tier neu baut.
