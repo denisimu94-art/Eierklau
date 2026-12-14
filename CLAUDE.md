@@ -175,6 +175,10 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Wassertiere haben noch das alte Füttern/Streicheln. Idee: ans Ufer kommen lassen.
 - Nester sind für Tiere ein Hindernis (`H.sol(...,{tier:1})`, Flag 4 in `pushOut`), die Spielfigur kann durch.
 
+## Tier-Menü an festem Platz (14.12., abends, auf ihren Wunsch)
+- `#pbar` sitzt fest unten über Joystick und Sprung (3x2, `pbtn`), nicht mehr am Tier (ihr Wunsch: nicht wieder mitwandern lassen). Neue Knöpfe dort ins Raster.
+- Solange offen: Tier bleibt stehen und schaut zur Figur, `#zoom` ist ausgeblendet. Zu über ✕, Tippen daneben oder Weglaufen.
+
 ## Offen (14.12., von ihr gemeldet, noch nicht angefangen)
 - Erledigt: Rehkitz-Hufe bleiben beim Liegen dunkel. Ursache: die Standard-Beine blieben in `SCHLAF.beine` liegen, wenn `CUTE` das Tier neu baut.
 - Erledigt (Steffi): der Torbogen ist größer.
