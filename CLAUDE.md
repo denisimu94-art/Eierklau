@@ -93,8 +93,13 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Schwerelos-Kuppel hinten zwischen Einhorn-Wiese und Weltraumgebiet (`zkuppel`, `KUP`, `schwebStart`/`schwebUpdate`, `act:'schweb'`).
 - Wege: Trampelpfad-Ideen gefallen Nisi nicht, **Wege lassen wir weg**.
 
-## Steffis Änderungen (14.12., gegen 18:30)
-- Beide Gebietsreihen stehen mit dem Rücken am Zaun (Block nach den `put(...)` in `stLayout`: z aus der hinteren Grundflächengröße), dazwischen ist freie Wiese. Weltraumgebiet rückt Richtung See (x 44.5), Kuppel (`KUP`) daneben.
+## Steffis Änderungen (14.12., gegen 18:45, hochgeladen)
+- Beide Gebietsreihen stehen mit dem Rücken zum Zaun, aber mit Abstand (vorne 4.5, hinten 4; Block nach den `put(...)` in `stLayout`). Einhorn-Wiese vorgerückt (`z=PEN_Z1-20`), Brücke und Regenbogen frei vom Zaun. Weg und Blumenstreifen enden relativ zur Einhorn-Wiese. See unverändert (gefällt ihr).
+- Weltraum-Land komplett neu und viel größer (`ZB.kosmos`, x 37, z `PEN_Z1-31`, 20x30): Mondboden, Krater, Trampolin mit Polsterrand, Rakete mit Treppe (`zrakete`), UFO mit Rampe (`zufo`), Fernrohr-Hügel, Mondrover, Ringplanet, Kissenkrater zum Schlafen, größere Schwerelos-Kuppel (`KUP`).
+
+- Seifenblasen und Verstecken sind ganz raus (ihr Wunsch, nicht wieder einbauen). Der Schaum beim Baden bleibt. Der 🎈-Knopf ist weg.
+- Bugfix `H.sol`: der Radius-Parameter hieß `r` und verdeckte die Gebiets-Drehung `r`, dadurch standen alle Hindernisse (`PSOL`) falsch (man kam in den Adlerberg). Geprüft: alle Plätze und Geräte sind erreichbar.
+- Aktions-Knopf: lange Wörter werden kleiner geschrieben und bleiben mittig (`actText`).
 
 ## Reiten umgebaut (14.12., nachmittags, auf ihren Wunsch, abgenommen)
 - Mähne beim Reittier hinten an den Hals gestrichen (`reit` in `lockHair`), Reiterin etwas weiter hinten (1.08).
