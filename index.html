@@ -580,7 +580,7 @@ function drachenWaechter(){
  drache(g,(c,em=0)=>pmat(c,em),C,n=>teile[n]);
  for(const i of Object.values(teile))mergeGroup(i);
  const u=g.userData;u.head=drehen.head;u.hw=2.2*k;u.hs=2.2*k-1.1;u.offen=[drehen.eyeL,drehen.eyeR,drehen.brows];u.lids=[drehen.zu];u.wings=[drehen.wingL,drehen.wingR];u.legs=[drehen.legL,drehen.legR,drehen.armL,drehen.armR];u.r=4;u.h=13;
- let feuer=null;u.show=k=>{if(!feuer){if(k<0)return;feuer=wFeuer(drehen.head,0,-1.2,4.6,'vor')}drehen.head.rotation.x=k<0?0:-0.12*Math.min(1,k*5,(1-k)*5);feuer(k)};return g}
+ let feuer=null;u.show=k=>{if(!feuer){if(k<0)return;feuer=wGlut(drehen.head,0,-1.2,4.6)}drehen.head.rotation.x=k<0?0:-0.12*Math.min(1,k*5,(1-k)*5);feuer(k)};return g}
 /* Niedlicher T-Rex als Wächter, im Stil vom Sternendrachen. Braucht THREE als R, pmat(farbe,leuchten) und mergeGroup. */
 function trexWaechter(){
  const g=new R.Group(),k=3.9,drehen={},teile={};
@@ -1184,17 +1184,6 @@ function yetiWaechter(){
  const mund=wMund(K,KOPF,21,u=>-23+9*u*u,20,C.pup,0xf2769c,true);
  K.fertig();
  const u=g.userData;u.legs=['al','bl','ar','br'].map(n=>drehen[n]);u.jaw=new R.Object3D();u.rachen=w=>{for(const l of u.legs)l.rotation.x*=0.7;mund(Math.min(1,w/0.42))};u.r=3.4;u.h=12.4;return g}
-/* Feuerstoß der Wächter: Flämmchen aus einem Punkt, gelb → orange → rot. art 'hoch' = Fontäne mit Funken, 'vor' = Feuerstrahl */
-let FMAT=null;
-function wFeuer(ziel,x,y,z,art){FMAT=FMAT||[0xfff0a0,0xffb21c,0xff6a12,0xe8321a].map(c=>new R.MeshBasicMaterial({color:c}));
- const fx=new R.Group();fx.position.set(x,y,z);fx.visible=false;ziel.add(fx);const hoch=art==='hoch',N=hoch?46:60,P_=[];
- for(let i=0;i<N;i++){const m=new R.Mesh(PG.s,FMAT[0]);fx.add(m);P_.push({m,p:i/N,w:(i*2.399)%(Math.PI*2),q:((i*37)%23)/23,funke:hoch&&i%3===0})}
- return k=>{fx.visible=k>=0;if(k<0)return;const env=Math.min(1,k*7,(1-k)*3.5),t=k*3;
-  for(const q of P_){const a=(t*(q.funke?0.9:1.7)+q.p)%1,m=q.m,cw=Math.cos(q.w),sw=Math.sin(q.w);let g;
-   if(q.funke){const r=a*(0.7+q.q*2.0);m.position.set(cw*r,a*(9+q.q*3)-a*a*7.5,sw*r);g=(0.2+q.q*0.14)*(1-a*a);m.scale.set(g,g,g)}
-   else if(hoch){const r=(0.16+a*0.75)*q.q;m.position.set(cw*r,a*4.4,sw*r);g=(1.15-a)*1.25;m.scale.set(g,g*1.7,g)}
-   else{const r=(0.08+a*1.1)*q.q;m.position.set(cw*r,sw*r*0.7-a*a*1.1,a*6.2);g=(0.35+a*1.35)*(1-a*a*a*0.8);m.scale.set(g,g,g*1.5)}
-   m.scale.multiplyScalar(Math.max(0.001,env));m.material=FMAT[q.funke?(a<0.5?0:2):a<0.18?0:a<0.45?1:a<0.75?2:3]}}}
 /* Funkenfontäne wie beim Vulkan: kleine Splitter in Flugrichtung, die im Bogen wieder herunterfallen, mit zwei Ausbrüchen */
 function wFunken(ziel,x,y,z){const N=260,T=2.6,G_=11;const im=new R.InstancedMesh(G.ico,new R.MeshBasicMaterial({color:0xffffff}),N),o=new R.Object3D(),c=new R.Color(),UP=new R.Vector3(0,1,0),v=new R.Vector3(),P_=[];
  im.position.set(x,y,z);im.frustumCulled=false;im.visible=false;ziel.add(im);
@@ -1204,6 +1193,20 @@ function wFunken(ziel,x,y,z){const N=260,T=2.6,G_=11;const im=new R.InstancedMes
  return k=>{im.visible=k>=0;if(k<0)return;const t=k*T;
   P_.forEach((p,i)=>{const a=t-p.t0;if(a<0||a>p.l)o.scale.setScalar(0);else{o.position.set(p.x+p.vx*a,p.vy*a-G_*a*a/2,p.z+p.vz*a);v.set(p.vx,p.vy-G_*a,p.vz);const sp=v.length();o.quaternion.setFromUnitVectors(UP,v.normalize());const g=p.s*Math.min(1,(p.l-a)*3);
     if(o.position.y<-0.3)o.scale.setScalar(0);else o.scale.set(g,g*(p.dick?1.6:1.4+sp*0.3),g)}o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.instanceMatrix.needsUpdate=true}}
+/* Funken, die aus dem Maul nach vorne sprühen */
+function wSpruehen(fx,N,weit){const im=new R.InstancedMesh(G.ico,new R.MeshBasicMaterial({color:0xffffff}),N),o=new R.Object3D(),c=new R.Color(),UP=new R.Vector3(0,1,0),v=new R.Vector3(),P_=[];im.frustumCulled=false;fx.add(im);
+ for(let i=0;i<N;i++){const w=Math.random()*6.283,r=0.4+Math.random()*2.2;P_.push({p:Math.random(),l:0.5+Math.random()*0.5,vx:Math.cos(w)*r,vy:Math.sin(w)*r*0.8+0.6,vz:weit*(0.7+Math.random()*0.8),s:0.1+Math.random()*0.12});im.setColorAt(i,c.setHex([0xfff3a0,0xffd23f,0xffa01c,0xff6a14][i%4]))}
+ return(t,env)=>{P_.forEach((p,i)=>{const a=((t/p.l+p.p)%1)*p.l;o.position.set(p.vx*a,p.vy*a-4*a*a,p.vz*a);v.set(p.vx,p.vy-8*a,p.vz);const sp=v.length();o.quaternion.setFromUnitVectors(UP,v.normalize());const g=p.s*env*(1-a/p.l*0.6);o.scale.set(g,g*(1.3+sp*0.22),g);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.instanceMatrix.needsUpdate=true}}
+/* Drachenfeuer: weiche Glut aus vielen durchscheinenden Schleiern (hellgelb bis rot) und sprühende Funken */
+let WEICHT=null;
+function wGlut(ziel,x,y,z){if(!WEICHT){const cv=document.createElement('canvas');cv.width=cv.height=64;const q=cv.getContext('2d'),gr=q.createRadialGradient(32,32,1,32,32,31);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.45,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.fillRect(0,0,64,64);WEICHT=new R.CanvasTexture(cv)}
+ const fx=new R.Group();fx.position.set(x,y,z);fx.visible=false;ziel.add(fx);const F=[[0,0xfffbe0],[0.14,0xffe04a],[0.38,0xff9514],[0.66,0xff4712],[1,0xd8281c]].map(([a,c])=>[a,new R.Color(c)]),P_=[],N=130;
+ for(let i=0;i<N;i++){const m=new R.Sprite(new R.SpriteMaterial({map:WEICHT,transparent:true,depthWrite:false,fog:false}));fx.add(m);P_.push({m,p:i/N,w:i*2.399,q:((i*37)%29)/29})}
+ const funk=wSpruehen(fx,90,8);
+ return k=>{fx.visible=k>=0;if(k<0)return;const t=k*2.6,env=Math.min(1,k*7,(1-k)*3.5),len=8*Math.min(1,0.25+k*4);
+  for(const q of P_){const a=(t*1.7+q.p)%1,r=(0.04+a*a*1.25+a*0.25)*q.q,w=q.w+t*3+a*3,m=q.m;m.position.set(Math.cos(w)*r,Math.sin(w)*r*0.75+a*a*0.5-a*0.35,a*len+Math.sin(t*9+q.w)*0.12);
+   const g=(0.5+a*2.3)*(0.75+0.5*q.q)*env;m.scale.set(g,g,1);let j=0;while(j<F.length-2&&a>F[j+1][0])j++;m.material.color.copy(F[j][1]).lerp(F[j+1][1],clamp((a-F[j][0])/(F[j+1][0]-F[j][0]),0,1));m.material.opacity=env*Math.min(1,a*9)*(1-a*a)*(a<0.3?1:0.9)}
+  funk(t,env)}}
 const GUARD={
  bear(){return baerWaechter()},
   frog(){return froschWaechter()},
