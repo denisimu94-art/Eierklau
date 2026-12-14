@@ -3009,7 +3009,7 @@ ZB.kosmos=(g,H,st)=>{
  H.sol(0,0.4,3.6,{top:(ty+0.04)*st.s});
  H.sp(-0.9,0.0,ty+0.05,0,4.3,{act:'bounce',lift:1,em:'⭐'});H.sp(1.0,-0.5,ty+0.05,0,4.3,{act:'bounce',lift:1,em:'⭐'});H.sp(0.2,1.3,ty+0.05,0,4.3,{act:'bounce',lift:1,em:'⭐'})};
 /* ---------- Einhorn-Wiese: rosa Bäume, Regenbogen-Fluss, Brücke, Nester, Elfen ---------- */
-const FAIRY=[];let FWG=null;
+const FAIRY=[];let FWG=null,FST=null;
 const zRivT=t=>[-10.6+17.6*t,4.9-6.9*t+1.1*Math.sin(t*6.9)],zRivZ=x=>zRivT(clamp((x+10.6)/17.6,0,1))[1];
 function zwillow(g,x,z,h,sp,c1,c2){const tw=0.6;P(g,'cyl',0x7a4e2a,x,h/2,z,tw,h,tw);P(g,'cone',0x7a4e2a,x,0.4,z,tw*1.9,0.9,tw*1.9);
  P(g,'sph',c1,x,h+0.25,z,sp*1.7,sp*1.1,sp*1.7);P(g,'sph',c2,x+sp*0.4,h+0.6,z-sp*0.2,sp*1.15,sp*0.8,sp*1.15);P(g,'sph',c1,x-sp*0.45,h+0.5,z+sp*0.25,sp*1.0,sp*0.75,sp*1.0);
@@ -3075,17 +3075,82 @@ ZB.einhorn=(g,H,st)=>{
  H.sp(-9.6,0.4,0.05,-7.0,-1.6,{act:'sit',em:'💖'});H.sp(9.6,1.2,0.05,7.2,0.2,{act:'sit',em:'💖'});
  H.orb(pcx,pcz,4.9,0.62,0,5.2,-0.4,{act:'play',em:'💧'});
  for(let k=0;k<16;k++)H.ff(srr(-12,12),srr(0.6,2.4),srr(-5,5.5),srr(0.8,1.8),srr(0.8,1.6))};
-function stFairies(L){for(const f of FAIRY)world.remove(f.m);FAIRY.length=0;if(!FWG)FWG=new R.CircleGeometry(0.5,12);
+/* ---- Plätscherndes Brunnenwasser und fliegende Elfen (aus Steffs Spiel) ---- */
+const FNT={objs:[],im:null,rings:[]};
+function stFountain(L,cx,zf){for(const o of FNT.objs){world.remove(o);if(o.geometry!==G.ico&&o.geometry!==G.sph)o.geometry.dispose();if(o.isInstancedMesh)o.dispose()}FNT.objs=[];FNT.rings=[];FNT.jets=[];
+ const jets=[];for(let k=0;k<8;k++){const a=k*Math.PI/4;jets.push({x:cx+Math.cos(a)*1.5,y:2.3,z:zf+Math.sin(a)*1.5,vx:Math.cos(a)*1.4,vz:Math.sin(a)*1.4,vy:2.5,n:6})}
+ for(let k=0;k<6;k++){const a=k*Math.PI/3+0.3;jets.push({x:cx+Math.cos(a)*0.3,y:3.5,z:zf+Math.sin(a)*0.3,vx:Math.cos(a)*0.95,vz:Math.sin(a)*0.95,vy:4.9,n:8})}
+ jets.push({x:cx,y:3.9,z:zf,vx:0.12,vz:0.08,vy:5.6,n:10});
+ const dr=[];for(const j of jets){const tl=(j.vy+Math.sqrt(j.vy*j.vy+18*(j.y-1.05)))/9;for(let i=0;i<j.n;i++)dr.push({j,tl,ph:i/j.n*tl})}
+ const im=new R.InstancedMesh(G.ico,new R.MeshBasicMaterial({color:0xd8f4ff,transparent:true,opacity:0.85,depthWrite:false}),dr.length);im.frustumCulled=false;world.add(im);FNT.objs.push(im);FNT.im=im;FNT.dr=dr;FNT.dm=new R.Object3D();FNT.t=0;
+ const rg=new R.TorusGeometry(0.5,0.035,6,32);for(let i=0;i<4;i++){const m=new R.Mesh(rg,new R.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.5,depthWrite:false}));m.position.set(cx,1.07,zf);m.rotation.x=Math.PI/2;m.userData={ph:i/4};world.add(m);FNT.objs.push(m);FNT.rings.push(m)}
+ // Gischt-Perlen an der Spitze
+ const sm=new R.Mesh(G.sph,new R.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.35,depthWrite:false}));sm.position.set(cx,3.9,zf);sm.scale.setScalar(0.9);world.add(sm);FNT.objs.push(sm);FNT.mist=sm}
+
+// pro Frame aufrufen
+function fountainFx(dt){if(!FNT.im)return;FNT.t+=dt;const dm=FNT.dm;let i=0;for(const d of FNT.dr){const j=d.j,t=((FNT.t+d.ph)%d.tl);dm.position.set(j.x+j.vx*t,j.y+j.vy*t-4.5*t*t,j.z+j.vz*t);dm.scale.setScalar(0.16);dm.updateMatrix();FNT.im.setMatrixAt(i++,dm.matrix)}FNT.im.instanceMatrix.needsUpdate=true;
+ for(const m of FNT.rings){const f=((FNT.t*0.45+m.userData.ph)%1);m.scale.set(0.5+f*5.2,0.5+f*5.2,1);m.material.opacity=0.55*(1-f)}
+ if(FNT.mist)FNT.mist.scale.setScalar(0.9+0.15*Math.sin(FNT.t*3))}
+function stFairies(L){for(const f of FAIRY){world.remove(f.m);f.m.traverse(o=>{if(o.userData.merged)o.geometry.dispose();if(o.isSprite)o.material.dispose()})}FAIRY.length=0;
+ if(FST&&FST.im){world.remove(FST.im);FST.im.dispose();FST.im=null}
  const zq=L.zones.find(q=>q.id==='einhorn');if(!zq)return;
+ if(!FWG){const sh=new R.Shape();for(let i=0;i<=28;i++){const t=i/28*Math.PI*2,u=(1-Math.cos(t))/2,x=u-0.5,y=0.5*Math.sin(t)*(0.18+0.82*Math.pow(u,0.7));if(i)sh.lineTo(x,y);else sh.moveTo(x,y)}FWG=new R.ShapeGeometry(sh)}
+ if(!FST){/* einmalig: Funkelstern, Lächelmund und der weiche Schimmer (ohne Rand, keine Blase) */
+  const st=new R.OctahedronGeometry(1,3),p=st.attributes.position,v=new R.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();v.multiplyScalar(0.13+0.87*Math.pow(Math.max(Math.abs(v.x),Math.abs(v.y),Math.abs(v.z)),14));p.setXYZ(i,v.x,v.y,v.z)}
+  const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.4,'rgba(255,255,255,0.35)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
+  FST={st,mund:new R.TorusGeometry(0.5,0.17,6,14,Math.PI),tex:new R.CanvasTexture(c),o:new R.Object3D(),im:null}}
  const DRC=[0xff8ac8,0xc79aff,0x8ad8ff,0xffb0e0,0xa8f0c8,0xffb86a,0xff9ad0],HC=[0xff5a9a,0x8a5aff,0x3aa8ff,0xffc83a,0xff7a5a,0x4ac090,0xb06aff];
  const cfg=[[zq.x-8,zq.z-1,6.5,4.4,3.6],[zq.x+8,zq.z+1,6.5,4.2,4.4],[zq.x,zq.z-2,9.5,3.6,5.2],[zq.x-3,zq.z+3,8,3.2,3.2],[zq.x+4,zq.z-1,7,4.8,4.8],[zq.x,L.zf,8,6,5.6],[zq.x,L.zf+2,5,7,3.8]];
- cfg.forEach((c,i)=>{const m=new R.Group(),dc=new R.MeshBasicMaterial({color:DRC[i%7]}),hc=new R.MeshBasicMaterial({color:HC[i%7]}),sk=new R.MeshBasicMaterial({color:0xffe2cc}),
-  wm=new R.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.7,depthWrite:false,side:2}),gm=new R.MeshBasicMaterial({color:0xfff6a0}),hm=new R.MeshBasicMaterial({color:0xfff6a0,transparent:true,opacity:0.3,depthWrite:false});
-  const mk=(geo,mt,sx,sy,sz,x,y,z)=>{const q=new R.Mesh(geo,mt);q.scale.set(sx,sy,sz);q.position.set(x,y,z);m.add(q);return q};
-  mk(G.cone,dc,0.7,1.0,0.7,0,0.05,0);mk(G.sph,sk,0.42,0.42,0.42,0,0.72,0);mk(G.sph,hc,0.52,0.4,0.52,0,0.84,-0.05);
-  const wing=s=>{const p=new R.Group();p.position.set(s*0.08,0.36,-0.14);const w=new R.Mesh(FWG,wm);w.position.x=s*0.48;w.scale.set(0.9,1.3,1);p.add(w);m.add(p);return p};
-  const wl=wing(-1),wr=wing(1),gl=mk(G.sph,gm,0.2,0.2,0.2,0.46,0.3,0.34),h=new R.Mesh(G.sph,hm);h.scale.setScalar(3.4);gl.add(h);
-  m.scale.setScalar(1.35);world.add(m);FAIRY.push({m,wl,wr,gl,cx:c[0],cz:c[1],rx:c[2],rz:c[3],y:c[4],p:i*2.1,w:i,v:0.32+0.04*(i%4),ph:i*1.3})})}
+ /* alle Sternchen (6 kreisende + 7 Feenstaub je Elfe) in einem einzigen Netz, schont das Handy */
+ const im=new R.InstancedMesh(FST.st,new R.MeshBasicMaterial({transparent:true,opacity:0.95,depthWrite:false}),cfg.length*13);im.frustumCulled=false;world.add(im);FST.im=im;let ni=0;
+ cfg.forEach((c,i)=>{const m=new R.Group(),bd=new R.Group(),B=(c0)=>new R.MeshBasicMaterial({color:c0}),cl=new R.Color(DRC[i%7]),cl2=cl.clone().lerp(new R.Color(0xffffff),0.55),hcc=new R.Color(HC[i%7]),
+  dc=B(cl),dc2=B(cl2),hc=B(hcc),hc2=B(hcc.clone().lerp(new R.Color(0xffffff),0.3)),sk=B(0xffe2cc),eyM=B(0x3a2438),ck=B(0xff8aa8),mu=B(0xc04a6a),gd=B(0xffd86a),wh=B(0xffffff),
+  wm=new R.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.62,depthWrite:false,side:2}),wm2=new R.MeshBasicMaterial({color:cl2,transparent:true,opacity:0.55,depthWrite:false,side:2}),wm3=new R.MeshBasicMaterial({color:0xfff6c8,transparent:true,opacity:0.6,depthWrite:false,side:2}),
+  gm=new R.MeshBasicMaterial({color:0xfff6a0});
+  const mk=(geo,mt,sx,sy,sz,x,y,z,rx,ry,rz,par)=>{const q=new R.Mesh(geo,mt);q.scale.set(sx,sy,sz);q.position.set(x,y,z);if(rx||ry||rz)q.rotation.set(rx||0,ry||0,rz||0);(par||bd).add(q);return q};
+  m.add(bd);
+  // Kleid: Unterrock, Überrock mit Zacken, Gürtel, Mieder
+  mk(G.cone,dc,0.7,1.0,0.7,0,0.05,0);mk(G.cone,dc2,0.64,0.62,0.64,0,0.12,0);
+  for(let k=0;k<9;k++){const a=k/9*6.283;mk(G.sph,wh,0.09,0.08,0.09,Math.sin(a)*0.31,-0.19,Math.cos(a)*0.31)}
+  for(let k=0;k<11;k++){const a=k/11*6.283;mk(G.sph,k%2?dc2:dc,0.09,0.08,0.09,Math.sin(a)*0.34,-0.44,Math.cos(a)*0.34)}
+  mk(G.cyl,gd,0.27,0.05,0.27,0,0.22,0);mk(G.sph,dc2,0.3,0.32,0.26,0,0.5,0);
+  // Beine und Schuhe
+  for(const s of[-1,1]){mk(G.cyl,sk,0.07,0.3,0.07,s*0.08,-0.58,0.03);mk(G.sph,dc2,0.12,0.09,0.2,s*0.08,-0.76,0.07)}
+  // großer Kopf: tiefe Kulleraugen mit zwei Glanzpunkten, rote Bäckchen, Lächeln
+  const kopf=new R.Group();kopf.position.set(0,0.8,0);kopf.scale.setScalar(1.28);bd.add(kopf);
+  const K=(geo,mt,sx,sy,sz,x,y,z,rx,ry,rz)=>mk(geo,mt,sx,sy,sz,x,y,z,rx,ry,rz,kopf);
+  K(G.sph,sk,0.44,0.42,0.42,0,0,0);
+  for(const s of[-1,1]){K(G.sph,eyM,0.11,0.14,0.07,s*0.095,-0.015,0.176);K(G.sph,wh,0.048,0.052,0.03,s*0.095-0.018,0.018,0.206);K(G.sph,wh,0.022,0.022,0.016,s*0.095+0.022,-0.05,0.207);
+   K(G.sph,ck,0.1,0.06,0.035,s*0.15,-0.09,0.137,0,s*0.6,0);K(G.cone,sk,0.09,0.22,0.09,s*0.23,0.05,0,0,0,-s*1.2);K(G.sph,hc,0.12,0.3,0.12,s*0.215,-0.1,0.03)}
+  K(FST.mund,mu,0.064,0.064,0.05,0,-0.078,0.197,0,0,Math.PI);
+  K(G.sph,hc,0.54,0.46,0.5,0,0.09,-0.06);
+  for(let k=0;k<4;k++)K(G.sph,k%2?hc:hc2,0.2,0.12,0.13,-0.15+k*0.1,0.175,0.135,0.3,0,(k-1.5)*0.25);
+  for(let k=0;k<5;k++)K(G.cone,k%2?hc:hc2,0.2,0.62,0.12,-0.2+k*0.1,-0.22,-0.2,Math.PI+0.2,0,0);
+  for(const[x,y,z,f]of[[0.13,0.29,0.11,wh],[0.205,0.215,0.09,hc2],[0.035,0.325,0.11,hc2]]){for(let k=0;k<5;k++){const a=k*1.257;K(G.sph,f,0.062,0.062,0.03,x+Math.cos(a)*0.035,y+Math.sin(a)*0.035,z+0.04,-0.6,0,0)}K(G.sph,gd,0.04,0.04,0.03,x,y,z+0.062,-0.6,0,0)}
+  // Arme, Zauberstab mit Stern
+  mk(G.cyl,sk,0.07,0.3,0.07,-0.22,0.36,0.02,0,0,-0.5);mk(G.sph,sk,0.09,0.09,0.09,-0.29,0.22,0.02);
+  mk(G.cyl,sk,0.07,0.36,0.07,0.26,0.48,0.12,1.2,0,-0.75);mk(G.sph,sk,0.1,0.1,0.1,0.39,0.53,0.25);
+  mk(G.cyl,gd,0.03,0.52,0.03,0.43,0.75,0.25,0,0,-0.14);mk(G.oct,gd,0.17,0.2,0.17,0.47,1.01,0.25);
+  mergeGroup(bd);
+  // Flügel: oberes und unteres Paar, schillernd
+  const wing=s=>{const p=new R.Group();p.position.set(s*0.08,0.4,-0.14);
+   mk(FWG,wm,s*1.05,0.78,1,s*0.46,0.24,0,0,0,s*0.5,p);mk(FWG,wm3,s*0.68,0.46,1,s*0.45,0.23,-0.004,0,0,s*0.5,p);mk(FWG,wm2,s*0.72,0.55,1,s*0.32,-0.2,-0.008,0,0,-s*0.65,p);m.add(p);return p};
+  const wl=wing(-1),wr=wing(1),gl=mk(FST.st,gm,0.14,0.14,0.14,0.47,1.01,0.27,0,0,0,m);
+  // weicher Lichthauch ohne sichtbaren Rand
+  const glow=new R.Sprite(new R.SpriteMaterial({map:FST.tex,color:cl2,transparent:true,opacity:0.2,depthWrite:false,blending:R.AdditiveBlending}));glow.scale.set(1.7,2.1,1);glow.position.set(0,0.3,0);m.add(glow);
+  const dust=[],n0=ni;for(let k=0;k<13;k++)im.setColorAt(ni++,new R.Color([0xfff08a,0xffffff,cl.getHex()][k%3]));
+  for(let k=0;k<7;k++)dust.push({x:0,y:-9,z:0,r:k,life:k*0.15,vy:-0.3});
+  m.scale.setScalar(0.95);world.add(m);FAIRY.push({m,wl,wr,gl,glow,wm3,dust,n0,cx:c[0],cz:c[1],rx:c[2],rz:c[3],y:c[4],p:i*2.1,w:i,v:0.32+0.04*(i%4),ph:i*1.3})})}
+
+// pro Frame: Flugbahn, Flügelschlag, Schimmern, Zauberstab, Sternchen und Feenstaub
+function fairyFx(dt){if(!FAIRY.length)return;const im=FST.im,o=FST.o,setz=(i,x,y,z,s,r)=>{o.position.set(x,y,z);o.scale.setScalar(Math.max(0.001,s));o.rotation.set(0,r,r*0.6);o.updateMatrix();im.setMatrixAt(i,o.matrix)};
+ for(const f of FAIRY){f.p+=dt*f.v;f.w+=dt*17;const a=f.p,x=f.cx+Math.sin(a)*f.rx,z=f.cz+Math.sin(a*0.7+f.ph)*f.rz,m=f.m,dx=x-m.position.x,dz=z-m.position.z;m.position.set(x,f.y+Math.sin(a*2.3)*0.5,z);if(dx*dx+dz*dz>1e-8)m.rotation.y=Math.atan2(dx,dz);const fl=Math.sin(f.w)*0.75+0.2;f.wl.rotation.y=fl;f.wr.rotation.y=-fl;
+  f.gl.scale.setScalar(0.14*(0.8+0.5*nightK)*(0.75+0.25*Math.sin(f.w*0.5)));f.gl.rotation.z+=dt*1.5;
+  f.wm3.color.setHSL((f.w*0.006+f.ph*0.15)%1,1,0.8);
+  f.glow.material.opacity=(0.16+0.24*nightK)*(0.75+0.25*Math.sin(f.w*0.18));
+  const q=m.position;for(let k=0;k<6;k++){const b=f.w*0.07+k*1.047,v=Math.max(0,Math.sin(f.w*0.2+k*2.4));setz(f.n0+k,q.x+Math.cos(b)*(0.5+0.12*(k%2)),q.y+0.3+Math.sin(k*2.1+f.w*0.05)*0.55,q.z+Math.sin(b)*0.5,0.21*v*v,f.w*0.1+k)}
+  f.dust.forEach((d,k)=>{d.life-=dt;if(d.life<=0){d.life=0.7+Math.random()*0.6;d.x=q.x+(Math.random()-0.5)*0.5;d.y=q.y+0.1+Math.random()*0.4;d.z=q.z+(Math.random()-0.5)*0.5;d.vy=-(0.25+Math.random()*0.3)}d.y+=d.vy*dt;d.r+=dt*3;setz(f.n0+6+k,d.x,d.y,d.z,Math.min(d.life,0.4)*0.3,d.r)})}
+ im.instanceMatrix.needsUpdate=true}
 const ZNAME={jungle:'Dschungel',teich:'Großer See',berg:'Adlerberg',nest:'Vogelbaum',wald:'Waldlichtung',oase:'Oase',iglu:'Schneeland',lava:'Lavafelsen',urzeit:'Urzeit-Spielplatz',kosmos:'Mond-Trampolin',einhorn:'Einhorn-Wiese'},
  ZTOP={jungle:10.5,nest:11,berg:11.5,teich:3.2,wald:6,oase:6.4,iglu:4.4,lava:5.8,urzeit:3.8,kosmos:6.4,einhorn:9},
  ZMETA={jungle:{names:['Äffchen','Faultier','Eichhörnchen','Waschbär','Chamäleon','Panther'],bio:[3]},teich:{bio:[1,6]},berg:{},nest:{},wald:{bio:[0]},oase:{bio:[2]},iglu:{bio:[4]},lava:{bio:[5]},urzeit:{bio:[7]},kosmos:{bio:[8]},einhorn:{}};
@@ -3136,7 +3201,7 @@ function stBuild(){
  // Glühwürmchen
  const fm=new R.MeshBasicMaterial({color:0xeaff6a}),hm=new R.MeshBasicMaterial({color:0xcaff4a,transparent:true,opacity:0.3,depthWrite:false});
  for(const f of FFL){const m=new R.Mesh(G.sph,fm);const h=new R.Mesh(G.sph,hm);h.scale.setScalar(3.2);m.add(h);m.scale.setScalar(0.18);world.add(m);f.m=m}
- stFairies(L);stRiver(L)}
+ stFountain(L,cx,zf);stFairies(L);stRiver(L)}
 /* ---- Fließender Regenbogen-Fluss mit Wasserfall: animiert, deshalb nicht Teil der verschmolzenen Szene ---- */
 const RIV={objs:[],tex:null,tex2:null,gl:[],mist:[],rip:[],mats:[]};
 function stRiver(L){for(const o of RIV.objs){world.remove(o);if(o.geometry&&o.geometry.dispose)o.geometry.dispose()}RIV.objs=[];RIV.gl=[];RIV.mist=[];RIV.rip=[];RIV.mats=[];
@@ -3186,7 +3251,7 @@ function riverFx(dt){if(!RIV.tex)return;RIV.tex.offset.x-=dt*0.32;RIV.tex2.offse
  for(const m of RIV.gl){const u=m.userData,v=Math.max(0,Math.sin(T*u.sp+u.ph));m.scale.setScalar(v*v*v*v*u.sz+0.001);m.rotation.y=T*2+u.ph}
  for(const m of RIV.mist){const u=m.userData;m.scale.setScalar(u.b*(1+0.18*Math.sin(T*1.7+u.ph)));m.position.y=u.y+0.12*Math.sin(T*1.3+u.ph)}
  for(const m of RIV.rip){const u=m.userData,f=((T*0.42+u.ph)%1+1)%1;m.scale.set((0.5+f*3.6)*u.sc,(0.5+f*3.6)*u.sc,1);m.material.opacity=0.6*(1-f)}}
-function stFx(dt){riverFx(dt);for(const f of FAIRY){f.p+=dt*f.v;f.w+=dt*17;const a=f.p,x=f.cx+Math.sin(a)*f.rx,z=f.cz+Math.sin(a*0.7+f.ph)*f.rz,m=f.m,dx=x-m.position.x,dz=z-m.position.z;m.position.set(x,f.y+Math.sin(a*2.3)*0.5,z);if(dx*dx+dz*dz>1e-8)m.rotation.y=Math.atan2(dx,dz);const fl=Math.sin(f.w)*0.75+0.2;f.wl.rotation.y=fl;f.wr.rotation.y=-fl;f.gl.scale.setScalar(0.2*(0.8+0.5*nightK)*(0.75+0.25*Math.sin(f.w*0.5)))}
+function stFx(dt){riverFx(dt);fountainFx(dt);fairyFx(dt);
  for(const f of FFL){f.p+=dt*f.v;const m=f.m;m.position.set(f.cx+Math.sin(f.p*1.3)*f.rx,f.y+Math.sin(f.p*2.1)*0.35,f.cz+Math.cos(f.p*0.9)*f.rz);const k=0.5+0.5*Math.sin(f.p*3.7);m.scale.setScalar((0.28+0.32*nightK)*f.sc*(0.45+0.55*k))}}
 const spotFree=sp=>!sp.o||!sp.o.obj||!sp.o.obj.userData.act||sp.o.obj.userData.act.sp!==sp;
 const WATERN=['Ente','Frosch','Biber','Otter','Schildkröte','Axolotl','Flamingo','Seeschlange','Lavakröte','Astro-Axolotl'],BERGV=['Eule','Schneeeule','Geier','Phönix','Flugsaurier','Greif'],NESTV=['Tukan','Papagei','Pfau'];
