@@ -371,3 +371,8 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 ## Steffis Änderungen (15.12., nachmittags, Layout korrigiert, hochgeladen)
 - Zaun rechts jetzt bis hinter das Laufband (`WUZR={x:33,z:2.5}`), der ganze Streifen dahinter ist Gehege. Eisgebiet ganz hinten am Zaun (`z=WUZR.z+1.5+9.6*s`), rechts neben dem Berg. Adlerberg auf dem alten Schneeland-Platz (z 43), davor soll später ein neues Biom hin.
 - **Plan (noch nicht gebaut, von Steffi und Nisi):** Berg nach hinten und rechts vergrößern. Großer See wird größer, ein Fluss führt durch einen Bergtunnel (mit dem Boot befahrbar) in eine Höhle mit Hippogreif-Nestern (fliegen hinein). Wasserfall nach vorne vor die Höhle, ein schmaler Weg mit Seil führt in die Höhle. Der Bergsteig wandert auf die andere Bergseite.
+
+## Adlerberg nach rechts (15.12., auf Nisis Wunsch, noch nicht abgenommen, am Handy testen)
+- Der ganze Berg steht 20 weiter rechts (`BERG_DX` vor `stLayout`, x≈91, z 43 bleibt). Grund: Der Bach sollte dort in den See münden, wo Nisis Figur am Ufer stand (x≈87.5). Er mündet jetzt bei x≈87.8, der Steg bleibt links bei x≈67. Der Wert wurde aus ihrem Screenshot zurückgerechnet (Kamera fov 62, Abstand ca. 16.5, Neigung 0.4) und im Headless-Browser mit gleicher Kamera nachgestellt: passt.
+- Schneeland unverändert (`b.alt.x-4`, hängt nicht am Berg-x). Berg-Rückseite und Schneefläche berühren sich fast (Bäume am Rand): wenn der Berg nach hinten wächst, `iglu` oder Berg-z mitdenken. Rechts bleibt Platz bis zum Zaun (Berg endet bei x≈110, Zaun 122).
+- Wiesendeko spart das Bachbett aus (`imBerg`, Streifen unter der Mündung). Alter Berg-Platz (x≈71) ist jetzt Wiese.
