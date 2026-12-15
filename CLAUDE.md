@@ -309,3 +309,10 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 
 ## Steffis Änderungen (15.12., nachts, längere Nacht, hochgeladen)
 - Nacht dauert jetzt 1 Minute statt 10 Sekunden (mit Nisi abgesprochen): `CYC=225`, `NIGHT=60`, der Tag bleibt gleich lang. Regeln sonst unverändert (Biome nachts zu, Gehege-Eier 6× schneller, neue Eier bei Tagesanbruch).
+
+## Steffis Änderungen (15.12., nachts, Oase neu, hochgeladen)
+- Oase komplett neu (`ZB.oase`, `WC`, Anordnung "Geheimes Tor", von Steffi abgenommen, am Handy noch testen): Canyon mit Felsentor, Katzen-Sphinx, Pyramide mit Tür zum Teich, Hängematte, Schlangenkorb, Wunderlampe, Laternenplatz auf der Wiese. Kein Wasserfall.
+- Gehege hinter dem Glücksrad größer: `WUZ` (x<-85 bis z 2.5) und `penZ0(x)`. Neue Grenzen für Tiere/Deko immer über `penZ0` rechnen.
+- Sphinx-Rätsel (`RAETSEL`, `S.sph`, ein Rätsel pro Spieltag): 1. Treffer goldenes Sphinx-Kätzchen, 2. Pharaonen-Look (Hut `pharao`, erst dann in den Skins), danach Geld. Rätsel zum Spiel mitpflegen, wenn sich dort etwas ändert.
+- Laternen (`latStart`), Flöte (`floetStart`), Fata Morgana (`fataStart`), alles in `wueUpdate`. Palmenkronen werden durchsichtig (`laub`).
+- Die Bau-Helfer der Einkaufsstraße (`sDreh`, `sKugel`, `sHalm` usw.) stehen jetzt vor den Gebieten (`ZB`).
