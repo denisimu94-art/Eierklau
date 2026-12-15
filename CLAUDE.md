@@ -341,7 +341,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 
 ## Schwimmen für die Spielfigur (15.12., auf Nisis Wunsch, noch nicht abgenommen, am Handy testen)
 - Im Wasser taucht die Figur ein, legt sich nach vorn (`SCHW.neig`), paddelt mit Armen und Beinen, Kopf schaut nach vorn, Platsch und Wellen, im Wasser langsamer (`SCHW.tempo`). Code: `schwimmBei(x,z)`, `schwimmUpdate` (Aufruf am Ende der Positions-Zeilen in `animChar`), Tempo in `moveChar`. Alles zum Feintunen steht in `SCHW` (`neig`, `hub` = wie tief sie einsinkt).
-- Schwimmen geht im Großen See (`seeIn`), in den Teichen draußen (`BIOSEE`), im Oase-Teich (`st.wasser`) und im Dschungel-Teich (`JT`). Nicht im Angelloch und nicht in der heißen Quelle (dort wird gebadet). Nicht beim Reiten, Klettern, Bootfahren, Sitzen, Schaukeln, Rutschen.
-- Bewusst NICHT im Einhorn-Fluss (Nisi): Tiere würden dort nicht mitschwimmen und hängenbleiben, also läuft die Figur dort weiter durchs Wasser. Die `BIOSEE`-Teiche stehen im Code im Gebiet draußen, Nisi kennt dort keine: nicht verlassen drauf. Neue Wasserflächen über `st.wasser` anmelden, dann schwimmt sie dort automatisch.
+- Schwimmen NUR im Großen See (`seeIn`, ohne Insel; Nisi: 15.12.). Oase-Teich, Dschungel-Teich, Teiche draußen und Einhorn-Fluss sind bewusst ausgenommen. Weitere Gewässer später in `schwimmBei` ergänzen. Nicht beim Reiten, Klettern, Bootfahren, Sitzen, Schaukeln, Rutschen, auf dem Steg.
+- Einhorn-Wiese: Der feste Kreis mitten im Zauberteich (`H.sol(tx,tz,2.5)`) ist raus (Nisi: im Fluss und Teich soll man überall laufen können). Fluss, Ufer und Steine im Wasser sind durchlaufbar. Gemessen mit einer Kollisionskarte im Headless-Browser (`pushOut` + `weiche`).
 - Beim Bau nicht per Bild geprüft (kein Test-Setup), also Pose am Handy ansehen.
 

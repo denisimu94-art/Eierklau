@@ -6086,7 +6086,6 @@ ZB.einhorn=(g,H,st)=>{const sd0=_sd;st.hw=13.6*st.s;st.hh=10*st.s;
   WEICH--}
  /* Teich: Steine in drei Grüppchen */
  WEICH++;for(const[a,n]of[[0.5,3],[2.6,2],[4.3,3]])for(let k=0;k<n;k++){const b=a+k*0.22;zfels(g,[0xb3a8c8,0xcfc6e0,0x9f95b8][k%3],tx+Math.cos(b)*4.2,0.16-k*0.03,tz+Math.sin(b)*3.1,1.0-k*0.22,0.55-k*0.12,0.85-k*0.18,b)}WEICH--;
- H.sol(tx,tz,2.5);
  zbruecke(g,0,bz);for(const sd of[-1,1])for(const u of[-1,-0.33,0.33,1])H.sol(sd*1.3,bz+u*3.4,0.28);
  /* Kristallgruppen, gut verteilt */
  zkristall(g,-8.6,5.0,1.25,0xc79aff,0xff9ad0);zkristall(g,12.9,-9.2,1.1,0x9ad0ff,0xc79aff);zkristall(g,5.8,6.0,1.0,0xff9ad0,0x9ad0ff);zkristall(g,-3.8,-11.2,0.95,0x9ad0ff,0xa8f0e0);
@@ -7649,19 +7648,9 @@ function klSchritt(c,px,pz,dx,dz){const nx=c.pos.x,nz=c.pos.z;let q=klAuf(KL.st,
 function klPose(c){const a=c.av,f=KL.leiter,r=KL.st.r||1,yaw=Math.atan2((f.b[0]-f.a[0])*r,(f.b[2]-f.a[2])*r),w=Math.sin(c.walk*0.8);c.yaw=yaw;
  a.armL.rotation.set(-2.35+w*0.55,0,-0.18);a.armR.rotation.set(-2.35-w*0.55,0,0.18);a.legL.rotation.set(-0.55-w*0.55,0,0);a.legR.rotation.set(-0.55+w*0.55,0,0);a.body.rotation.z=0;a.body.position.y=0}
 function floorAt(x,z,y){let f=0;const h=festH(x,z);if(h&&y>=h-0.75)f=h;for(const q of PSOL)if(q.top&&y>=q.top-0.3&&Math.hypot(x-q.x,z-q.z)<q.r)f=Math.max(f,q.top);return f}
-/* ---------- Schwimmen: Figur taucht im Wasser ein und paddelt (Großer See, Teiche draußen, Oase-Teich, Dschungel-Teich) ---------- */
+/* ---------- Schwimmen: Figur taucht im Großen See ein und paddelt ---------- */
 const SCHW={neig:1.1,hub:-0.22,tempo:0.72,wt:0};
-function schwimmBei(x,z){
- if(seeIn(x,z,0.97))return true;
- if(BIOSEE)for(const t of BIOSEE.teiche){const u=(x-t.x)/t.r,v=(z-t.z)/t.rz,a=Math.atan2(v,u);if(Math.hypot(u,v)<(1+0.13*Math.sin(3*a+t.p)+0.07*Math.sin(5*a+t.p*2))*0.9)return true}
- for(const st of ST){
-  if(st.id==='jungle'){const k=st.s*(st.r||1),u=(x-st.x)/k-JT.x,v=(z-st.z)/k-JT.z;if(Math.hypot(u/JT.a,v/JT.b)<0.85)return true}
-  for(const w of st.wasser||[]){if(w.f===WFARBE.eis||w.f===WFARBE.quelle)continue; /* Angelloch zu klein, heiße Quelle ist zum Baden (Sitzen) */
-   const W3=([lx,lz])=>[st.x+lx*st.s*st.r,st.z+lz*st.s*st.r],m=W3(w.c);let an=false,q=null;
-   for(let i=0;i<=32;i++){const b=W3(w.rand(i/32*Math.PI*2));b[0]=m[0]+(b[0]-m[0])*0.9;b[1]=m[1]+(b[1]-m[1])*0.9; /* etwas nach innen: erst im Wasser, nicht schon am Ufer */
-    if(q&&(q[1]>z)!==(b[1]>z)&&x<q[0]+(z-q[1])/(b[1]-q[1])*(b[0]-q[0]))an=!an;q=b}
-   if(an)return true}}
- return false}
+function schwimmBei(x,z){return seeIn(x,z,0.97)} /* nur im Großen See (ohne Insel); weitere Gewässer hier ergänzen, falls gewünscht */
 function schwimmUpdate(c,dt,t){const a=c.av;
  const frei=!rideOn()&&!KL.an&&!TRO.on&&!sitzZ&&!schauk&&!c.rut&&!c.boot&&!c.flug&&c.rag<=0&&c.trapped<=0&&!c.tread&&(c.floor||0)<0.2&&c.pos.y<0.7;
  const nass=frei&&schwimmBei(c.pos.x,c.pos.z),vor=c.sw||0;
