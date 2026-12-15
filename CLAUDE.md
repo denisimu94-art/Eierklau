@@ -325,6 +325,12 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Greif: Kopf 15 % kleiner.
 - Als Nächstes (wir, nicht Steffi): Schneeland mit weichen Schneehügeln, begehbarem Iglu, Schlittschuhlaufen, Schlittenfahren, Schneemann/Schneeballschlacht. Rutschhügel, Angelloch und Nordlichter bleiben.
 
+## Adlerpost (15.12., auf Nisis Wunsch, noch nicht abgenommen)
+- Ein Päckchen pro echtem Tag (Datum am Handy, `S.post.tag`; pro Spieltag war ihr zu schnell voll) oben am Adlerberg ("Post fliegen"): hinsegeln, auf dem Landefeld aufsetzen. Mitte = 2 Stempel, Feld = 1, daneben = Päckchen wartet wieder oben.
+- 6 Stempel = neuer Schirm (`SCHIRME`, gemalte Muster, nicht kaufbar). Stempelheft: Briefkasten unten am Berg. Stand in `S.post`.
+- Empfänger in `POST.ZIELE` über die Gebiets-IDs. Das Landefeld sucht sich selbst eine freie Stelle beim Gebiet (`postPlatz`), bei Umbauten also nichts nachzuziehen.
+- Beim Segeln schaltet der Aktions-Knopf jetzt zwischen "Landen" und "Schweben" um.
+
 ## Idee für später: Tierwünsche (15.12., Nisi gefällt sie, noch nicht gebaut)
 - Warum: Die vielen Spielsachen machen kurz Spaß, aber nichts trägt das Spiel länger, und Geld ist kein Ziel mehr, wenn man alles kaufen kann.
 - Jeden Tag wollen ein paar Tiere was (Pinguin will rutschen, Eule mit auf den Gipfel, Äffchen trommeln).

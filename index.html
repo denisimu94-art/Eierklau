@@ -3578,7 +3578,7 @@ class Guardian{constructor(b){const z0=-b*BL;this.b=b;this.home=new R.Vector3(0,
   this.sign.position.y=this.h+2.6+Math.sin(t*3)*0.3}}
 
 /* ---------- Spielzustand ---------- */
-const S={saddle:0,riding:0,mountUv:0,sattel:'leder',money:0,speed:0,treadLvl:0,trail:0,trails:[0],penLvl:0,traps:1,idx:[],boost:0,skin:{...SKIN0},deco:[],inv:{},incuLvl:0,incu:null,wheelAt:0,lager:[],leggs:[],penV:2,styleV:1,sph:{n:0,at:0,f:null,alt:[],look:false}};
+const S={saddle:0,riding:0,mountUv:0,sattel:'leder',money:0,speed:0,treadLvl:0,trail:0,trails:[0],penLvl:0,traps:1,idx:[],boost:0,skin:{...SKIN0},deco:[],inv:{},incuLvl:0,incu:null,wheelAt:0,lager:[],leggs:[],penV:2,styleV:1,sph:{n:0,at:0,f:null,alt:[],look:false},post:{tag:'',ziel:null,alt:[],marken:[],schirm:0}};
 const pBase=new Base(0,0x2f7cf6,'Dein Gehege',true);
 /* ---------- Gehege-Stationen: Gebiete verteilt über das ganze Gehege, wachsen mit ---------- */
 const ST=[],PSOL=[],FFL=[];let stG=null,stLB=[];
@@ -4622,6 +4622,13 @@ ZB.berg=(g,H,st)=>{st.hw=st.hh=18; /* Tiere wohnen rund um den Berg, nicht darin
   const pts=[x,y+1.42,z,x,y+0.85,z,x-0.95,y+1.12,z+0.2],fl=netzGe(pts,[1,0.35,0.55,1,0.35,0.55,1,0.5,0.66],[0,1,2,0,2,1]);fl.computeVertexNormals();g.add(new R.Mesh(fl,BM))}
  /* Quelle: kleine Felsengrotte wie am See, steckt in der Gipfelwand */
  {const k=0.52,r=abWand(T,10.75)+0.22-0.85*k,G_=new R.Group();G_.position.set(Math.cos(T)*r,10.75-3.72*k,Math.sin(T)*r);G_.rotation.y=Math.atan2(-Math.cos(T),-Math.sin(T));G_.scale.setScalar(k);g.add(G_);zmesh(G_,seeGrotteGe(true),WM)}
+ /* Adlerpost: Päckchen oben neben dem Horst, roter Briefkasten mit Flügelchen unten am Weg */
+ {const s=st.s,r=st.r||1;if(POST.oben&&POST.oben.parent)POST.oben.parent.remove(POST.oben);POST.oben=postPaket();POST.oben.position.set(st.x+0.45*s*r,AB.H*s+0.34,st.z+1.85*s);POST.oben.rotation.y=0.5;world.add(POST.oben);
+  const kx=-10.2,kz=-1.3,K=new R.Group();K.position.set(kx,0,kz);K.rotation.y=-1.7;g.add(K);const M=(ge,c,x,y,z)=>{const q=new R.Mesh(ge,new R.MeshLambertMaterial({color:c,side:2}));q.position.set(x,y,z);q.castShadow=true;K.add(q);return q};
+  M(new R.CylinderGeometry(0.13,0.17,1.5,8),0x8a5a32,0,0.75,0);M(new R.BoxGeometry(1.15,0.7,0.8),0xe8485c,0,1.82,0);M(new R.CylinderGeometry(0.4,0.4,1.15,18,1,false,0,Math.PI),0xe8485c,0,2.17,0).rotation.z=Math.PI/2;
+  M(new R.BoxGeometry(0.66,0.08,0.03),0x5a2030,0,2.06,0.405);M(new R.BoxGeometry(0.4,0.27,0.03),0xfff6e8,0,1.73,0.41);M(new R.BoxGeometry(0.07,0.07,0.04),0xff6f9c,0,1.73,0.43);
+  for(const q of[-1,1]){const fl=new R.Shape();fl.moveTo(0,0);fl.quadraticCurveTo(0.35,0.55,0.95,0.55);fl.quadraticCurveTo(0.75,0.36,0.82,0.28);fl.quadraticCurveTo(0.58,0.18,0.6,0.08);fl.quadraticCurveTo(0.35,0,0,-0.18);const w=M(new R.ShapeGeometry(fl,10),0xfff6e8,q*0.56,1.95,0);w.scale.x=q}
+  POST.kasten={x:st.x+kx*s*r,z:st.z+kz*s};H.sol(kx,kz,0.6,{neu:1})}
  /* Fuß: Felsbrocken, Tannen, Büsche, Blümchen */
  for(const[a,d,s,col]of[[-25,9.0,1.5,0x8f8aa2],[-60,8.9,1.1,0xa49fb4],[-112,8.9,1.7,0x8a849c],[-150,8.8,1.0,0xa49fb4],[20,9.0,1.2,0x9a95a8],[62,9.1,0.9,0x8f8aa2],[128,8.9,0.8,0xa49fb4]]){const th=a*Math.PI/180;zrock(g,Math.cos(th)*d,Math.sin(th)*d,s,col)}
  for(const[a,d,h]of[[-40,9.6,3.2],[-92,9.5,2.6],[-132,9.7,3.4],[5,9.5,2.8]]){const th=a*Math.PI/180;zpine(g,Math.cos(th)*d,Math.sin(th)*d,h,true)}
@@ -6453,7 +6460,7 @@ function jRutschAuf(c,dx,dz){const m=Math.hypot(dx,dz);if(!KL.an||KL.st.id!=='ju
  const px=c.pos.x-(st.x+a[0]*s*r),pz=c.pos.z-(st.z+a[2]*s*r),längs=px*ux+pz*uz,quer=Math.abs(px*uz-pz*ux);
  if(längs<-1.2*s||längs>0.4*s||quer>0.6*s||(dx*ux+dz*uz)/m<0.7||Math.abs(KL.h-a[1]*s)>1.2)return false;
  KL.an=false;KL.leiter=null;losrutschen(st);return true}
-function rutschEnde(){if(!Pl.rut)return;Pl.rut=null;if(SEGEL.g&&SEGEL.g.parent)SEGEL.g.parent.remove(SEGEL.g);sitzen(Pl.av,false);Pl.sh.scale.setScalar(1);Pl.pos.y=0;Pl.g.rotation.order='XYZ';Pl.g.rotation.set(0,Pl.yaw,0)}
+function rutschEnde(){if(!Pl.rut)return;if(Pl.rut.post&&!Pl.rut.post.fertig)postWeg();else if(POST.haengt){Pl.g.remove(POST.haengt);POST.haengt=null}Pl.rut=null;if(SEGEL.g&&SEGEL.g.parent)SEGEL.g.parent.remove(SEGEL.g);sitzen(Pl.av,false);Pl.sh.scale.setScalar(1);Pl.pos.y=0;Pl.g.rotation.order='XYZ';Pl.g.rotation.set(0,Pl.yaw,0)}
 function rutschUpdate(dt){const r=Pl.rut;if(!r)return;if(r.st.id==='berg'){segelUpdate(r,dt);return}const a=Pl.av,[T0,T1,T2,T3]=(r.st.id==='iglu'?EIS:r.st.id==='jungle'?JRUT:RUT).T,vor=r.t;r.t+=dt;if(Pl.rag>0||Pl.trapped>0||r.t>=T0+T1+T2+T3){const q=rutschOrt(r.st,T0+T1+T2+T3-0.001);Pl.pos.set(q.x,0,q.z);Pl.g.position.set(q.x,0,q.z);rutschEnde();return}
  const q=rutschOrt(r.st,r.t),sitzt=q.art==='sitzen'||q.art==='rutschen';if(vor<T0+T1&&r.t>=T0+T1)float('Huiiii!','#ffd23f',q.x,q.y+6,q.z);
  sitzen(a,sitzt);if(a.unten===undefined&&sitzt)a.unten=unten(a);Pl.yaw=q.yaw;Pl.pos.set(q.x,0,q.z);Pl.g.position.set(q.x,q.y+(sitzt?(q.dy===undefined?0.3:q.dy)-a.unten:0),q.z);Pl.g.rotation.order='YXZ';Pl.g.rotation.set(q.neig||0,q.yaw,0);Pl.sh.scale.setScalar(0.01);
@@ -6462,18 +6469,89 @@ function rutschUpdate(dt){const r=Pl.rut;if(!r)return;if(r.st.id==='berg'){segel
  else if(q.art!=='sitzen'){a.armL.rotation.x=a.armR.rotation.x=-2.7;a.armL.rotation.z=-0.35;a.armR.rotation.z=0.35}}
 /* ---- Gleitschirm vom Adlerberg: oben "Segeln!", große Runde, weich auf der Wiese landen ---- */
 const SEGEL={g:null,k:0,H:null,ix:0,iy:0,land:false,C:2};
-function segelSchirm(){if(SEGEL.g)return SEGEL.g;const g=new R.Group(),NU=24,NV=6,P_=[],C=[],I=[],c=new R.Color(),farb=[0xff7aa2,0xfff1c9,0x5fd0d8];
- for(const oben of[1,0])for(let i=0;i<NU;i++){c.set(farb[i%3]);if(!oben)c.multiplyScalar(0.85);const n0=P_.length/3;
-  for(const k of[i,i+1]){const u=k/NU*2-1;for(let j=0;j<=NV;j++){const v=j/NV,b=Math.sin(Math.PI*v),y=-1.5*u*u+(oben?b*0.42*(1-u*u*0.6):b*0.05),z=lerp(-0.95-0.16*Math.abs(Math.sin(k*Math.PI/3)),0.95,v)*(1-0.35*u*u*u*u);P_.push(u*3.5,y,z);C.push(c.r,c.g,c.b)}}
-  for(let j=0;j<NV;j++){const a=n0+j,b=n0+NV+1+j;I.push(a,a+1,b,b,a+1,b+1)}}
- const ge=netzGe(P_,C,I);ge.computeVertexNormals();g.add(new R.Mesh(ge,BM));const l=new R.Group();g.add(l);g.userData.leinen=l;return SEGEL.g=g}
+/* Schirm-Muster: als Bild gemalt. Neue gibt es nur für volle Seiten im Stempelheft. u = Spannweite, v = hinten (0) bis vorn */
+const zStern=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*0.28:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.fill()};
+const SCHIRME=[
+ {n:'Zuckerstreifen',f:(c,W,H)=>{for(let i=0;i<24;i++){c.fillStyle=['#ff7aa2','#fff1c9','#5fd0d8'][i%3];c.fillRect(i*W/24,0,W/24+1,H)}}},
+ {n:'Regenbogen',f:(c,W,H)=>{['#b98cf0','#6f8cf5','#49c6ee','#72d86a','#ffdb45','#ff9d42','#ff6272'].forEach((q,i)=>{c.fillStyle=q;c.fillRect(0,i*H/7,W,H/7+1)});c.fillStyle='#fff';c.fillRect(0,H*0.965,W,H*0.035)}},
+ {n:'Schmetterling',f:(c,W,H)=>{const P_=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()};c.fillStyle='#3a2233';c.fillRect(0,0,W,H);
+   for(const s of[-1,1]){const X=x=>W/2+s*x*W,g=c.createLinearGradient(X(0),0,X(0.5),0);g.addColorStop(0,'#ffd04a');g.addColorStop(1,'#ff6a3a');c.fillStyle=g;c.beginPath();c.moveTo(X(0.012),H*0.74);
+    c.bezierCurveTo(X(0.03),H*-0.1,X(0.4),H*0.02,X(0.47),H*0.1);c.bezierCurveTo(X(0.51),H*0.52,X(0.42),H*0.74,X(0.31),H*0.73);c.bezierCurveTo(X(0.2),H*0.56,X(0.14),H*0.92,X(0.012),H*0.74);c.fill();
+    c.strokeStyle='#3a2233';c.lineWidth=H*0.035;for(const[x,y]of[[0.2,0.08],[0.36,0.12],[0.46,0.34],[0.38,0.68],[0.2,0.66]]){c.beginPath();c.moveTo(X(0.012),H*0.74);c.quadraticCurveTo(X(x*0.45),H*(y*0.7+0.1),X(x),H*y);c.stroke()}
+    for(const[x,y,r]of[[0.425,0.22,0.06],[0.44,0.41,0.048],[0.42,0.57,0.036],[0.35,0.2,0.036]])P_(X(x),H*y,H*r,'#fff')}
+   for(let i=0;i<22;i++)P_((i+0.5)*W/22,H*0.875,H*0.052,'#fff')}},
+ {n:'Adlerschwingen',f:(c,W,H)=>{c.fillStyle='#4e2e1c';c.fillRect(0,0,W,H);const feder=(x,y,r,col)=>{c.fillStyle=col;c.strokeStyle='#3a2014';c.lineWidth=H*0.022;c.beginPath();c.moveTo(x-r,y-r*2.2);c.lineTo(x-r,y);c.arc(x,y,r,Math.PI,0,true);c.lineTo(x+r,y-r*2.2);c.fill();c.stroke()};
+   for(const[y,n,col,k]of[[0.8,18,'#fff1d0',0],[0.57,20,'#c98e4e',0.5],[0.34,22,'#8a5530',0]])for(let i=0;i<=n;i++)feder((i+k)*W/n,H*y,W/n/2+1,col);
+   c.fillStyle='#ffd45a';c.fillRect(0,0,W,H*0.09)}},
+ {n:'Sternennacht',f:(c,W,H)=>{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1c1b52');g.addColorStop(1,'#4a46a8');c.fillStyle=g;c.fillRect(0,0,W,H);
+   let q=5;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;for(let i=0;i<46;i++)zStern(c,(i+rnd())*W/46,H*(0.08+rnd()*0.84),H*(0.035+rnd()*rnd()*0.1),rnd()<0.7?'#ffe27a':'#ffffff');
+   c.fillStyle='#fff0b0';c.beginPath();c.arc(W*0.5,H*0.45,H*0.2,0,7);c.fill();c.fillStyle='#2d2b73';c.beginPath();c.arc(W*0.5+H*0.1,H*0.41,H*0.17,0,7);c.fill();c.fillStyle='#ffe27a';c.fillRect(0,H*0.95,W,H*0.05)}}];
+const schirmBild=(i,W=768,H=192)=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;SCHIRME[i].f(cv.getContext('2d'),W,H);return cv};
+function segelSchirm(){const art=S.post.schirm||0;if(SEGEL.g&&SEGEL.art===art)return SEGEL.g;if(SEGEL.g){if(SEGEL.g.parent)SEGEL.g.parent.remove(SEGEL.g);SEGEL.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material.map)o.material.map.dispose()}})}
+ SEGEL.art=art;const g=new R.Group(),NU=24,NV=6,tex=new R.CanvasTexture(schirmBild(art));tex.colorSpace=R.SRGBColorSpace;tex.anisotropy=4;
+ for(const oben of[1,0]){const P_=[],U=[],I=[];for(let i=0;i<=NU;i++){const u=i/NU*2-1;for(let j=0;j<=NV;j++){const v=j/NV,b=Math.sin(Math.PI*v),y=-1.5*u*u+(oben?b*0.42*(1-u*u*0.6):b*0.05),z=lerp(-0.95-0.16*Math.abs(Math.sin(i*Math.PI/3)),0.95,v)*(1-0.35*u*u*u*u);P_.push(u*3.5,y,z);U.push(i/NU,v)}}
+  for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=i*(NV+1)+j,b=a+NV+1;I.push(a,a+1,b,b,a+1,b+1)}
+  const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('uv',new R.Float32BufferAttribute(U,2));ge.setIndex(I);ge.computeVertexNormals();g.add(new R.Mesh(ge,new R.MeshLambertMaterial({map:tex,side:2,color:oben?0xffffff:0xd6d6d6,emissive:0x222222,emissiveMap:tex})))}
+ const l=new R.Group();g.add(l);g.userData.leinen=l;return SEGEL.g=g}
+/* ---------- Adlerpost: oben am Berg wartet ein Päckchen (eins pro echtem Tag). Hinsegeln und auf dem Landefeld aufsetzen ---------- */
+const POST={ZIELE:[['jungle','die Äffchen','🐒'],['teich','die Delfine','🐬'],['wald','die Eule','🦉'],['nest','die Vögelchen','🐤'],['einhorn','die Einhörner','🦄'],['kosmos','das UFO','🛸'],['urzeit','die Dinos','🦕'],['iglu','die Pinguine','🐧'],['lava','die Drachen','🐲'],['oase','die Sphinx','🐱']],
+ SEITE:6,feld:null,haengt:null,liegt:null,oben:null,kasten:null,hud:null,warDa:false,fk:0,weg:0};
+const postHeute=()=>new Date().toDateString(),postDa=()=>S.post.tag!==postHeute(),postInfo=id=>POST.ZIELE.find(z=>z[0]===id);
+function postZiel(){if(!S.post.ziel||!ST.some(q=>q.id===S.post.ziel)){const L=POST.ZIELE.filter(z=>!S.post.alt.includes(z[0])&&ST.some(q=>q.id===z[0]));S.post.ziel=pick(L)[0];save()}return postInfo(S.post.ziel)}
+function postNass(x,z){if(seeIn(x,z,1.06))return true;for(const st of ST)for(const w of st.wasser||[]){let an=false,a=null;for(let i=0;i<=32;i++){const[lx,lz]=w.rand(i/32*Math.PI*2),b=[st.x+lx*st.s*st.r,st.z+lz*st.s*st.r];if(a&&(a[1]>z)!==(b[1]>z)&&x<a[0]+(z-a[1])/(b[1]-a[1])*(b[0]-a[0]))an=!an;a=b}if(an)return true}return false}
+/* freie, trockene, ebene Stelle beim Gebiet: möglichst wenig Kram darauf und ringsum, lieber nah dran */
+function postPlatz(id){const st=ST.find(q=>q.id===id),H=segelKarte(),L=SEGEL.L,C=SEGEL.C,NX=Math.ceil(2*SZW/C)+1,zelle=(x,z)=>Math.round((x+SZW)/C)+NX*Math.round(z/C);
+ const wert=(x,z,R_)=>{if(z<9||z>SZD-9||Math.abs(x)>SZW-9||Math.abs(x-pBase.cx)<6.5 /* nicht auf den Weg */)return 1e9;let n=0;for(let dx=-10;dx<=10;dx+=1.5)for(let dz=-10;dz<=10;dz+=1.5){const d=Math.hypot(dx,dz),X=x+dx,Z=z+dz;if(d>10||Z<0||Z>SZD||Math.abs(X)>SZW)continue;const i=zelle(X,Z);if(d<=R_){if(H[i]>0||festH(X,Z)>0.15)return 1e9;if(L[i])n+=d<2.8?3:1}else if(H[i]>0)n+=0.08}
+  if(PSOL.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+R_-0.3))return 1e9;for(let a=0;a<6.28;a+=0.52)for(const d of[2,R_])if(postNass(x+Math.cos(a)*d,z+Math.sin(a)*d))return 1e9;return n};
+ let best=null,bw=1e9;for(const[R_,plus]of[[4.6,0],[3.4,5],[2.2,30]])for(let d=4;d<34;d+=2)for(let k=0;k<20;k++){const a=k*Math.PI/10,x=st.x+Math.cos(a)*d,z=st.z+Math.sin(a)*d;if(d*0.7+plus>=bw)continue;const w=wert(x,z,R_)+d*0.7+plus;if(w<bw){bw=w;best=[x,z]}}
+ return best||[st.x,clamp(st.z,10,SZD-10)]}
+/* Landefeld: aufgemalte Ringe, Wimpelchen rundherum und eine Fahne mit dem Empfänger */
+function postFeld(x,z,em){const g=new R.Group(),m=(c,o={})=>new R.MeshLambertMaterial({color:c,...o}),mb=(ge,mat,px,py,pz)=>{const q=new R.Mesh(ge,mat);q.position.set(px,py,pz);g.add(q);return q};
+ for(const[a,b,c]of[[0,0.7,0xff6f9c],[1.75,2.2,0xff6f9c],[2.2,2.4,0xffffff],[4.6,5,0x3fc4d0],[5,5.2,0xffffff]]){const q=mb(new R.RingGeometry(a,b,64),m(c,{side:2}),0,0.14,0);q.rotation.x=-Math.PI/2;q.receiveShadow=true}
+ const stab=new R.CylinderGeometry(0.06,0.08,1.1,6),tuch=new R.BufferGeometry();tuch.setAttribute('position',new R.Float32BufferAttribute([0,0.26,0,0,-0.26,0,0.75,0,0],3));tuch.computeVertexNormals();
+ for(let i=0;i<8;i++){const a=(i+0.5)/8*Math.PI*2,px=Math.cos(a)*5.45,pz=Math.sin(a)*5.45;mb(stab,m(0x9a6a44),px,0.55,pz);mb(tuch,m([0xff7aa2,0xffd23f,0x5fd0d8,0xb98cf0][i%4],{side:2}),px,0.85,pz).rotation.y=-a}
+ mb(new R.CylinderGeometry(0.11,0.14,7.4,8),m(0x9a6a44),0,3.7,-5.9);mb(new R.SphereGeometry(0.24,12,10),m(0xffd23f,{emissive:0x665500}),0,7.55,-5.9);
+ const cv=document.createElement('canvas');cv.width=192;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#ff6f9c';c.fillRect(0,0,192,128);c.fillStyle='#fff6e8';c.fillRect(10,10,172,108);c.font='84px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(em,96,70);
+ const tx=new R.CanvasTexture(cv);tx.colorSpace=R.SRGBColorSpace;const fa=new R.Group();fa.position.set(0,6.4,-5.9);const f=new R.Mesh(new R.PlaneGeometry(2.7,1.8),new R.MeshBasicMaterial({map:tx,side:2}));f.position.x=1.45;fa.add(f);g.add(fa);g.userData.fahne=fa;g.position.set(x,0,z);return g}
+function postPaket(){const g=new R.Group(),m=c=>new R.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:0.12}),box=(w,h,d,c)=>{const q=new R.Mesh(new R.BoxGeometry(w,h,d),m(c));q.castShadow=true;g.add(q)};
+ box(0.95,0.64,0.74,0xd39a60);box(0.17,0.655,0.755,0xff5f92);box(0.965,0.655,0.17,0xff5f92);
+ for(const s of[-1,1]){const t=new R.Mesh(new R.TorusGeometry(0.14,0.05,8,18),m(0xff5f92));t.position.set(s*0.15,0.39,0);t.rotation.z=s*0.55;t.scale.set(1.25,0.75,1);g.add(t)}
+ const k=new R.Mesh(new R.BoxGeometry(0.13,0.12,0.16),m(0xff5f92));k.position.y=0.36;g.add(k);return g}
+/* unterm Sitz an zwei Schnüren */
+function postHaenger(un){const g=new R.Group(),p=postPaket(),m=new R.MeshLambertMaterial({color:0x8a6a55}),Y=new R.Vector3(0,1,0);p.position.y=un-1.05;g.add(p);
+ for(const s of[-1,1]){const A=new R.Vector3(s*0.42,un+0.2,0),B=new R.Vector3(0,un-0.66,0),d=B.clone().sub(A),q=new R.Mesh(new R.CylinderGeometry(0.02,0.02,d.length(),4),m);q.position.copy(A).add(B).multiplyScalar(0.5);q.quaternion.setFromUnitVectors(Y,d.normalize());g.add(q)}return g}
+function postWeg(){for(const k of['feld','haengt','liegt']){const o=POST[k];if(o&&o.parent)o.parent.remove(o);POST[k]=null}POST.weg=0;if(POST.hud)POST.hud.style.display='none'}
+function postStart(r){postWeg();if(!postDa())return;const Z=postZiel(),[x,z]=postPlatz(Z[0]);r.post={id:Z[0],x,z};POST.feld=postFeld(x,z,Z[2]);world.add(POST.feld);banner(`📦 Post für ${Z[1]}!`,'#ffd23f','Folge dem Pfeil und lande auf dem Feld')}
+function postLanden(r){const p=r.post;if(!p||p.fertig)return;p.fertig=true;const d=Math.hypot(r.x-p.x,r.z-p.z),g=d<=2.4?2:d<=5.2?1:0,Z=postInfo(p.id);if(POST.haengt){Pl.g.remove(POST.haengt);POST.haengt=null}if(POST.hud)POST.hud.style.display='none';
+ if(!g){banner('Knapp daneben!','#ffc0d0','Das Päckchen wartet wieder oben auf dem Berg');POST.weg=2.5;return}
+ const vor=Math.floor(S.post.marken.length/POST.SEITE);for(let i=0;i<g;i++)S.post.marken.push([p.id,g===2?1:0]);S.post.alt=[...S.post.alt,p.id].slice(-4);S.post.ziel=null;S.post.tag=postHeute();POST.warDa=false;
+ const seite=Math.floor(S.post.marken.length/POST.SEITE),neu=seite>vor&&seite<SCHIRME.length;if(neu)S.post.schirm=seite;save();
+ POST.liegt=postPaket();POST.liegt.position.set(r.x+Math.sin(r.yaw+1.6)*1.4,0.45,r.z+Math.cos(r.yaw+1.6)*1.4);POST.liegt.rotation.y=r.yaw+0.5;world.add(POST.liegt);POST.weg=6;
+ banner(g===2?'Volltreffer! ⭐⭐':'Angekommen! ⭐','#7dffa6',neu?`Neuer Schirm: ${SCHIRME[seite].n}!`:`${Z[2]} freut sich riesig`);
+ setTimeout(()=>{if(!modalOpen()&&!Pl.rut)openModal('post')},neu?2600:2000)}
+function postFunke(x,y,z,col){const q=tps[tpI];trailIM.setColorAt(tpI,_c.set(col));trailIM.instanceColor.needsUpdate=true;tpI=(tpI+1)%TP;q.max=q.life=rand(0.8,1.5);q.x=x;q.y=y;q.z=z;q.s=rand(0.6,1.5);q.r=rand(0,6.3);q.vr=rand(-2,2);q.ph=rand(0,6.3);q.vx=rand(-.2,.2);q.vz=rand(-.2,.2)}
+function postUpdate(dt){const da=postDa(),r=Pl.rut&&Pl.rut.frei?Pl.rut:null;
+ if(da&&!POST.warDa&&started&&T>4&&!r&&!modalOpen()){POST.warDa=true;banner('📦 Neues Päckchen!','#ffd23f','Es wartet oben auf dem Adlerberg')}
+ if(POST.oben)POST.oben.visible=da&&!(r&&r.post);
+ if(r&&r.post&&!POST.haengt&&!r.post.fertig&&Pl.av.unten!==undefined){POST.haengt=postHaenger(Pl.av.unten);Pl.g.add(POST.haengt)}
+ if(POST.haengt&&r)POST.haengt.visible=r.hoch>1.6;
+ if(POST.feld){const F=POST.feld,fa=F.userData.fahne;fa.rotation.y=Math.atan2(camera.position.x-F.position.x,camera.position.z-F.position.z-fa.position.z)+Math.sin(T*3)*0.12;
+  if((POST.fk-=dt)<=0){POST.fk=0.07;const gut=POST.liegt;if(gut){const l=POST.liegt.position;postFunke(l.x+rand(-.9,.9),rand(0.6,2.4),l.z+rand(-.9,.9),'#ffe27a')}else postFunke(F.position.x+rand(-.5,.5),rand(1,11),F.position.z+rand(-.5,.5),Math.random()<0.5?'#ffe27a':'#ff9cc4')}}
+ if(POST.weg>0&&(POST.weg-=dt)<=0)postWeg();
+ if(r&&r.post&&!r.post.fertig){let h=POST.hud;if(!h){h=POST.hud=document.createElement('div');h.className='hud';h.style.cssText='left:50%;top:21%;transform:translateX(-50%);background:var(--glass);padding:6px 14px;border-radius:14px;font-size:17px;font-weight:800;color:#fff;white-space:nowrap';h.innerHTML='<i style="display:inline-block;font-style:normal;color:#ffd23f;margin-right:7px">▲</i><span></span>';document.body.appendChild(h)}
+  const dx=r.post.x-r.x,dz=r.post.z-r.z,fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),a=Math.atan2(dx*-fz+dz*fx,dx*fx+dz*fz),d=Math.hypot(dx,dz);h.style.display='';h.firstChild.style.transform=`rotate(${a}rad)`;h.lastChild.textContent=`📦 ${postInfo(r.post.id)[2]} · ${d<5?'genau hier!':Math.round(d)+' m'}`}}
+function postHtml(){const n=S.post.marken.length,von=n&&n%POST.SEITE===0?n-POST.SEITE:n-n%POST.SEITE,frei=Math.min(SCHIRME.length-1,Math.floor(n/POST.SEITE));
+ const stempel=Array.from({length:POST.SEITE},(_,i)=>{const m=S.post.marken[von+i];return`<div style="aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:30px;${m?`background:${m[1]?'#ffdf6b':'#efeaff'};box-shadow:0 0 0 3px ${m[1]?'#e0a800':'#b9aee8'} inset;transform:rotate(${((von+i)*47%21)-10}deg)`:'border:3px dashed #c9c3e0'}">${m?postInfo(m[0])[2]:''}</div>`}).join('');
+ return`<p class="note" style="font-size:16px">${postDa()?`📦 Oben auf dem Adlerberg wartet Post für <b>${postZiel()[1]}</b> ${postZiel()[2]}`:'Morgen kommt das nächste Päckchen.'}<br>Mitte getroffen = 2 Stempel, sonst 1.</p>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:260px;margin:6px auto 12px">${stempel}</div>`
+ +SCHIRME.map((q,i)=>`<div class="row"><img src="${schirmBild(i,160,48).toDataURL()}" alt="" style="width:76px;height:26px;border-radius:13px 13px 4px 4px;${i>frei?'opacity:.55':''}"><div class="tx"><b>${q.n}</b><small>${i>frei?'Noch '+(i*POST.SEITE-n)+' Stempel':i?'Verdient':'Von Anfang an'}</small></div>${i>frei?'<button class="buy" disabled>🔒</button>':(S.post.schirm||0)===i?'<button class="buy alt" disabled>Dabei</button>':`<button class="buy alt" data-a="schirm" data-i="${i}">Nehmen</button>`}</div>`).join('')}
 /* Leinen von der Unterseite in die Hände */
 function segelLeinen(g){const a=Pl.av,l=g.userData.leinen;l.traverse(o=>{if(o.isMesh)o.geometry.dispose()});l.clear();Pl.g.updateMatrixWorld(true);const h=[a.armL,a.armR].map(q=>{const o=q.children.find(c=>c.isMesh&&c.geometry.type==='SphereGeometry')||q;o.geometry&&!o.geometry.boundingBox&&o.geometry.computeBoundingBox();return Pl.g.worldToLocal(o.geometry?o.localToWorld(o.geometry.boundingBox.getCenter(new R.Vector3())):o.getWorldPosition(new R.Vector3()))});
  if(h[0].x>h[1].x)h.reverse();const oben=Math.max(h[0].y,h[1].y)+3.3;g.position.set(0,oben,(h[0].z+h[1].z)/2);const m=new R.MeshLambertMaterial({color:0x8a6a55}),Y=new R.Vector3(0,1,0);
  h.forEach((p,i)=>{for(const u of[0.92,0.66,0.4])for(const z of[-0.45,0.45]){const x=(i?u:-u)*3.5,A=new R.Vector3(x,-1.5*u*u,z),B=p.clone().sub(g.position),d=B.clone().sub(A),q=new R.Mesh(new R.CylinderGeometry(0.022,0.022,d.length(),4),m);q.position.copy(A).add(B).multiplyScalar(0.5);q.quaternion.setFromUnitVectors(Y,d.normalize());l.add(q)}})}
 /* Höhenkarte: was ragt wo hoch? Damit sie beim Segeln nirgends durchfliegt. Durchsichtiges (Nordlicht, Schein) und alles Bewegliche zählt nicht. */
-function segelKarte(){if(SEGEL.H)return SEGEL.H;const C=SEGEL.C,NX=Math.ceil(2*SZW/C)+1,H=new Float32Array(NX*(Math.ceil(SZD/C)+1)),v=new R.Vector3(),weg=new Set([SEGEL.g,...chars.map(c=>c.g),...bflys.map(q=>q.b),...pBase.slots.map(q=>q.obj)]);
- const setz=(x,y,z)=>{if(y<1.8||y>40||z<0||z>SZD||x<-SZW||x>SZW)return;const i=Math.round((x+SZW)/C)+NX*Math.round(z/C);if(y>H[i])H[i]=y};
+function segelKarte(){if(SEGEL.H)return SEGEL.H;const C=SEGEL.C,NX=Math.ceil(2*SZW/C)+1,H=new Float32Array(NX*(Math.ceil(SZD/C)+1)),v=new R.Vector3(),weg=new Set([SEGEL.g,POST.feld,POST.liegt,POST.oben,...chars.map(c=>c.g),...bflys.map(q=>q.b),...pBase.slots.map(q=>q.obj)]);
+ const L_=SEGEL.L=new Uint8Array(H.length) /* Niedriges (Nester, Kissen …): fürs Landefeld der Post */,setz=(x,y,z)=>{if(y<0.4||y>40||z<0||z>SZD||x<-SZW||x>SZW)return;const i=Math.round((x+SZW)/C)+NX*Math.round(z/C);if(y<1.8)L_[i]=1;else if(y>H[i])H[i]=y};
  const lauf=o=>{if(!o.visible||weg.has(o))return;const m=o.isMesh&&(Array.isArray(o.material)?o.material[0]:o.material);
   if(m&&!m.transparent&&!o.isInstancedMesh){const g=o.geometry,P_=g.attributes.position,I=g.index,n=P_.count,W=new Float32Array(n*3);
    for(let i=0;i<n;i++){v.fromBufferAttribute(P_,i).applyMatrix4(o.matrixWorld);W[i*3]=v.x;W[i*3+1]=v.y;W[i*3+2]=v.z;setz(v.x,v.y,v.z)}
@@ -6486,7 +6564,7 @@ function segelHoch(x,z,yaw){const H=segelKarte(),C=SEGEL.C,NX=Math.ceil(2*SZW/C)
 function segelFrei(x,z,y){const o={x,z,jy:y};radBlock(o);return o.x===x&&o.z===z&&!PSOL.some(q=>!q.w&&!q.p&&!q.tier&&!(q.top&&y>=q.top-0.3)&&Math.hypot(x-q.x,z-q.z)<q.r+0.9)}
 /* Frei segeln: Stick links/rechts lenkt, vor = flotter, zurück = gemütlicher. Fliegt, bis sie irgendwo aufsetzt. */
 function segeln(st){aufstehen();const y0=KL.h,p0=Pl.pos;KL.an=false;KL.leiter=null;SEGEL.land=false;SEGEL.ix=SEGEL.iy=0;segelKarte();
- Pl.rut={st,t:0,frei:true,x:p0.x,y:y0,z:p0.z,yaw:Math.atan2(-3.5,2.5),v:6,dreh:0,unten:0,neu:true,kam:camPitch};Pl.vy=0;float('Juhuuu!','#ffd23f',p0.x,y0+6,p0.z);banner('Du lenkst!','#ffd23f','Stick links/rechts · vor = schneller · „Landen“ geht runter')}
+ Pl.rut={st,t:0,frei:true,x:p0.x,y:y0,z:p0.z,yaw:Math.atan2(-3.5,2.5),v:6,dreh:0,unten:0,neu:true,kam:camPitch};Pl.vy=0;float('Juhuuu!','#ffd23f',p0.x,y0+6,p0.z);banner('Du lenkst!','#ffd23f','Stick links/rechts · vor = schneller · „Landen“ geht runter');postStart(Pl.rut)}
 function segelUpdate(r,dt){const a=Pl.av;r.t+=dt;const start=r.t<1.5,ix=SEGEL.ix,iy=SEGEL.iy;
  if(Pl.rag>0||Pl.trapped>0){rutschEnde();return}
  if(!r.ab){r.dreh=lerp(r.dreh,-ix*1.6,Math.min(1,dt*4));r.yaw+=r.dreh*dt;r.v=lerp(r.v,SEGEL.land?6:9*(1+0.5*Math.max(0,iy)+0.4*Math.min(0,iy)),Math.min(1,dt*1.5));
@@ -6496,7 +6574,7 @@ function segelUpdate(r,dt){const a=Pl.av;r.t+=dt;const start=r.t<1.5,ix=SEGEL.ix
   /* über Bäume, Dächer und Felsen trägt sie der Aufwind; ist es steil, erst hoch und dann weiter */
   const h=start?0:segelHoch(x,z,r.yaw),muss=h>1.8?h+0.8:0,fern=start?0:segelHoch(x+Math.sin(r.yaw)*4,z+Math.cos(r.yaw)*4,r.yaw);if(y<muss){if(muss-y>1.4){x=r.x;z=r.z}y=Math.min(muss,y+dt*13)}else if(y<fern+0.8&&fern>1.8)y+=dt*6
   const boden=floorAt(x,z,y),unten=!start&&y<=boden+0.6,frei=unten&&!muss&&segelFrei(x,z,boden);r.x=x;r.z=z;r.y=Math.max(boden+(unten&&!frei?0.6:0),y);r.hoch=r.y-boden;
-  if(frei&&r.y<=boden+0.02)r.ab=r.t}
+  if(frei&&r.y<=boden+0.02){r.ab=r.t;postLanden(r)}}
  else if(r.t-r.ab>0.45){const x=r.x,z=r.z,y=r.y;camPitch=r.kam;rutschEnde();Pl.pos.set(x,y,z);Pl.g.position.set(x,y,z);return}
  const landet=!!r.ab||!start&&r.hoch<1.5;sitzen(a,!landet);if(a.unten===undefined)a.unten=unten(a);r.unten=lerp(r.unten,landet?0:a.unten*Math.min(1,r.t*2),Math.min(1,dt*10));
  Pl.yaw=r.yaw;Pl.pos.set(r.x,0,r.z);Pl.g.position.set(r.x,r.y-r.unten,r.z);
@@ -6504,7 +6582,7 @@ function segelUpdate(r,dt){const a=Pl.av;r.t+=dt;const start=r.t<1.5,ix=SEGEL.ix
  {const b=floorAt(r.x,r.z,r.y);Pl.sh.scale.setScalar(1.2);Pl.sh.position.set(r.x,b+0.06,r.z)}
  if(!landet)for(const[l,v]of[[a.legL,-1],[a.legR,1]]){l.rotation.z=v*0.2;l.rotation.x=-1.25+Math.sin(r.t*3+v)*0.12}
  a.body.rotation.x=-0.06;a.armL.rotation.x=a.armR.rotation.x=-2.75;a.armL.rotation.z=-0.4;a.armR.rotation.z=0.4;
- const s=segelSchirm();if(r.neu||r.gelandet!==landet){r.neu=false;r.gelandet=landet;if(s.parent!==Pl.g)Pl.g.add(s);segelLeinen(s)}
+ const s=segelSchirm();if(r.neu||r.gelandet!==landet||s.parent!==Pl.g){r.neu=false;r.gelandet=landet;if(s.parent!==Pl.g)Pl.g.add(s);segelLeinen(s)}
  s.scale.setScalar(r.ab?Math.max(0.01,1-(r.t-r.ab)/0.45):Math.min(1,r.t*3));
  /* Kamera hängt sich hinten dran, solange man nicht selbst dreht */
  if(look.id===null&&!pinch){camYaw=angLerp(camYaw,r.yaw+Math.PI,Math.min(1,dt*2.2));camPitch=lerp(camPitch,0.36,Math.min(1,dt*2))}}
@@ -7584,12 +7662,13 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;actHeld=false});
 /* lange Wörter (Marshmallows, Korbschaukel) kleiner schreiben, sonst rutschen sie aus der Mitte des runden Knopfs */
 function actText(l){const t=$('actL');if(t.textContent===l)return;t.textContent=l;let f=16;t.style.fontSize='';while(f>10&&t.scrollWidth>t.clientWidth)t.style.fontSize=--f+'px'}
 let act=null,stealT=0;
-function findAct(){if(VOG.flug)return VOG.flug.ph==='flug'&&!VOG.flug.heim?{t:'vlanden',l:'Landen'}:null;if(Pl.rut)return Pl.rut.frei&&!SEGEL.land&&!Pl.rut.ab?{t:'sinken',l:'Landen'}:null;if(KL.an&&Pl.pos.y>1.2)return KL.st.id==='berg'&&Pl.pos.y>AB.H*KL.st.s-1.2?{t:'segeln',st:KL.st,l:'Segeln!'}:KL.st.id==='nest'&&Pl.pos.y>5?(VOG.pfiff?{t:'tschuess',l:'Tschüss!'}:{t:'pfeifen',l:'Pfeifen'}):null;const p=Pl;if(p.rag>0||p.trapped>0)return null;
+function findAct(){if(VOG.flug)return VOG.flug.ph==='flug'&&!VOG.flug.heim?{t:'vlanden',l:'Landen'}:null;if(Pl.rut)return Pl.rut.frei&&!Pl.rut.ab?{t:'sinken',l:SEGEL.land?'Schweben':'Landen'}:null;if(KL.an&&Pl.pos.y>1.2)return KL.st.id==='berg'&&Pl.pos.y>AB.H*KL.st.s-1.2?{t:'segeln',st:KL.st,l:postDa()?'Post fliegen':'Segeln!'}:KL.st.id==='nest'&&Pl.pos.y>5?(VOG.pfiff?{t:'tschuess',l:'Tschüss!'}:{t:'pfeifen',l:'Pfeifen'}):null;const p=Pl;if(p.rag>0||p.trapped>0)return null;
  if(petA&&petA.schmus&&petA.kind==='kick')return{t:'ballende',l:'Fertig'};const px=p.pos.x,pz=p.pos.z,d2=(x,z)=>(x-px)**2+(z-pz)**2;
  if(schauk&&!schauk.lieg&&SPIEL.dev[schauk.k]&&SPIEL.dev[schauk.k].art==='matte')return{t:'hinlegen',l:'Hinlegen'};
  if(p.sitz||schauk)return{t:'aufstehen',l:'Aufstehen'};
  if(p.boot)return{t:'aussteigen',l:'Aussteigen'};
  if(SCHWEB)return{t:'landen',l:'Landen'};
+ if(POST.kasten&&!placing&&!p.carrying&&d2(POST.kasten.x,POST.kasten.z)<3.4*3.4)return{t:'postheft',l:'Stempelheft'};
  if(placing)return{t:'placeDeco',l:placing.ok?'Hinstellen':'Hier nicht'};
  const nearInc=d2(INC.x,INC.z)<5.6*5.6;if(p.carrying&&nearInc&&S.incuLvl&&!S.incu)return{t:'incuIn',l:'In den Brutkasten'};
  if(p.carrying){const fr=pBase.slots.slice(0,pBase.unlocked()).find(s=>!s.c);const[bx0,bx1]=pBase.bounds();if(fr&&px>bx0&&px<bx1&&pz>penZ0(px)+5&&pz<PEN_Z1)return{t:'place',s:fr,l:'Ablegen'};
@@ -7617,7 +7696,7 @@ function doAction(){if(!act||modalOpen())return;switch(act.t){
  case'steal':if(act.n.egg){takeFromNest(Pl,act.n);act=null}break;
  case'pick':pickDrop(Pl,act.d);break;case'stash':if(Pl.carrying&&lagerN()<LAGER_MAX){const e=Pl.carrying;S.leggs.push(e);uncarry(Pl);float('Ei liegt im Lager','#7dffa6',Pl.pos.x,6,Pl.pos.z);save()}break;case'place':placeEgg(pBase,act.s,Pl);break;case'hatch':hatch(pBase,act.s);break;
  case'shop':openModal('shop');break;case'ballende':schmusEnde();break;
- case'einsteigen':einsteigen();break;case'aussteigen':aussteigen();break;case'sitzen':hinsetzen(act.q);break;case'sphinx':openModal('sphinx');break;case'sinken':SEGEL.land=true;break;case'laterne':latStart();break;case'floete':floetStart();break;case'lampe':WUE.lampe=T+60;fataStart();break;case'schweben':schwebStart();break;case'landen':schwebEnde();break;case'schaukeln':schaukeln(act.k);break;case'rosten':rosten(act.f);break;case'fuettern':fressStart();break;case'pfeifen':pfiffStart();break;case'tschuess':pfiffEnde();break;case'wurm':wurmStart();break;case'rundflug':rundStart();break;case'vlanden':rundLanden();break;case'trommeln':trommelStart();break;case'tipp':trTipp();break;case'hinlegen':if(schauk){schauk.lieg=1;float('Loslaufen = aufstehen','#ffffff',Pl.pos.x,7,Pl.pos.z)}break;case'rutschen':losrutschen(act.st);break;case'segeln':segeln(act.st);break;case'werfen':werfen(act.s);break;case'aufstehen':aufstehen();break;case'placeDeco':putDeco();break;case'pack':packDeco(act.i);break;case'spin':spinWheel();break;
+ case'einsteigen':einsteigen();break;case'aussteigen':aussteigen();break;case'sitzen':hinsetzen(act.q);break;case'sphinx':openModal('sphinx');break;case'sinken':SEGEL.land=!SEGEL.land;break;case'postheft':openModal('post');break;case'laterne':latStart();break;case'floete':floetStart();break;case'lampe':WUE.lampe=T+60;fataStart();break;case'schweben':schwebStart();break;case'landen':schwebEnde();break;case'schaukeln':schaukeln(act.k);break;case'rosten':rosten(act.f);break;case'fuettern':fressStart();break;case'pfeifen':pfiffStart();break;case'tschuess':pfiffEnde();break;case'wurm':wurmStart();break;case'rundflug':rundStart();break;case'vlanden':rundLanden();break;case'trommeln':trommelStart();break;case'tipp':trTipp();break;case'hinlegen':if(schauk){schauk.lieg=1;float('Loslaufen = aufstehen','#ffffff',Pl.pos.x,7,Pl.pos.z)}break;case'rutschen':losrutschen(act.st);break;case'segeln':segeln(act.st);break;case'werfen':werfen(act.s);break;case'aufstehen':aufstehen();break;case'placeDeco':putDeco();break;case'pack':packDeco(act.i);break;case'spin':spinWheel();break;
  case'incuBuy':if(S.money>=INC_COST[1]){S.money-=INC_COST[1];S.incuLvl=1;incuSync();incuLabel();chat('Brutkasten gekauft! Eier darin brüten schneller und bekommen sicher eine Mutation.','#ffb070');save()}else float('Zu wenig Geld','#ffffff',INC.x,5,INC.z);break;
  case'incuIn':{const e=Pl.carrying;S.incu={e,g:0,T:hatchT(e)};uncarry(Pl);incuSync();incuLabel();float('Ab in den Brutkasten!','#ffb070',INC.x,5,INC.z);save()}break;
  case'incuHatch':incuHatch();break;case'sell':openModal('pets','gehege');break;case'fuse':openModal('pets','fusion');break}}
@@ -7634,6 +7713,7 @@ document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',(
 const swc=c=>c<0?'linear-gradient(135deg,#ff5a5a,#ffd23f,#4ade80,#4aa8ff,#b56aff)':'#'+c.toString(16).padStart(6,'0');
 const freeSlots=()=>pBase.slots.slice(0,pBase.unlocked()).filter(s=>!s.c).length;
 function renderModal(){const t=$('mTitle'),tabs=$('mTabs'),body=$('mBody');let tl=[],h='';
+ if(MS.kind==='post'){t.innerHTML='Adlerpost<small>'+S.post.marken.length+' Stempel gesammelt</small>';tabs.innerHTML='';body.innerHTML=postHtml();return}
  if(MS.kind==='sphinx'){t.innerHTML='Die Sphinx<small>Ein Rätsel pro Spieltag</small>';tabs.innerHTML='';body.innerHTML=sphHtml();return}
  if(MS.kind==='shop'){t.innerHTML='Shop<small>Geld: '+esc(cash(S.money))+'</small>';tl=[['trails','Trails'],['upg','Upgrades'],['mount','Reittier'],['deko','Deko'],['items','Items']];
   if(MS.tab==='trails')h=TRAILS.slice(1).map((T,j)=>{const i=j+1,own=S.trails.includes(i);return`<div class="row"><div class="sw" style="background:${swc(T.c)}"></div><div class="tx"><b>${T.n}-Trail</b><small>×${T.m} Speed · gilt für Biome und Wächter</small></div>${own?(S.trail===i?'<button class="buy alt" disabled>Ausgerüstet</button>':`<button class="buy alt" data-a="eq" data-i="${i}">Ausrüsten</button>`):`<button class="buy" data-a="trail" data-i="${i}" data-cost="${T.cost}">${cash(T.cost)}</button>`}</div>`}).join('')+'<p class="note">Dein echter Speed ist Grund-Speed × Trail. Nur ein Trail gleichzeitig.</p>';
@@ -7670,7 +7750,7 @@ $('mBody').addEventListener('click',e=>{const sy=$('mBody').scrollTop;const b=e.
   case'tread':if(pay()){S.treadLvl++;pBase.setTread(S.treadLvl);chat(`Laufband jetzt Stufe ${S.treadLvl+1}: +${fmt(TREAD[S.treadLvl])} pro Schritt`,'#7cd3ff')}break;
   case'pen':if(pay()){S.penLvl++;pBase.paint();chat(`Gehege vergrößert: ${pBase.unlocked()} Plätze`,'#7dffa6');banner('Gehege vergrößert!','#7dffa6',pBase.unlocked()+' Plätze')}break;
   case'saddle':if(pay()){S.saddle=1;S.riding=1;banner('Sattel gekauft!','#ffd23f','Mit R aufsteigen und losreiten');chat('Reittier freigeschaltet: Taste R oder Einhorn-Knopf','#7dffa6')}break;
-  case'rideTog':rideToggle();break;
+  case'rideTog':rideToggle();break;case'schirm':S.post.schirm=i;save();break;
   case'mountuv':S.mountUv=i;break;
   case'sattel':S.sattel=b.dataset.k;break;
   case'trap':if(pay())S.traps++;break;
@@ -7710,7 +7790,7 @@ function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){
  (d.slots||[]).forEach((c,i)=>{if(c&&c.px!=null&&(Math.abs(c.px-pBase.cx)>PEN_W(S.penLvl)-2||c.pz<penZ0(c.px)+3||c.pz>PEN_Z1-1)){delete c.px;delete c.pz}if(pBase.slots[i])pBase.slots[i].c=c});
  const off=clamp((Date.now()-(d.t||Date.now()))/1000,0,3*3600);for(const s of pBase.slots)if(s.c&&s.c.k==='egg')s.c.g=Math.min(s.c.T,s.c.g+off);if(S.incu)S.incu.g=Math.min(S.incu.T,S.incu.g+off*INC_SPD[S.incuLvl]);
  for(const s of pBase.slots)slotSync(pBase,s);recalc();const earned=income*off;S.money+=earned;return earned}
-function newGame(){try{localStorage.removeItem(KEY)}catch(e){}Object.assign(S,{money:0,speed:0,treadLvl:0,trail:0,trails:[0],penLvl:0,traps:1,idx:[],boost:0,deco:[],inv:{},incuLvl:0,incu:null,wheelAt:0,lager:[],leggs:[],penV:2});cancelPlace();featuresLoad();for(const s of pBase.slots){s.c=null;slotSync(pBase,s)}uncarry(Pl);pBase.setTread(0);Pl.pos.set(0,0,6);recalc();save();banner('Neues Spiel!','#ffd23f')}
+function newGame(){try{localStorage.removeItem(KEY)}catch(e){}Object.assign(S,{money:0,speed:0,treadLvl:0,trail:0,trails:[0],penLvl:0,traps:1,idx:[],boost:0,deco:[],inv:{},incuLvl:0,incu:null,wheelAt:0,lager:[],leggs:[],penV:2,post:{tag:'',ziel:null,alt:[],marken:[],schirm:0}});cancelPlace();featuresLoad();for(const s of pBase.slots){s.c=null;slotSync(pBase,s)}uncarry(Pl);pBase.setTread(0);Pl.pos.set(0,0,6);recalc();save();banner('Neues Spiel!','#ffd23f')}
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 
 /* ---------- Bot-Startzustand ---------- */
@@ -8116,7 +8196,7 @@ function update(dt){T+=dt;WU.uT.value=T%3600;WU.uNacht.value=nightK;if(festNeu){
  if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
  for(const b of bots)botUpdate(b,dt);
  for(const c of chars){if(c.rag>0){c.rag-=dt;if(c.rag<=0&&c.respawn){c.respawn=false;c.pos.set(...c.spawnAt());c.vy=0;c.fling.set(0,0,0);if(c.isBot){c.state='train';c.trainT=rand(2,5)}}}if(c.trapped>0)c.trapped-=dt;c.batCd-=dt;if(c.swingT>0)c.swingT-=dt;animChar(c,dt,T)}
- rideUpdate(dt);rutschUpdate(dt);holUpdate(dt);if((Pl.sitz||schauk)&&(Math.hypot(joy.x,joy.y)>0.25||keys.w||keys.a||keys.s||keys.d||Pl.vy>1))aufstehen();sitzUpdate(dt);schaukelUpdate(dt);spassUpdate(dt);schwebUpdate(dt);bootFx(dt);
+ rideUpdate(dt);rutschUpdate(dt);postUpdate(dt);holUpdate(dt);if((Pl.sitz||schauk)&&(Math.hypot(joy.x,joy.y)>0.25||keys.w||keys.a||keys.s||keys.d||Pl.vy>1))aufstehen();sitzUpdate(dt);schaukelUpdate(dt);spassUpdate(dt);schwebUpdate(dt);bootFx(dt);
  for(const g of guardians)g.update(dt,T);
  // liegende Eier
  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t-=dt;d.o.rotation.y+=dt*1.5;d.o.position.y=0.2+Math.abs(Math.sin(T*3+i))*0.3;}
