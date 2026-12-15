@@ -43,6 +43,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .zb{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.9);font-size:28px;line-height:1;box-shadow:0 4px 0 rgba(0,0,0,.25);touch-action:none;display:grid;place-items:center;padding:0 0 3px}
 .zb:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
 #zoom{right:12px;top:50%;transform:translateY(-50%);display:grid;gap:8px}
+#musMenu{position:fixed;display:none;gap:6px;z-index:40;padding:8px;border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#musMenu.an{display:grid}
+#musMenu button{border:0;border-radius:11px;padding:9px 14px;font-size:14px;font-weight:700;line-height:1.2;background:#efe9f7;color:#2b2440;text-align:left;white-space:nowrap}
+#musMenu button.an{background:#ff6fb4;color:#fff}
 @media (max-height:560px){#zoom{top:auto;transform:none;bottom:24px;right:246px}}
 @media (max-width:370px){.mb{padding:8px 7px;font-size:13px}}
 #lb{top:64px;right:10px;margin:0;padding:6px 10px;list-style:none;font-size:13px;background:var(--glass);border-radius:12px;min-width:150px}
@@ -60,7 +64,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 <div id="menu" class="hud"><button class="mb" data-open="shop">Shop</button><button class="mb" data-open="pets">Pets</button><button class="mb" data-open="index">Index</button><button class="mb" data-open="skins">Skins</button></div>
 <div id="chat" class="hud"></div>
-<div id="zoom" class="hud"><button class="zb" id="zIn" aria-label="Reinzoomen">+</button><button class="zb" id="zOut" aria-label="Rauszoomen">−</button><button class="zb" id="bRide" aria-label="Reiten" style="display:none">🦄</button><button class="zb" id="bMus" aria-label="Musik an oder aus">🎵</button></div>
+<div id="zoom" class="hud"><button class="zb" id="zIn" aria-label="Reinzoomen">+</button><button class="zb" id="zOut" aria-label="Rauszoomen">−</button><button class="zb" id="bRide" aria-label="Reiten" style="display:none">🦄</button><button class="zb" id="bMus" aria-label="Musik wählen">🎵</button></div>
+<div id="musMenu"></div>
 
 
 <style>
@@ -4178,6 +4183,7 @@ ZB.jungle=(g,H,st)=>{
  /* mittlerer Baum mit Aussichtsdeck, Brücke und Rampe */
  st.anim.push({art:'laub',key:'stamm2',kugeln:[[tx,2,tz,0.9],[tx,3.6,tz,0.9],[tx,5.4,tz,0.8]],bau:g=>dStamm(g,tx,tz,7.0,1.7,2)});laubFade('krone2',[[tx,7.6,tz,5.8,3.0,5.6],[tx+1.5,8.2,tz+0.3,3.4,2.2,3.4],[tx-1.5,8.0,tz-0.5,3.4,2.2,3.4]],6.4,43,DJF2);
  dDeck(g,tx,MY,tz,MR,MZ);dGelaender(g,tx,MY+0.05,tz,MR,MZ,[[...LM.ecken,1],[...B1.ecken,0],[...A2.ecken,0]]);
+ JRUT.weg=RU;
  dBruecke(g,BP1,1.35);
  zastrutsche(g,RU,LM,MY);
  /* großer Affenbaum in der Ausbuchtung: rundes, rustikales Baumhaus aus dunklem Holz */
@@ -4252,7 +4258,7 @@ ZB.jungle=(g,H,st)=>{
  for(const[x,z]of[[-10,0.0],[-10.3,-1.6],[-5.4,2.2],[7.4,-4.6],[-0.8,-3.6],[5.4,4.9],[10.4,11.6],[16.8,12.6],[21.6,11.0],[19.4,0.8],[14.6,0.6],[-2.8,6.4]])zfern(g,x,z,1.15,0x3d9a45);
  for(const[x,z,y]of[[-12.4,5.4,2.4],[18.6,12.2,2.2]]){zschlauch(g,[[x,0,z],[x+0.15,y*0.6,z],[x,y,z]],[0.2,0.15,0.11],0x5a9a3a,12,7);for(let k=0;k<4;k++){const a=k*1.6+x;riesenblatt(g,x+Math.cos(a)*1.1,y-0.1,z+Math.sin(a)*1.1,a,2.4,0.75,k%2?0x4fb04a:0x3f9a3a,0.4)}}
  for(const[x,z,c]of[[-10.4,5.6,0xff5a5a],[-4.4,7.4,0xffd23f],[-0.4,10.4,0xff8ac8],[5.6,10.8,0xc79aff],[9.2,12.2,0xff5a5a],[14.6,13.0,0xffd23f],[20.6,11.8,0xff8ac8],[21.8,4.8,0xc79aff],[10.6,-1.4,0xff8ac8]])zflw(g,x,z,c,1.2);
- H.sol(bx,bz,1.1);H.sol(tx,tz,0.9);H.sol(NX,TZ,1.3);
+ H.sol(bx,bz,1.1);H.sol(tx,tz,0.9);{const cv=new R.CatmullRomCurve3(RU.map(q=>new R.Vector3(...q)));for(let i=9;i<=20;i++){const q=cv.getPointAt(i/20);H.sol(q.x,q.z,0.6)}const e=RU[RU.length-1];for(const i of[-1,1])H.sol(e[0]+i*1.0,e[2]+0.15,0.45)}H.sol(NX,TZ,1.3);
  /* Plätze: Decks, Affenbettchen, Boden, Matschloch */
  H.sp(bx+1.3,bz+1.5,5.65,bx+1.4,bz+5.4,{act:'sit',lift:1,em:'🍌'});H.sp(bx-1.4,bz+1.4,5.65,bx+1.4,bz+5.4,{act:'sit',lift:1,em:'🍌'});H.sp(bx+1.6,bz-0.8,5.65,bx+1.4,bz+5.4,{act:'sit',lift:1,em:'🍌'});
  H.sp(tx-0.9,tz+1.1,MY+0.15,7.6,1.0,{act:'sit',lift:1,em:'🍌'});H.sp(tx-0.9,tz-0.9,MY+0.15,7.6,1.0,{act:'sit',lift:1,em:'🍌'});
@@ -4265,7 +4271,7 @@ ZB.jungle=(g,H,st)=>{
   {t:'e',x:bx,z:bz,rx:3.2,rz:2.9,y:5.58,loch:[[bx,bz,0.95]]},{t:'e',x:tx,z:tz,rx:MR-0.3,rz:MZ-0.3,y:MY+0.08,loch:[[tx,tz,0.75]]},
   {t:'s',a:[HX,0,HZ+DR+1.9],b:[HX,BY+0.04,HZ+DR-0.05],br:1.3,leiter:1},{t:'s',a:[HX,BY+0.04,HZ+DR-0.05],b:[HX,BY+0.04,HZ+DR-0.9],br:1.2},
   {t:'s',a:[bx+1.5,0,bz+4.8],b:[bx+1.4,5.58,bz+2.95],br:1.2,leiter:1},{t:'s',a:[bx+1.4,5.58,bz+2.95],b:[bx+1.2,5.58,bz+2.2],br:1.2},
-  {t:'b',pts:[...new R.CatmullRomCurve3(RU.map(q=>new R.Vector3(...q))).getSpacedPoints(24).map(q=>[q.x,q.y+0.05,q.z]),[7.0,0,5.6]],br:1.2,leiter:1,a:[7.0,0,5.6],b:[6.4,2.0,2.1]},
+  
   ...[[BP1,A1,B1],[BP2,A2,B2]].map(([p,a,b])=>{const h=q=>[q[0],q[1]+0.06,q[2]],ein=(q,e)=>h([q[0]-e.r[0]*0.6,q[1],q[2]-e.r[1]*0.6]);return{t:'b',pts:[ein(p[0],a),...p.map(h),ein(p[p.length-1],b)],br:1.35,mitte:0.26}}),
   {t:'s',a:[B2.p[0],4.68,B2.p[2]],b:[13.5,4.69,5.4],br:1.2}];
  H.sp(-8.4,0.4,0,-7.2,1.4,{act:'sleep'});H.sp(-1.0,2.6,0,-1.0,3.4,{act:'sleep'});H.sp(6.4,-4.2,0,6.4,-3.6,{act:'sleep'});
@@ -5026,7 +5032,7 @@ function zlanghals(g){const haut=0x7fca8c,hell=0xdcf2b8,dunkel=0x58a86c,z=-5.2;
  /* Leiter vorne, endet an der Podestkante, die Holme schauen oben als Haltegriffe raus */
  const[fx,fz]=RUT.fuss,OY=DY+0.09,OZ=-3.97;for(const e of[-0.5,0.5])zbeam(g,0xa06a3a,fx+e,0,fz+0.05,fx+e,OY*1.12,fz+0.05+(OZ-fz-0.05)*1.12,0.17);for(let k=1;k<=8;k++){const t=k/8;zbeam(g,0xc89a5a,fx-0.5,OY*t,fz+0.05+(OZ-fz-0.05)*t,fx+0.5,OY*t,fz+0.05+(OZ-fz-0.05)*t,0.14)}}
 /* Wo ist man auf der Rutsche nach t Sekunden? Liefert Weltposition, Blickrichtung und Haltung */
-function rutschOrt(st,t){if(st.id==='iglu')return eisOrt(st,t);const s=st.s,W=(x,y,z)=>({x:st.x+x*s,y:y*s,z:st.z+z*s}),[fx,fz]=RUT.fuss,[T0,T1,T2,T3,T4]=RUT.T,cv=RUT.cv||(RUT.cv=new R.CatmullRomCurve3(RUT.weg.map(q=>new R.Vector3(...q))));
+function rutschOrt(st,t){if(st.id==='iglu')return eisOrt(st,t);if(st.id==='jungle')return jungleOrt(st,t);const s=st.s,W=(x,y,z)=>({x:st.x+x*s,y:y*s,z:st.z+z*s}),[fx,fz]=RUT.fuss,[T0,T1,T2,T3,T4]=RUT.T,cv=RUT.cv||(RUT.cv=new R.CatmullRomCurve3(RUT.weg.map(q=>new R.Vector3(...q))));
  const ende=RUT.weg[RUT.weg.length-1],land=[ende[0]+0.5,ende[2]+0.9];
  if(t<T0){const k=t/T0,oben=0.82;if(k<oben){const f=k/oben;return{...W(fx,4.3*f+0.05,fz+(-3.98-fz)*f),yaw:Math.PI,art:'klettern',k}}const f=(k-oben)/(1-oben),a=RUT.weg[0];return{...W(lerp(fx,a[0],f),4.35+Math.sin(f*Math.PI)*0.3,lerp(-3.98,a[2],f)),yaw:lerp(Math.PI,Math.PI/2,f),art:'klettern',k}}
  t-=T0;if(t<T1){const a=RUT.weg[0];return{...W(a[0],a[1],a[2]),yaw:Math.PI/2,art:'sitzen',neig:0,k:t/T1}}
@@ -5455,7 +5461,7 @@ const ZGLPUNKT=new R.MeshLambertMaterial({color:0xfffaf2,emissive:0xfff0b0,emiss
 const zkm=c=>ZKM[c]||(ZKM[c]=new R.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:0.45,flatShading:true}));
 /* Pilz-Melodie: nur die Spielfigur, immer in der Tonart der Musik (vier Töne, die zu jedem Akkord passen) */
 let PILZT=[],PILZ_LETZT=-1;
-function pilzTon(i){try{if(!sfxOn())return;const t=ac.currentTime,tr=[0,2,-3][(mstep>>8)%3],f=440*2**(([72,76,79,81][i]+tr-69)/12);tone(f,t,1.0,0.34,'sine');tone(f*2,t,0.42,0.09,'sine');tone(f*3,t,0.16,0.04,'triangle')}catch(e){}}
+function pilzTon(i){try{if(!sfxOn())return;const t=ac.currentTime,tr=melNr?0:[0,2,-3][(mstep>>8)%3],f=440*2**(([72,76,79,81][i]+tr-69)/12);tone(f,t,1.0,0.34,'sine');tone(f*2,t,0.42,0.09,'sine');tone(f*3,t,0.16,0.04,'triangle')}catch(e){}}
 /* Hüpfhilfe: Stick Richtung Nachbarpilz = sie fliegt im Bogen sicher drauf */
 const pilzUnter=c=>PILZT.findIndex(p=>Math.hypot(c.pos.x-p.x,c.pos.z-p.z)<p.r&&c.pos.y>=p.top-0.3);
 function pilzStart(c,p){const y0=c.pos.y,hoch=Math.max(y0,p.top)+1.8,vy=Math.sqrt(84*(hoch-y0));c.flug={t:0,dur:vy/42+Math.sqrt((hoch-p.top)/21),x0:c.pos.x,z0:c.pos.z,y0,vy,p,lx:c.pos.x,lz:c.pos.z};c.boing=0;c.hopT=0;c.vy=vy}
@@ -5923,8 +5929,20 @@ function kuscheln(q){const f=q.rost,cx=f?f.x:q.x,cz=f?f.z:q.z,a0=f?Math.atan2(q.
 /* ---- Spielfigur auf der Langhals-Rutsche ---- */
 function rutschPlatz(px,pz){for(const st of ST){if(st.id==='urzeit'&&Math.hypot(st.x+RUT.fuss[0]*st.s-px,st.z+(RUT.fuss[1]+0.6)*st.s-pz)<4)return st;if(st.id==='iglu'&&Math.hypot(st.x+EIS.fuss[0]*st.s*st.r-px,st.z+EIS.fuss[1]*st.s*st.r-pz)<4.5)return st}return null}
 function losrutschen(st){aufstehen();Pl.rut={st,t:0};Pl.vy=0}
+/* Astrutsche im Dschungel: oben auf die Öffnung zulaufen, hinsetzen, runtersausen, unten raushüpfen */
+const JRUT={T:[0,0.3,1.5,0.45],weg:null};
+function jungleOrt(st,t){const s=st.s,r=st.r||1,cv=JRUT.cv||(JRUT.cv=new R.CatmullRomCurve3(JRUT.weg.map(q=>new R.Vector3(...q)))),W=(x,y,z)=>({x:st.x+x*s*r,y:y*s,z:st.z+z*s*r,dy:0.12}),[,T1,T2,T3]=JRUT.T,
+  auf=(p,art,k)=>{const c=cv.getPoint(p),d=cv.getTangent(p);return{...W(c.x,c.y,c.z),yaw:Math.atan2(d.x*r,d.z*r),art,neig:art==='rutschen'?Math.atan2(-d.y,Math.hypot(d.x,d.z))*0.7:0,k}},start=0.1;
+ if(t<T1)return auf(start,'sitzen',t/T1);
+ t-=T1;if(t<T2){const k=t/T2;return auf(start+(1-start)*(k*0.3+k*k*0.7),'rutschen',k)}
+ const k=Math.min(1,(t-T2)/T3),e=JRUT.weg[JRUT.weg.length-1];return{...W(e[0],e[1]*(1-k)+Math.sin(k*Math.PI)*0.8,e[2]+k*1.1),yaw:r<0?Math.PI:0,art:'hopp',k}}
+function jRutschAuf(c,dx,dz){const m=Math.hypot(dx,dz);if(!KL.an||KL.st.id!=='jungle'||!JRUT.weg||c.carrying||c.rag>0||c.trapped>0||m<0.05)return false;
+ const st=KL.st,s=st.s,r=st.r||1,[,a,b]=JRUT.weg;let ux=(b[0]-a[0])*r,uz=(b[2]-a[2])*r;const l=Math.hypot(ux,uz);ux/=l;uz/=l;
+ const px=c.pos.x-(st.x+a[0]*s*r),pz=c.pos.z-(st.z+a[2]*s*r),längs=px*ux+pz*uz,quer=Math.abs(px*uz-pz*ux);
+ if(längs<-1.2*s||längs>0.4*s||quer>0.6*s||(dx*ux+dz*uz)/m<0.7||Math.abs(KL.h-a[1]*s)>1.2)return false;
+ KL.an=false;KL.leiter=null;losrutschen(st);return true}
 function rutschEnde(){if(!Pl.rut)return;Pl.rut=null;sitzen(Pl.av,false);Pl.sh.scale.setScalar(1);Pl.pos.y=0;Pl.g.rotation.order='XYZ';Pl.g.rotation.set(0,Pl.yaw,0)}
-function rutschUpdate(dt){const r=Pl.rut;if(!r)return;const a=Pl.av,[T0,T1,T2,T3]=(r.st.id==='iglu'?EIS:RUT).T,vor=r.t;r.t+=dt;if(Pl.rag>0||Pl.trapped>0||r.t>=T0+T1+T2+T3){const q=rutschOrt(r.st,T0+T1+T2+T3-0.001);Pl.pos.set(q.x,0,q.z);Pl.g.position.set(q.x,0,q.z);rutschEnde();return}
+function rutschUpdate(dt){const r=Pl.rut;if(!r)return;const a=Pl.av,[T0,T1,T2,T3]=(r.st.id==='iglu'?EIS:r.st.id==='jungle'?JRUT:RUT).T,vor=r.t;r.t+=dt;if(Pl.rag>0||Pl.trapped>0||r.t>=T0+T1+T2+T3){const q=rutschOrt(r.st,T0+T1+T2+T3-0.001);Pl.pos.set(q.x,0,q.z);Pl.g.position.set(q.x,0,q.z);rutschEnde();return}
  const q=rutschOrt(r.st,r.t),sitzt=q.art==='sitzen'||q.art==='rutschen';if(vor<T0+T1&&r.t>=T0+T1)float('Huiiii!','#ffd23f',q.x,q.y+6,q.z);
  sitzen(a,sitzt);if(a.unten===undefined&&sitzt)a.unten=unten(a);Pl.yaw=q.yaw;Pl.pos.set(q.x,0,q.z);Pl.g.position.set(q.x,q.y+(sitzt?(q.dy===undefined?0.3:q.dy)-a.unten:0),q.z);Pl.g.rotation.order='YXZ';Pl.g.rotation.set(q.neig||0,q.yaw,0);Pl.sh.scale.setScalar(0.01);
  if(sitzt){for(const[l,e]of[[a.legL,-1],[a.legR,1]]){l.rotation.z=e*0.2;l.rotation.x=-1.45}a.body.rotation.x=-0.1}
@@ -6839,7 +6857,7 @@ function klAuf(st,x,z,hAlt){const r=st.r||1,u=(x-st.x)/(st.s*r),v=(z-st.z)/(st.s
   else{const dx=f.b[0]-f.a[0],dz=f.b[2]-f.a[2],l2=dx*dx+dz*dz;t=((u-f.a[0])*dx+(v-f.a[2])*dz)/l2;const e=0.25/Math.sqrt(l2);if(t>=-e&&t<=1+e){t=clamp(t,0,1);if(Math.hypot(u-f.a[0]-dx*t,v-f.a[2]-dz*t)<f.br/2)y=f.a[1]+(f.b[1]-f.a[1])*t-(f.sag?Math.sin(Math.PI*t)*f.sag:0)}}
   if(y===null)continue;if(f.loch&&f.loch.some(([a,b,q])=>Math.hypot(u-a,v-b)<q))continue;if(f.haus&&u>f.haus[0]&&u<f.haus[1]&&v>f.haus[2]&&v<f.haus[3])continue;
   let zug=null;if(M&&M[2]>f.mitte){const[mu,mv,o]=M,k=f.mitte/o;zug=[st.x+(mu+(u-mu)*k)*st.s*r,st.z+(mv+(v-mv)*k)*st.s*r]}
-  const h=y*st.s,ab=Math.abs(h-hAlt);if(ab<1.6&&f.t==='e'&&(!deck||ab<deck.ab))deck={h,ab,leiter:null,t,zug:null};if(ab<1.6&&(!best||ab<best.ab))best={h,ab,leiter:f.leiter&&t<0.98?f:null,t,zug}}
+  const h=y*st.s,ab=Math.abs(h-hAlt);if(ab<1.6&&(f.t==='e'||f.t==='k')&&(!deck||ab<deck.ab))deck={h,ab,leiter:null,t,zug:null};if(ab<1.6&&(!best||ab<best.ab))best={h,ab,leiter:f.leiter&&t<0.98?f:null,t,zug}}
  /* wo eine Plattform unter den Füßen ist, hält keine Brücke fest */
  return best&&best.zug&&deck&&deck.ab<0.5?deck:best}
 /* gegen eine Leiter laufen = hochklettern */
@@ -6857,7 +6875,7 @@ function klSchritt(c,px,pz,dx,dz){const nx=c.pos.x,nz=c.pos.z;let q=klAuf(KL.st,
 function klPose(c){const a=c.av,f=KL.leiter,r=KL.st.r||1,yaw=Math.atan2((f.b[0]-f.a[0])*r,(f.b[2]-f.a[2])*r),w=Math.sin(c.walk*0.8);c.yaw=yaw;
  a.armL.rotation.set(-2.35+w*0.55,0,-0.18);a.armR.rotation.set(-2.35-w*0.55,0,0.18);a.legL.rotation.set(-0.55-w*0.55,0,0);a.legR.rotation.set(-0.55+w*0.55,0,0);a.body.rotation.z=0;a.body.position.y=0}
 function floorAt(x,z,y){let f=0;const h=festH(x,z);if(h&&y>=h-0.75)f=h;for(const q of PSOL)if(q.top&&y>=q.top-0.3&&Math.hypot(x-q.x,z-q.z)<q.r)f=Math.max(f,q.top);return f}
-function moveChar(c,dx,dz,dt){if(c===Pl){if(KL.an&&(c.rag>0||c.trapped>0||c.carrying)){KL.an=false;KL.leiter=null}klEinstieg(c,dx,dz)}if(c===Pl){c.lx=dx;c.lz=dz;if(c.flug||(c.rag<=0&&c.trapped<=0&&pilzZiel(c))){pilzFlug(c,dt);return}}const m=Math.hypot(dx,dz),px=c.pos.x,pz=c.pos.z;
+function moveChar(c,dx,dz,dt){if(c===Pl){if(KL.an&&(c.rag>0||c.trapped>0||c.carrying)){KL.an=false;KL.leiter=null}klEinstieg(c,dx,dz);if(jRutschAuf(c,dx,dz))return}if(c===Pl){c.lx=dx;c.lz=dz;if(c.flug||(c.rag<=0&&c.trapped<=0&&pilzZiel(c))){pilzFlug(c,dt);return}}const m=Math.hypot(dx,dz),px=c.pos.x,pz=c.pos.z;
  if(c.rag>0){c.pos.x+=c.fling.x*dt;c.pos.z+=c.fling.z*dt;c.fling.multiplyScalar(Math.max(0,1-dt*2.5));c.moving=0}
  else if(m>0.05&&c.trapped<=0){const sp=(c===Pl&&KL.an?Math.min(c.ms(),KL.leiter&&!KL.leiter.treppe?4.2:KL.leiter?7:9):c.ms())*Math.min(1,m)*(c===Pl&&pilzUnter(c)>=0?0.45:1) /* über dem Pilz gemächlich, damit sie nicht runterschießt */;c.pos.x+=dx/m*sp*dt;c.pos.z+=dz/m*sp*dt;c.yaw=angLerp(c.yaw,Math.atan2(dx,dz),Math.min(1,dt*12));c.moving=Math.min(1,m);if(c.pos.z<0)c.speed+=dt*c.moving*TREAD[c.treadLvl]*0.12}else c.moving=0;
  if(c.hopT>0){c.hopT-=dt;c.pos.x+=c.hopX*dt;c.pos.z+=c.hopZ*dt}
@@ -7151,7 +7169,23 @@ MUS_C=[88,0,84,81,0,0,84,0,89,0,84,81,0,0,84,0,88,0,84,79,0,0,84,0,86,0,83,79,0,
 MUS_P=[{m:MUS_A,c:[0,1,2,3,0,1,2,3]},{m:MUS_B,c:[2,3,4,1,2,3,0,0]},{m:MUS_A,c:[0,4,2,3,0,4,5,3],hi:1},{m:MUS_C,c:[1,2,0,3,5,1,2,3]}];
 let ac,mg,mstep=0,mt=0,mOn=true;try{mOn=localStorage.getItem('ek_musik')!=='0'}catch(e){}
 function note(n,t,d,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+0.05)}
-function tick(){if(!mOn||!ac||ac.state!=='running')return;if(mt<ac.currentTime)mt=ac.currentTime+0.05;while(mt<ac.currentTime+0.4){const i=mstep%64,P=MUS_P[(mstep>>6)%4],tr=[0,2,-3][(mstep>>8)%3],n=P.m[i],c=CHO[P.c[i>>3]].map(x=>x+tr);if(n){note(n+tr,mt,0.9,0.42,'sine');note(n+tr+12,mt,0.3,P.hi?0.12:0.05,'triangle')}if(i%4===0)note(c[i%8?2:0]-12,mt,1.1,0.33,'triangle');if(P.hi)note(c[[0,1,2,1][i%4]]+12,mt,0.3,0.06,'sine');else if(i%2)note(c[(i>>1)%3]+12,mt,0.45,0.09,'sine');if(i%32===30)for(let k=0;k<4;k++)note(c[k%3]+24+(k>2?12:0),mt+k*0.08,0.5,0.06,'sine');mt+=0.3;mstep++}}
+/* Fünf Melodien zum Aussuchen (Knopf 🎵). Alle neuen stehen in C, damit die Pilz-Töne dazu passen */
+const MELODIEN=['Zuckerglück','Spieluhr-Walzer','Mondlied','Dschungelhüpfer','Sternenzauber'];
+let melNr=0;try{melNr=clamp(+localStorage.getItem('ek_melodie')||0,0,MELODIEN.length-1)}catch(e){}
+const zahlen=t=>t.trim().split(/\s+/).map(Number),
+ WALZER=zahlen('76 0 79 0 84 0  83 0 0 0 79 0  81 0 84 0 88 0  86 0 83 0 79 0  81 0 0 84 81 0  79 0 0 0 76 0  77 0 81 0 86 0  83 0 0 0 0 0  84 0 83 0 84 0  86 0 0 0 79 0  88 0 86 0 84 0  83 0 0 0 79 0  81 0 84 0 89 0  88 0 86 0 83 0  84 0 0 0 0 0  79 0 76 0 72 0'),
+ MOND=zahlen('76 0 0 0 79 0 76 0  72 0 0 0 0 0 76 0  77 0 0 0 81 0 77 0  74 0 0 0 0 0 0 0  76 0 0 0 79 0 84 0  81 0 0 0 0 0 79 0  77 0 81 0 79 0 77 0  76 0 0 0 72 0 0 0'),
+ HUEPF=zahlen('72 0 76 79 0 76 81 0  81 0 0 77 81 0 84 0  79 0 83 86 0 83 79 0  84 0 0 0 79 0 76 0  81 81 0 84 0 81 76 0  77 0 81 0 84 81 0 77  79 0 74 79 0 83 0 86  84 0 79 0 72 0 0 0'),
+ STERN=zahlen('88 0 84 0  89 0 0 0  88 0 91 0  86 0 0 0  84 0 81 0  83 0 86 0  88 0 83 0  81 0 0 0');
+/* ein Schritt: Töne anlegen, Zeit weiterstellen */
+function musSchritt(){
+ if(melNr===1){const i=mstep%96,bar=i/6|0,k=i%6,c=CHO[[0,3,1,4,2,0,5,3,0,3,1,4,2,3,0,0][bar]],n=WALZER[i];if(n){note(n,mt,0.85,0.36,'sine');note(n+12,mt,0.4,0.09,'sine');note(n+19,mt,0.14,0.035,'sine')}if(k===0)note(c[0]-12,mt,0.9,0.34,'triangle');if(k===2||k===4){note(c[1],mt,0.34,0.08,'sine');note(c[2],mt,0.34,0.08,'sine')}mt+=0.23}
+ else if(melNr===2){const i=mstep%64,c=CHO[[0,1,2,3,0,1,2,0][i/8|0]],n=MOND[i];if(n){note(n,mt,2.0,0.38,'sine');note(n-12,mt,1.4,0.07,'triangle')}if(i%2===0)note(c[[0,1,2,1][i/2%4]],mt,1.1,0.09,'sine');if(i%8===0){note(c[0]-12,mt,3.2,0.22,'sine');note(c[2]-12,mt,3.0,0.09,'sine')}mt+=0.42}
+ else if(melNr===3){const i=mstep%64,k=i%8,c=CHO[[0,2,3,0,1,2,3,0][i/8|0]],n=HUEPF[i];if(n){note(n,mt,0.3,0.46,'sine');note(n+24,mt,0.07,0.06,'sine');note(n-12,mt,0.18,0.08,'triangle')}if(k===0||k===6)note(c[0]-12,mt,0.36,0.36,'triangle');if(k===3)note(c[2]-12,mt,0.3,0.3,'triangle');if(k===2||k===4){note(c[1],mt,0.16,0.07,'triangle');note(c[2],mt,0.16,0.07,'triangle')}if(i%2)note(103,mt,0.035,0.018,'triangle');mt+=0.19}
+ else if(melNr===4){const i=mstep%128,c=CHO[[1,2,0,3,2,3,4,1][i/16|0]],a=[c[0],c[1],c[2],c[0]+12,c[1]+12,c[2]+12],n=i%4===0?STERN[i/4]:0;note(a[[0,1,2,3,4,5,4,3,2,1][i%10]]+12,mt,0.55,0.085,'sine');if(n){note(n,mt,1.7,0.3,'sine');note(n+0.08,mt,1.5,0.14,'sine')}if(i%16===0){note(c[0]-12,mt,3.4,0.24,'sine');for(const x of c)note(x,mt,3.2,0.045,'triangle')}mt+=0.2}
+ else{const i=mstep%64,P=MUS_P[(mstep>>6)%4],tr=[0,2,-3][(mstep>>8)%3],n=P.m[i],c=CHO[P.c[i>>3]].map(x=>x+tr);if(n){note(n+tr,mt,0.9,0.42,'sine');note(n+tr+12,mt,0.3,P.hi?0.12:0.05,'triangle')}if(i%4===0)note(c[i%8?2:0]-12,mt,1.1,0.33,'triangle');if(P.hi)note(c[[0,1,2,1][i%4]]+12,mt,0.3,0.06,'sine');else if(i%2)note(c[(i>>1)%3]+12,mt,0.45,0.09,'sine');if(i%32===30)for(let k=0;k<4;k++)note(c[k%3]+24+(k>2?12:0),mt+k*0.08,0.5,0.06,'sine');mt+=0.3}
+ mstep++}
+function tick(){if(!mOn||!ac||ac.state!=='running')return;if(mt<ac.currentTime)mt=ac.currentTime+0.05;while(mt<ac.currentTime+0.4)musSchritt()}
 /* kleine Geräusche (Eier klauen, Ausbrüten, Hufe), laufen auch ohne Musik */
 let sg=null;function sfxOn(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;if(!ac){ac=new A();mg=ac.createGain();mg.gain.value=0.12;mg.connect(ac.destination);setInterval(tick,100)}if(ac.state!=='running')ac.resume();if(!sg){sg=ac.createGain();sg.gain.value=0.16;sg.connect(ac.destination)}return ac.state==='running'}
 function tone(f,t,d,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(sg);o.start(t);o.stop(t+d+0.05)}
@@ -7163,7 +7197,11 @@ function sfx(k){try{if(!sfxOn())return;const t=ac.currentTime;
 function music(){if(!mOn)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!ac){ac=new A();mg=ac.createGain();mg.gain.value=0.12;mg.connect(ac.destination);setInterval(tick,100)}ac.resume()}
 for(const ev of['pointerup','click','keydown'])addEventListener(ev,e=>{if(!e.target||e.target.id!=='bMus')music()},true);
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():music()});
-$('bRide').addEventListener('click',rideToggle);$('bMus').style.opacity=mOn?1:0.45;$('bMus').addEventListener('click',()=>{mOn=!mOn;try{localStorage.setItem('ek_musik',mOn?'1':'0')}catch(e){}$('bMus').style.opacity=mOn?1:0.45;music()});
+$('bRide').addEventListener('click',rideToggle);$('bMus').style.opacity=mOn?1:0.45;
+{const menu=$('musMenu'),zu=()=>menu.classList.remove('an'),waehle=k=>{if(k<0)mOn=false;else{if(k!==melNr||!mOn){melNr=k;mstep=0;mt=0}mOn=true}try{localStorage.setItem('ek_musik',mOn?'1':'0');localStorage.setItem('ek_melodie',melNr)}catch(e){}$('bMus').style.opacity=mOn?1:0.45;music();zu()};
+ [...MELODIEN,'🔇 Aus'].forEach((n,k)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>waehle(k<MELODIEN.length?k:-1);menu.appendChild(b)});
+ $('bMus').addEventListener('click',()=>{if(menu.classList.contains('an'))return zu();[...menu.children].forEach((b,k)=>b.classList.toggle('an',k===(mOn?melNr:MELODIEN.length)));menu.classList.add('an');const r=$('bMus').getBoundingClientRect(),h=menu.offsetHeight;menu.style.right=(innerWidth-r.left+10)+'px';menu.style.top=clamp(r.top+r.height/2-h/2,8,Math.max(8,innerHeight-h-12))+'px'});
+ addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&e.target.id!=='bMus')zu()},true)}
 /* Spielstand mitnehmen: als Text kopieren, anderswo einfügen und laden */
 $('bSave').addEventListener('click',()=>{save();const o=document.createElement('div'),k='style="padding:12px;border-radius:12px;border:0;background:#e6e2f5;color:#1d1b2e;font:700 16px sans-serif"';
  o.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.6);display:grid;place-items:center';

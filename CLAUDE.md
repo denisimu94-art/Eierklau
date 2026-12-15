@@ -279,3 +279,8 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 
 ## Steffis Änderungen (15.12., nachts, Märchenbogen, hochgeladen)
 - Der Blumenbogen am Eingang ist neu (`zmaerchenbogen`, ihr Wunsch: märchenhaft, sah wie ein Dornenbogen aus): zwei verschlungene Stämme, Rosen (`torRose`), Blauregen (`torTraube`), rosa Blütenwolken, Laternen, Funkelsternchen (`torFx`). Stämme bei cx±7.4, fest; Zaun endet dort.
+
+## Steffis Änderungen (15.12., nachts, Baumhaus, Rutsche, Melodien, hochgeladen)
+- Von der Brücke kam man nicht ins große Baumhaus: `klAuf` gibt jetzt auch runden Böden (`t:'k'`) Vorrang vor dem Brückenzug.
+- Astrutsche wird gerutscht, nicht mehr geklettert (`jRutschAuf`/`jungleOrt`/`JRUT`, läuft über `Pl.rut`). Zum Mitteldeck kommt man über die Brücken (keine eigene Leiter, ihr Wunsch).
+- Fünf Melodien zum Wählen über 🎵 (`MELODIEN`, `musSchritt`, `#musMenu`, `ek_melodie`). Neue Melodien in C halten, damit die Pilz-Töne passen.
