@@ -7649,9 +7649,35 @@ function klSchritt(c,px,pz,dx,dz){const nx=c.pos.x,nz=c.pos.z;let q=klAuf(KL.st,
 function klPose(c){const a=c.av,f=KL.leiter,r=KL.st.r||1,yaw=Math.atan2((f.b[0]-f.a[0])*r,(f.b[2]-f.a[2])*r),w=Math.sin(c.walk*0.8);c.yaw=yaw;
  a.armL.rotation.set(-2.35+w*0.55,0,-0.18);a.armR.rotation.set(-2.35-w*0.55,0,0.18);a.legL.rotation.set(-0.55-w*0.55,0,0);a.legR.rotation.set(-0.55+w*0.55,0,0);a.body.rotation.z=0;a.body.position.y=0}
 function floorAt(x,z,y){let f=0;const h=festH(x,z);if(h&&y>=h-0.75)f=h;for(const q of PSOL)if(q.top&&y>=q.top-0.3&&Math.hypot(x-q.x,z-q.z)<q.r)f=Math.max(f,q.top);return f}
+/* ---------- Schwimmen: Figur taucht im Wasser ein und paddelt (Großer See, Teiche draußen, Oase-Teich, Dschungel-Teich) ---------- */
+const SCHW={neig:1.1,hub:-0.22,tempo:0.72,wt:0};
+function schwimmBei(x,z){
+ if(seeIn(x,z,0.97))return true;
+ if(BIOSEE)for(const t of BIOSEE.teiche){const u=(x-t.x)/t.r,v=(z-t.z)/t.rz,a=Math.atan2(v,u);if(Math.hypot(u,v)<(1+0.13*Math.sin(3*a+t.p)+0.07*Math.sin(5*a+t.p*2))*0.9)return true}
+ for(const st of ST){
+  if(st.id==='jungle'){const k=st.s*(st.r||1),u=(x-st.x)/k-JT.x,v=(z-st.z)/k-JT.z;if(Math.hypot(u/JT.a,v/JT.b)<0.85)return true}
+  for(const w of st.wasser||[]){if(w.f===WFARBE.eis||w.f===WFARBE.quelle)continue; /* Angelloch zu klein, heiße Quelle ist zum Baden (Sitzen) */
+   const W3=([lx,lz])=>[st.x+lx*st.s*st.r,st.z+lz*st.s*st.r],m=W3(w.c);let an=false,q=null;
+   for(let i=0;i<=32;i++){const b=W3(w.rand(i/32*Math.PI*2));b[0]=m[0]+(b[0]-m[0])*0.9;b[1]=m[1]+(b[1]-m[1])*0.9; /* etwas nach innen: erst im Wasser, nicht schon am Ufer */
+    if(q&&(q[1]>z)!==(b[1]>z)&&x<q[0]+(z-q[1])/(b[1]-q[1])*(b[0]-q[0]))an=!an;q=b}
+   if(an)return true}}
+ return false}
+function schwimmUpdate(c,dt,t){const a=c.av;
+ const frei=!rideOn()&&!KL.an&&!TRO.on&&!sitzZ&&!schauk&&!c.rut&&!c.boot&&!c.flug&&c.rag<=0&&c.trapped<=0&&!c.tread&&(c.floor||0)<0.2&&c.pos.y<0.7;
+ const nass=frei&&schwimmBei(c.pos.x,c.pos.z),vor=c.sw||0;
+ c.sw=vor+((nass?1:0)-vor)*Math.min(1,dt*6);const k=c.sw;
+ if(k<0.01){if(c.swAn){c.swAn=false;c.sw=0;if(a.head)a.head.rotation.x=0;a.body.rotation.z=0;c.sh.visible=true}return}
+ if(!c.swAn){c.swAn=true;if(SEE.rg.length)platsch(c.pos.x,c.pos.z,0.5)} /* Platsch beim Hineingehen */
+ const ph=t*(5+6*c.moving);
+ c.g.rotation.x=k*SCHW.neig;c.g.position.y+=k*SCHW.hub;c.sh.visible=false;
+ a.legL.rotation.x=lerp(a.legL.rotation.x,Math.sin(ph)*0.5,k);a.legR.rotation.x=lerp(a.legR.rotation.x,-Math.sin(ph)*0.5,k);
+ if(!c.carrying&&c.swingT<=0){a.armL.rotation.x=lerp(a.armL.rotation.x,-2.2+Math.sin(ph*0.8)*1.0,k);a.armR.rotation.x=lerp(a.armR.rotation.x,-2.2-Math.sin(ph*0.8)*1.0,k);a.armL.rotation.z=lerp(a.armL.rotation.z,-0.15,k);a.armR.rotation.z=lerp(a.armR.rotation.z,0.15,k)}
+ if(a.head)a.head.rotation.x=-k*SCHW.neig*0.85; /* Gesicht schaut nach vorn, nicht ins Wasser */
+ a.body.position.y=lerp(a.body.position.y,Math.sin(t*2.4)*0.05,k);a.body.rotation.z=lerp(a.body.rotation.z,Math.sin(ph*0.5)*0.1*c.moving,k);
+ if(k>0.5&&SEE.rg.length&&(SCHW.wt-=dt)<0){SCHW.wt=c.moving>0.1?0.4:0.9;welle(c.pos.x,c.pos.z,c.moving>0.1?1.8:1.3)}}
 function moveChar(c,dx,dz,dt){if(c===Pl){if(KL.an&&(c.rag>0||c.trapped>0||c.carrying)){KL.an=false;KL.leiter=null}klEinstieg(c,dx,dz);if(jRutschAuf(c,dx,dz))return}if(c===Pl){c.lx=dx;c.lz=dz;if(c.flug||(c.rag<=0&&c.trapped<=0&&pilzZiel(c))){pilzFlug(c,dt);return}}const m=Math.hypot(dx,dz),px=c.pos.x,pz=c.pos.z;
  if(c.rag>0){c.pos.x+=c.fling.x*dt;c.pos.z+=c.fling.z*dt;c.fling.multiplyScalar(Math.max(0,1-dt*2.5));c.moving=0}
- else if(m>0.05&&c.trapped<=0){const sp=(c===Pl&&KL.an?Math.min(c.ms(),KL.leiter&&!KL.leiter.treppe?4.2:KL.leiter?7:9):c.ms())*Math.min(1,m)*(c===Pl&&pilzUnter(c)>=0?0.45:1) /* über dem Pilz gemächlich, damit sie nicht runterschießt */;c.pos.x+=dx/m*sp*dt;c.pos.z+=dz/m*sp*dt;c.yaw=angLerp(c.yaw,Math.atan2(dx,dz),Math.min(1,dt*12));c.moving=Math.min(1,m);if(c.pos.z<0)c.speed+=dt*c.moving*TREAD[c.treadLvl]*0.12}else c.moving=0;
+ else if(m>0.05&&c.trapped<=0){const sp=(c===Pl&&KL.an?Math.min(c.ms(),KL.leiter&&!KL.leiter.treppe?4.2:KL.leiter?7:9):c.ms())*Math.min(1,m)*(c===Pl&&pilzUnter(c)>=0?0.45:1)*(c===Pl&&c.sw>0.5?SCHW.tempo:1) /* im Wasser langsamer */ /* über dem Pilz gemächlich, damit sie nicht runterschießt */;c.pos.x+=dx/m*sp*dt;c.pos.z+=dz/m*sp*dt;c.yaw=angLerp(c.yaw,Math.atan2(dx,dz),Math.min(1,dt*12));c.moving=Math.min(1,m);if(c.pos.z<0)c.speed+=dt*c.moving*TREAD[c.treadLvl]*0.12}else c.moving=0;
  if(c.hopT>0){c.hopT-=dt;c.pos.x+=c.hopX*dt;c.pos.z+=c.hopZ*dt}
  const y0=c.pos.y;if(c===Pl){if(KL.an)klSchritt(c,px,pz,dx,dz);else klTreppe(c,px,pz)}if(c.boing>0)c.boing-=dt;c.vy-=42*dt;c.pos.y+=c.vy*dt;
  c.floor=c===Pl?(KL.an?KL.h:floorAt(c.pos.x,c.pos.z,y0)):0;if(c===Pl&&KL.an&&c.vy<=0&&(KL.leiter||y0-c.floor<0.7&&y0>=c.floor)){c.pos.y=c.floor;c.vy=0}if(c.pos.y<=c.floor&&c.vy<=0){c.pos.y=c.floor;const hops=c.floor>0&&aufTramp(c.pos.x,c.pos.z,c.pos.y)&&c.vy<-4&&c.rag<=0&&c.trapped<=0;c.vy=hops?(c.boing>0?23:12.5):0;if(c===Pl)pilzHopp(c,hops);if(hops)c.boing=0}
@@ -7671,6 +7697,7 @@ function animChar(c,dt,t){const a=c.av,run=c.moving>0.05||c.tread;c.walk+=dt*(c.
  if(c===Pl&&KL.an&&KL.leiter&&!KL.leiter.treppe)klPose(c);
  c.g.position.set(c.pos.x+(c.trapped>0?Math.sin(t*40)*0.08:0),c.pos.y+(c.rag>0?0.5:0),c.pos.z);c.g.rotation.y=c.yaw;
  c.sh.position.set(c.pos.x,(c.floor||0)+0.05,c.pos.z);
+ if(c===Pl)schwimmUpdate(c,dt,t);
  if(c.trail>0&&c.moving>0.3&&c.rag<=0){c.partT-=dt;if(c.partT<=0){c.partT=0.03;for(let n=0;n<2;n++){const qi=tpI,q=tps[qi];tpI=(tpI+1)%TP;q.max=q.life=rand(0.7,1.2);q.x=c.pos.x+rand(-.6,.6);q.y=0.3+rand(0,1.6);q.z=c.pos.z+rand(-.6,.6);q.s=n?rand(0.45,0.8):rand(0.7,1.25);q.r=rand(0,6.3);q.vr=rand(-3,3);q.ph=rand(0,6.3);q.vx=rand(-.4,.4);q.vz=rand(-.4,.4);const tc=TRAILS[c.trail].c;if(tc<0)_c.setHSL((t*0.6+rand(0,0.3))%1,1,0.6);else{_c.set(tc);if(n)_c.lerp(_tW,0.7)}trailIM.setColorAt(qi,_c)}trailIM.instanceColor.needsUpdate=true}}}
 
 /* ---------- Eingabe ---------- */

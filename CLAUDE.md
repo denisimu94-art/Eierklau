@@ -338,3 +338,10 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Jeden Tag wollen ein paar Tiere was (Pinguin will rutschen, Eule mit auf den Gipfel, Äffchen trommeln).
 - Dafür gibt es Herzen, die man nicht kaufen kann. Damit wächst die Freundschaft: Kunststücke, Mützchen/Schleifchen, ein Ei, das es nur so gibt.
 - Passt zum täglichen Sphinx-Rätsel. Vor dem Bauen mit Nisi und Steffi absprechen.
+
+## Schwimmen für die Spielfigur (15.12., auf Nisis Wunsch, noch nicht abgenommen, am Handy testen)
+- Im Wasser taucht die Figur ein, legt sich nach vorn (`SCHW.neig`), paddelt mit Armen und Beinen, Kopf schaut nach vorn, Platsch und Wellen, im Wasser langsamer (`SCHW.tempo`). Code: `schwimmBei(x,z)`, `schwimmUpdate` (Aufruf am Ende der Positions-Zeilen in `animChar`), Tempo in `moveChar`. Alles zum Feintunen steht in `SCHW` (`neig`, `hub` = wie tief sie einsinkt).
+- Schwimmen geht im Großen See (`seeIn`), in den Teichen draußen (`BIOSEE`), im Oase-Teich (`st.wasser`) und im Dschungel-Teich (`JT`). Nicht im Angelloch und nicht in der heißen Quelle (dort wird gebadet). Nicht beim Reiten, Klettern, Bootfahren, Sitzen, Schaukeln, Rutschen.
+- Bewusst NICHT im Einhorn-Fluss (Nisi): Tiere würden dort nicht mitschwimmen und hängenbleiben, also läuft die Figur dort weiter durchs Wasser. Die `BIOSEE`-Teiche stehen im Code im Gebiet draußen, Nisi kennt dort keine: nicht verlassen drauf. Neue Wasserflächen über `st.wasser` anmelden, dann schwimmt sie dort automatisch.
+- Beim Bau nicht per Bild geprüft (kein Test-Setup), also Pose am Handy ansehen.
+
