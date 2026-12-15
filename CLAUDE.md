@@ -306,3 +306,6 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Umgestellt: Großer See samt Wasserfall, Ufer, Insel, Seerosen, Schilf (Steffis Bau), Oasen-Teich, heiße Quelle, Angelloch, Blütenteich der Fusion (Steffis Bau), Gebiet "See" draußen (`bioWasser`: Teiche ohne Überschneidung, Fluss quer durch unter der Brücke).
 - "Fertig" beim Zuspielen liegt auf dem Aktions-Knopf neben Sprung (`ballende`), die eigene Leiste (`SBAR`) ist raus.
 - Für Steffis Claude: Gebiete draußen (`DECOR`) entstehen beim Laden **vor** den Wasser-Bausteinen. Neues Wasser dort erst danach bauen (Muster: `bioWasser`), sonst lädt das Spiel nicht. Der Oase-Teich bekommt sein Wasser jetzt über `st.wasser` in `ZB.oase`. Bei Konflikten beides behalten.
+
+## Steffis Änderungen (15.12., nachts, längere Nacht, hochgeladen)
+- Nacht dauert jetzt 1 Minute statt 10 Sekunden (mit Nisi abgesprochen): `CYC=225`, `NIGHT=60`, der Tag bleibt gleich lang. Regeln sonst unverändert (Biome nachts zu, Gehege-Eier 6× schneller, neue Eier bei Tagesanbruch).

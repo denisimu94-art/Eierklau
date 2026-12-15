@@ -274,7 +274,7 @@ const TREADCOST=[0,80,600,5000,4e4,3.5e5,3e6,2.5e7,2e8,1.6e9];
 const PENCOST=[0,150,1500,12000,1e5,8e5,6e6,5e7,4e8,3e9,2.5e10,2e11],PEN_CAP=[6,9,12,16,21,27,34,42,52,64,77,90],PEN_MAX=PENCOST.length-1,PEN_W=l=>PEN_HW,LAGER_MAX=100;
 const lagerN=()=>S.lager.length+S.leggs.length;
 const TRAILS=[{n:'Kein Trail',m:1,cost:0,c:0},{n:'Grau',m:1.5,cost:200,c:0xb8c0c8},{n:'Grün',m:2,cost:3000,c:0x4ade80},{n:'Blau',m:2.5,cost:4e4,c:0x4aa8ff},{n:'Lila',m:3,cost:5e5,c:0xb56aff},{n:'Gold',m:4,cost:7e6,c:0xffd23f},{n:'Rot',m:5,cost:1e8,c:0xff4a4a},{n:'Galaxie',m:7,cost:1.5e9,c:0x8a3aff},{n:'Regenbogen',m:10,cost:2.5e10,c:-1}];
-const RESET_T=120,CYC=175,NIGHT=10,TRAPCOST=250;
+const RESET_T=120,CYC=225,NIGHT=60,TRAPCOST=250;
 const moveSpeed=e=>12+4.2*Math.log10(1+e);
 const biomeOf=z=>z>=0?-1:Math.min(NB-1,Math.floor(-z/BL));
 const sOf=(b,r)=>{const L=PETS[b].map((_,i)=>i).filter(i=>tierOf(b,i)===r);return L.length?L[Math.floor(Math.random()*L.length)]:0};
