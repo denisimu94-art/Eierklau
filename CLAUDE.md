@@ -343,7 +343,8 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Im Wasser taucht die Figur ein, legt sich nach vorn (`SCHW.neig`), paddelt mit Armen und Beinen, Kopf schaut nach vorn, Platsch und Wellen, im Wasser langsamer (`SCHW.tempo`). Code: `schwimmBei(x,z)`, `schwimmUpdate` (Aufruf am Ende der Positions-Zeilen in `animChar`), Tempo in `moveChar`. Alles zum Feintunen steht in `SCHW` (`neig`, `hub` = wie tief sie einsinkt).
 - Schwimmen NUR im Großen See (`seeIn`, ohne Insel; Nisi: 15.12.). Oase-Teich, Dschungel-Teich, Teiche draußen und Einhorn-Fluss sind bewusst ausgenommen. Weitere Gewässer später in `schwimmBei` ergänzen. Nicht beim Reiten, Klettern, Bootfahren, Sitzen, Schaukeln, Rutschen, auf dem Steg.
 - Einhorn-Wiese: Der feste Kreis mitten im Zauberteich (`H.sol(tx,tz,2.5)`) ist raus (Nisi: im Fluss und Teich soll man überall laufen können). Fluss, Ufer und Steine im Wasser sind durchlaufbar. Gemessen mit einer Kollisionskarte im Headless-Browser (`pushOut` + `weiche`).
-- Beim Bau nicht per Bild geprüft (kein Test-Setup), also Pose am Handy ansehen.
+- Fehler gefunden (15.12., mittags): Schweben, Segeln und Hängematte setzen `Pl.g.rotation.order` auf 'XYZ' zurück. Dann kippte die Schwimmneigung je nach Blickrichtung zur Seite oder nach hinten ("dreht sich komisch"). `schwimmUpdate` setzt die Reihenfolge jetzt selbst auf 'YXZ'. Für eigene Neigungen an `Pl.g` gilt dasselbe.
+- Pose bisher nur per Zahlen geprüft (Neigung 63° genau nach vorn bei jeder Richtung), nicht per Bild: am Handy ansehen.
 
 
 ## Steffis Änderungen (15.12., vormittags, Wüste Feinschliff, hochgeladen)

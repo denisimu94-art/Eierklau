@@ -7727,6 +7727,7 @@ function schwimmUpdate(c,dt,t){const a=c.av;
  if(k<0.01){if(c.swAn){c.swAn=false;c.sw=0;if(a.head)a.head.rotation.x=0;a.body.rotation.z=0;c.sh.visible=true}return}
  if(!c.swAn){c.swAn=true;if(SEE.rg.length)platsch(c.pos.x,c.pos.z,0.5)} /* Platsch beim Hineingehen */
  const ph=t*(5+6*c.moving);
+ c.g.rotation.order='YXZ'; /* erst drehen, dann nach vorn neigen: andere Stellen (Schweben, Segeln, Hängematte) stellen die Reihenfolge auf XYZ zurück */
  c.g.rotation.x=k*SCHW.neig;c.g.position.y+=k*SCHW.hub;c.sh.visible=false;
  a.legL.rotation.x=lerp(a.legL.rotation.x,Math.sin(ph)*0.5,k);a.legR.rotation.x=lerp(a.legR.rotation.x,-Math.sin(ph)*0.5,k);
  if(!c.carrying&&c.swingT<=0){a.armL.rotation.x=lerp(a.armL.rotation.x,-2.2+Math.sin(ph*0.8)*1.0,k);a.armR.rotation.x=lerp(a.armR.rotation.x,-2.2-Math.sin(ph*0.8)*1.0,k);a.armL.rotation.z=lerp(a.armL.rotation.z,-0.15,k);a.armR.rotation.z=lerp(a.armR.rotation.z,0.15,k)}
