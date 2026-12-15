@@ -395,3 +395,6 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Noch offen: Handy-Test (Ruckeln, Schlachtgefühl, Schlittschuh-Tempo `SKT`/`ms()*0.72`), Sound beim Treffer, evtl. Belohnung für die Schlacht (bisher nur Ergebnis-Text und Herzchen).
 - Schlitten steht frei auf offenem Schnee links vom Hügel (`schSchlitten(g,-24.2,3.0,..)`, nichts verdeckt ihn, Steffi hatte ihn vorher im Hügel gesehen). Schneehügel-Würfel halten dort Abstand.
 - Arena-Navigation für Tiere: Fähnchen-Stangen sind `WEICH` (sonst bilden sie für Tiere eine Mauer), Schneehaufen stehen bei `ax±1.85` (Mitte bleibt frei, `sbPunkt` kennt die Positionen), große Schneehügel und Bäume halten 8+ Einheiten Abstand zur Arena (sonst hängen Tiere im Nordosten fest).
+## Bugfix Laternen (15.12., abends, Spiel hing beim Laternen-Steigenlassen)
+- Ursache: `WUE.ruhe` war doppelt belegt. Die Laternen nutzten es als Leerlauf-Timer, der Schlangenkorb (`wSchlangeRuhe`) als Gruppe der eingerollten Schlange. Sobald Laternen starteten, wurde die Schlange durch eine Zahl ersetzt und `wueUpdate` warf jeden Frame einen Fehler (`WUE.ruhe.scale.y`).
+- Jetzt: Timer heißt `WUE.still`, `WUE.ruhe` bleibt die Schlange. Beim Erweitern von `WUE` neue Felder vorher mit grep auf Namensgleichheit prüfen.
