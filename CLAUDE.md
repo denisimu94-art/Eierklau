@@ -300,3 +300,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 
 ## Steffis Änderungen (15.12., nachts, fünf weitere Melodien, hochgeladen)
 - Im 🎵-Menü gibt es jetzt zehn Melodien: die alten fünf unverändert (Nisi mag sie) und fünf neue mit ✨ (`NM_LIEDER`, `nmSchritt`, eigene Klänge mit Hall in `nmTon`/`nmHall`). Alle in C. Das Menü scrollt, wenn der Bildschirm zu niedrig ist.
+
+## Wasser überall im neuen Stil, "Fertig"-Knopf (15.12., auf Nisis Wunsch, noch nicht abgenommen)
+- Gemeinsame Bausteine für stehendes Wasser: `wasserNetz` (`fleck`, `fluss`, `mesh`), `WU` (Zeit und Nacht für alle), `WFARBE`, `zwall` (weiches Ufer), `zseerose`, `zhalm`. `uRuhe` beruhigt das Muster auf großen Flächen. Gebiete melden ihre Fläche über `st.wasser` (`stWasser`).
+- Umgestellt: Großer See samt Wasserfall, Ufer, Insel, Seerosen, Schilf (Steffis Bau), Oasen-Teich, heiße Quelle, Angelloch, Blütenteich der Fusion (Steffis Bau), Gebiet "See" draußen (`bioWasser`: Teiche ohne Überschneidung, Fluss quer durch unter der Brücke).
+- "Fertig" beim Zuspielen liegt auf dem Aktions-Knopf neben Sprung (`ballende`), die eigene Leiste (`SBAR`) ist raus.
+- Für Steffis Claude: Gebiete draußen (`DECOR`) entstehen beim Laden **vor** den Wasser-Bausteinen. Neues Wasser dort erst danach bauen (Muster: `bioWasser`), sonst lädt das Spiel nicht. Der Oase-Teich bekommt sein Wasser jetzt über `st.wasser` in `ZB.oase`. Bei Konflikten beides behalten.

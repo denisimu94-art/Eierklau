@@ -378,6 +378,8 @@ const coral=(m,x,z,s,c)=>{m.add('cyl',c,x,1.2*s,z,0.5*s,2.4*s,0.5*s);m.add('cyl'
 const weed=(m,x,z,s)=>{WEICH++;for(let k=0;k<3;k++)m.add('box',jit(0x2a9a5a),x+k*0.4*s-0.4*s,2.5*s*(0.7+k*0.2),z+rand(-.3,.3)*s,0.25*s,5*s*(0.7+k*0.2),0.5*s,rand(-.2,.2),0,rand(-.2,.2));WEICH--};
 const bones=(m,x,z,s)=>{for(let k=0;k<5;k++)m.add('tor',0xf0ead8,x,0.2,z+(k-2)*1.2*s,3*s,3.4*s,1.6*s,0,Math.PI/2,0);m.add('cyl',0xf0ead8,x,0.4*s,z,0.5*s,7*s,0.5*s,Math.PI/2,0,0);m.add('sph',0xf0ead8,x,1*s,z+4.4*s,2.2*s,1.8*s,2.6*s)};
 const side=z0=>[(Math.random()<.5?-1:1)*rand(TW+4,88),rand(z0-3,z0-BL+3)];
+/* wie side, aber nicht in den Teichen oder im Fluss des Gebiets "See" */
+function seeSeite(z0){const{mitte,teiche}=BIOSEE;let p,n=0;do p=side(z0);while(n++<30&&(Math.abs(p[1]-mitte(p[0]))<7||teiche.some(t=>Math.hypot((p[0]-t.x)/(t.r+3),(p[1]-t.z)/(t.rz+3))<1)));return p}
 const inside=z0=>{let z;do{z=rand(z0-6,z0-BL+4)}while(Math.abs(z-(z0-52))<9);return[(Math.random()<.5?-1:1)*rand(TW-5,TW-2),z]};
 
 /* Partikel pro Biom */
@@ -387,8 +389,11 @@ function particles(i,n,color,size,mode){const z0=-i*BL,pos=new Float32Array(n*3)
 
 const DECOR=[
  (m,gl,z0)=>{for(let k=0;k<44;k++){const[x,z]=side(z0);Math.random()<.65?tree(m,x,z,rand(.8,1.3),0x7a4a2a,0x3fae3a):pine(m,x,z,rand(.9,1.3),0x2f8a3a)}for(let k=0;k<16;k++){const[x,z]=side(z0);bush(m,x,z,rand(.7,1.2),0x3a9a36)}for(let k=0;k<10;k++){const[x,z]=side(z0);mush(m,x,z,rand(.8,1.4),0xe83a3a)}for(let k=0;k<8;k++){const[x,z]=side(z0);rock(m,x,z,rand(.8,1.6),0x9a9a9a)}for(let k=0;k<7;k++){const[x,z]=inside(z0);bush(m,x,z,rand(.6,.9),0x48a83e)}for(let k=0;k<45;k++)m.add('sph',pick([0xff6a8a,0xffe24a,0xffffff,0xb56aff]),rand(-TW+1,TW-1),0.2,rand(z0-2,z0-BL+2),0.45,0.35,0.45)},
- (m,gl,z0,wm)=>{for(let k=0;k<16;k++){const[x,z]=side(z0),r=rand(5,11);wm.add('cyl',0x3aa0f0,x,0.06,z,r*2,0.12,r*1.4);for(let j=0;j<3;j++)m.add('cyl',0x3a9a3a,x+rand(-r,r)*.6,0.16,z+rand(-r,r)*.4,1.4,0.08,1.4);for(let j=0;j<4;j++)m.add('cyl',jit(0x6a8a3a),x+r*0.9+rand(-1,1),1.2,z+rand(-2,2),0.18,2.4,0.18)}
-  wm.add('box',0x3aa0f0,0,0.05,z0-26,2*TW,0.1,8);for(let x=-TW+1;x<TW;x+=1.6)m.add('box',jit(0x9a6a3a,.05),x,0.22,z0-26,1.3,0.2,9);WEICH++;m.add('box',0x7a4a2a,0,0.6,z0-21.6,2*TW,0.35,0.35);m.add('box',0x7a4a2a,0,0.6,z0-30.4,2*TW,0.35,0.35);WEICH--;
+ (m,gl,z0,_w,side=seeSeite)=>{const zf=z0-26,mitte=x=>zf+Math.sin(x*0.085)*2.6*clamp((Math.abs(x)-TW-1)/10,0,1),breite=x=>8+Math.sin(x*0.13+1)*1.4*clamp((Math.abs(x)-TW-1)/10,0,1),teiche=[];
+  /* Teiche ohne Überschneidung, neben der Strecke und nicht im Fluss */
+  for(let k=0;k<400&&teiche.length<13;k++){const r=rand(4.5,9),rz=r*0.7,x=(Math.random()<.5?-1:1)*rand(TW+4+r*1.15,88-r),z=rand(z0-5-rz,z0-BL+5+rz);if(Math.abs(z-mitte(x))<rz+8||teiche.some(t=>Math.hypot(t.x-x,(t.z-z)*1.3)<t.r*1.15+r*1.15+3))continue;teiche.push({x,z,r,rz,p:rand(0,6)})}
+  BIOSEE={zf,mitte,breite,teiche};
+  for(let x=-TW+1;x<TW;x+=1.6)m.add('box',jit(0x9a6a3a,.05),x,0.22,z0-26,1.3,0.2,9);WEICH++;m.add('box',0x7a4a2a,0,0.6,z0-21.6,2*TW,0.35,0.35);m.add('box',0x7a4a2a,0,0.6,z0-30.4,2*TW,0.35,0.35);WEICH--;
   for(let k=0;k<24;k++){const[x,z]=side(z0);tree(m,x,z,rand(.8,1.2),0x7a4a2a,0x56c04a)}for(let k=0;k<10;k++){const[x,z]=side(z0);rock(m,x,z,rand(.7,1.3),0xa0a8b0)}for(let k=0;k<6;k++){const[x,z]=inside(z0);rock(m,x,z,rand(.5,.8),0xa0a8b0)}},
  (m,gl,z0)=>{for(let k=0;k<14;k++){const[x,z]=side(z0);m.add('sph',jit(0xf0d080,.04),x,0,z,rand(14,26),rand(4,8),rand(10,18))}m.add('cone4',0xe0b870,-58,9,z0-36,30,18,30,0,Math.PI/4,0);m.add('cone4',0xd8ac60,64,7,z0-20,22,14,22,0,Math.PI/4,0);
   for(let k=0;k<26;k++){const[x,z]=side(z0);cactus(m,x,z,rand(.8,1.3))}for(let k=0;k<12;k++){const[x,z]=side(z0);rock(m,x,z,rand(.8,1.8),0xc8763a)}for(let k=0;k<6;k++){const[x,z]=inside(z0);cactus(m,x,z,rand(.6,.8))}for(let k=0;k<3;k++){const[x,z]=side(z0);bones(m,x,z,0.8)}},
@@ -406,6 +411,21 @@ const DECOR=[
   for(let k=0;k<8;k++){const x=(Math.random()<.5?-1:1)*rand(40,90),z=rand(z0,z0-BL),y=rand(16,40),r=rand(4,10),c=pick([0xff8a6a,0x6ac8ff,0xc8a0ff,0xffe08a]);m.add('sph',c,x,y,z,r,r,r);if(Math.random()<.6)gl.add('tor',0xffe08a,x,y,z,r*1.7,r*1.7,r*0.3,1.2,0,0.3)}for(let k=0;k<6;k++){const[x,z]=inside(z0);crystal(gl,x,z,rand(.5,.8),0x8a5aff)}}];
 
 const nests=[],guardians=[];
+let BIOSEE=null;
+/* Teiche und Fluss im Gebiet "See": wird erst nach den Wasser-Bausteinen gebaut */
+function bioWasser(){if(!BIOSEE)return;const{mitte,breite,teiche}=BIOSEE,g=new R.Group(),W=wasserNetz(),UFR=[[-0.3,0.02,0x5a7a6a],[0,0.17,0xc9ae86],[0.4,0.23,0xfbeccb],[1.0,0.18,0xf1dfa6],[1.4,0.13,0x7ccc52],[2.2,0.01,0x62bd52]];
+ for(const t of teiche){const f=a=>1+0.13*Math.sin(3*a+t.p)+0.07*Math.sin(5*a+t.p*2),ufer=(a,d=0)=>[t.x+Math.cos(a)*(t.r*f(a)+d),t.z+Math.sin(a)*(t.rz*f(a)+d*0.9)];
+  W.fleck(t.x,t.z,ufer,0.13,{N:48,M:12,k:0.45});zwall(g,ufer,UFR,48);
+  for(let k=0;k<4;k++){const a=t.p+k*1.9,q=0.35+0.14*(k%3),[x,z]=[t.x+Math.cos(a)*t.r*q,t.z+Math.sin(a)*t.rz*q];zseerose(g,x,0.16,z,0.65+0.2*(k%2),a,k===0&&0xff9ac8)}
+  for(const[a,n]of[[t.p+0.8,7],[t.p+3.6,5]]){const[x,z]=ufer(a,0.3);for(let k=0;k<n;k++){const b=k*2.4+a,r=0.2+0.14*(k%3),px=x+Math.cos(b)*r*2,pz=z+Math.sin(b)*r*2,h=1.7+0.3*(k%4);zhalm(g,px,pz,px+Math.cos(b)*0.25,pz+Math.sin(b)*0.25,h,k%2===0)}}
+  for(const[a,sz]of[[t.p+1.9,1.3],[t.p+2.2,0.7],[t.p+4.8,1.0],[t.p+5.7,0.8]]){const[x,z]=ufer(a,0.5);zfels(g,0xa0a8b0,x,0.1+sz*0.2,z,sz,sz*0.6,sz*0.85,a*3)}}
+ /* der Fluss: quer durch, unter der Brücke hindurch */
+ W.fluss(-90,90,mitte,breite,0.11);
+ for(const sd of[-1,1]){const P_=[],C=[],I=[],N=180,c=new R.Color(),prof=UFR.slice(0,5).concat([[2.2,0.01,0x62bd52]]);
+  prof.forEach(([d,y,f],j)=>{c.set(f);for(let i=0;i<=N;i++){const x=-90+i;P_.push(x,y,mitte(x)+sd*(breite(x)/2+d+(d>0?0.18*Math.sin(x*0.9+sd):0)));C.push(c.r,c.g,c.b)}});
+  for(let j=0;j<prof.length-1;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,a+1,b,a+1,b+1,b)}const ge=netzGe(P_,C,I);ge.computeVertexNormals();g.add(new R.Mesh(ge,BM));
+  for(let x=-84;x<88;x+=7.3)if(Math.abs(x)>TW+3){const sz=0.7+0.6*Math.abs(Math.sin(x*sd));zfels(g,0xa0a8b0,x+sd*2,0.1+sz*0.2,mitte(x+sd*2)+sd*(breite(x)/2+0.7),sz,sz*0.6,sz*0.8,x)}}
+ castAll(g);mergeGroup(g);world.add(g);world.add(W.mesh(WFARBE.blau,null,0.3))}
 function gate(m,gl,i,z0){const B=BIOMES[i],c=i===0?0xffffff:B.rail;for(const s of[-1,1]){m.add('box',jit(c,.03),s*(TW+1.2),7,z0,2.2,14,2.2);m.add('box',0x222222,s*(TW+1.2),0.3,z0,2.8,0.6,2.8)}m.add('box',c,0,14.6,z0,2*TW+6,2.4,2.4);
  const lb=label(512,192,20);lb.position.set(0,19,z0);world.add(lb);
  drawLabel(lb,i===0?[['START','#ffffff',92],['Wald · kein Minimum','#d8ffb0',40]]:[[B.n,'#ffffff',96],['ab '+fmt(B.req)+' Speed','#ffd23f',44]]);
@@ -1356,9 +1376,6 @@ function petFx(dt){const ok=sel&&sel.c&&sel.c.k==='pet'&&sel.obj;if(!ok)sel=null
  if(!petA)return;if(petA.schmus)schmusFx(dt);else pflegeFx(dt)}
 /* ---- Schmusen & Spielen: Kuscheln, Snack zuwerfen, Ball zuspielen ---- */
 const sv=(x,y,z)=>new R.Vector3(x,y,z),sanft=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
-let SBAR=null;
-function schmusBar(){if(!SBAR){SBAR=document.createElement('div');SBAR.style.cssText='position:fixed;z-index:4;left:50%;bottom:200px;transform:translateX(-50%);display:none;gap:10px';
-  for(const[t,f]of[['✖ Fertig',schmusEnde]]){const b=document.createElement('button');b.className='zb';b.textContent=t;b.style.cssText='position:static;width:auto;font-size:17px;font-weight:700;padding:0 16px;white-space:nowrap';b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();f()};SBAR.appendChild(b)}document.body.appendChild(SBAR)}return SBAR}
 /* Oberfläche des Tiers treffen (Funkelsterne und Schilder zählen nicht). Selbst gerechnet: der Raycaster von three stürzt bei manchen Tiernetzen ab */
 function trifft(o,von,richt){const welt=new R.Ray(von,richt),ray=new R.Ray(),inv=new R.Matrix4(),a=sv(0,0,0),b=sv(0,0,0),c=sv(0,0,0),p=sv(0,0,0);let best=null,bd=1e9;
  o.updateMatrixWorld(true);o.traverseVisible(m=>{if(!m.isMesh)return;const g=m.geometry,P=g.attributes.position,I=g.index,n=I?I.count:P.count;ray.copy(welt).applyMatrix4(inv.copy(m.matrixWorld).invert());if(!g.boundingSphere)g.computeBoundingSphere();if(!ray.intersectsSphere(g.boundingSphere))return;
@@ -1401,7 +1418,7 @@ function schmusStart(slot,kind){const o=slot.obj,u=o.userData,Q=o.position;
   const zum=Math.atan2(Q.x-Pl.pos.x,Q.z-Pl.pos.z);let B=null;for(const w of[0,0.6,-0.6,1.3,-1.3,2.2,-2.2,3.14]){const x=Pl.pos.x+Math.sin(zum+w)*2,z=Pl.pos.z+Math.cos(zum+w)*2;if(!solidAt(x,z,0,0.5)){B=[x,z];break}}
   if(!B){float('Hier ist zu wenig Platz zum Spielen','#ffd23f',Q.x,6,Q.z);return}
   A.ball=fussball().clone();A.ball.position.set(B[0],0.45,B[1]);A.g=A.ball;world.add(A.ball);A.it=new R.Group();A.ph='wartet';A.pt=0;A.cd=0.6;A.zahl=0;A.vx=A.vz=A.vy=0;A.tritt=0;A.lp=[Pl.pos.x,Pl.pos.z];
-  schmusBar().style.display='flex';float('Lauf gegen den Ball! ⚽','#ffffff',B[0],4,B[1])}
+  float('Lauf gegen den Ball! ⚽','#ffffff',B[0],4,B[1])}
 
  else{const sc=u.sc||1,asc=Pl.av.sc||1;
   /* Gesicht zu Gesicht: das Tier dreht sich zur Figur, die Figur stellt sich genau davor */
@@ -1474,7 +1491,7 @@ function ballFx(dt){const A=petA,{o}=A,u=o.userData,Q=o.position,sc=u.sc||1,asc=
  u.yaw=angLerp(u.yaw,Math.atan2(b.x-Q.x,b.z-Q.z),Math.min(1,dt*12));o.rotation.y=u.yaw;Q.y=0.05+(lauf?Math.abs(Math.sin(t*14))*0.3:0);
  o.rotation.x=A.ph==='wartet'&&A.zahl&&A.pt<0.3?Math.sin(A.pt/0.3*Math.PI)*0.22:0;
  if(A.tritt>0){A.tritt-=dt;Pl.av.legR.rotation.x=-Math.sin(clamp(1-A.tritt/0.3,0,1)*Math.PI)*1.4;Pl.av.legL.rotation.x=0}}
-function schmusEnde(){const A=petA;if(!A||!A.schmus)return;petA=null;A.o.scale.setScalar(A.o.userData.sc||1);if(A.g)world.remove(A.g);if(A.it)world.remove(A.it);A.o.rotation.x=A.o.rotation.z=0;if(!A.nass)A.o.position.y=0.05;A.o.userData.wait=1.5;if(SBAR)SBAR.style.display='none';[camPitch,camDistT]=A.cam;figurFrei();sel=null}
+function schmusEnde(){const A=petA;if(!A||!A.schmus)return;petA=null;A.o.scale.setScalar(A.o.userData.sc||1);if(A.g)world.remove(A.g);if(A.it)world.remove(A.it);A.o.rotation.x=A.o.rotation.z=0;if(!A.nass)A.o.position.y=0.05;A.o.userData.wait=1.5;[camPitch,camDistT]=A.cam;figurFrei();sel=null}
 function schmusFx(dt){const A=petA,{o,kind}=A,u=o.userData,Q=o.position,sc=u.sc||1,asc=Pl.av.sc||1,t=A.t+=dt;
  if(kind==='kick'){ballFx(dt);return}
  if(!o.parent||Pl.rag>0||Pl.carrying||rideOn()||Pl.pos.z<0||Math.hypot(joy.x,joy.y)>0.25||keys.w||keys.a||keys.s||keys.d||Pl.vy>1){schmusEnde();return}
@@ -4716,7 +4733,7 @@ function zsand(g){const R_=26,N=112,P_=[],C=[],I=[],hell=new R.Color(0xfbe6a8),g
  g.add(new R.Mesh(glatt(netzGe(P_,C,I)),WM))}
 /* Teich in Uferform: tiefes Wasser, flacher Rand, Gras, feuchter Sand */
 const oaseForm=a=>1+0.13*Math.sin(3*a+0.6)+0.07*Math.sin(5*a+2.1);
-function zteich(g){const[cx,cz,rx,rz]=OASE.teich,N=64,P_=[],C=[],I=[],R_=[[0.001,0.1,0x2a86c8],[0.45,0.1,0x3da0da],[0.74,0.1,0x5cc0e6],[0.93,0.1,0x9ae4ea],[1.0,0.12,0xf2fbf0],[1.05,0.17,0x7ccc52],[1.15,0.16,0x58a83e],[1.24,0.07,0xc9a660],[1.3,0.03,0xdcb972]],c=new R.Color();
+function zteich(g){const[cx,cz,rx,rz]=OASE.teich,N=64,P_=[],C=[],I=[],R_=[[0.001,0.04,0x1a6a9a],[0.9,0.05,0x3a8a8a],[0.99,0.1,0x8a7a5a],[1.02,0.15,0xd9c090],[1.07,0.18,0x7ccc52],[1.15,0.16,0x58a83e],[1.24,0.07,0xc9a660],[1.3,0.03,0xdcb972]],c=new R.Color();
  for(let i=0;i<R_.length;i++){const[q,y,col]=R_[i];for(let j=0;j<=N;j++){const a=j/N*Math.PI*2,f=oaseForm(a)*(i>5?1+0.04*Math.sin(a*11):1);P_.push(cx+Math.cos(a)*rx*q*f,y,cz+Math.sin(a)*rz*q*f);c.setHex(col);C.push(c.r,c.g,c.b)}}
  for(let i=0;i<R_.length-1;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j,b=a+N+1;I.push(a,a+1,b,a+1,b+1,b)}
  g.add(new R.Mesh(glatt(netzGe(P_,C,I)),WM))}
@@ -4761,8 +4778,9 @@ function zpyramide(g,H,st,cx,cz){const W=3.15,HH=5.7,pz=cz-0.7,OBEN=0.8,NU=88,NV
 ZB.oase=(g,H,st)=>{const[cx,cz,rx,rz]=OASE.teich,ufer=(a,q)=>[cx+Math.cos(a)*rx*q*oaseForm(a),cz+Math.sin(a)*rz*q*oaseForm(a)];
  zsand(g);zteich(g);
  /* Seerosen mit Lotusblüte */
- for(const[a,q,sz]of[[0.5,0.55,0.55],[0.95,0.68,0.4],[3.6,0.5,0.5],[4.3,0.7,0.36],[2.5,0.35,0.3]]){const[x,z]=ufer(a,q),m=new R.Mesh(new R.CircleGeometry(sz,22,a*2,5.7),mat(0x4fae46));m.rotation.x=-Math.PI/2;m.position.set(x,0.115,z);g.add(m)}
- {const[x,z]=ufer(0.5,0.55);zblume(g,x,0.14,z,0xff8ac0,0.45,0xffffff)}{const[x,z]=ufer(3.6,0.5);zblume(g,x+0.1,0.13,z,0xffffff,0.34,0xffd0e8)}
+ for(const[a,q,sz]of[[0.5,0.55,0.55],[0.95,0.68,0.4],[3.6,0.5,0.5],[4.3,0.7,0.36],[2.5,0.35,0.3]]){const[x,z]=ufer(a,q),m=new R.Mesh(new R.CircleGeometry(sz,22,a*2,5.7),mat(0x4fae46));m.rotation.x=-Math.PI/2;m.position.set(x,0.165,z);g.add(m)}
+ {const[x,z]=ufer(0.5,0.55);zblume(g,x,0.19,z,0xff8ac0,0.45,0xffffff)}{const[x,z]=ufer(3.6,0.5);zblume(g,x+0.1,0.18,z,0xffffff,0.34,0xffd0e8)}
+ st.wasser=[{c:[cx,cz],rand:t=>ufer(t,1),y:0.12,f:WFARBE.blau,o:{N:72,M:12,k:0.55}}];
  for(const[a,n]of[[3.3,7],[3.75,5],[5.5,6],[0.1,5]]){const[x,z]=ufer(a,1.07);zschilf(g,x,z,n)}
  for(const[a,q,sz,col]of[[1.9,1.13,0.9,0xc8a878],[2.25,1.2,0.5,0xb89a6a],[4.7,1.12,0.7,0xc8a878],[0.75,1.2,0.6,0xb89a6a]]){const[x,z]=ufer(a,q);zrock(g,x,z,sz,col)}
  for(let k=0;k<14;k++){const a=k*0.47+0.2,[x,z]=ufer(a,1.17+0.06*(k%3));if(k%3)for(let j=0;j<4;j++){const w=j*1.57+k;zfrond(g,0x6cbe4a,x,0.08,z,Math.cos(w)*0.5,1,Math.sin(w)*0.5,0.45,0.2,0.3)}else zflw(g,x,z,[0xff8ac8,0xffffff,0xffd23f][k%9/3|0],0.6)}
@@ -4853,7 +4871,8 @@ ZB.iglu=(g,H,st)=>{
  /* Eisfläche mit Glanzstreifen und Angelloch */
  zdisc(g,2.2,3.4,5.6,4.0,0xc8e6f8,0.05);zdisc(g,2.2,3.4,5.3,3.7,0xa9dcf8,0.065);
  for(const[x,z,l,w]of[[0.2,2.2,1.8,0.14],[0.6,2.6,1.1,0.1],[3.4,5.6,1.6,0.13],[1.2,5.0,0.9,0.09],[5.6,3.9,1.1,0.1]])P(g,'box',0xeefaff,x,0.075,z,l,0.01,w,0,0.5,0);
- zdisc(g,EIS.loch[0],EIS.loch[1],0.98,0.82,0xeaf8ff,0.09);zdisc(g,EIS.loch[0],EIS.loch[1],0.74,0.6,0x1d5f92,0.105);zdisc(g,EIS.loch[0]+0.12,EIS.loch[1]-0.1,0.4,0.3,0x2f7fb8,0.11);
+ zdisc(g,EIS.loch[0],EIS.loch[1],0.98,0.82,0xeaf8ff,0.09);zdisc(g,EIS.loch[0],EIS.loch[1],0.74,0.6,0x1d5f92,0.095);
+ st.wasser=[{c:EIS.loch,rand:t=>[EIS.loch[0]+Math.cos(t)*0.74,EIS.loch[1]+Math.sin(t)*0.6],y:0.115,f:WFARBE.eis,o:{N:36,M:7,k:1.7},ruhe:0.6}];
  eisBerg(g);H.sol(EIS.mx,EIS.mz,3.8);H.sol(-2.8,1.9,1.1);
  const ix=1.3,iz=-5.2;P(g,'sph',0xf4fbff,ix,0,iz,6.8,5.6,6.8);for(let r=0;r<2;r++)for(let k=0;k<9;k++){const a=k/9*Math.PI*2+r*0.35,y=0.6+r*1.15,rr=3.4*Math.sqrt(Math.max(0.05,1-((y)/2.8)**2));P(g,'box',0xe0ecf6,ix+Math.cos(a)*rr*0.95,y,iz+Math.sin(a)*rr*0.95,0.95,0.05,0.05,0,-a,0)}
  P(g,'cyl',0xeaf4fc,ix,0.95,iz+3.2,2.3,2.8,2.3,Math.PI/2,0,0);P(g,'cyl',0x2a3a5a,ix,0.9,iz+4.62,1.5,0.1,1.5,Math.PI/2,0,0);H.sol(ix,iz,3.3);
@@ -4881,25 +4900,25 @@ ZB.teich=(g,H,st)=>{
  const rand_=(x,s_)=>{let z=0;while(drin(x,z+s_*0.1))z+=s_*0.1;return z},ufer=(t,d=0)=>{const f=SEEFORM(t);return[Math.cos(t)*(A*f+d),Math.sin(t)*(B*f+d*0.85)]};
  const WZ=rand_(WX,1)+0.5,JX=-12,JZ=rand_(JX,-1);
  const flaeche=(cx,cz,rx,rz,c,top,ox,oz)=>{const m=new R.Mesh(seeFlaeche(cx,cz,rx,rz,ox,oz),mat(c));m.position.y=top;m.receiveShadow=true;g.add(m)};
- flaeche(0,0,A,B,0x4fae48,0.03,2.1,1.8);flaeche(0,0,A,B,0xf1dfa6,0.04,1.0,0.9);flaeche(0,0,A,B,0x74d8ee,0.08);flaeche(0.3,0.1,A*0.9,B*0.87,0x49bce8,0.09);flaeche(0.9,0.3,A*0.74,B*0.68,0x379fdc,0.10);flaeche(2.8,0.8,A*0.46,B*0.42,0x2b86cc,0.11);
+ flaeche(0,0,A,B,0x1a6a9a,0.04);zwall(g,ufer,[[-0.3,0.02,0x5a7a6a],[0,0.19,0xc9ae86],[0.35,0.25,0xfbeccb],[0.95,0.22,0xf1dfa6],[1.3,0.18,0x7ccc52],[1.9,0.1,0x4fae48],[2.4,0.01,0x4fae48]],180);
  const amSteg=(x,z)=>Math.abs(x-JX)<2.4&&z<0,amFall=(x,z)=>Math.abs(x-WX)<3.8&&z>0;
  /* Uferfelsen in Grüppchen */
  for(let k=0;k<60;k++){const t=k/60*6.283+srr(-0.05,0.05),[x,z]=ufer(t,srr(0.3,0.9));if(amSteg(x,z)||amFall(x,z)||Math.sin(k*0.9)+Math.sin(k*0.37)<-0.5)continue;zrock(g,x,z,srr(0.45,0.95)*(k%11===0?1.7:1),[0x9a9aa8,0xb4aec4,0x8a869a][k%3])}
  /* Bucht vorne: mehr Steine, Schilfbüschel und Seerosen, damit sie nicht leer wirkt */
  for(let k=0;k<24;k++){const t=-2.2+1.75*k/23+srr(-0.03,0.03),[x,z]=ufer(t,srr(0.3,0.9));if(amSteg(x,z)||Math.sin(k*1.7)<-0.55)continue;zrock(g,x,z,srr(0.45,0.95)*(k%9===4?1.7:1),[0x9a9aa8,0xb4aec4,0x8a869a][k%3])}
  WEICH++;
- for(const t0 of[-1.95,-1.3,-0.75])for(let k=0;k<4;k++){const[x,z]=ufer(t0+srr(-0.08,0.08),-srr(0.2,0.8));for(let q=0;q<3;q++){const h=srr(1.2,2.3),dx=srr(-0.5,0.5),dz=srr(-0.3,0.3);zbeam(g,0x5a9a3a,x+dx,0,z+dz,x+dx*1.2,h,z+dz*1.2,0.08);if(q===1)P(g,'cyl',0x6a4a2a,x+dx*1.2,h,z+dz*1.2,0.22,0.55,0.22)}}
- for(let k=0;k<20;k++){const t=srr(-2.0,-0.65),r=srr(0.55,0.9),[ux,uz]=ufer(t),x=ux*r,z=uz*r,w=srr(0.9,1.5);if(amSteg(x,z))continue;P(g,'cyl',k%3?0x3fae4a:0x58c85a,x,0.125,z,w,0.04,w*0.9);if(k%3===0){for(let p=0;p<6;p++){const q=p/6*Math.PI*2;P(g,'sph',k%2?0xff8ac8:0xffffff,x+Math.cos(q)*0.26,0.24,z+Math.sin(q)*0.26,0.3,0.2,0.14,0,-q,0.5)}P(g,'sph',0xffe066,x,0.27,z,0.22,0.2,0.22)}}
+ for(const t0 of[-1.95,-1.3,-0.75])for(let k=0;k<4;k++){const[x,z]=ufer(t0+srr(-0.08,0.08),-srr(0.2,0.8));for(let q=0;q<3;q++){const h=srr(1.2,2.3),dx=srr(-0.5,0.5),dz=srr(-0.3,0.3);zhalm(g,x+dx,z+dz,x+dx*1.2,z+dz*1.2,h,q===1)}}
+ for(let k=0;k<20;k++){const t=srr(-2.0,-0.65),r=srr(0.55,0.9),[ux,uz]=ufer(t),x=ux*r,z=uz*r,w=srr(0.9,1.5);if(amSteg(x,z))continue;zseerose(g,x,0.18,z,w*0.56,k*1.7,k%3===0&&(k%2?0xff8ac8:0xffb8dc))}
  for(let k=0;k<22;k++){const[x,z]=ufer(srr(-2.2,-0.45),srr(1.3,1.9));if(amSteg(x,z))continue;zflw(g,x,z,[0xff8ac8,0xffd23f,0xc79aff,0xffffff,0xff6a6a][k%5],srr(0.9,1.3))}
  /* Seerosen am Rand */
  for(let k=0;k<36;k++){const t=srr(0,6.283),r=srr(0.78,0.92),[ux,uz]=ufer(t),x=ux*r,z=uz*r,s=srr(0.9,1.5);if(amSteg(x,z)||amFall(x,z)||Math.hypot(x-IX,z-IZ)<3.6)continue;
-  P(g,'cyl',k%3?0x3fae4a:0x58c85a,x,0.125,z,s,0.04,s*0.9);if(k%2===0){const c=k%4===0?0xff8ac8:0xffffff;for(let p=0;p<6;p++){const q=p/6*Math.PI*2;P(g,'sph',c,x+Math.cos(q)*0.26,0.24,z+Math.sin(q)*0.26,0.3,0.2,0.14,0,-q,0.5)}P(g,'sph',0xffe066,x,0.27,z,0.22,0.2,0.22)}}
+  zseerose(g,x,0.18,z,s*0.56,k*2.3,k%2===0&&(k%4===0?0xff8ac8:0xffb8dc))}
  /* Schilf hinten und an den Seiten */
- for(let k=0;k<44;k++){const t=-0.25+(Math.PI+0.5)*k/43,[x,z]=ufer(t,-0.3);if(amFall(x,z))continue;if(sr()<0.35)continue;for(let q=0;q<3;q++){const h=srr(1.3,2.5),dx=srr(-0.5,0.5),dz=srr(-0.3,0.3);zbeam(g,0x5a9a3a,x+dx,0,z+dz,x+dx*1.2,h,z+dz*1.2,0.08);if(q===1)P(g,'cyl',0x6a4a2a,x+dx*1.2,h,z+dz*1.2,0.22,0.55,0.22)}}
+ for(let k=0;k<44;k++){const t=-0.25+(Math.PI+0.5)*k/43,[x,z]=ufer(t,-0.3);if(amFall(x,z))continue;if(sr()<0.35)continue;for(let q=0;q<3;q++){const h=srr(1.3,2.5),dx=srr(-0.5,0.5),dz=srr(-0.3,0.3);zhalm(g,x+dx,z+dz,x+dx*1.2,z+dz*1.2,h,q===1)}}
  for(let k=0;k<54;k++){const[x,z]=ufer(srr(0,6.283),srr(1.3,1.9));if(amSteg(x,z)||amFall(x,z))continue;zflw(g,x,z,[0xff8ac8,0xffd23f,0xc79aff,0xffffff,0xff6a6a][k%5],srr(0.9,1.3))}
  WEICH--;
  /* Insel mit Blütenbaum */
- zdisc(g,IX,IZ,3.3,2.3,0xf6e6b0,0.14);zdisc(g,IX-0.2,IZ-0.1,2.5,1.7,0x6cc455,0.19);
+ zwall(g,(t,d)=>[IX+Math.cos(t)*(3.3+d),IZ+Math.sin(t)*(2.3+d*0.75)],[[0.12,0.02,0x5a7a6a],[-0.05,0.19,0xc9ae86],[-0.3,0.25,0xfbeccb],[-0.7,0.27,0xf6e6b0],[-0.95,0.3,0x7ccc52],[-1.7,0.32,0x6cc455],[-2.25,0.32,0x6cc455]],72);zdisc(g,IX,IZ,1.2,0.9,0x6cc455,0.32);
  ztree(g,IX-0.8,IZ+0.5,3.6,1.9,0xff9ccb,0xffc2e2,0xf78fc0);zrock(g,IX+2.4,IZ+1.1,0.9,0xb4aec4);zrock(g,IX-2.7,IZ+0.6,0.7,0x9a9aa8);
  WEICH++;for(const[x,z,c]of[[0.9,-0.9,0xffffff],[-1.7,-1.0,0xffd23f],[1.5,0.9,0xc79aff]])zflw(g,IX+x,IZ+z,c,0.9);WEICH--;
  /* Sonnenfelsen zum Ausruhen */
@@ -4959,7 +4978,7 @@ function ztotbaum(g,x,z,h){const k=0x2e211d,e=(px,py,pz)=>P(g,'sph',0xff7a20,px,
  for(const a of[0.3,2.4,4.5])zast(g,[[x,0.45,z],[x+Math.cos(a)*0.55,0.12,z+Math.sin(a)*0.55],[x+Math.cos(a)*0.95,0.02,z+Math.sin(a)*0.95]],[0.2,0.12,0.05],k);
  e(x+1.05,h*0.82+0.05,z+0.2);e(x-0.85,h*0.98+0.05,z-0.2);e(x+0.12,h+0.08,z)}
 function zquelle(g){const[cx,cz,rx,rz]=LPOOL,N=40,P_=[],C=[],I=[],c=new R.Color();
- [[0.001,0.34,0x2fa8b8],[0.6,0.34,0x4cc4cc],[0.9,0.34,0x8ee8e0],[1.0,0.35,0xe8fff8],[1.02,0.5,0xc8b4a4],[1.2,0.46,0x8a7268],[1.38,0.02,0x4a3836]].forEach(([q,y,col])=>{for(let j=0;j<=N;j++){const a=j/N*Math.PI*2;P_.push(cx+Math.cos(a)*rx*q,y,cz+Math.sin(a)*rz*q);c.setHex(col);C.push(c.r,c.g,c.b)}});
+ [[0.001,0.22,0x1f7a8a],[0.6,0.23,0x2f9aa8],[0.9,0.26,0x4cc4cc],[1.0,0.35,0x9a8a7a],[1.02,0.5,0xc8b4a4],[1.2,0.46,0x8a7268],[1.38,0.02,0x4a3836]].forEach(([q,y,col])=>{for(let j=0;j<=N;j++){const a=j/N*Math.PI*2;P_.push(cx+Math.cos(a)*rx*q,y,cz+Math.sin(a)*rz*q);c.setHex(col);C.push(c.r,c.g,c.b)}});
  for(let i=0;i<6;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j,b=a+N+1;I.push(a,a+1,b,a+1,b+1,b)}g.add(new R.Mesh(glatt(netzGe(P_,C,I)),WM));
  for(const[a,sz]of[[0.3,0.9],[0.75,0.6],[1.2,0.75],[2.15,0.6],[2.6,1.1],[3.0,0.7],[3.4,0.9],[3.9,0.8],[4.4,0.6],[5.0,0.95],[5.6,0.7],[6.0,0.6]])zfels(g,0x7a645c,cx+Math.cos(a)*rx*1.2,0.45,cz+Math.sin(a)*rz*1.2,sz,sz*0.8,sz*0.9,a,0.18)}
 function zschlamm(g,cx,cz,rx,rz){const N=40,P_=[],C=[],I=[],c=new R.Color(),R_=[[0.001,0.24,0x5a3a20],[0.5,0.24,0x6a4628],[0.86,0.24,0x7a5432],[1.0,0.26,0x9a7248],[1.06,0.38,0x8a6844],[1.22,0.3,0xa8885a],[1.4,0.02,0x8a8a50]];
@@ -4983,6 +5002,8 @@ ZB.lava=(g,H,st)=>{
  for(const[x,z,h]of[[5.6,6.4,1.1],[6.1,6.0,0.7],[3.4,-9.6,1.1],[-2.6,-10.0,1.4],[7.4,2.8,1.0],[-7.6,4.0,1.2]]){P(g,'oct',0x2a2030,x,h*0.5,z,0.6*h,h,0.6*h,0,srr(0,3),0.15);P(g,'oct',0x6a3a8a,x+0.4,h*0.35,z+0.2,0.4*h,0.7*h,0.4*h)}
  ztotbaum(g,-7.8,1.4,3.6);ztotbaum(g,6.9,-2.2,3.0);ztotbaum(g,3.2,-11.8,2.4);
  zquelle(g);zdrachennest(g,5.4,3.6);
+ {const[px,pz,rx,rz]=LPOOL,blasen=[[-0.45,-0.3],[0.35,0.4],[0.55,-0.35],[-0.3,0.45],[0.05,-0.05]].map(([u,v])=>[st.x+(px+u*rx)*st.s*st.r,st.z+(pz+v*rz)*st.s*st.r]);
+  st.wasser=[{c:[px,pz],rand:t=>[px+Math.cos(t)*rx*1.005,pz+Math.sin(t)*rz*1.005],y:0.34,f:WFARBE.quelle,o:{N:64,M:16,k:0.5,eck:1.3,schaum:(x,z)=>Math.max(...blasen.map(b=>0.2*clamp(1-Math.hypot(x-b[0],z-b[1])/1.1,0,1)))},ruhe:0.35}]}
  /* Feuerblumen */
  for(const[x,z,sz]of[[3.6,1.6,0.42],[3.4,6.6,0.5],[4.2,6.9,0.34],[6.8,4.4,0.45],[-7.4,-2.8,0.4],[7.4,-3.6,0.36],[-7.9,2.8,0.34],[1.6,-9.2,0.45],[-5.0,-7.6,0.4]]){P(g,'cyl',0x3a5a2a,x,0.2,z,0.07,0.36,0.07);zblume(g,x,0.38,z,sz>0.4?0xff4a1a:0xff8a10,sz,0xffd23f);for(const e of[-1,1])zfrond(g,0x4a6a32,x,0.08,z,e,0.5,0.3,sz*1.1,sz*0.5,0.3)}
  H.sol(0,vz,3.6);H.sol(-6.6,-3.8,1.6);H.sol(6.4,-5.6,1.6);H.sol(0.6,-12.0,1.3);H.sol(-6.4,-9.6,1.2);H.sol(4.0,-1.0,1.5,{w:1});H.sol(LPOOL[0]-1.4,LPOOL[1],2.8,{w:1});H.sol(LPOOL[0]+1.4,LPOOL[1],2.8,{w:1});H.sol(5.4,3.6,1.2);
@@ -5393,6 +5414,41 @@ function zufer(g,F){if(!UFGE||UFF!==EWFARBE){const nass=new R.Color(0xc9ae86),sa
 const GLSL_RAUSCH='float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hh(i),hh(i+vec2(1.0,0.0)),f.x),mix(hh(i+vec2(0.0,1.0)),hh(i+vec2(1.0,1.0)),f.x),f.y);}';
 function wasserMat(uni,vs,fs){const m=new R.ShaderMaterial({uniforms:R.UniformsUtils.merge([R.UniformsLib.fog,uni]),fog:true,transparent:true,depthWrite:false,side:2,
   vertexShader:'#include <fog_pars_vertex>\n'+vs,fragmentShader:'#include <fog_pars_fragment>\n'+GLSL_RAUSCH+fs});return m}
+/* ---- Wasser im neuen Stil für alle übrigen Stellen: eine Fläche in beliebiger Uferform (Shader wie Brunnen und Teich) ---- */
+const WU={uT:{value:0},uNacht:{value:0}},WFARBE={blau:[0x1486c8,0x5fe0dc,0xd6ecff],quelle:[0x2299ac,0x86ead8,0xe4fff6],eis:[0x0d466f,0x2f8fc4,0xcfe8ff]};
+function wasserNetz(){const P_=[],Z=[],A=[],Sc=[],I=[];return{
+ /* rand_(t): Uferpunkt. k: wie schnell es tief wird (Schaum bis etwa 0.14/k vom Ufer). innen(x,z): Abstand zu einer Insel */
+ fleck(cx,cz,rand_,y,{N=64,M=10,k=0.5,eck=1.7,innen,schaum}={}){const n0=P_.length/3;
+  for(let j=0;j<=M;j++){const q=1-Math.pow(1-j/M,eck);for(let i=0;i<=N;i++){const[ex,ez]=rand_(i%N/N*Math.PI*2),x=cx+(ex-cx)*q,z=cz+(ez-cz)*q,u=x-cx,v=z-cz,l=Math.hypot(ex-cx,ez-cz)||1;let d=(1-q)*Math.hypot(ex-cx,ez-cz);if(innen)d=Math.min(d,innen(x,z));
+    P_.push(x,y,z);Z.push(0.3-v/l*0.22,u/l*0.22);A.push(clamp(d*k,0.03,1.4)); /* sanfter Zug, nie null, sonst gibt es in der Mitte einen Stern */Sc.push(schaum?schaum(x,z):0)}}
+  for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=n0+j*(N+1)+i,b=a+N+1;I.push(a,a+1,b,a+1,b+1,b)}},
+ /* Fluss entlang x: mitte(x), breite(x) */
+ fluss(x0,x1,mitte,breite,y,{N=200,M=14,k=0.55}={}){const n0=P_.length/3;
+  for(let i=0;i<=N;i++){const x=lerp(x0,x1,i/N),m=mitte(x),b=breite(x),dz=mitte(x+0.5)-mitte(x-0.5),l=Math.hypot(1,dz);for(let j=0;j<=M;j++){const w=j/M-0.5;P_.push(x,y,m+w*b);Z.push(0.8/l,0.8*dz/l);A.push(clamp((0.5-Math.abs(w))*b*k,0.03,1.4));Sc.push(0)}}
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=n0+i*(M+1)+j,b=a+M+1;I.push(a,a+1,b,a+1,b+1,b)}},
+ mesh([tief,flach,himmel],fall,ruhe=0){const ge=new R.BufferGeometry();for(const[n,a,k]of[['position',P_,3],['aZug',Z,2],['aRand',A,1],['aSchaum',Sc,1]])ge.setAttribute(n,new R.Float32BufferAttribute(a,k));ge.setIndex(I);ge.computeBoundingSphere();
+  const m=new R.Mesh(ge,wasserMat({uT:{value:0},uNacht:{value:0},uTief:{value:new R.Color(tief)},uFlach:{value:new R.Color(flach)},uHimmel:{value:new R.Color(himmel)},uFall:{value:new R.Vector2(...(fall||[1e4,1e4]))},uRuhe:{value:ruhe}},WASSER_VS,WASSER_FS));
+  m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;m.renderOrder=-1;m.userData.merged=1;return m}}}
+/* weiches Ufer: Ringe [Abstand,Höhe,Farbe] um eine Uferform */
+function zwall(g,rand_,prof,N=96){const P_=[],C=[],I=[],c=new R.Color();
+ prof.forEach(([d,y,f],j)=>{for(let i=0;i<=N;i++){const t=i%N/N*Math.PI*2,[x,z]=rand_(t,d);c.set(f).multiplyScalar(1+0.05*Math.sin(t*13+j*2.1)*Math.sin(t*5+1));P_.push(x,y,z);C.push(c.r,c.g,c.b)}});
+ for(let j=0;j<prof.length-1;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,a+1,b,a+1,b+1,b)}
+ const ge=netzGe(P_,C,I);ge.computeVertexNormals();WEICH++;g.add(new R.Mesh(ge,BM));WEICH--}
+/* Seerosenblatt mit Kerbe, auf Wunsch mit Blüte */
+function zseerose(g,x,y,z,r,w,bl){const P_=[x,y,z],C=[0.36,0.66,0.26],I=[],n=18,hell=new R.Color(0x7cc84e),dunkel=new R.Color(0x3f8a30);
+ for(let i=0;i<=n;i++){const a=w+0.22+i/n*(Math.PI*2-0.44);P_.push(x+Math.cos(a)*r,y+0.02,z+Math.sin(a)*r);const f=i%3?dunkel:hell;C.push(f.r,f.g,f.b)}for(let i=0;i<n;i++)I.push(0,i+2,i+1);
+ const q=netzGe(P_,C,I);q.computeVertexNormals();wm(g,q,0,0,0,1,1,1,0,BM);
+ if(bl){const L=r*0.72;for(const[m,l,h,col]of[[7,L,0.1,bl],[5,L*0.7,0.2,0xfff0f6]])for(let k=0;k<m;k++){const a=k/m*Math.PI*2+w;riesenblatt(g,x+Math.cos(a)*l*0.45,y+0.02+h*0.4,z+Math.sin(a)*l*0.45,a,l,l*0.28,col,h)}P(g,'sph',0xffd23f,x,y+0.18,z,r*0.32,r*0.24,r*0.32)}}
+/* ein Schilfhalm, mit oder ohne Rohrkolben (sparsam gebaut, davon stehen Hunderte) */
+let HALMGE=null;
+function zhalm(g,x,z,qx,qz,h,kolben){if(!HALMGE)HALMGE={k:new R.SphereGeometry(0.5,7,6),s:new R.ConeGeometry(0.5,1,4,1,true)};
+ const K=4,P_=[],I=[];for(const[px,py,pz,r]of[[x,0,z,0.065],[lerp(x,qx,0.3),h*0.55,lerp(z,qz,0.3),0.05],[qx,h,qz,0.022]])for(let k=0;k<=K;k++){const a=k/K*Math.PI*2;P_.push(px+Math.cos(a)*r,py,pz-Math.sin(a)*r)}
+ for(let j=0;j<2;j++)for(let k=0;k<K;k++){const a=j*(K+1)+k,b=a+K+1;I.push(a,a+1,b,a+1,b+1,b)}
+ const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setIndex(I);ge.computeVertexNormals();
+ const teil=(geo,col,px,py,pz,sx,sy,sz)=>{const m=new R.Mesh(geo,mat(col));m.position.set(px,py,pz);m.scale.set(sx,sy,sz);if(WEICH)m.userData.weich=1;g.add(m)};
+ teil(ge,0x4f9a3c,0,0,0,1,1,1);
+ if(kolben){teil(HALMGE.k,0x7a4a26,qx,h-0.16,qz,0.21,0.5,0.21);teil(HALMGE.s,0x8a9a4a,qx,h+0.21,qz,0.06,0.26,0.06)}
+ else zfrond(g,0x5aaa40,x,0.05,z,qx-x,h*0.8,qz-z,h*0.8,0.24,0.3)}
 /* Fläche: tief in der Mitte, wandernde Wellenlinien, Schaum am Ufer, Ringe am Wasserfall */
 const WASSER_VS=`attribute vec2 aZug;attribute float aRand,aSchaum;uniform float uT;varying vec3 vW;varying vec2 vZ;varying float vR,vS;
 void main(){vec4 w=modelMatrix*vec4(position,1.0);vec2 d=aZug/max(length(aZug),0.001);
@@ -5401,16 +5457,16 @@ void main(){vec4 w=modelMatrix*vec4(position,1.0);vec2 d=aZug/max(length(aZug),0
  vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
  #include <fog_vertex>
 }`;
-const WASSER_FS=`uniform float uT,uNacht;uniform vec3 uTief,uFlach,uHimmel;uniform vec2 uFall;varying vec3 vW;varying vec2 vZ;varying float vR,vS;
+const WASSER_FS=`uniform float uT,uNacht,uRuhe;uniform vec3 uTief,uFlach,uHimmel;uniform vec2 uFall;varying vec3 vW;varying vec2 vZ;varying float vR,vS;
 float welle(vec2 q,vec2 d){return (nz(q)+nz(q-d*0.45)+nz(q-d*0.9))/3.0;}
 void main(){vec2 p=vW.xz;vec2 d=vZ/max(length(vZ),0.001);
  float p0=fract(uT/1.8),p1=fract(uT/1.8+0.5),m=abs(2.0*p0-1.0);
  float n=mix(welle((p-vZ*p0*1.8)*1.55,d),welle((p-vZ*p1*1.8)*1.55+7.3,d),m);
  float k=mix(nz((p-vZ*p0*2.6)*3.9),nz((p-vZ*p1*2.6)*3.9+3.1),m);
  vec3 col=mix(uFlach,uTief,smoothstep(0.05,1.25,vR+(n-0.5)*0.7));
- col*=1.0-0.2*smoothstep(0.47,0.3,n);
- col=mix(col,vec3(0.6,0.95,1.0),smoothstep(0.55,0.68,n)*0.55);
- col=mix(col,vec3(1.0),smoothstep(0.68,0.8,n)*smoothstep(0.5,0.8,k)*0.55);
+ float laut=1.0-uRuhe;col*=1.0-0.2*laut*smoothstep(0.47,0.3,n);
+ col=mix(col,vec3(0.6,0.95,1.0),smoothstep(0.55,0.68,n)*0.55*laut);
+ col=mix(col,vec3(1.0),smoothstep(0.68,0.8,n)*smoothstep(0.5,0.8,k)*0.55*laut);
  vec3 V=normalize(cameraPosition-vW);col=mix(col,uHimmel,pow(1.0-max(V.y,0.0),3.0)*0.6);
  float e=vR-0.09-0.06*sin(uT*2.3+p.x*2.3+p.y*1.9)-(k-0.5)*0.2;
  float schaum=1.0-smoothstep(0.0,0.07,e);
@@ -5948,6 +6004,9 @@ function sitzUpdate(dt){const q=Pl.sitz;if(!q)return;const a=Pl.av;if(Pl.rag>0||
  sitzZ.t+=dt;sitzen(a,true);const nass=q.bad?0.75*(Pl.g.scale.y||1)+Math.sin(sitzZ.t*2)*0.06:0;for(const[l,s_]of[[a.legL,-1],[a.legR,1]]){l.rotation.z=s_*(q.decke||q.rost?0.34:0.12);l.rotation.x=q.decke||q.rost?-1.5:-1.4}if(a.unten===undefined)a.unten=unten(a);if(!q.decke&&!q.rost&&!q.bad)sitzBeine(a);
  const k=Math.min(1,sitzZ.t*4),x=q.x+Math.sin(q.yaw)*q.vor,z=q.z+Math.cos(q.yaw)*q.vor;Pl.g.position.set(lerp(Pl.pos.x,x,k),lerp(Pl.pos.y,q.y-a.unten-nass,k)+Math.sin(k*Math.PI)*0.7,lerp(Pl.pos.z,z,k));Pl.yaw=angLerp(Pl.yaw,q.yaw,Math.min(1,dt*10));Pl.g.rotation.y=Pl.yaw;
  a.body.rotation.x=-0.06;a.armL.rotation.x=a.armR.rotation.x=-0.35;a.armL.rotation.z=-0.18;a.armR.rotation.z=0.18;Pl.sh.scale.setScalar(0.01)}
+const GEBIETSWASSER=[];
+function stWasser(){for(const m of GEBIETSWASSER){world.remove(m);m.geometry.dispose();m.material.dispose()}GEBIETSWASSER.length=0;
+ for(const st of ST)for(const w of st.wasser||[]){const W3=([x,z])=>[st.x+x*st.s*st.r,st.z+z*st.s*st.r],c=W3(w.c),W=wasserNetz();W.fleck(c[0],c[1],t=>W3(w.rand(t)),w.y*st.s,w.o);const m=W.mesh(w.f,null,w.ruhe);world.add(m);GEBIETSWASSER.push(m)}}
 function stBuild(){
  KL.an=false;KL.leiter=null;
  if(stG){world.remove(stG);stG.traverse(o=>{if(o.isMesh&&o.userData.merged)o.geometry.dispose()});stG=null}
@@ -6012,7 +6071,7 @@ function stBuild(){
  // Glühwürmchen
  const fm=new R.MeshBasicMaterial({color:0xeaff6a}),hm=new R.MeshBasicMaterial({color:0xcaff4a,transparent:true,opacity:0.3,depthWrite:false});
  for(const f of FFL){const m=new R.Mesh(G.sph,fm);const h=new R.Mesh(G.sph,hm);h.scale.setScalar(3.2);m.add(h);m.scale.setScalar(0.18);world.add(m);f.m=m}
- stFountain(L,cx,zf);stFairies(L);stRiver(L);stSee();stSpiel();stLava();stWald();stDino();stEis();stFackel()}
+ stWasser();stFountain(L,cx,zf);stFairies(L);stRiver(L);stSee();stSpiel();stLava();stWald();stDino();stEis();stFackel()}
 /* ---- Fließender Regenbogen-Fluss mit Wasserfall: animiert, deshalb nicht Teil der verschmolzenen Szene ---- */
 const RIV={objs:[],tex:null,tex2:null,gl:[],mist:[],rip:[],mats:[]};
 function stRiver(L){for(const o of RIV.objs){world.remove(o);if(o.geometry&&o.geometry.dispose&&!o.isSprite)o.geometry.dispose()}RIV.objs=[];RIV.gl=[];RIV.mist=[];RIV.pools=[];RIV.an=false;
@@ -6120,15 +6179,17 @@ function bootFx(dt){if(!BOOT.g||!SEE.d)return;const t=BOOT.t+=dt,b=Pl.boot,q=b||
 function stSee(){if(SEE.d&&BOOT.g&&Pl.boot)aussteigen();BOOT.g=null;for(const o of SEE.objs){world.remove(o);if(o.userData.own&&o.geometry)o.geometry.dispose()}SEE.objs=[];SEE.tr=[];SEE.rg=[];SEE.wild=[];SEE.d=null;
  const st=ST.find(q=>q.id==='teich');if(!st||!st.see)return;const q=st.see,s=st.s,d=SEE.d={x:st.x,z:st.z,a:q.a*s,b:q.b*s,ix:st.x+q.ix*s,iz:st.z+q.iz*s,ir:q.ir*s};
  const add=(o,own)=>{o.userData.own=own;world.add(o);SEE.objs.push(o);return o};
- if(!SEE.tex){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.lineCap='round';for(let i=0;i<60;i++){const px=rand(20,236),py=rand(8,248),l=rand(10,34);x.strokeStyle='rgba(255,255,255,'+rand(0.35,0.9)+')';x.lineWidth=rand(1,2.6);x.beginPath();x.moveTo(px-l/2,py);x.quadraticCurveTo(px,py-rand(2,6),px+l/2,py);x.stroke()}
-  SEE.tex=new R.CanvasTexture(c);SEE.tex.wrapS=SEE.tex.wrapT=R.RepeatWrapping;SEE.tex2=SEE.tex.clone();SEE.tex2.needsUpdate=true;SEE.tex.repeat.set(3,1.4);SEE.tex2.repeat.set(2,1)}
- SEE.mats=[];for(const[tx,y,op]of[[SEE.tex,0.175,0.55],[SEE.tex2,0.18,0.3]]){const m=new R.MeshBasicMaterial({map:tx,transparent:true,opacity:op,depthWrite:false});SEE.mats.push(m);const k=add(new R.Mesh(seeFlaeche(0,0,1,1),m),true);k.position.set(d.x,y,d.z);k.scale.set(d.a*0.97,1,d.b*0.95)}
- {const z=zboot();BOOT.g=z.g;BOOT.ruder=z.ruder;BOOT.heim={x:st.x+st.boot.x*s,z:st.z+st.boot.z*s,yaw:st.boot.yaw};z.g.scale.setScalar(1.25);world.add(z.g);SEE.objs.push(z.g);BOOT.g.position.set(BOOT.heim.x,0.26,BOOT.heim.z);BOOT.g.rotation.y=BOOT.heim.yaw}
- /* Wasserfall */
- {const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');x.fillStyle='rgba(150,220,250,.85)';x.fillRect(0,0,64,128);for(let i=0;i<60;i++){x.fillStyle='rgba(255,255,255,'+rand(0.3,0.95)+')';x.fillRect(rand(0,62),rand(0,128),rand(1,3.5),rand(8,34))}
-  const t=new R.CanvasTexture(c);t.wrapT=R.RepeatWrapping;t.colorSpace=R.SRGBColorSpace;SEE.fall=t;const fx=st.x+st.fall.x*s,fz=st.z+st.fall.z*s,H=3.7*s;
-  const ge=new R.PlaneGeometry(2.4*s,H,6,10),p=ge.attributes.position;for(let i=0;i<p.count;i++){const v=(p.getY(i)+H/2)/H,u=p.getX(i)/(1.2*s);p.setZ(i,(1-v*v)*1.5*s-u*u*0.25);p.setX(i,p.getX(i)*(1.15-0.3*v))}ge.computeVertexNormals();
-  const m=add(new R.Mesh(ge,new R.MeshBasicMaterial({map:t,transparent:true,opacity:0.9,side:2,depthWrite:false})),true);m.position.set(fx,H/2+0.1,fz+1.0*s);m.rotation.y=Math.PI;SEE.fz=fz-0.5*s;SEE.fx=fx}
+  {const z=zboot();BOOT.g=z.g;BOOT.ruder=z.ruder;BOOT.heim={x:st.x+st.boot.x*s,z:st.z+st.boot.z*s,yaw:st.boot.yaw};z.g.scale.setScalar(1.25);world.add(z.g);SEE.objs.push(z.g);BOOT.g.position.set(BOOT.heim.x,0.26,BOOT.heim.z);BOOT.g.rotation.y=BOOT.heim.yaw}
+ /* Wasserfläche und Wasserfall im neuen Stil */
+ {const fx=st.x+st.fall.x*s,fz=st.z+st.fall.z*s,H=3.7*s;SEE.fz=fz-0.5*s;SEE.fx=fx;
+  const W=wasserNetz(),ufer=t=>{const f=SEEFORM(t);return[st.x+Math.cos(t)*q.a*f*s,st.z+Math.sin(t)*q.b*f*s]};
+  W.fleck(st.x,st.z,ufer,0.15,{N:180,M:44,k:0.3,eck:1.35,innen:(x,z)=>Math.max(0,(Math.hypot((x-d.ix)/(3.3*s),(z-d.iz)/(2.3*s))-1)*2.6*s)});add(W.mesh(WFARBE.blau,[fx,SEE.fz],0.55),true);
+  const n=26,K=11,P_=[],U=[],Sf=[],I=[],uni={uT:{value:0},uNacht:{value:0}};[0xa6eef2,0x5fd3e8,0x3fb4e0,0x5fd3e8,0x3fb4e0,0xa6eef2].forEach((c,i)=>uni['uF'+i]={value:new R.Color(c)});let lang=0,alt=null;
+  for(let i=0;i<=n;i++){const v=1-i/n,y=v*H+0.1,z0=fz+s-(1-v*v)*1.5*s;if(alt)lang+=Math.hypot(y-alt[0],z0-alt[1]);alt=[y,z0];
+   for(let k=0;k<K;k++){const f=k/(K-1),u=f*2-1;P_.push(fx-u*1.2*s*(1.15-0.3*v),y,z0+u*u*0.25-Math.sin(f*Math.PI*3)*0.05);U.push(f,lang);Sf.push(clamp((i/n-0.8)/0.2,0,1))}
+   if(i)for(let k=0;k<K-1;k++){const a=(i-1)*K+k,b=i*K+k;I.push(a,b,a+1,a+1,b,b+1)}}
+  const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('uv',new R.Float32BufferAttribute(U,2));ge.setAttribute('aStufe',new R.Float32BufferAttribute(Sf,1));ge.setIndex(I);
+  const m=new R.Mesh(ge,wasserMat(uni,FALL_VS,FALL_FS));m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;add(m,true)}
  /* Tropfen (ein einziges Netz) */
  const im=add(new R.InstancedMesh(G.ico,new R.MeshBasicMaterial({color:0xeafaff,transparent:true,opacity:0.92,depthWrite:false}),360),false);im.frustumCulled=false;SEE.im=im;SEE.dm=new R.Object3D();SEE.ti=0;for(let i=0;i<360;i++){SEE.tr.push({l:0});SEE.dm.scale.setScalar(0);SEE.dm.updateMatrix();im.setMatrixAt(i,SEE.dm.matrix)}
  const rg=new R.TorusGeometry(0.5,0.025,4,32);SEE.ri=0;for(let i=0;i<28;i++){const r=add(new R.Mesh(rg,new R.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false})),false);r.rotation.x=-Math.PI/2;r.visible=false;r.userData.t=1;SEE.rg.push(r)}
@@ -6140,7 +6201,6 @@ function stSee(){if(SEE.d&&BOOT.g&&Pl.boot)aussteigen();BOOT.g=null;for(const o 
 /* Sprungbogen: k läuft von 0 bis 1 */
 const bogen=(k,h)=>h*4*k*(1-k);
 function seeFx(dt){const d=SEE.d;if(!d)return;const t=SEE.t+=dt,o=SEE.dm;
- SEE.tex.offset.x=(t*0.012)%1;SEE.tex.offset.y=Math.sin(t*0.5)*0.03;SEE.tex2.offset.x=(-t*0.02)%1;SEE.fall.offset.y=(t*1.4)%1;for(const m of SEE.mats)m.color.setScalar(1-0.45*nightK);
  if((SEE.ft=(SEE.ft||0)-dt)<0){SEE.ft=0.09;tropfen(SEE.fx+rand(-1.2,1.2),0.3,SEE.fz,2,2.6,0.4);if(Math.random()<0.25)welle(SEE.fx+rand(-0.8,0.8),SEE.fz-0.6,3)}
  for(const w of SEE.wild){w.a+=dt*w.v;let x=d.x+Math.cos(w.a)*d.a*w.f,z=d.z+Math.sin(w.a)*d.b*w.f*0.85;let yaw=Math.atan2(-Math.sin(w.a)*d.a,Math.cos(w.a)*d.b*0.85);const m=w.m;if(Pl.boot){const b=Pl.boot,sd=w.f>0.6?1:-1,tx=b.x+Math.cos(b.yaw)*sd*3.6+Math.sin(b.yaw)*sd*0.8,tz=b.z-Math.sin(b.yaw)*sd*3.6+Math.cos(b.yaw)*sd*0.8;w.bx=lerp(w.bx??x,tx,Math.min(1,dt*1.6));w.bz=lerp(w.bz??z,tz,Math.min(1,dt*1.6));x=w.bx;z=w.bz;yaw=b.yaw;if(w.next>2.5)w.next=rand(0.8,2.2)}else w.bx=undefined;let y=-0.75+Math.sin(t*2.4+w.a)*0.15,pitch=Math.sin(t*2.4+w.a)*0.08;
   if(w.j<0){w.next-=dt;if(w.next<0){w.j=0;platsch(x,z,0.8)}}else{w.j+=dt/1.5;const k=Math.min(1,w.j);y=-0.75+bogen(k,4.6);pitch=-(1-2*k)*1.0;if(w.j>=1){w.j=-1;w.next=rand(3,7);platsch(x,z,1)}}
@@ -6709,7 +6769,7 @@ function actPose(o){const u=o.userData,a=u.act;if(!a||a.ph!=='stay')return;const
  else if(sp.act==='schweb'){const f=sp.x*1.7+sp.z;Q.y=sp.y+Math.sin(t*0.9+f)*0.6;Q.x=sp.x+Math.sin(t*0.5+f)*0.5;Q.z=sp.z+Math.cos(t*0.45+f)*0.5;u.schaukelt=1;o.rotation.order='YXZ';o.rotation.set(Math.sin(t*0.6+f)*0.35,u.yaw+Math.sin(t*0.3+f),Math.sin(t*0.75+f)*0.45)}
  else if(sp.act==='trink'){const k=Math.pow(Math.max(0,Math.sin(t*2.6+Q.x)),2);Q.y=sp.y+0.05;u.schaukelt=1;o.rotation.order='YXZ';o.rotation.set(k*0.55,u.yaw,0)}
  else if(sp.act==='sit'){Q.y=sp.y+0.05}}
-stBuild();
+stBuild();bioWasser();
 const pickPt=(x0,x1,z0,z1,aq)=>{for(let k=0;k<10;k++){const x=rand(x0,x1),z=rand(z0,z1);if(!solidAt(x,z,aq,1.0))return[x,z]}return[rand(x0,x1),rand(z0,z1)]};const petSteer=(Q,dx,dz,aq,u,dt)=>{const d=Math.hypot(dx,dz)||1,bx=dx/d,bz=dz/d;if(d<1.9){u.dv=null;return[bx,bz]}if(Math.abs((u.sgx||0)-u.tx)+Math.abs((u.sgz||0)-u.tz)>3){u.sgx=u.tx;u.sgz=u.tz;u.sd=Math.random()<0.5?1:-1;u.dv=null}const ok=(ax,az,lk)=>!solidAt(Q.x+ax*lk,Q.z+az*lk,aq,0.4)&&!solidAt(Q.x+ax*lk*0.5,Q.z+az*lk*0.5,aq,0.4);if(u.dv&&(u.dvt-=dt)>0&&ok(u.dv[0],u.dv[1],0.9))return u.dv;u.dv=null;if(ok(bx,bz,1.7))return[bx,bz];for(const an of[0.6,1.1,1.6,2.3]){for(const sg of[u.sd,-u.sd]){const c=Math.cos(an*sg),s=Math.sin(an*sg),ax=bx*c-bz*s,az=bx*s+bz*c;if(ok(ax,az,1.7)){u.sd=sg;u.dv=[ax,az];u.dvt=0.7;return u.dv}}}return[bx,bz]};
 const BOTDEF=[];
 for(let i=0;i<NB;i++)guardians.push(new Guardian(i));
@@ -7014,7 +7074,8 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;actHeld=false});
 /* lange Wörter (Marshmallows, Korbschaukel) kleiner schreiben, sonst rutschen sie aus der Mitte des runden Knopfs */
 function actText(l){const t=$('actL');if(t.textContent===l)return;t.textContent=l;let f=16;t.style.fontSize='';while(f>10&&t.scrollWidth>t.clientWidth)t.style.fontSize=--f+'px'}
 let act=null,stealT=0;
-function findAct(){if(VOG.flug)return VOG.flug.ph==='flug'&&!VOG.flug.heim?{t:'vlanden',l:'Landen'}:null;if(Pl.rut)return null;if(KL.an&&Pl.pos.y>1.2)return KL.st.id==='nest'&&Pl.pos.y>5?(VOG.pfiff?{t:'tschuess',l:'Tschüss!'}:{t:'pfeifen',l:'Pfeifen'}):null;const p=Pl;if(p.rag>0||p.trapped>0)return null;const px=p.pos.x,pz=p.pos.z,d2=(x,z)=>(x-px)**2+(z-pz)**2;
+function findAct(){if(VOG.flug)return VOG.flug.ph==='flug'&&!VOG.flug.heim?{t:'vlanden',l:'Landen'}:null;if(Pl.rut)return null;if(KL.an&&Pl.pos.y>1.2)return KL.st.id==='nest'&&Pl.pos.y>5?(VOG.pfiff?{t:'tschuess',l:'Tschüss!'}:{t:'pfeifen',l:'Pfeifen'}):null;const p=Pl;if(p.rag>0||p.trapped>0)return null;
+ if(petA&&petA.schmus&&petA.kind==='kick')return{t:'ballende',l:'Fertig'};const px=p.pos.x,pz=p.pos.z,d2=(x,z)=>(x-px)**2+(z-pz)**2;
  if(schauk&&!schauk.lieg&&SPIEL.dev[schauk.k]&&SPIEL.dev[schauk.k].art==='matte')return{t:'hinlegen',l:'Hinlegen'};
  if(p.sitz||schauk)return{t:'aufstehen',l:'Aufstehen'};
  if(p.boot)return{t:'aussteigen',l:'Aussteigen'};
@@ -7044,7 +7105,7 @@ function findAct(){if(VOG.flug)return VOG.flug.ph==='flug'&&!VOG.flug.heim?{t:'v
 function doAction(){if(!act||modalOpen())return;switch(act.t){
  case'steal':if(act.n.egg){takeFromNest(Pl,act.n);act=null}break;
  case'pick':pickDrop(Pl,act.d);break;case'stash':if(Pl.carrying&&lagerN()<LAGER_MAX){const e=Pl.carrying;S.leggs.push(e);uncarry(Pl);float('Ei liegt im Lager','#7dffa6',Pl.pos.x,6,Pl.pos.z);save()}break;case'place':placeEgg(pBase,act.s,Pl);break;case'hatch':hatch(pBase,act.s);break;
- case'shop':openModal('shop');break;
+ case'shop':openModal('shop');break;case'ballende':schmusEnde();break;
  case'einsteigen':einsteigen();break;case'aussteigen':aussteigen();break;case'sitzen':hinsetzen(act.q);break;case'schweben':schwebStart();break;case'landen':schwebEnde();break;case'schaukeln':schaukeln(act.k);break;case'rosten':rosten(act.f);break;case'fuettern':fressStart();break;case'pfeifen':pfiffStart();break;case'tschuess':pfiffEnde();break;case'wurm':wurmStart();break;case'rundflug':rundStart();break;case'vlanden':rundLanden();break;case'trommeln':trommelStart();break;case'tipp':trTipp();break;case'hinlegen':if(schauk){schauk.lieg=1;float('Loslaufen = aufstehen','#ffffff',Pl.pos.x,7,Pl.pos.z)}break;case'rutschen':losrutschen(act.st);break;case'werfen':werfen(act.s);break;case'aufstehen':aufstehen();break;case'placeDeco':putDeco();break;case'pack':packDeco(act.i);break;case'spin':spinWheel();break;
  case'incuBuy':if(S.money>=INC_COST[1]){S.money-=INC_COST[1];S.incuLvl=1;incuSync();incuLabel();chat('Brutkasten gekauft! Eier darin brüten schneller und bekommen sicher eine Mutation.','#ffb070');save()}else float('Zu wenig Geld','#ffffff',INC.x,5,INC.z);break;
  case'incuIn':{const e=Pl.carrying;S.incu={e,g:0,T:hatchT(e)};uncarry(Pl);incuSync();incuLabel();float('Ab in den Brutkasten!','#ffb070',INC.x,5,INC.z);save()}break;
@@ -7344,7 +7405,7 @@ function zmarktwagen(g){const GOLD=0xe8b84a;
 /* ---- Fusion: die Zauberblüte im Teich ---- */
 function zzauberbluete(g){
  sDreh(g,[[3.4,0],[3.4,0.3],[3.15,0.38],[2.95,0.2]],0xb9b0c4,0xd2cade,0,0,0,48);
- WEICH++;sDreh(g,[[3.05,0.22],[1.5,0.24],[0.02,0.25]],0x8fe0f8,0x4a9ae0,0,0,0,48,0,1,1);WEICH--;
+ WEICH++;sDreh(g,[[3.05,0.14],[1.5,0.12],[0.02,0.11]],0x3a8aa8,0x1a5a8a,0,0,0,48,0,1,1);WEICH--;
  for(let k=0;k<22;k++){const a=k*Math.PI*2/22,x=Math.cos(a)*3.3,z=Math.sin(a)*3.3;zfels(g,swahl([0xc2b8cc,0xaea4bc,0xd2cade]),x,0.3,z,sr_(0.8,1.1),sr_(0.45,0.65),0.75,-a,0.05);if(k%3===0)sKugel(g,0x6fbf48,x,0.55,z,0.55,0.14,0.45)}
  for(const[a,r]of[[0.6,2.55],[2.3,2.7],[3.9,2.5],[5.2,2.75]]){const x=Math.cos(a)*r,z=Math.sin(a)*r;sKugel(g,0x4fae4a,x,0.3,z,0.95,0.07,0.8);sBluete(g,x+0.12,0.4,z,0xffd9ec,0.28)}
  for(const[n,len,br,u0,u1,c1,c2,off,y,r0]of[[10,3.0,1.7,0.05,0.75,0x7a3ac8,0xf0b8ff,0,0.55,0.5],[8,2.55,1.45,0.55,1.25,0x9a4ade,0xffd4f4,0.39,0.7,0.45],[6,1.85,1.1,0.95,1.6,0xc070f0,0xfff0fc,0.1,0.85,0.35]])
@@ -7394,6 +7455,7 @@ function strasseBauen(){strS=12345;
  teil(zpilzshop,STAND.shop.x,STAND.shop.z,STAND.shop.ry,0.9);
  teil(zmarktwagen,STAND.sell.x,STAND.sell.z,STAND.sell.ry,0.95);
  teil(zzauberbluete,STAND.fuse.x,STAND.fuse.z,STAND.fuse.ry);
+  {const{x,z}=STAND.fuse,W=wasserNetz();W.fleck(x,z,t=>[x+Math.cos(t)*3.02,z+Math.sin(t)*3.02],0.25,{N:56,M:10,k:0.6});world.add(W.mesh(WFARBE.blau,[x,z]))}
  /* Weg und Grün in Abschnitte teilen: gezeichnet wird nur, was im Blick ist */
  for(const fn of[zstrassenweg,zstrassengruen]){const alles=new R.Group();fn(alles);const teile=[new R.Group(),new R.Group(),new R.Group()],box=new R.Box3(),mitte=new R.Vector3();alles.updateMatrixWorld(true);
   for(const o of[...alles.children]){box.setFromObject(o).getCenter(mitte);teile[mitte.x>-32?0:mitte.x>-54?1:2].add(o)}
@@ -7564,7 +7626,7 @@ $('bSave').addEventListener('click',()=>{save();const o=document.createElement('
  zu.onclick=()=>o.remove()});
 const bflys=[];{const wg=new R.CircleGeometry(0.5,14);for(let i=0;i<26;i++){const b=new R.Group(),wm=new R.MeshBasicMaterial({color:[0xff8ad0,0x8ad8ff,0xffe25a,0xc79aff][i%4],side:2}),w=[-1,1].map(s=>{const p=new R.Group();for(const[x,z,r]of[[0.45,0.15,0.85],[0.35,-0.35,0.55]]){const q=new R.Mesh(wg,wm);q.rotation.x=-Math.PI/2;q.position.set(s*x,0,z);q.scale.set(r,r*0.8,1);p.add(q)}b.add(p);return p});const k=new R.Mesh(PG.s,pmat(0x3a2a3a));k.scale.set(0.16,0.16,0.75);b.add(k);b.scale.setScalar(0.85);world.add(b);bflys.push({b,w,i})}}
 function flutter(){const[x0,x1]=pBase.bounds(),hw=(x1-x0)/2;for(const{b,w,i}of bflys){const a=T*(0.25+(i%5)*0.05)+i*2.4,px=pBase.cx+((i+0.5)/26-0.5)*hw*1.8+Math.sin(a)*9,pz=PEN_ZM+Math.sin(a*1.7+i)*(PEN_Z1-PEN_Z0)*0.4;b.rotation.y=Math.atan2(px-b.position.x,pz-b.position.z)||0;b.position.set(px,2.2+Math.sin(T*2+i)*0.8+(i%3),pz);w[0].rotation.z=-(w[1].rotation.z=Math.sin(T*14+i)*0.9)}}
-function update(dt){T+=dt;if(festNeu){festBauen();wegNeu()}flutter();torFx();stFx(dt);
+function update(dt){T+=dt;WU.uT.value=T%3600;WU.uNacht.value=nightK;if(festNeu){festBauen();wegNeu()}flutter();torFx();stFx(dt);
  cyc=(cyc+dt)%CYC;const night=cyc>=CYC-NIGHT;isNight=night;
  if(!night&&!warned&&cyc>CYC-NIGHT-12){warned=true;if(Pl.pos.z<0)banner('Gleich wird es Nacht!','#ffd23f','Ab in die Safe Zone – nachts sind die Biome zu')}
  if(night&&!wasNight){let out=false,lost=false;for(const c of chars)if(c.pos.z<0){if(c===Pl){out=true;lost=!!c.carrying}if(c.carrying)uncarry(c);c.pos.set(...c.spawnAt());c.vy=0;c.rag=0;c.respawn=false;c.tread=false}
