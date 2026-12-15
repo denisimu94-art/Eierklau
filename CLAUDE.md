@@ -297,3 +297,6 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - **Vogelfüße** (ihr Wunsch, gilt für alle sitzenden Vögel): keine Stöckchen-Beine. Bauch liegt auf, nur kurze Zehen greifen vorne um Ast oder Pfosten (`voegelchen`, `vSingvogel`, `astBewohner`).
 - Die vier Vögelchen wohnen jetzt im Vogeldorf (`VOG.vplatz`: zwei am Aussichtsnest, zwei an der Treppe) und kommen nur zum Fressen ans Futterhaus (ihr Wunsch, ersetzt "mind. 3 bleiben oben"). Tags ist fast immer mindestens einer dort, nachts alle daheim.
 - Vogeldorf-Treppe: man fällt nicht mehr durch die Stufen (`klTreppe`): betretbar von überall, auf Kopfhöhe wie eine Wand, mit Ei oder Reittier nicht hinauf.
+
+## Steffis Änderungen (15.12., nachts, fünf weitere Melodien, hochgeladen)
+- Im 🎵-Menü gibt es jetzt zehn Melodien: die alten fünf unverändert (Nisi mag sie) und fünf neue mit ✨ (`NM_LIEDER`, `nmSchritt`, eigene Klänge mit Hall in `nmTon`/`nmHall`). Alle in C. Das Menü scrollt, wenn der Bildschirm zu niedrig ist.
