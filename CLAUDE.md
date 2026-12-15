@@ -284,3 +284,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Von der Brücke kam man nicht ins große Baumhaus: `klAuf` gibt jetzt auch runden Böden (`t:'k'`) Vorrang vor dem Brückenzug.
 - Astrutsche wird gerutscht, nicht mehr geklettert (`jRutschAuf`/`jungleOrt`/`JRUT`, läuft über `Pl.rut`). Zum Mitteldeck kommt man über die Brücken (keine eigene Leiter, ihr Wunsch).
 - Fünf Melodien zum Wählen über 🎵 (`MELODIEN`, `musSchritt`, `#musMenu`, `ek_melodie`). Neue Melodien in C halten, damit die Pilz-Töne passen.
+
+## Steffis Änderungen (15.12., nachts, Einkaufsstraße, hochgeladen)
+- Alle Stände stehen jetzt als kleine Märchenstraße an der Mauer entlang Richtung -x (`STR`, `STAND`, `strasseBauen`): Pilzhaus = Shop (`zpilzshop`), Marktwagen = Verkaufen (`zmarktwagen`), Zauberblüte im Teich = Fusion (`zzauberbluete`), ganz hinten das Glücksrad im Blütenbogen (`zradbogen`, Rad schaut jetzt nach +x). Kopfsteinweg, Bäumchen und Pflanzen (`zstrassenweg`, `zstrassengruen`).
+- Brutkasten ist ein Schwanennest (`zschwan`, `INC`): Ei im Nest, Laterne leuchtet ab Kauf, Stein in der Krone wird beim Turbo rosa. Das Laufband ist unverändert.
+- Eigene leichte Blüten/Blätter (`sBluete`, `sHalm`) und `sFaerben` (einfarbige Teile auf Eckfarben) halten die Zeichenaufrufe fürs Handy klein. Am Handy noch testen.
+- Deko, die in der Straße stand, wandert beim Laden in den Rucksack (`dekoAusDerStrasse`).
