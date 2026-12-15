@@ -6305,10 +6305,73 @@ function ameisenGeo(){const teile=[[0,0,-0.11,0.14,0.11,0.17],[0,0,0.02,0.08,0.0
  for(const[x,y,z,sx,sy,sz]of teile){const g=G.ico.index?G.ico.toNonIndexed():G.ico.clone();g.scale(sx,sy,sz);g.translate(x,y,z);pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);g.dispose()}
  for(const s of[-1,1])for(const z of[-0.05,0.02,0.08]){const g=new R.BoxGeometry(0.06,0.018,0.018).toNonIndexed();g.rotateZ(-s*0.4);g.translate(s*0.06,-0.025,z);pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);g.dispose()}
  const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(pos,3));g.setAttribute('normal',new R.Float32BufferAttribute(nor,3));return g}
-function voegelchen(c1,c2){const g=new R.Group(),u=new R.Group();g.add(u);P(u,'sph',c1,0,0.22,0,0.34,0.32,0.44);P(u,'sph',c2,0,0.17,0.09,0.26,0.24,0.28);P(u,'sph',c1,0,0.43,0.17,0.3,0.28,0.28);
- for(const s of[-1,1]){P(u,'sph',0x1a1a22,s*0.11,0.47,0.27,0.06,0.07,0.05);P(u,'cyl',0xe89a3a,s*0.07,0.04,0,0.03,0.1,0.03)}
+function voegelchen(c1,c2){const g=new R.Group(),u=new R.Group();g.add(u);u.position.y=-0.045; /* sitzt mit dem Bauch auf, nur die Zehen schauen vor */
+ P(u,'sph',c1,0,0.22,0,0.34,0.32,0.44);P(u,'sph',c2,0,0.17,0.09,0.26,0.24,0.28);P(u,'sph',c1,0,0.43,0.17,0.3,0.28,0.28);
+ for(const s of[-1,1]){P(u,'sph',0x1a1a22,s*0.11,0.47,0.27,0.06,0.07,0.05);
+  for(const k of[-1,0,1]){const x=s*0.075;zschlauch(g,[[x,0.045,0.1],[x+k*0.022,0.03,0.16],[x+k*0.032,0.004,0.196]],[0.019,0.017,0.01],0xe89a3a,6,6)}}
  P(u,'cone',0xffb02a,0,0.41,0.35,0.09,0.15,0.09,Math.PI/2,0,0);P(u,'box',c1,0,0.25,-0.29,0.14,0.04,0.26,0.35,0,0);
  const fl=[-1,1].map(s=>{const w=new R.Group();w.position.set(s*0.15,0.28,0);u.add(w);P(w,'sph',c1,s*0.13,0,-0.04,0.3,0.06,0.3);return w});castAll(g);return{g,u,fl}}
+/* ----- Bewohner auf dem Sitzast: Eule, Eichhörnchen und Elster ----- */
+/* Form des Sitzasts (gleiche Punkte und Dicken wie in eiche): damit Bauch und Zehen genau aufliegen */
+const AST={p:[[-8.3,3.9,-5.0],[-6.4,4.5,-3.3],[-4.4,4.55,-1.5],[-2.4,4.9,0.0]],r:[0.75,0.55,0.42,0.14]};
+/* schlicht gebaut wie die Vögelchen: ein paar Kugeln, Kegel, Kästchen. auf = offene Augen, zu = geschlossene Lider */
+function astTier(){const g=new R.Group(),u=new R.Group(),kopf=new R.Group(),auf=new R.Group(),zu=new R.Group();g.add(u);u.add(kopf);kopf.add(auf,zu);zu.visible=false;return{g,u,kopf,auf,zu}}
+function vEule(){const T=astTier(),{u,kopf,auf,zu}=T,c=0x8a6440,d=0x66472c,hell=0xf2dcae;
+ P(u,'sph',c,0,0.31,0,0.48,0.56,0.43);P(u,'sph',hell,0,0.26,0.11,0.34,0.38,0.27);
+ for(const[x,y]of[[-0.07,0.31],[0.07,0.31],[0,0.22]])P(u,'sph',d,x,y,0.245,0.055,0.03,0.02);
+ P(kopf,'sph',c,0,0.62,0.02,0.5,0.42,0.42);
+ for(const q of[-1,1]){P(kopf,'sph',hell,q*0.1,0.635,0.175,0.21,0.22,0.1);P(auf,'sph',0xffc22e,q*0.1,0.64,0.222,0.14,0.15,0.05);P(auf,'sph',0x1a1a22,q*0.1,0.64,0.245,0.09,0.1,0.04);P(auf,'sph',0xffffff,q*0.1-0.02,0.665,0.265,0.028,0.028,0.015);
+  P(zu,'box',0x4a321e,q*0.1,0.625,0.232,0.11,0.022,0.02,0,0,q*0.14);P(kopf,'cone',c,q*0.17,0.84,0,0.13,0.2,0.09,0,0,-q*0.5);
+  P(u,'sph',d,q*0.235,0.31,-0.01,0.11,0.4,0.3,0,0,q*0.14)}
+ P(kopf,'cone',0xffb02a,0,0.565,0.24,0.09,0.13,0.07,Math.PI*0.86,0,0);P(u,'box',d,0,0.14,-0.22,0.22,0.05,0.18,-0.5,0,0);
+ castAll(T.g);return T}
+function vElster(){const T=astTier(),{u,kopf,auf,zu}=T,sw=0x252936,blau=0x2f6fc8;
+ P(u,'sph',sw,0,0.24,0,0.35,0.34,0.46);P(u,'sph',0xffffff,0,0.2,0.09,0.28,0.27,0.31);
+ P(kopf,'sph',sw,0,0.47,0.17,0.32,0.3,0.3);
+ /* Augen wie auf die Kopfrundung gemalt (ihr Wunsch: nicht dick, nicht starr): große Pupille, schmaler heller Rand */
+ const R_=[0.16,0.15,0.15],aufKopf=(d,k)=>[d.x*R_[0]*k,0.47+d.y*R_[1]*k,0.17+d.z*R_[2]*k],
+  fleck=(g,farbe,mitte,w,k)=>{const t1=new R.Vector3(0,1,0).cross(mitte).normalize(),t2=mitte.clone().cross(t1),P_=[],I=[],N=18,M=4;
+   for(let i=0;i<=M;i++)for(let j=0;j<=N;j++){const a=w*i/M,f=j/N*Math.PI*2;P_.push(...aufKopf(mitte.clone().multiplyScalar(Math.cos(a)).addScaledVector(t1,Math.cos(f)*Math.sin(a)).addScaledVector(t2,Math.sin(f)*Math.sin(a)),k))}
+   for(let i=0;i<M;i++)for(let j=0;j<N;j++){const n=i*(N+1)+j,u_=n+N+1;I.push(n,u_,n+1,n+1,u_,u_+1)}
+   const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setIndex(I);ge.computeVertexNormals();g.add(new R.Mesh(ge,mat(farbe)))},
+  r=(x,y,z)=>new R.Vector3(x,y,z).normalize();
+ for(const q of[-1,1]){fleck(auf,0xeef0f8,r(q*0.48,0.2,0.855),0.29,1.012);fleck(auf,0x1c1c28,r(q*0.47,0.19,0.862),0.245,1.022);
+  fleck(auf,0xffffff,r(q*0.48-0.085,0.3,0.86),0.085,1.032);fleck(auf,0xffffff,r(q*0.47+0.075,0.11,0.875),0.04,1.032);
+  zschlauch(zu,[-0.22,0,0.22].map((w,n)=>aufKopf(r(q*0.48+w*Math.cos(0.5),n===1?0.13:0.19,0.855-q*w*0.5),1.02)),[0.007,0.009,0.007],0xdfe6ff,10,6);
+  P(u,'sph',blau,q*0.17,0.26,-0.06,0.07,0.2,0.36,-0.12,0,0);P(u,'sph',0xffffff,q*0.185,0.29,0.03,0.06,0.1,0.15,-0.12,0,0)}
+ P(kopf,'cone',0x4a5062,0,0.452,0.36,0.09,0.17,0.075,Math.PI/2,0,0);
+ const schwanz=new R.Group();schwanz.position.set(0,0.25,-0.2);u.add(schwanz);P(schwanz,'box',sw,0,0.06,-0.17,0.14,0.045,0.36,0.34,0,0);P(schwanz,'box',0x1f8a86,0,0.15,-0.4,0.12,0.04,0.2,0.34,0,0);T.schwanz=schwanz;
+ castAll(T.g);return T}
+function vHorn(){const T=astTier(),{u,kopf,auf,zu}=T,c=0xd2702e,d=0xb85c22,hell=0xf8e6c8;
+ P(u,'sph',c,0,0.24,0,0.32,0.4,0.31);P(u,'sph',hell,0,0.22,0.08,0.23,0.3,0.21);
+ P(kopf,'sph',c,0,0.54,0.05,0.34,0.3,0.3);P(kopf,'sph',hell,0,0.485,0.16,0.21,0.13,0.14);P(kopf,'sph',0x2a1a14,0,0.52,0.232,0.05,0.035,0.03);
+ for(const q of[-1,1]){P(auf,'sph',0x1a1a22,q*0.1,0.57,0.178,0.068,0.08,0.05);P(auf,'sph',0xffffff,q*0.1-0.015,0.59,0.205,0.022,0.022,0.012);P(zu,'box',0x3a2416,q*0.1,0.565,0.195,0.072,0.018,0.02,0,q*0.3,0);
+  P(kopf,'cone',c,q*0.11,0.73,0.03,0.09,0.18,0.06,0,0,-q*0.22);
+  P(u,'sph',d,q*0.09,0.29,0.14,0.075,0.075,0.13,0,-q*0.5,0)}
+ P(u,'sph',0xc88a3a,0,0.3,0.2,0.11,0.13,0.11);P(u,'sph',0x7a5a2a,0,0.365,0.2,0.13,0.07,0.13);P(u,'cyl',0x5a7a2a,0,0.41,0.2,0.02,0.05,0.02);
+ const schwanz=new R.Group();schwanz.position.set(0,0.1,-0.12);u.add(schwanz);zschlauch(schwanz,[[0,0,0],[0,0.08,-0.22],[0,0.34,-0.3],[0,0.58,-0.22],[0,0.66,-0.07]],[0.05,0.13,0.165,0.13,0.035],c,10,8);T.schwanz=schwanz;
+ castAll(T.g);return T}
+/* auf dem Ast nebeneinander, der Größe nach: Eule, Elster, Eichhörnchen. Sie sitzen quer zum Ast und schauen nach vorn,
+   der Bauch liegt auf, die Zehen greifen vorne um die Rinde */
+function astBewohner(g){if(!WALD.tr){const ast=zschlauch(new R.Group(),AST.p,AST.r,0x7a4e2a,36,12),cv=new R.CatmullRomCurve3(AST.p.map(q=>new R.Vector3(...q))),rc=new R.Raycaster(),ab=new R.Vector3(0,-1,0);ast.updateMatrixWorld();
+  const oben=(x,z,sonst)=>{rc.set(new R.Vector3(x,9,z),ab);const h=rc.intersectObject(ast)[0];return h?h.point.y:sonst};
+  const T=WALD.tr={eule:vEule(),elster:vElster(),horn:vHorn()};
+  /* Figur, Größe, Stelle am Ast, Bauch-Unterkante, wie weit hinter der Astmitte, Zehenfarbe, Fußabstand, Zehendicke, Zehenspitze */
+  for(const[q,sc,t,bauch,hint,farbe,fx,dick,spitze]of[[T.eule,2.2,0.29,0.03,0.075,0xe89a3a,0.095,0.03,0.228],[T.elster,2.1,0.48,0.085,0.095,0x4a5062,0.08,0.025,0.245],[T.horn,1.35,0.62,0.04,0.06,0xb85c22,0.095,0.033,0.207]]){
+   const p=cv.getPoint(t),tg=cv.getTangent(t);q.yaw=Math.atan2(-tg.z,tg.x)+0.15; /* quer zum Ast, einen Hauch zur Wiese hin */
+   const sn=Math.sin(q.yaw),cs=Math.cos(q.yaw),px=p.x-sn*hint*sc,pz=p.z-cs*hint*sc,y0=oben(p.x,p.z,p.y)-(bauch+0.045)*sc;q.g.scale.setScalar(sc);q.g.position.set(px,y0,pz);
+   const auf=(x,z)=>(oben(px+(x*cs+z*sn)*sc,pz+(z*cs-x*sn)*sc,y0+bauch*sc)-y0)/sc;
+   for(const s of[-1,1])for(const k of[-1,0,1]){const x=s*fx,z0=spitze-0.11,z1=spitze-0.045,xm=x+k*dick*0.95,xs=x+k*dick*1.35;
+    zschlauch(q.u,[[x,auf(x,z0)+dick*1.2,z0],[xm,auf(xm,z1)+dick*0.85,z1],[xs,auf(xs,spitze)+dick*0.4,spitze]],[dick*1.15,dick,dick*0.55],farbe,6,7)}
+   castAll(q.g)}}
+ for(const q of Object.values(WALD.tr)){q.g.rotation.y=q.yaw;g.add(q.g)}}
+function bewohnerFx(t){const T=WALD.tr;if(!T)return;const augen=(q,zu)=>{q.zu.visible=zu;q.auf.visible=!zu};
+ /* Eule: nachts hellwach und dreht den Kopf, tagsüber döst sie und blinzelt nur ab und zu hoch */
+ {const q=T.eule,wach=isNight||t%13<3.2;augen(q,!wach||t%4.3<0.14);q.kopf.rotation.y=isNight?Math.sin(t*0.4)*0.35:0;q.u.scale.y=1+Math.sin(t*1.6)*0.014}
+ /* Elster: schaut frech herum, wippt mit dem Schwanz, hüpft kurz */
+ {const q=T.elster;augen(q,isNight||t%3.9<0.13);q.kopf.rotation.y=isNight?0:Math.sin(t*0.71)*0.22;q.schwanz.rotation.x=(!isNight&&t%4.6<0.9?Math.sin(t*14)*0.2:0)+Math.sin(t*1.3)*0.04;q.u.position.y=!isNight&&t%7.9<0.35?Math.sin(t%7.9/0.35*Math.PI)*0.09:0}
+ /* Eichhörnchen: knabbert an seiner Eichel */
+ {const q=T.horn,knabb=!isNight&&t%6<2.2;augen(q,isNight||t%5.1<0.13);q.kopf.position.y=knabb?Math.abs(Math.sin(t*11))*0.02:0;q.schwanz.rotation.x=isNight?0:Math.sin(t*2.3)*0.07}}
 function stWald(){for(const o of WALD.objs){world.remove(o);o.traverse(m=>{if(m.userData.own)m.geometry.dispose()})}WALD.objs=[];WALD.fl=[];WALD.fk=[];WALD.vg=[];WALD.g=null;
  const st=ST.find(q=>q.id==='wald');if(!st)return;const g=WALD.g=new R.Group();g.position.set(st.x,0,st.z);g.scale.setScalar(st.s);world.add(g);WALD.objs.push(g);
  const B=c=>new R.MeshBasicMaterial({color:c}),{fx,fz}=WL;
@@ -6321,12 +6384,13 @@ function stWald(){for(const o of WALD.objs){world.remove(o);o.traverse(m=>{if(m.
  {const m=new R.Mesh(new R.CircleGeometry(4.6,40),WALD.schein);m.userData.own=1;m.rotation.x=-Math.PI/2;m.position.set(fx,0.085,fz);g.add(m)}
  /* Ameisenstraße: hin zum Blatt und zurück */
  const im=new R.InstancedMesh(ameisenGeo(),pmat(0x3a1c10),22);im.userData.own=1;im.frustumCulled=false;g.add(im);WALD.ant=im;WALD.o=new R.Object3D();
- /* Vögelchen: pendeln zwischen Eichenast und Futterhaus, mindestens drei bleiben immer auf dem Ast */
+ /* Vögelchen: wohnen im Vogeldorf und kommen zum Fressen ans Futterhaus */
  [[0x4a90e0,0xfff0d0],[0xe0584a,0xffb060],[0xffd23f,0xfff4b0],[0x7a5a40,0xf0d8b8]].forEach(([a,b],i)=>{const v=voegelchen(a,b),n=i*Math.PI/2,
   haus={p:[WL.vx+Math.cos(n)*0.62,3.02,WL.vz+Math.sin(n)*0.55],yaw:Math.atan2(-Math.cos(n),-Math.sin(n))},
-  ast={p:[[-6.4,5.02,-3.3],[-5.55,5.0,-2.54],[-4.7,4.96,-1.77],[-3.85,4.98,-1.1]][i],yaw:[0.15,0.55,0.05,0.5][i]},o=i<3?ast:haus;
-  g.add(v.g);v.g.scale.setScalar(1.45);v.g.position.set(...o.p);WALD.vg.push({...v,ast,haus,o,ph:i*2.3,flug:-1,warte:2+i*3.1})})}
-function waldFx(dt){if(!WALD.g)return;const t=WALD.t+=dt,{fx,fz,ax,az,bx,bz}=WL;
+  w=VOG.vplatz[i],dorf={p:[(w.x-st.x)/st.s,w.y/st.s,(w.z-st.z)/st.s],yaw:Math.PI+[-0.8,0.15,-0.6,0.7][i]},o=i<2?haus:dorf;
+  g.add(v.g);v.g.scale.setScalar(1.45);v.g.position.set(...o.p);v.g.rotation.y=o.yaw;WALD.vg.push({...v,haus,dorf,o,ph:i*2.3,flug:-1,warte:[9,16,3,11][i]})});
+ astBewohner(g)}
+function waldFx(dt){if(!WALD.g)return;const t=WALD.t+=dt,{fx,fz,ax,az,bx,bz}=WL;bewohnerFx(t);
  for(const f of WALD.fl){const k=1+0.2*Math.sin(t*9+f.p)+0.12*Math.sin(t*17+f.p*2),h=f.h*k;f.m.scale.set(f.w*(1.12-0.12*k),h,f.w*(1.12-0.12*k));f.m.position.y=0.18+h/2;f.m.rotation.z=Math.sin(t*5+f.p)*0.1}
  for(const q of WALD.fk){q.t=(q.t+dt*0.55)%1;const a=q.a+t*0.7,r=0.15+0.35*q.t;q.m.position.set(fx+Math.cos(a)*r,0.8+q.t*3.2,fz+Math.sin(a)*r);q.m.scale.setScalar(0.11*(1-q.t))}
  WALD.schein.opacity=(0.16+0.5*nightK)*(1+0.08*Math.sin(t*8));
@@ -6334,11 +6398,15 @@ function waldFx(dt){if(!WALD.g)return;const t=WALD.t+=dt,{fx,fz,ax,az,bx,bz}=WL;
  for(let i=0;i<22;i++){const p=(t*0.05+i/22)%1,u=p<0.5?p*2:2-p*2,off=(p<0.5?0.13:-0.13)+Math.sin(u*14+i)*0.05,x=ax+0.9+dx*u-dz/L*off,z=az+0.5+dz*u+dx/L*off;
   o.position.set(x,0.08,z);o.rotation.set(0,Math.atan2(dx,dz)+(p<0.5?0:Math.PI)+Math.sin(t*7+i)*0.15,0);o.scale.setScalar(0.55);o.updateMatrix();WALD.ant.setMatrixAt(i,o.matrix)}WALD.ant.instanceMatrix.needsUpdate=true;
  for(const v of WALD.vg){
-  if(v.flug<0){v.warte-=dt;const amHaus=v.o===v.haus,pick_=Math.max(0,Math.sin(t*3+v.ph))*(Math.sin(t*0.9+v.ph)>-0.3?1:0);v.u.rotation.x=pick_*(amHaus?0.75:0.25);v.g.rotation.y=v.o.yaw;v.g.position.set(...v.o.p);
+  if(v.flug<0){v.warte-=dt;const amHaus=v.o===v.haus,pick_=isNight?0:Math.max(0,Math.sin(t*3+v.ph))*(Math.sin(t*0.9+v.ph)>-0.3?1:0);v.u.rotation.x=pick_*(amHaus?0.75:0.25);v.g.rotation.y=v.o.yaw+(amHaus?0:Math.sin(t*0.5+v.ph)*0.3);v.g.position.set(...v.o.p);
    v.fl[0].rotation.z=1.3;v.fl[1].rotation.z=-1.3; /* Flügel angelegt */
-   if(v.warte<=0&&!isNight){if(!amHaus&&WALD.vg.filter(q=>q.o===q.ast&&q.flug<0).length<=3){v.warte=rand(3,8)}else{v.von=v.o;v.o=amHaus?v.ast:v.haus;v.flug=0}}}
-  else{v.flug+=dt/2.6;const k=Math.min(1,v.flug),e=k*k*(3-2*k),A=v.von.p,B=v.o.p,x=lerp(A[0],B[0],e),z=lerp(A[2],B[2],e),y=lerp(A[1],B[1],e)+Math.sin(k*Math.PI)*2.4+Math.sin(t*6)*0.08*Math.sin(k*Math.PI);
-   const p=v.g.position,ex=x-p.x,ez=z-p.z;if(Math.hypot(ex,ez)>0.004)v.g.rotation.y=Math.atan2(ex,ez);p.set(x,y,z);v.u.rotation.x=0.1;v.fl[0].rotation.z=Math.sin(t*26)*0.9;v.fl[1].rotation.z=-v.fl[0].rotation.z;if(k>=1){v.flug=-1;v.warte=rand(5,14)}}}}
+   /* tagsüber ist immer jemand am Futter: der Letzte bleibt, bis Ablösung unterwegs ist */
+   const dort=WALD.vg.filter(q=>q.o===q.haus).length;let los=false;
+   if(isNight)los=amHaus&&v.warte<=18;else if(amHaus){los=v.warte<=0&&dort>1;if(v.warte<=0&&!los)v.warte=rand(2,4)}else los=v.warte<=0||!dort;
+   if(los){v.von=v.o;v.o=amHaus?v.dorf:v.haus;v.flug=0;const A=v.von.p,B=v.o.p,d=Math.hypot(B[0]-A[0],B[2]-A[2]);v.dauer=clamp(d/11,2.6,7);v.hoch=rand(9,12)}}
+  else{v.flug+=dt/v.dauer;const k=Math.min(1,v.flug),e=k*k*(3-2*k),A=v.von.p,B=v.o.p,m=1-e,bez=(a,c1,c2,b)=>m*m*m*a+3*m*m*e*c1+3*m*e*e*c2+e*e*e*b,
+    x=bez(A[0],lerp(A[0],B[0],0.12),lerp(A[0],B[0],0.88),B[0]),z=bez(A[2],lerp(A[2],B[2],0.12),lerp(A[2],B[2],0.88),B[2]),y=bez(A[1],A[1]+v.hoch,B[1]+v.hoch,B[1])+Math.sin(t*6+v.ph)*0.15*Math.sin(k*Math.PI);
+   const p=v.g.position,ex=x-p.x,ez=z-p.z;if(Math.hypot(ex,ez)>0.004)v.g.rotation.y=Math.atan2(ex,ez);p.set(x,y,z);v.u.rotation.x=0.1;v.fl[0].rotation.z=Math.sin(t*26)*0.9;v.fl[1].rotation.z=-v.fl[0].rotation.z;if(k>=1){v.flug=-1;v.warte=v.o===v.haus?rand(14,24):rand(10,20)}}}}
 /* ---------- Vogeldorf lebt: Küken füttern, Pfeifen, Rundflug mit dem Riesenvogel ---------- */
 const VOG={st:null,kueken:[],gross:null,korb:null,sing:[],schein:[],sm:null,t:0,flug:null,pfiff:null,futter:null,wurm:null,dran:0,piep:2};
 const VKU=new R.SphereGeometry(1,20,14),VMT={},VGE={};
@@ -6403,7 +6471,8 @@ function vSingvogel(c1,c2,c3,nr){const g=new R.Group(),koerper=new R.Group();g.a
  vkegel(koerper,0xffa42a,0,0.49,0.36,0.065,0.15);
  for(const[dx,w]of[[-0.07,-0.28],[0,0],[0.07,0.28]])vFeder(koerper,0.34,0.075,c1,c3,dx,0.33,-0.27,0.42,w,0);
  const fl=[-1,1].map(s=>{const p=new R.Group();p.position.set(s*0.21,0.38,0.04);koerper.add(p);const zu=vFeder(p,0.44,0.14,c1,c3,s*0.03,0,0.04,-0.16,s*0.12,s*1.45);const auf=new R.Group();p.add(auf);vFeder(auf,0.56,0.17,c1,c3,0,0,0,0,-s*Math.PI/2,0,0.03);auf.visible=false;return{p,zu,auf}});
- for(const s of[-1,1]){zbeam(g,0xd8842a,s*0.09,0.14,0,s*0.1,0.01,0.02,0.035);for(const w of[-0.5,0,0.5])zbeam(g,0xd8842a,s*0.1,0.012,0.02,s*0.1+Math.sin(w)*0.09,0.012,0.02+Math.cos(w)*0.09,0.025)}
+ koerper.position.y=-0.055; /* Bauch liegt auf, nur die Zehen greifen vor */
+ for(const s of[-1,1])for(const w of[-0.5,0,0.5]){const x=s*0.095;zschlauch(g,[[x,0.045,0.05],[x+Math.sin(w)*0.05,0.028,0.115],[x+Math.sin(w)*0.085,-0.022,0.155]],[0.024,0.02,0.01],0xd8842a,8,6)}
  return{g,koerper,augen,fl,nr,heim:sv(0,0,0),ph:'heim',t:0,dauer:1,p0:sv(0,0,0),yaw:0,hopp:0,pause:rand(1,4),blink:rand(1,4)}}
 /* Wo die Vögel landen: 0 und 3 oben auf den Haaren (oder dem Hut), 1 und 2 auf den Händen, 4 am Boden, 5 kreist */
 const PFZIEL=(v,i)=>{const a=Pl.av,sc=a.sc||1,y=Pl.yaw,sx=Math.cos(y),sz=-Math.sin(y),vx=Math.sin(y),vz=Math.cos(y),P_=VOG.pfiff,t=VOG.t;
@@ -6458,19 +6527,30 @@ function vReisevogel(){const g=new R.Group(),leib=new R.Group();g.add(leib);
  /* Schwanzfächer */
  [-2,-1,0,1,2].forEach(i=>vFeder(leib,3.0-Math.abs(i)*0.3,0.46,i%2?VF.tuerkis:VF.tief,i%2?VF.gelb:VF.koralle,i*0.16,2.45-Math.abs(i)*0.05,-2.75,0.36,-i*0.3,-i*0.1,0.05));
  /* Flügel: angelegt am Boden, ausgebreitet im Flug */
- const zu=new R.Group();leib.add(zu);for(const s of[-1,1]){for(const[L,B,c1,c2,y,z,rx,dx]of[[2.9,0.7,VF.tuerkis,VF.tief,2.95,0.55,-0.2,1.5],[2.7,0.52,VF.tief,VF.gelb,2.42,0.2,-0.14,1.56],[2.2,0.4,VF.tuerkis,VF.gelb,2.0,-0.1,-0.06,1.48]]){const f=vFeder(zu,L,B,c1,c2,s*dx,y,z,rx,s*0.05,s*1.5,0.06)}vk(zu,VF.tuerkis,s*1.34,2.86,0.5,0.34,0.5,0.66).rotation.x=-0.3}
+ const zu=new R.Group();leib.add(zu);
+ /* angelegte Flügel liegen AUF dem Körper: jeder Punkt, der drin läge, wird nach außen geschoben */
+ const auflegen=(m,ab)=>{m.updateMatrix();const ge=m.geometry.clone().applyMatrix4(m.matrix),P_=ge.attributes.position;for(let i=0;i<P_.count;i++){let x=P_.getX(i),y=P_.getY(i),z=P_.getZ(i);for(let k=0;k<8;k++){const d=sdf(x,y,z);if(d>=ab-0.004)break;const e=0.02,gx=sdf(x+e,y,z)-d,gy=sdf(x,y+e,z)-d,gz=sdf(x,y,z+e)-d,l=Math.hypot(gx,gy,gz)||1;x+=gx/l*(ab-d);y+=gy/l*(ab-d);z+=gz/l*(ab-d)}P_.setXYZ(i,x,y,z)}ge.computeVertexNormals();m.geometry=ge;m.position.set(0,0,0);m.rotation.set(0,0,0)};
+ for(const s of[-1,1]){for(const[L,B,c1,c2,y,z,rx,dx,ab]of[[2.2,0.4,VF.tuerkis,VF.gelb,2.0,-0.1,-0.06,1.5,0.07],[2.7,0.52,VF.tief,VF.gelb,2.42,0.2,-0.14,1.58,0.11],[2.9,0.7,VF.tuerkis,VF.tief,2.95,0.55,-0.2,1.52,0.15],[1.3,0.6,VF.tuerkis,VF.tuerkis,3.02,0.95,-0.24,1.45,0.2]])auflegen(vFeder(zu,L,B,c1,c2,s*dx,y,z,rx,s*0.05,s*1.5,0.02),ab)}
  const fl=[-1,1].map(s=>{const p=new R.Group();p.position.set(s*1.22,2.95,0.1);leib.add(p);
    const arm=zschlauch(p,[[0,0,0.25],[s*1.5,0.16,0.42],[s*3.1,0.1,0.2],[s*4.0,0.05,-0.1]],[0.42,0.3,0.18,0.08],VF.tuerkis,16,8);arm.material=vmt(VF.tuerkis);
    for(let i=0;i<9;i++){const u=i/8,x=s*(0.25+u*3.75),w=-s*(u*u*1.15),L=1.55+Math.sin(u*2.6)*0.75+(u>0.6?0.25:0);vFeder(p,L,0.34,VF.tief,i%2?VF.gelb:VF.koralle,x,0.02-i*0.006,0.12-u*0.2,0.03,w,0,0.03);
      vFeder(p,L*0.56,0.34,VF.tuerkis,VF.tief,x,0.11-i*0.005,0.34-u*0.25,0.02,w,0,0.05)}
    return p});
- /* Beine und Zehen */
- for(const s of[-1,1]){zschlauch(leib,[[s*0.6,1.1,0.1],[s*0.62,0.55,0.18],[s*0.62,0.16,0.14]],[0.3,0.17,0.15],0xffa22a,10,8).material=vmt(0xffa22a);
-   for(const w of[-0.55,0,0.55])zschlauch(leib,[[s*0.62,0.16,0.14],[s*0.62+Math.sin(w)*0.42,0.14,0.14+Math.cos(w)*0.42],[s*0.62+Math.sin(w)*0.66,0.04,0.14+Math.cos(w)*0.66]],[0.14,0.11,0.06],0xffa22a,8,7).material=vmt(0xffa22a);
-   zschlauch(leib,[[s*0.62,0.16,0.14],[s*0.62,0.05,-0.4]],[0.13,0.06],0xffa22a,5,7).material=vmt(0xffa22a)}
- fl.forEach(p=>p.visible=false);return{g,leib,augen,fl,zu,blink:2}}
+ /* Beine und Zehen: stehend zum Laufen, greifend im Flug um den Henkel */
+ const steh=new R.Group(),greif=new R.Group();leib.add(steh,greif);const orange=0xffa22a,bein=(g_,pts,rad,N=8,M=7)=>{zschlauch(g_,pts,rad,orange,N,M).material=vmt(orange)};
+ for(const s of[-1,1]){bein(steh,[[s*0.6,1.1,0.1],[s*0.62,0.55,0.18],[s*0.62,0.16,0.14]],[0.3,0.17,0.15],10,8);
+   for(const w of[-0.55,0,0.55])bein(steh,[[s*0.62,0.16,0.14],[s*0.62+Math.sin(w)*0.42,0.14,0.14+Math.cos(w)*0.42],[s*0.62+Math.sin(w)*0.66,0.04,0.14+Math.cos(w)*0.66]],[0.14,0.11,0.06]);
+   bein(steh,[[s*0.62,0.16,0.14],[s*0.62,0.05,-0.4]],[0.13,0.06],5);
+   const x=s*0.56,h=vHenkelY(x);
+   bein(greif,[[s*0.6,1.1,0.1],[s*0.62,0.6,0.12],[x,h+0.24,0]],[0.3,0.18,0.17],12,8);
+   for(const d of[-0.19,0,0.19]){const q=x+d,y=vHenkelY(q);bein(greif,[[x,h+0.26,0],[q,y+0.19,0.14],[q,y,0.23],[q,y-0.17,0.15],[q,y-0.21,0.02]],[0.13,0.11,0.095,0.075,0.05],14)}
+   {const y=vHenkelY(x);bein(greif,[[x,h+0.26,0],[x,y+0.14,-0.18],[x,y-0.04,-0.22],[x,y-0.18,-0.1]],[0.13,0.1,0.085,0.05],10)}}
+ greif.visible=false;
+ fl.forEach(p=>p.visible=false);return{g,leib,augen,fl,zu,steh,greif,blink:2}}
 /* Korb: Ursprung = Griff oben, damit er darunter schaukelt */
 const VKH=5.7;
+/* Höhe des Henkels an der Stelle x, gemessen vom Korb-Ursprung */
+const vHenkelY=x=>1.3+Math.pow(Math.sqrt(Math.max(0,1-(x/2.02)**2)),0.72)*(VKH-1.36)-VKH;
 function vKorb(){const g=new R.Group(),c=new R.Group();c.position.y=-VKH;g.add(c);
  zdreh(c,[[0,0],[1.62,0],[1.68,0.16],[0,0.2]],0x7a5230,0,0,0,28);vGeflecht(c,[[1.56,0.06],[1.7,0.22],[1.82,0.42],[1.9,0.64],[1.96,0.86],[1.99,1.08],[2.0,1.3]],0,0,0,3,0xd9ad62,0xa9782f,48);
  const ring=(r,y,d,col)=>{const pts=[];for(let i=0;i<=40;i++){const a=i/40*6.2832;pts.push([Math.cos(a)*r,y+Math.sin(a*11)*0.03,Math.sin(a)*r])}zschlauch(c,pts,pts.map(()=>d),col,80,7).material=vmt(col)};ring(2.03,1.36,0.15,0x8a5a32);ring(1.72,0.18,0.1,0x8a5a32);
@@ -6504,17 +6584,18 @@ function rundTick(dt){const V=VOG.gross,K=VOG.korb;if(!V)return;const t=VOG.t,F=
    if(F.ph==='hoch'){const k=clamp(F.t/1.7,0,1),e=sanft(k);offen=true;V.g.position.lerpVectors(H.vogel,oben,e);V.g.position.y+=Math.sin(k*Math.PI)*3.5;V.g.rotation.set(0,H.yaw,0);kp=oben;if(k>=1){F.ph='flug';F.t=0}}
    else if(F.ph==='flug'){offen=true;const rest=F.len-F.d,v=15*clamp(Math.min(0.12+F.t/3,rest/26),0.12,1);F.d=Math.min(F.len,F.d+v*dt);const u=F.d/F.len,p=F.cv.getPointAt(u),tg=F.cv.getTangentAt(u);
      let soll=Math.hypot(tg.x,tg.z)>0.25?Math.atan2(tg.x,tg.z):F.yaw;if(rest<14)soll=H.yaw;const alt=F.yaw;F.yaw=angLerp(F.yaw,soll,Math.min(1,dt*2.2));const drehung=Math.atan2(Math.sin(F.yaw-alt),Math.cos(F.yaw-alt))/Math.max(dt,0.001);F.roll+=(clamp(-drehung*0.35,-0.28,0.28)-F.roll)*Math.min(1,dt*3);
-     const wippe=Math.sin(F.schlag)*0.22*sanft(Math.min(F.t/1.5,rest/10));kp=sv(p.x,p.y+VKH*gr+wippe,p.z);V.g.position.copy(kp);V.g.rotation.order='YXZ';V.g.rotation.set(clamp(-tg.y*0.3,-0.25,0.25),F.yaw,F.roll);
+     const wippe=Math.sin(F.schlag)*0.22*sanft(Math.min(F.t/1.5,rest/10));kp=sv(p.x,p.y+VKH*gr+wippe,p.z);V.g.position.copy(kp);V.g.rotation.order='YXZ';V.g.rotation.set(clamp(-tg.y*0.3,-0.25,0.25),F.yaw,F.roll*sanft(Math.min(F.t/2,rest/12)));
      if(!F.sagt&&F.d>F.len*0.3){F.sagt=1;float('Wie schön von hier oben! ✨','#ffffff',p.x,p.y+9,p.z)}
      if(rest<=0.01){F.ph='ab';F.t=0;F.yaw=H.yaw}}
    else if(F.ph==='ab'){const k=clamp(F.t/1.5,0,1),e=sanft(k);offen=k<0.85;V.g.position.lerpVectors(oben,H.vogel,e);V.g.position.y+=Math.sin(k*Math.PI)*3.5;V.g.rotation.set(0,H.yaw,0);kp=oben;if(k>=1){rundEnde();return}}
-   const yaw=F.ph==='flug'?F.yaw:H.yaw;K.position.copy(kp);K.rotation.order='YXZ';const pend=F.ph==='flug'?sanft(Math.min(F.t/2,(F.len-F.d)/12)):0;K.rotation.set(Math.sin(t*1.7)*0.05*pend,yaw,F.roll*0.7*pend);
+   const yaw=F.ph==='flug'?F.yaw:H.yaw;K.position.copy(kp);K.rotation.order='YXZ';const pend=F.ph==='flug'?sanft(Math.min(F.t/2,(F.len-F.d)/12)):0;K.rotation.set(Math.sin(t*1.7)*0.05*pend,yaw,F.roll*pend);
    const u=korbSitz(sitz);Pl.pos.set(sitz.x,Math.max(0,sitz.y-0.42*gr),sitz.z);Pl.yaw=yaw;Pl.g.position.set(sitz.x,sitz.y-u,sitz.z);Pl.g.rotation.order='YXZ';Pl.g.rotation.set(K.rotation.x,yaw,K.rotation.z);
    a.head.rotation.set(Math.sin(t*0.9)*0.08,Math.sin(t*0.55)*0.6,0);for(const e of a.head.userData.eyes||[])e.scale.y=t%3.7<0.12?0.12:1;a.armL.rotation.set(-0.5,0,-0.75);a.armR.rotation.set(-0.5,0,0.75);
    /* Kamera hinterher, solange niemand selbst dreht */
    if(look.id===null&&!pinch){const q=Math.min(1,dt*1.6);const vorn=F.ph!=='flug'||F.t<2.6||F.len-F.d<32;camYaw=angLerp(camYaw,vorn?H.yaw:yaw+Math.PI,q);camPitch+=(0.34-camPitch)*q;camDistT+=(22*gr-camDistT)*q}}
   Pl.vy=0;Pl.moving=0;Pl.floor=0;Pl.idle=0;Pl.sh.scale.setScalar(0.01)}
  if(F)F.schlag+=dt*(F.ph==='flug'&&F.t>2?5.2:9);
+ const halt=!!F&&(F.ph==='flug'||(F.ph==='hoch'&&F.t>1.45)||(F.ph==='ab'&&F.t<0.22));V.greif.visible=halt;V.steh.visible=!halt;
  V.zu.visible=!offen;V.fl.forEach((p,i)=>{p.visible=offen;if(offen)p.rotation.z=(i?1:-1)*(0.12+0.46*Math.sin(F.schlag))})}
 
 /* ----- alles zusammen ----- */
@@ -6528,6 +6609,9 @@ function stVogeldorf(st){const r=st.r||1,s=st.s,W=(x,y,z)=>new R.Vector3(st.x+x*
  /* Singvögel auf Ästen, Geländer und Nestrand */
  const ast=(k,t)=>{const[x,y,z,q]=vAstForm(VAST[k][0],VAST[k][1]).an(t);return[x,y+q*0.92,z]},pfosten=i=>{const t=0.03+i/8*0.9,a=(VD.w0+(VD.w1-VD.w0)*t)*Math.PI/180;return[Math.sin(a)*(VD.rc+0.82),0.3+(VD.H-0.3)*t+1.22,VD.tz+Math.cos(a)*(VD.rc+0.82)]};
  const PL=[pfosten(1),ast('R',0.2),ast('V',0.28),[VD.BAD[0]+1.55,0.82,VD.BAD[1]+0.2],pfosten(3),ast('M',0.45)];
+ /* Schlafplätze der vier Futterhaus-Vögelchen (sie wohnen hier, siehe stWald) */
+ const rand_=a=>[VD.P[0]+Math.sin(a)*2.5,VD.H+0.95,VD.P[1]+Math.cos(a)*2.5];
+ VOG.vplatz=[pfosten(0),rand_(0.2),rand_(-0.85),pfosten(2)].map(q=>W(...q));
  [[0x8a6a52,0xff7a4a,0x5e4434],[0x4a9ee0,0xffe066,0x2f6cb8],[0xff86b2,0xffe4ee,0xd8548a],[0xffcc33,0xfff2b0,0xe89a18],[0x4fcfae,0xeafff6,0x2a9a84],[0xa87ee0,0xf2e8ff,0x7a52bc]].forEach(([c1,c2,c3],i)=>{const v=vSingvogel(c1,c2,c3,i);v.heim.copy(W(...PL[i]));v.g.position.copy(v.heim);v.yaw0=v.yaw=dreh+[0.3,-0.5,0.2,0.6,-0.3,0.4][i];v.g.scale.setScalar(1.05);castAll(v.g);neu(v.g);VOG.sing.push(v)});
  /* Reisevogel mit Korb auf dem Strohplatz */
  const[fx,fz]=VD.FLUG;VOG.gross=vReisevogel();castAll(VOG.gross.g);neu(VOG.gross.g);VOG.korb=vKorb();castAll(VOG.korb);neu(VOG.korb);
@@ -6861,6 +6945,13 @@ function klEinstieg(c,dx,dz){if(KL.an||c.pos.y>0.6||c.carrying||c.rag>0||c.trapp
  for(const st of ST)if(st.klettern)for(const f of st.klettern)if(f.leiter){const r=st.r||1,ax=st.x+f.a[0]*st.s*r,az=st.z+f.a[2]*st.s*r;let ux=(f.b[0]-f.a[0])*r,uz=(f.b[2]-f.a[2])*r;const l=Math.hypot(ux,uz);ux/=l;uz/=l;
    const px=c.pos.x-ax,pz=c.pos.z-az,längs=px*ux+pz*uz,quer=Math.abs(px*uz-pz*ux);
    if(längs>-1.7&&längs<0.5&&quer<1.0&&(dx*ux+dz*uz)/m>0.6){KL.an=true;KL.st=st;KL.h=0;KL.leiter=f;c.pos.x=ax+ux*0.08;c.pos.z=az+uz*0.08;c.pos.y=0;c.vy=0;return}}}
+/* Wendeltreppe (treppe:1): von überall betretbar, auch nach einem Sprung landet man drauf, und niemand läuft durch die Stufen */
+function klTreppe(c,px,pz){if(c.rag>0||c.trapped>0||Pl.sitz)return;const darf=!c.carrying&&!rideOn(); /* reitend oder mit Ei: nicht hinauf, aber auch nicht hindurch */
+ for(const st of ST){if(!st.klettern||!st.klettern[0].treppe)continue;const q=klAuf(st,c.pos.x,c.pos.z,c.pos.y);
+  if(darf&&q&&c.vy<=0&&q.h<=c.pos.y+0.75&&c.pos.y<=q.h+0.9){KL.an=true;KL.st=st;KL.h=q.h;KL.leiter=q.leiter;return}
+  /* Stufe auf Bauch- oder Kopfhöhe: wie eine Wand */
+  const im=(x,z)=>{const h=klAuf(st,x,z,c.pos.y+1.9);return h&&h.h>c.pos.y+0.75&&h.h<c.pos.y+3};
+  if(im(c.pos.x,c.pos.z)&&!im(px,pz)){if(!im(c.pos.x,pz))c.pos.z=pz;else if(!im(px,c.pos.z))c.pos.x=px;else{c.pos.x=px;c.pos.z=pz}}}}
 function klSchritt(c,px,pz,dx,dz){const nx=c.pos.x,nz=c.pos.z;let q=klAuf(KL.st,nx,nz,KL.h),x=nx,z=nz;
  if(!q){/* am Boden vor der Leiter: absteigen */if(KL.h<0.7){KL.an=false;KL.leiter=null;return}
   const sx=nx-px,sz=nz-pz;for(const w of[0.6,-0.6,1.15,-1.15,1.55,-1.55]){const co=Math.cos(w),si=Math.sin(w),ax=px+(sx*co-sz*si)*co,az=pz+(sx*si+sz*co)*co;q=klAuf(KL.st,ax,az,KL.h);if(q){x=ax;z=az;break}}}
@@ -6875,7 +6966,7 @@ function moveChar(c,dx,dz,dt){if(c===Pl){if(KL.an&&(c.rag>0||c.trapped>0||c.carr
  if(c.rag>0){c.pos.x+=c.fling.x*dt;c.pos.z+=c.fling.z*dt;c.fling.multiplyScalar(Math.max(0,1-dt*2.5));c.moving=0}
  else if(m>0.05&&c.trapped<=0){const sp=(c===Pl&&KL.an?Math.min(c.ms(),KL.leiter&&!KL.leiter.treppe?4.2:KL.leiter?7:9):c.ms())*Math.min(1,m)*(c===Pl&&pilzUnter(c)>=0?0.45:1) /* über dem Pilz gemächlich, damit sie nicht runterschießt */;c.pos.x+=dx/m*sp*dt;c.pos.z+=dz/m*sp*dt;c.yaw=angLerp(c.yaw,Math.atan2(dx,dz),Math.min(1,dt*12));c.moving=Math.min(1,m);if(c.pos.z<0)c.speed+=dt*c.moving*TREAD[c.treadLvl]*0.12}else c.moving=0;
  if(c.hopT>0){c.hopT-=dt;c.pos.x+=c.hopX*dt;c.pos.z+=c.hopZ*dt}
- const y0=c.pos.y;if(c===Pl&&KL.an)klSchritt(c,px,pz,dx,dz);if(c.boing>0)c.boing-=dt;c.vy-=42*dt;c.pos.y+=c.vy*dt;
+ const y0=c.pos.y;if(c===Pl){if(KL.an)klSchritt(c,px,pz,dx,dz);else klTreppe(c,px,pz)}if(c.boing>0)c.boing-=dt;c.vy-=42*dt;c.pos.y+=c.vy*dt;
  c.floor=c===Pl?(KL.an?KL.h:floorAt(c.pos.x,c.pos.z,y0)):0;if(c===Pl&&KL.an&&c.vy<=0&&(KL.leiter||y0-c.floor<0.7&&y0>=c.floor)){c.pos.y=c.floor;c.vy=0}if(c.pos.y<=c.floor&&c.vy<=0){c.pos.y=c.floor;const hops=c.floor>0&&aufTramp(c.pos.x,c.pos.z,c.pos.y)&&c.vy<-4&&c.rag<=0&&c.trapped<=0;c.vy=hops?(c.boing>0?23:12.5):0;if(c===Pl)pilzHopp(c,hops);if(hops)c.boing=0}
  if(c.pos.z<0){if(pz>=0&&Math.abs(c.pos.x)>TW-1)c.pos.z=0.01;else c.pos.x=clamp(c.pos.x,-(TW-1),TW-1)}else{c.pos.x=clamp(c.pos.x,-(SZW-1),SZW-1);c.pos.z=Math.min(c.pos.z,SZD-1)}
  c.pos.z=Math.max(c.pos.z,-NB*BL+3);if(c===Pl&&c.pos.z>0&&!KL.an&&!TRO.on){const o={x:c.pos.x,z:c.pos.z,jy:c.pos.y};pushOut(o,o.x,o.z,0.8,3);for(const[q,r]of[[INC,3.4]]){const dx=o.x-q.x,dz=o.z-q.z,d=Math.hypot(dx,dz);if(d<r&&d>0.001){o.x=q.x+dx/d*r;o.z=q.z+dz/d*r}}radBlock(o);c.pos.x=o.x;c.pos.z=o.z}

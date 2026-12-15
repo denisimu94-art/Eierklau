@@ -290,3 +290,10 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Brutkasten ist ein Schwanennest (`zschwan`, `INC`): Ei im Nest, Laterne leuchtet ab Kauf, Stein in der Krone wird beim Turbo rosa. Das Laufband ist unverändert.
 - Eigene leichte Blüten/Blätter (`sBluete`, `sHalm`) und `sFaerben` (einfarbige Teile auf Eckfarben) halten die Zeichenaufrufe fürs Handy klein. Am Handy noch testen.
 - Deko, die in der Straße stand, wandert beim Laden in den Rucksack (`dekoAusDerStrasse`).
+
+## Vogelfüße, Sitzast-Bewohner, Vogelfutterplatz, Treppe (15.12., auf Nisis Wunsch)
+- Riesenvogel: im Flug greifende Füße um den Henkel (`greif`/`steh` in `vReisevogel`, `vHenkelY`), Vogel und Korb neigen sich gleich. Angelegte Flügel liegen außen auf dem Körper (`auflegen`), nichts verschwindet darin.
+- Großer Ast in der Waldlichtung: Eule, Elster (ohne Ei im Schnabel, sah komisch aus; Augen flach, nicht starr), Eichhörnchen nebeneinander, **im schlichten Stil der Vögelchen** (ihr Wunsch, keine Tiermodelle) und in dieser Größenfolge (`astTier`, `vEule`, `vElster`, `vHorn`, `astBewohner`, `bewohnerFx`). Sie sitzen quer zum Ast und schauen nach vorn, zum Spieler hin (ihr Wunsch, nicht schräg). `AST` ist die Astform aus `eiche`: bei Ast-Änderungen mitziehen.
+- **Vogelfüße** (ihr Wunsch, gilt für alle sitzenden Vögel): keine Stöckchen-Beine. Bauch liegt auf, nur kurze Zehen greifen vorne um Ast oder Pfosten (`voegelchen`, `vSingvogel`, `astBewohner`).
+- Die vier Vögelchen wohnen jetzt im Vogeldorf (`VOG.vplatz`: zwei am Aussichtsnest, zwei an der Treppe) und kommen nur zum Fressen ans Futterhaus (ihr Wunsch, ersetzt "mind. 3 bleiben oben"). Tags ist fast immer mindestens einer dort, nachts alle daheim.
+- Vogeldorf-Treppe: man fällt nicht mehr durch die Stufen (`klTreppe`): betretbar von überall, auf Kopfhöhe wie eine Wand, mit Ei oder Reittier nicht hinauf.
