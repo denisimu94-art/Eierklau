@@ -345,3 +345,11 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Einhorn-Wiese: Der feste Kreis mitten im Zauberteich (`H.sol(tx,tz,2.5)`) ist raus (Nisi: im Fluss und Teich soll man überall laufen können). Fluss, Ufer und Steine im Wasser sind durchlaufbar. Gemessen mit einer Kollisionskarte im Headless-Browser (`pushOut` + `weiche`).
 - Beim Bau nicht per Bild geprüft (kein Test-Setup), also Pose am Handy ansehen.
 
+
+## Steffis Änderungen (15.12., vormittags, Wüste Feinschliff, hochgeladen)
+- Geheime Eier gibt es in jedem Biom (je Runde ca. 9 %, `resetEggs`), vorher nur im Kosmos. `S.tage` zählt die Spieltage.
+- Oase: Teichrand wird in `sandHoehe` freigehalten (Düne verschwindet nicht mehr im Teich). Schlangenkorb höher, Schlange kommt nur beim Flötespielen heraus (`WUE.sn`).
+- Flöte (`wFloete`, `floetStart`, `floetPose`, `armZiel`): Blockflöte, kommt vom Mund aus schräg nach vorn, beide Hände greifen vorn. `armZiel` richtet einen Arm auf einen Weltpunkt aus (nur drehen, nie strecken). `animChar` überspringt die Arme, solange die Flöte spielt. Ihr Wunsch: nicht seitlich (wie eine Querflöte), nicht zu dünn ("Zigarette") und nicht zu dick ("Zigarre").
+- Wunderlampe: kein Fata-Morgana-Auslöser mehr, stattdessen kleiner Dschinn (`wDschinn`, `dschStart`, `WUENSCH`), 2 Wünsche pro Spielwoche (`S.lampe`).
+- Hängematte: Liegepose in `matteUpdate` mittig auf dem Rücken, Arme gefaltet.
+- Tier-Ideen (nur Vorschläge, nichts gebaut): sie möchte echte Tiere, die es noch nicht gibt (Fledermaus, Roter Panda, Kapuzineräffchen), von Hand im bisherigen Stil, nicht aus dem Baukasten. Liste folgt von ihr.
