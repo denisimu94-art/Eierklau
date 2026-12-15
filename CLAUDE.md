@@ -314,7 +314,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Oase komplett neu (`ZB.oase`, `WC`, Anordnung "Geheimes Tor", von Steffi abgenommen, am Handy noch testen): Canyon mit Felsentor, Katzen-Sphinx, Pyramide mit Tür zum Teich, Hängematte, Schlangenkorb, Wunderlampe, Laternenplatz auf der Wiese. Kein Wasserfall.
 - Gehege hinter dem Glücksrad größer: `WUZ` (x<-85 bis z 2.5) und `penZ0(x)`. Neue Grenzen für Tiere/Deko immer über `penZ0` rechnen.
 - Sphinx-Rätsel (`RAETSEL`, `S.sph`, ein Rätsel pro Spieltag): 1. Treffer goldenes Sphinx-Kätzchen, 2. Pharaonen-Look (Hut `pharao`, erst dann in den Skins), danach Geld. Rätsel zum Spiel mitpflegen, wenn sich dort etwas ändert.
-- Laternen (`latStart`), Flöte (`floetStart`), Fata Morgana (`fataStart`), alles in `wueUpdate`. Palmenkronen werden durchsichtig (`laub`).
+- Laternen (`latStart`), Flöte (`floetStart`), (Fata Morgana ist raus, siehe unten), alles in `wueUpdate`. Palmenkronen werden durchsichtig (`laub`).
 - Die Bau-Helfer der Einkaufsstraße (`sDreh`, `sKugel`, `sHalm` usw.) stehen jetzt vor den Gebieten (`ZB`).
 
 ## Adlerberg neu, See etwas kleiner, Greif (15.12., auf Nisis Wunsch)
@@ -398,3 +398,6 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 ## Bugfix Laternen (15.12., abends, Spiel hing beim Laternen-Steigenlassen)
 - Ursache: `WUE.ruhe` war doppelt belegt. Die Laternen nutzten es als Leerlauf-Timer, der Schlangenkorb (`wSchlangeRuhe`) als Gruppe der eingerollten Schlange. Sobald Laternen starteten, wurde die Schlange durch eine Zahl ersetzt und `wueUpdate` warf jeden Frame einen Fehler (`WUE.ruhe.scale.y`).
 - Jetzt: Timer heißt `WUE.still`, `WUE.ruhe` bleibt die Schlange. Beim Erweitern von `WUE` neue Felder vorher mit grep auf Namensgleichheit prüfen.
+
+## Fata Morgana entfernt (15.12., abends, ihr Wunsch, nicht wieder einbauen)
+- Das flimmernde Schloss in der Oase samt Belohnung (`fataStart`, `fataEnde`, `WC.fata`, `WUE.fata*`) ist komplett raus. Nichts anderes hing daran: Laternen, Flöte, Wunderlampe und Sphinx laufen unverändert.

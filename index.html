@@ -5452,7 +5452,7 @@ function wLaternenPlatz(g){const{stein,mesh}=steinForm(),FARBE=[0xf2e6cc,0xe8d8b
 /* ---- Die Oase (Anordnung C "Geheimes Tor"): Canyon mit Felsentor, Katzen-Sphinx dahinter ---- */
 const wRAND=[[-10.6,-22.5,1.7,2.0,6.6,1],[-8.2,-26.2,2.3,2.2,9.6,4],[-4.9,-26.8,2.0,1.9,6.8,2],[-1.4,-27.2,2.5,2.0,8.6,8],[2.3,-26.8,1.9,1.9,7.2,3],[5.6,-26.2,2.3,2.1,10.4,6],[8.6,-23.6,1.7,2.0,6.8,9],[-11.4,-18.8,1.2,1.5,3.8,7],[9.8,-20.4,1.1,1.4,4.0,5]];
 const WC={S:[...wRAND,[-6.6,-15.2,2.1,1.9,6.8,0],[6.8,-15.2,2.1,1.9,7.6,12],[-10.2,-14.6,1.6,1.8,4.6,6],[10.2,-15.0,1.4,1.6,3.6,3]],B:[[-5.4,5.6,3.4,5.4,-15.2,1.15]],K:[-6.4,-13.4],
- sph:[0.4,-22.0,1.15],tor:[0.4,-13.9],pyr:[-7.2,-4.6,1.25,1.5],schl:[-3.3,1.0,0.5],lampe:[7.6,2.6],lp:[15.6,16.5],fata:[[-4,2.4],[2.4,3.8],[6.8,-10.4],[-2.2,-11],[-9.6,4.6]]};
+ sph:[0.4,-22.0,1.15],tor:[0.4,-13.9],pyr:[-7.2,-4.6,1.25,1.5],schl:[-3.3,1.0,0.5],lampe:[7.6,2.6],lp:[15.6,16.5]};
 ZB.oase=(g,H,st)=>{const t=new R.Group();g.add(t);const s=st.s;
  OASE.teich=[5.4,-4.6,3.4,2.6];OASE.duenen=[[[[-11.8,-19],[-12.2,-14],[-11.4,-10.4]],0.55],[[[9.8,-13],[10,-6],[8.6,-1]],0.5],[[[8,4],[7,6.4]],0.4]];
  WEICH++;wSand(t);zteich(t);WEICH--;const[cx,cz,rx,rz]=OASE.teich,ufer=(a,q)=>[cx+Math.cos(a)*rx*q*oaseForm(a),cz+Math.sin(a)*rz*q*oaseForm(a)];
@@ -5494,9 +5494,9 @@ ZB.oase=(g,H,st)=>{const t=new R.Group();g.add(t);const s=st.s;
  H.sp(-3.0,-13.4,0,-3.0,-12.2,{act:'sit',em:'✨'});H.sp(3.8,-13.4,0,3.8,-12.2,{act:'sit',em:'✨'});H.sp(-6.4,-11.4,0,-6.4,-10.2,{act:'sit',em:'💎'});H.sp(-1.6,1.8,0,-0.4,2.6,{act:'sit',em:'🎵'})};
 
 /* ---- Alles, was sich in der Oase bewegt oder einen Knopf hat ---- */
-const WUE={fl:null,fg:null,fpos:null,ft:0,dsch:null,dg:null,sn:0.04,wopt:[],st:null,t:0,amb:[],lat:[],arm:0,ruhe:0,still:0,bes:null,gaeste:[],floete:0,tor:0,fata:null,fataAb:70,lampe:0,proto:null};
+const WUE={fl:null,fg:null,fpos:null,ft:0,dsch:null,dg:null,sn:0.04,wopt:[],st:null,t:0,amb:[],lat:[],arm:0,ruhe:0,still:0,bes:null,gaeste:[],floete:0,tor:0,lampe:0,proto:null};
 const wueOrt=([x,z])=>({x:WUE.st.x+x*WUE.st.s,z:WUE.st.z+z*WUE.st.s});
-function wueAus(){floetEnde(false);if(WUE.fl&&WUE.fl.parent)WUE.fl.parent.remove(WUE.fl);WUE.fl=null;WUE.dg=null;WUE.dsch=null;for(const L of WUE.lat)world.remove(L.g);WUE.lat=[];WUE.st=null;WUE.amb=[];WUE.fata=null;WUE.bes=null;WUE.gaeste=[]}
+function wueAus(){floetEnde(false);if(WUE.fl&&WUE.fl.parent)WUE.fl.parent.remove(WUE.fl);WUE.fl=null;WUE.dg=null;WUE.dsch=null;for(const L of WUE.lat)world.remove(L.g);WUE.lat=[];WUE.st=null;WUE.amb=[];WUE.bes=null;WUE.gaeste=[]}
 function wueLaterne(){if(!WUE.proto){const g=new R.Group();wLaterne(g,0,0,0,1);WUE.proto=g}return WUE.proto.clone()}
 function stWueste(st){WUE.st=st;const out=[],s=st.s;
  {const g=new R.Group(),p=wueOrt(WC.schl),k=new R.Group();g.position.set(p.x,0,p.z);g.scale.setScalar(s*1.15);g.rotation.y=WC.schl[2];wSchlangeTier(k);castAll(k);k.position.y=0.8;k.scale.setScalar(0.04);k.visible=false;g.add(k);const no=new R.Group();wNoten(no);no.visible=false;g.add(no);const kr=new R.Group();WUE.kopfR=wSchlangeRuhe(kr);castAll(kr);g.add(kr);WUE.ruhe=kr;WUE.schl=k;WUE.noten=no;WUE.sn=0.04;out.push(g)}
@@ -5504,10 +5504,6 @@ function stWueste(st){WUE.st=st;const out=[],s=st.s;
  {const p=wueOrt(WC.lp);for(let i=0;i<3;i++){const l=wueLaterne();l.scale.setScalar(0.8);world.add(l);WUE.amb.push({g:l,x:p.x+[-2.4,1.8,0.4][i],z:p.z+[0.6,1.6,-2.2][i],ph:i*1.1});out.push(l)}}
  /* warmes Licht aus der Geheimtür */
  {const[sx,sz,ss]=WC.sph,p=wueOrt([sx,sz+2.3*ss]),m=new R.Mesh(new R.CircleGeometry(1,28),new R.MeshBasicMaterial({color:0xffd060,transparent:true,opacity:0,depthWrite:false,blending:R.AdditiveBlending}));m.position.set(p.x,1.5*ss*s,p.z);m.scale.set(0.62*ss*s,1.05*ss*s,1);m.visible=false;WUE.licht=m;out.push(m)}
- /* Fata Morgana: ein kleines Schloss, das nur flimmert */
- {const g=new R.Group(),mt=new R.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false});
-  for(const[x,z,h,r,c]of[[0,0,2.6,0.8,0xff9ad8],[-1.3,0.3,1.7,0.55,0x8ae8ff],[1.3,0.3,1.9,0.55,0xc79aff],[-0.6,-0.8,2.1,0.4,0xffe070],[0.7,-0.8,1.5,0.4,0x9aff9a]]){sDreh(g,[[r,0],[r*0.9,h]],0xfff0d8,0xffffff,x,0,z,20);sDreh(g,[[r*0.95,h],[r*1.2,h+r*0.6],[r*0.75,h+r*1.25],[0.02,h+r*2.1]],c,0xffffff,x,0,z,24);sKugel(g,0xffd23f,x,h+r*2.2,z,0.18,0.18,0.18,0,0,0,1);sKugel(g,0x6a4a9a,x,h*0.55,z+r*0.95,r*0.5,r*0.8,0.12,0,0,0,1)}
-  g.traverse(m=>{if(m.isMesh){m.material=mt;m.castShadow=false}});g.visible=false;g.scale.setScalar(1.8);WUE.fataG=g;WUE.fataM=mt;out.push(g)}
  return out}
 function wueAct(px,pz){const st=WUE.st;if(!st||Pl.carrying||rideOn()||Math.hypot(px-st.x,pz-st.z)>48)return null;const nah=(p,r)=>{const q=wueOrt(p);return Math.hypot(px-q.x,pz-q.z)<r};
  if(nah(WC.tor,4.2)){const w=S.sph.at-Date.now();return w>0&&S.sph.f===null?{t:'none',l:'Schläft '+fmtT(w/1000)}:{t:'sphinx',l:'Rätsel 🐱'}}
@@ -5587,14 +5583,6 @@ function dschUpdate(dt){const D=WUE.dsch,g=WUE.dg;if(!g)return;if(!D){g.visible=
  if(D.ph==='ein'){const k=clamp(D.t/1.4,0,1),e=1-(1-k)**3;g.scale.setScalar(Math.max(0.01,s*e));if(D.t>1.5){D.ph='wunsch';openModal('dschinn')}}
  else if(D.ph==='wunsch'){g.scale.setScalar(s);g.position.y+=Math.sin(WUE.t*2)*0.25;if(!modalOpen()){D.ph='aus';D.t=0}}
  else{const k=clamp(D.t/1.1,0,1);g.scale.setScalar(Math.max(0.01,s*(1-k*k)));if(k>=1){WUE.dsch=null;g.visible=false}}}
-/* ---- Fata Morgana ---- */
-function fataStart(){if(!WUE.st||WUE.fata)return;const P_=Pl.pos,ziel=WC.fata.map(wueOrt).sort((a,b)=>Math.hypot(b.x-P_.x,b.z-P_.z)-Math.hypot(a.x-P_.x,a.z-P_.z)),p=ziel[Math.floor(Math.random()*2)];
- WUE.fata={t:0,x:p.x,z:p.z,dauer:22};WUE.fataG.position.set(p.x,0.1,p.z);WUE.fataG.visible=true;banner('Da flimmert was in der Oase ✨','#ffd9ff','Lauf hin, bevor es verpufft!')}
-function fataEnde(da){const F=WUE.fata;WUE.fata=null;WUE.fataG.visible=false;WUE.fataAb=rand(110,230);if(!da){float('Verpufft …','#ffffff',F.x,5,F.z);return}
- for(let k=0;k<9;k++)sticker('✨',F.x+rand(-2.5,2.5),rand(0.5,5),F.z+rand(-2.5,2.5));const w=Math.random();
- if(w<0.55){const m=Math.max(500,Math.round(income*90));S.money+=m;sfx('schlupf');banner('Ein Schatz im Sand!','#ffd23f','+'+cash(m))}
- else if(w<0.72){const e=newEgg(2,0,Math.max(1,rollR()));if(giveEgg(e)){sfx('schlupf');banner('Ein Wüsten-Ei!','#ffd23f','liegt in deinem Gehege')}else if(lagerN()<LAGER_MAX){S.leggs.push(e);sfx('schlupf');banner('Ein Wüsten-Ei!','#ffd23f','liegt im Lager')}else banner('Nur heiße Luft 😄','#ffffff')}
- else banner('Nur heiße Luft 😄','#ffffff','War wohl doch eine Fata Morgana');save()}
 function wueUpdate(dt){const st=WUE.st;if(!st||!started)return;const t=WUE.t+=dt,cx=st.x,cz=st.z;
  for(const a of WUE.amb){const k=(t*0.5+a.ph*9)%26,s=clamp(k/2,0,1)*clamp((26-k)/6,0,1)*0.85;a.g.position.set(a.x+Math.sin(t*0.4+a.ph)*0.8,1+k,a.z+Math.cos(t*0.33+a.ph)*0.6);a.g.scale.setScalar(Math.max(0.01,s))}
  if(WUE.arm>0){WUE.arm-=dt;const k=clamp(Math.min((1.7-WUE.arm)*3,WUE.arm*3),0,1),a=Pl.av;if(a.armL&&!Pl.sitz){a.armL.rotation.x=a.armR.rotation.x=-2.3*k}}
@@ -5607,9 +5595,7 @@ function wueUpdate(dt){const st=WUE.st;if(!st||!started)return;const t=WUE.t+=dt
   WUE.sn+=((sp?1:0.04)-WUE.sn)*Math.min(1,dt*(sp?1.6:2.4));const m=WUE.sn;k.visible=m>0.07;k.scale.setScalar(Math.max(0.04,m));k.rotation.z=Math.sin(t*(sp?3.1:0.9))*0.2*m;k.rotation.y=Math.sin(t*(sp?1.55:0.4))*0.5*m;WUE.noten.visible=sp&&m>0.5;WUE.noten.position.y=0.9+Math.sin(t*2)*0.25;WUE.noten.rotation.y=t*0.8;if(WUE.ruhe){const e_=Math.max(0,1-clamp(m*3.5,0,1));WUE.kopfR.visible=e_>0.02;WUE.kopfR.scale.setScalar(WUE.kopfR.userData.s*Math.max(e_,0.001));WUE.ruhe.scale.y=1+Math.sin(t*1.7)*0.012}}
  dschUpdate(dt);
  if(WUE.licht){const m=WUE.licht;if(WUE.tor>0){WUE.tor-=dt;m.visible=true;m.material.opacity=clamp(Math.min(WUE.tor,1),0,1)*(0.7+0.15*Math.sin(t*6))}else m.visible=false}
- const F=WUE.fata;if(F){F.t+=dt;const a=clamp(Math.min(F.t,(F.dauer-F.t)*0.5),0,1);WUE.fataM.opacity=a*(0.8+0.12*Math.sin(t*5.3)+0.08*Math.sin(t*13));if((F.fun=(F.fun||0)-dt)<0){F.fun=0.45;sticker('✨',F.x+rand(-3,3),rand(1,9),F.z+rand(-2,2))}const g=WUE.fataG;g.scale.set(1.8+0.05*Math.sin(t*7),1.8+0.09*Math.sin(t*4.1),1.8);g.position.y=0.15+0.2*Math.sin(t*1.7);
-   if(F.t>0.6&&Math.hypot(Pl.pos.x-F.x,Pl.pos.z-F.z)<3.6)fataEnde(true);else if(F.t>F.dauer)fataEnde(false)}
- else if((WUE.fataAb-=dt)<=0){if(!modalOpen()&&Math.hypot(Pl.pos.x-cx,Pl.pos.z-cz)<70)fataStart();else WUE.fataAb=15}}
+}
 /* ---- Die Rätsel der Sphinx: erste Antwort ist richtig, angezeigt wird gemischt ---- */
 const RAETSEL=[
  ['Was wird größer, je mehr du davon wegnimmst?','Ein Loch','Ein Kuchen','Ein Berg'],
