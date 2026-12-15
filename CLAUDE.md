@@ -356,9 +356,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Tier-Ideen (nur Vorschläge, nichts gebaut): sie möchte echte Tiere, die es noch nicht gibt (Fledermaus, Roter Panda, Kapuzineräffchen), von Hand im bisherigen Stil, nicht aus dem Baukasten. Liste folgt von ihr.
 
 ## Steffis Änderungen (15.12., nachmittags, Gehege rechts größer, Gebiete getauscht, hochgeladen)
-- Zaun rechts wie bei der Wüste versetzt: `WUZR={x:85,z:2.5}`, `penZ0(x)` kennt jetzt beide Seiten, `buildFence` zieht den Zaun rechts nach hinten. Für Tier-/Deko-Grenzen immer `penZ0` benutzen.
-- Schneeland (`iglu`) steht jetzt im neuen Teil **hinter dem Adlerberg** (`stLayout`: x wie der Berg, z=`WUZR.z+4.5+9.6*s`). Sein alter Platz (x≈71) ist leer, dort würfelt die Wiese.
-- Adlerberg etwas weiter vor (`z:48` statt 39), weil Steffi und Nisi ihn vergrößern wollen. **Nisis Claude:** der Berg darf nach vorn/seitlich wachsen, nach hinten bleibt nur der Streifen bis zum Schneeland (Berg-Rückseite bei ca. z 35). `AB.lage` folgt `q.z` automatisch, der Bach zum See ebenso.
+- Zaun rechts wie bei der Wüste versetzt: `WUZR={x:33,z:2.5}`, `penZ0(x)` kennt jetzt beide Seiten, `buildFence` zieht den Zaun rechts nach hinten. Für Tier-/Deko-Grenzen immer `penZ0` benutzen.
+- Schneeland (`iglu`) steht jetzt ganz hinten am Zaun im neuen Teil rechts (`stLayout`: x = alter Berg-x minus 4, z=`WUZR.z+1.5+9.6*s`). Sein alter Platz (x≈71) hat jetzt der Adlerberg.
+- Adlerberg steht auf dem alten Schneeland-Platz (x≈71, z 43; davor bleibt Platz für ein neues Biom), also etwas näher zur Mitte, weil Steffi und Nisi ihn vergrößern wollen. **Nisis Claude:** der Berg darf wachsen, rechts davon ist viel freie Wiese. `AB.lage` folgt der Zone automatisch, der Bach zum See ebenso.
 - Vulkanland (`lava`, jetzt s 1.2 wegen Kosmos davor) und Urzeit (`urzeit`) haben die Plätze getauscht: Urzeit links neben der Oase (x≈-71), Vulkan rechts vom Tor (x≈40). Rundflug-Route in `rundStart` ist angepasst.
 - Vulkan-Umbau (größer, Schmiede, Geysire, Edelsteine) wurde ausprobiert und von ihr **verworfen** ("lassen wir erst mal"). Nicht wieder einbauen, bevor sie fragt.
 
@@ -367,3 +367,7 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Die Schlange liegt immer eingerollt im Korb (`wSchlangeRuhe`: Spirale mit Rückenflecken, Kopf obenauf). Beim Flötespielen (`WUE.sn`) schrumpft der ruhende Kopf weg und die stehende Schlange kommt heraus. Der Kopf der stehenden Schlange ist jetzt eine eigene Funktion (`wSchlangeKopf`), beide benutzen sie.
 - Mit eigenem Renderer in drei Ansichten angeschaut (von oben, von der Seite, stehend), noch nicht im Spiel am Handy.
 
+
+## Steffis Änderungen (15.12., nachmittags, Layout korrigiert, hochgeladen)
+- Zaun rechts jetzt bis hinter das Laufband (`WUZR={x:33,z:2.5}`), der ganze Streifen dahinter ist Gehege. Eisgebiet ganz hinten am Zaun (`z=WUZR.z+1.5+9.6*s`), rechts neben dem Berg. Adlerberg auf dem alten Schneeland-Platz (z 43), davor soll später ein neues Biom hin.
+- **Plan (noch nicht gebaut, von Steffi und Nisi):** Berg nach hinten und rechts vergrößern. Großer See wird größer, ein Fluss führt durch einen Bergtunnel (mit dem Boot befahrbar) in eine Höhle mit Hippogreif-Nestern (fliegen hinein). Wasserfall nach vorne vor die Höhle, ein schmaler Weg mit Seil führt in die Höhle. Der Bergsteig wandert auf die andere Bergseite.
