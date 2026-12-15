@@ -323,6 +323,8 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - **Großer See** (Steffis Bau) ist auf der Bergseite etwas schmaler (`SEEFORM` / `SEEFORM_ALT`: die Wiese würfelt weiter mit der alten Form). Der See-Wasserfall kommt jetzt auch aus einer Felsgrotte (`seeGrotteGe`).
 - Gleitschirm: am Gipfel Knopf "Segeln!", **selbst lenken** (`segeln`, `segelUpdate`, läuft über `Pl.rut` mit `frei:true`): Stick links/rechts lenkt, vor = schneller, "Landen" sinkt. Fliegt, bis sie irgendwo auf freiem Boden aufsetzt. Höhenkarte `segelKarte`/`segelHoch` (beim ersten Start, `SEGEL.H`) hebt sie über Bäume, Dächer und Felsen; neue hohe Sachen zählen automatisch, außer durchsichtige oder Instanzen.
 - Greif: Kopf 15 % kleiner.
+- Fels aus Gesteinsblöcken (`abZelle`), Efeu, Grasbüschel und Ranken (`abZierde`) stecken im Bergnetz und werden mit dem Berg durchsichtig. Nester am Fels so hoch, dass man drunter durchpasst (`ABN`).
+- Bach in den See (`bachLauf`): die Uferwälle von See und Tümpel sind dort offen (`zwall(...,offen)`), Sandufer enden an den Kanten. Wasser ist durchsichtig ohne Tiefenschreiben: Flächen nicht überlappen (`klemme`), Farbe angleichen (`tief`).
 - Als Nächstes (wir, nicht Steffi): Schneeland mit weichen Schneehügeln, begehbarem Iglu, Schlittschuhlaufen, Schlittenfahren, Schneemann/Schneeballschlacht. Rutschhügel, Angelloch und Nordlichter bleiben.
 
 ## Adlerpost (15.12., auf Nisis Wunsch, noch nicht abgenommen)

@@ -3784,7 +3784,7 @@ function stLayout(cx,b0,b1,tx){const xa=b0+3.5,xb=b1-3.5,za=PEN_Z0+4,zb=PEN_Z1-1
  /* Vogeldorf: groß zwischen Dschungel und Einhorn-Wiese. alt = früherer Vogelbaum, damit die Wiese gleich gewürfelt wird */
  {const q=zones.find(v=>v.id==='nest');q.alt={x:q.x,z:q.z,w:q.w,dw:q.dw,dh:q.dh,s:q.s};Object.assign(q,{x:cx-52,z:PEN_Z1-18.5,dw:24,dh:24,s:1.4,w:34})}
  /* Adlerberg: größer und etwas weiter hinten, bis an die Bucht. alt = früherer Platz, damit die Wiese gleich gewürfelt wird */
- {const q=zones.find(v=>v.id==='berg');q.alt={x:q.x,z:q.z,w:q.w,dw:q.dw,dh:q.dh,s:q.s};Object.assign(q,{z:39,dw:18,dh:18});AB.mundX=q.x+Math.cos(AB.TW)*9.5*q.s}
+ {const q=zones.find(v=>v.id==='berg');q.alt={x:q.x,z:q.z,w:q.w,dw:q.dw,dh:q.dh,s:q.s};Object.assign(q,{z:39,dw:18,dh:18});AB.mundX=q.x+Math.cos(AB.TW)*9.5*q.s;AB.lage=[q.x,q.z,q.s]}
  /* Weltraum-Land: groß zwischen Einhorn-Wiese und See */
  Object.assign(zones.find(v=>v.id==='kosmos'),{x:cx+37,z:PEN_Z1-31,dw:20,dh:30,s:1.4,w:28,frei:1});
  zones.push({id:'einhorn',x:cx,z:PEN_Z1-20,w:2*hc,h:22,dw:28,dh:14,s:1.55});
@@ -4529,17 +4529,24 @@ const abR=t=>AB.Ra+(AB.Rb-AB.Ra)*t,abTh=t=>Math.PI-t*AB.REV*2*Math.PI,abU=th=>((
 /* die Stufen an einem Winkel: für jede Umdrehung Außen- und Innenkante des Pfads (r,y) */
 function abStufen(u){const L=[],th=Math.PI-u*2*Math.PI,rp=AB.RP*(1+0.09*Math.sin(5*th+1)+0.06*Math.sin(9*th));for(let k=0;k<4;k++){const t=(u+k-1)/AB.REV,h=AB.W/2;
   if(t<=0)L.push({o:AB.RB,i:AB.RB,y:0});else if(t>=1){const q=clamp((t-1)/0.08,0,1),w=q*q*(3-2*q);L.push({o:lerp(abR(1)+h,rp,w),i:q<1?lerp(abR(1)-h,rp,w):rp,y:AB.H})}else L.push({o:abR(t)+h,i:abR(t)-h,y:AB.H*t})}return L}
+/* Gesteinsblöcke: versetzte Zellen rund um den Fels (N Spalten). fuge = Spalt zwischen Blöcken, h = Zufall je Block, vy = Lage im Block */
+function abZelle(th,y,N=22){const u=th/(2*Math.PI)*N,v=y/1.05,hz=(i,j,k)=>{const q=Math.sin(((i%N+N)%N)*127.1+j*311.7+k*74.7)*43758.5453;return q-Math.floor(q)};let f1=9,f2=9,h=0,vy=0;const i0=Math.floor(u),j0=Math.floor(v);
+ for(let j=j0-1;j<=j0+1;j++)for(let i=i0-2;i<=i0+2;i++){const cu=i+0.5+(j&1)*0.5+(hz(i,j,1)-0.5)*0.7,cv=j+0.5+(hz(i,j,2)-0.5)*0.55,d=Math.hypot((u-cu)*0.85,(v-cv)*1.15);if(d<f1){f2=f1;f1=d;h=hz(i,j,3);vy=v-cv}else if(d<f2)f2=d}
+ return{fuge:1-clamp((f2-f1)/0.24,0,1),h,vy}}
+const abBlockTief=z=>-0.34*Math.pow(z.fuge,1.4)+(z.h-0.45)*0.34;
+function abBlockFarbe(c,z){c.lerp(z.h>0.5?ABF.hell:ABF.dunkel,Math.min(1,Math.abs(z.h-0.5)*1.7));if(z.vy>0.16)c.lerp(ABF.licht,Math.min(1,(z.vy-0.16)*3)*(1-z.fuge)*0.75);c.lerp(ABF.fuge,z.fuge*0.85);return c}
 /* Felswand zwischen zwei Stufen, f=0 unten, f=1 oben. Am Wasserfall glatt, damit das Wasser anliegt */
 function abFelsR(a,b,f,th){const y=lerp(a.y,b.y,f),r=lerp(a.i,b.o,f),hoch=b.y-a.y;if(hoch<0.05)return[r,y];
   const glatt_=clamp((abWink(th,AB.TW)-0.22)/0.25,0,1),n=0.55*Math.sin(7*th+y*1.3)+0.3*Math.sin(13*th-y*2.1)+0.45*clamp((Math.sin(y*2.7+Math.sin(th*3)*0.9)-0.25)*3,-0.4,1);
-  return[r+n*Math.min(0.34,hoch*0.07)*Math.sin(Math.PI*f)*glatt_,y]}
+  const rand_=clamp(Math.min(f/0.12,(1-f)/0.1),0,1)*Math.min(1,hoch*0.3);
+  return[r+(n*Math.min(0.24,hoch*0.05)*Math.sin(Math.PI*f)+abBlockTief(abZelle(th,y))*rand_)*glatt_,y]}
 /* Radius der Felswand in Höhe y (für Nester, Quelle, Zaun) */
 function abWand(th,y){const L=abStufen(abU(th));for(let k=0;k<3;k++){const a=L[k],b=L[k+1];if(y>=a.y&&y<=b.y&&b.y-a.y>0.05)return lerp(a.i,b.o,(y-a.y)/(b.y-a.y))}return AB.RP}
-const ABF={fels:new R.Color(0x9a95a8),hell:new R.Color(0xbcb4c6),dunkel:new R.Color(0x77728a),moos:new R.Color(0x6fb457),schnee:new R.Color(0xf4f8ff),gras:new R.Color(0x7cc85a),sand:new R.Color(0xdcc597),kante:new R.Color(0x9c8a70)};
+const ABF={fels:new R.Color(0x9a95a8),hell:new R.Color(0xbcb4c6),dunkel:new R.Color(0x77728a),moos:new R.Color(0x6fb457),schnee:new R.Color(0xf4f8ff),gras:new R.Color(0x7cc85a),sand:new R.Color(0xdcc597),kante:new R.Color(0x9c8a70),fuge:new R.Color(0x57516b),licht:new R.Color(0xd6cfdc)};
 function abFarbe(c,y,th,unten){const s=Math.sin(y*2.7+Math.sin(th*3)*0.9+Math.sin(th*7)*0.4);c.copy(ABF.fels).lerp(s>0?ABF.hell:ABF.dunkel,Math.min(1,Math.abs(s)*1.5)*0.6);
   if(unten)c.lerp(ABF.moos,unten*0.6);const g=11.0+0.6*Math.sin(th*5)+0.35*Math.sin(th*11);if(y>g)c.lerp(ABF.schnee,clamp((y-g)*3,0,0.92));return c}
 let ABGE=null;
-function abBergGe(){if(ABGE)return ABGE;const N=144,P_=[],C=[],I=[],naht=[];
+function abBergGe(){if(ABGE)return ABGE;const N=180,P_=[],C=[],I=[],naht=[];
  /* ein Streifen: f(u) liefert eine feste Zahl von [r,y,farbe] */
  const streifen=f=>{let len=0;const n0=P_.length/3;for(let i=0;i<=N;i++){const u=i/N,th=Math.PI-u*2*Math.PI,L=f(u,th);len=L.length;for(const[r,y,col]of L){const[x,,z]=abOrt(th,r,y);P_.push(x,y,z);C.push(col.r,col.g,col.b);if(i===0||i===N)naht.push([P_.length/3-1,len>4?'w':'l'])}}
   for(let i=0;i<N;i++)for(let j=0;j<len-1;j++){const a=n0+i*len+j,b=a+len;I.push(a,b,a+1,a+1,b,b+1)}};
@@ -4548,44 +4555,64 @@ function abBergGe(){if(ABGE)return ABGE;const N=144,P_=[],C=[],I=[],naht=[];
  for(let k=0;k<4;k++){
   streifen((u,th)=>{const s=abStufen(u)[k],y=s.y,flach=s.o-s.i<0.01,sn=y>11.2,a=sn?ABF.schnee:ABF.gras,b=sn?ABF.schnee:ABF.sand,d=sn?ABF.hell:ABF.kante;
     return[[s.o,y,a],[lerp(s.o,s.i,0.17),y+(flach?0:0.015),b],[lerp(s.o,s.i,0.83),y+(flach?0:0.015),b],[s.i,y,d]]});
-  if(k<3)streifen((u,th)=>{const L=abStufen(u),a=L[k],b=L[k+1],M=10,out=[];for(let j=0;j<=M;j++){const f=j/M,[r,y]=abFelsR(a,b,f,th);out.push([r,y,fl(y,th,f<0.11?1-f*9:0)])}return out})}
+  if(k<3)streifen((u,th)=>{const L=abStufen(u),a=L[k],b=L[k+1],M=26,out=[];for(let j=0;j<=M;j++){const f=j/M,[r,y]=abFelsR(a,b,f,th),col=fl(y,th,f<0.11?1-f*9:0);if(y<10.7&&b.y-a.y>0.05)abBlockFarbe(col,abZelle(th,y));out.push([r,y,col])}return out})}
  streifen((u,th)=>{const s=abStufen(u)[3];return[[s.i,s.y,ABF.schnee],[Math.min(AB.RP*0.55,s.i),AB.H+0.1,ABF.schnee],[0.001,AB.H+0.16,ABF.schnee]]});
+ abZierde(P_,C,I);
  const ge=netzGe(P_,C,I);ge.computeVertexNormals();
  /* an der Naht (Spalte 0 und N) gemeinsame Normalen, sonst sieht man eine Kante */
  {const A=ge.attributes.position,Nn=ge.attributes.normal,M=new Map();for(const[i,art]of naht){const k=art+A.getX(i).toFixed(2)+','+A.getY(i).toFixed(2);let q=M.get(k);if(!q)M.set(k,q={v:new R.Vector3(),l:[]});q.v.add(new R.Vector3().fromBufferAttribute(Nn,i));q.l.push(i)}
   for(const q of M.values()){q.v.normalize();for(const i of q.l)Nn.setXYZ(i,q.v.x,q.v.y,q.v.z)}}
  return ABGE=ge}
+/* Efeubüschel, Grasbüschel am Wandfuß und Ranken. Hängt alles am Fels und gehört zum Bergnetz */
+function abZierde(P_,C,I){const c=new R.Color(),zz=(k,q=0)=>{const v=Math.sin(k*91.7+q*47.3)*43758.5453;return v-Math.floor(v)};
+ const tri=(a,b,d,col,beide)=>{const n=P_.length/3;for(const q of[a,b,d]){P_.push(...q);C.push(col.r,col.g,col.b)}I.push(n,n+1,n+2);if(beide)tri(a,d,b,col)};
+ const frei=(th,y,w=0)=>abWink(th,AB.TW)>0.42+w&&!ABN.some(q=>abWink(th,q.th)<0.42+w&&Math.abs(y-q.y+0.7)<2.2)&&!(abWink(th,AB.NEB.a)<0.4+w&&y>5.4&&y<8.8);
+ /* Efeubüschel: flache Blätter, die auf dem Fels liegen */
+ {let n=0;for(let i=0;i<200&&n<34;i++){const th=i*2.39996+1.3,u=abU(th),L=abStufen(u),k=i%3,a=L[k],b=L[k+1],f=0.16+0.7*zz(i,11);if(b.y-a.y<2.5)continue;const y=lerp(a.y,b.y,f);if(y>10.2||!frei(th,y,-0.06))continue;n++;
+   const wand=(t,h)=>{const g_=clamp((h-a.y)/(b.y-a.y),0,1),rr=abFelsR(a,b,g_,t)[0]+0.035;return[Math.cos(t)*rr,h,Math.sin(t)*rr]},r0=abFelsR(a,b,f,th)[0];
+   for(let j=0;j<26;j++){const w=j*2.4+i,q=Math.sqrt((j+0.5)/26),t=th+Math.cos(w)*q*0.55/r0,h=y+Math.sin(w)*q*0.36-q*q*0.08,d=0.13+0.05*zz(j,i),dr=-1.57+(zz(i,j)-0.5)*1.8,ec=(v,l)=>wand(t+Math.cos(dr+v)*d*l/r0,h+Math.sin(dr+v)*d*l);
+     c.set([0x468f37,0x58a640,0x6fbd4b][j%3]);const E_=[ec(3.14159265,0.55),ec(-1.9,0.75),ec(0,1.15),ec(1.9,0.75)] /* Blatt mit Spitze nach unten */;tri(E_[0],E_[1],E_[2],c,true);tri(E_[0],E_[2],E_[3],c,true)}}}
+ /* Grasbüschel, hier und da mit Blümchen, innen am Weg */
+ for(let i=0;i<95;i++){const t=0.04+0.94*(i+0.6*zz(i,3))/95,th=abTh(t);if(abWink(th,AB.TW)<0.36)continue;const r=abR(t)-AB.W/2+0.07,y=AB.H*t,x=Math.cos(th)*r,z=Math.sin(th)*r;if(y>10.9)continue;
+  for(let k=0;k<7;k++){const a=k*0.9+i,dx=Math.cos(a)*0.13,dz=Math.sin(a)*0.13,h=0.2+0.2*zz(i,k);c.set(k%2?0x5fae46:0x82cc58);tri([x+dx-dz*0.35,y-0.03,z+dz+dx*0.35],[x+dx+dz*0.35,y-0.03,z+dz-dx*0.35],[x+dx*1.9,y+h,z+dz*1.9],c,true)}
+  if(i%4===1){c.set([0xff9ac8,0xffd23f,0xffffff,0xc79aff][(i>>2)%4]);const fy=y+0.3,fx=x+Math.cos(th)*0.14,fz=z+Math.sin(th)*0.14;for(let k=0;k<5;k++){const a=k*1.2566,pk=(w,d)=>[fx+Math.cos(a+w)*d,fy+0.02+d*0.2,fz+Math.sin(a+w)*d],R_=[pk(-0.6,0.09),pk(-0.34,0.17),pk(0,0.19),pk(0.34,0.17),pk(0.6,0.09)];for(let m=0;m<4;m++)tri([fx,fy,fz],R_[m+1],R_[m],c,true)}
+   c.set(0xffe066);for(let k=0;k<6;k++){const a=k*1.047,b=a+1.047;tri([fx,fy+0.09,fz],[fx+Math.cos(b)*0.07,fy+0.03,fz+Math.sin(b)*0.07],[fx+Math.cos(a)*0.07,fy+0.03,fz+Math.sin(a)*0.07],c,true)}}}
+ /* Ranken: fangen an der Wegkante an und liegen auf dem Fels */
+ {let n=0;for(let i=0;i<50&&n<13;i++){const th0=i*2.39996+0.7,u=abU(th0),L=abStufen(u),k=1+i%2,a=L[k-1],b=L[k];if(b.y-a.y<3||b.y>10.8||!frei(th0,b.y-1,0.05))continue;n++;
+   const lang=1.1+1.5*zz(i,7),wo=q=>{const y=b.y-0.02-lang*q,th=th0+Math.sin(q*5+i)*0.035,f=clamp((y-a.y)/(b.y-a.y),0,1),rr=abFelsR(a,b,f,th)[0]+0.035;return[th,y,rr]},ort=([th,y,rr],seit=0,raus=0)=>[Math.cos(th)*(rr+raus)-Math.sin(th)*seit,y,Math.sin(th)*(rr+raus)+Math.cos(th)*seit];
+   const m=Math.ceil(lang/0.14);for(let j=0;j<m;j++){const P1=wo(j/m),P2=wo((j+1)/m);c.set(0x4f8f3a);tri(ort(P1,-0.035),ort(P2,0.035),ort(P1,0.035),c,true);tri(ort(P1,-0.035),ort(P2,-0.035),ort(P2,0.035),c,true);
+     const e=j%2?1:-1,g_=0.17*(1-0.45*j/m),Q=wo((j+0.5)/m),mitte=ort(Q,e*g_*0.9,0.02);c.set(zz(i,j)>0.5?0x6fbe4c:0x57a63e);const s0=ort(Q,e*0.02,0.01),o_=[mitte[0],mitte[1]+g_*0.55,mitte[2]],u_=[mitte[0],mitte[1]-g_*0.55,mitte[2]],sp=ort(Q,e*g_*2,0.02);tri(s0,o_,sp,c,true);tri(s0,sp,u_,c,true)}}}}
 function abBergForm(g){const m=new R.Mesh(abBergGe(),WM.clone());m.userData.eigen=1;g.add(m)}
 /* Säule (Nebenfels) im selben Gestein, oben eine Wiese */
-function abSaeule(g,x,z,h,r0,r1){const N=44,M=16,P_=[],C=[],I=[],c=new R.Color();
+function abSaeule(g,x,z,h,r0,r1){const N=72,M=34,P_=[],C=[],I=[],c=new R.Color();
  for(let j=0;j<=M+2;j++){const f=Math.min(1,j/M),oben=j>M;for(let i=0;i<=N;i++){const th=i%N/N*6.2832;
    let r=oben?(j===M+1?r1*0.9:0.001):(j===M?r1+0.14:abSaeuleR(th,f,h,r0,r1))+(j===0?0.45:0),y=oben?h+(j===M+2?0.12:0.06):f*h-(j===0?0.25:0);P_.push(x+Math.cos(th)*r,y,z+Math.sin(th)*r);
-   if(oben||j===M)c.copy(ABF.gras);else abFarbe(c,y,th,f<0.1?1-f*10:f>0.93?0.8:0);C.push(c.r,c.g,c.b)}}
+   if(oben||j===M)c.copy(ABF.gras);else{abFarbe(c,y,th,f<0.1?1-f*10:f>0.93?0.8:0);abBlockFarbe(c,abZelle(th,y,9))}C.push(c.r,c.g,c.b)}}
  for(let j=0;j<M+2;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,b,a+1,a+1,b,b+1)}
  const ge=netzGe(P_,C,I);ge.computeVertexNormals();g.add(new R.Mesh(ge,WM))}
 /* Felsspitze auf dem Gipfel, oben verschneit */
-function abSpitze(g,x,y0,z,h,r0){const N=26,M=10,P_=[],C=[],I=[],c=new R.Color();
+function abSpitze(g,x,y0,z,h,r0){const N=40,M=18,P_=[],C=[],I=[],c=new R.Color();
  for(let j=0;j<=M;j++){const f=j/M;for(let i=0;i<=N;i++){const th=i%N/N*6.2832,n=1+(j<M?0.16*Math.sin(3*th+f*5)+0.1*Math.sin(7*th-f*9):0),r=r0*Math.pow(1-f,0.8)*n+0.02;
-   P_.push(x+Math.cos(th)*r+f*0.18,y0+f*h,z+Math.sin(th)*r-f*0.1);if(f>0.56+0.12*Math.sin(th*4))c.copy(ABF.schnee);else abFarbe(c,y0*0.7+f*h,th,0);C.push(c.r,c.g,c.b)}}
+   const q=abZelle(th,f*h,6),rr=r+(j<M?abBlockTief(q)*0.55*(1-f):0);P_.push(x+Math.cos(th)*rr+f*0.18,y0+f*h,z+Math.sin(th)*rr-f*0.1);if(f>0.56+0.12*Math.sin(th*4)){c.copy(ABF.schnee);c.lerp(ABF.hell,q.fuge*0.6)}else{abFarbe(c,y0*0.7+f*h,th,0);abBlockFarbe(c,q)}C.push(c.r,c.g,c.b)}}
  for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,b,a+1,a+1,b,b+1)}
  const ge=netzGe(P_,C,I);ge.computeVertexNormals();g.add(new R.Mesh(ge,WM))}
 /* Felsnase, die aus der Wand wächst: wand(th,y) ist der Felsradius um (mx,mz); Ränder laufen in der Wand aus */
-function abSims(g,mx,mz,th0,oben,weit,breit,tief,wand){const N=28,M=9,P_=[],C=[],I=[],c=new R.Color(),w0=wand(th0,oben),dth=breit/2/(w0+weit*0.5);
+function abSims(g,mx,mz,th0,oben,weit,breit,tief,wand){const N=44,M=20,P_=[],C=[],I=[],c=new R.Color(),w0=wand(th0,oben),dth=breit/2/(w0+weit*0.5),zN=w0>4?22:9;
  for(let j=0;j<=M+3;j++)for(let i=0;i<=N;i++){const ph=i/N*2-1,th=th0+ph*dth,env=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(ph),2.6))),p=weit*env*(1+0.08*Math.sin(9*th+1.7)),t=Math.min(1,j/M);let y,r;
-   if(j<=M){y=oben-tief*(0.15+0.85*env)*(1-t);r=wand(th,y)-0.14+(p+0.14)*Math.pow(t,1.45)+(0.2*Math.sin(19*th+y*1.5)+0.09*Math.sin(43*th-y*5))*4*t*(1-t)*env}
+   if(j<=M){y=oben-tief*(0.15+0.85*env)*(1-t);r=wand(th,y)-0.14+(p+0.14)*Math.pow(t,1.45)+abBlockTief(abZelle(th,y*1.8,zN*1.7|0))*1.7*clamp(Math.min(t/0.15,(1-t)/0.15),0,1)*env+0.12*Math.sin(19*th+y*1.5)*4*t*(1-t)*env}
    else{const k=j-M-1;y=oben+(k===0?0:0.07);r=wand(th,oben)+(k===0?p:k===1?p*0.86:-0.25)}
    P_.push(mx+Math.cos(th)*r,y,mz+Math.sin(th)*r);
-   if(j<=M){abFarbe(c,y,th,t>0.86?(t-0.86)*5:0);c.lerp(ABF.hell,0.45*Math.sin(Math.PI*Math.min(1,t*0.9)))}else c.copy(ABF.moos);C.push(c.r,c.g,c.b)}
+   if(j<=M){abFarbe(c,y,th,t>0.86?(t-0.86)*5:0);if(t<0.9)abBlockFarbe(c,abZelle(th,y*1.8,zN*1.7|0))}else c.copy(ABF.moos);C.push(c.r,c.g,c.b)}
  for(let j=0;j<M+3;j++){if(j===M)continue;for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,b,a+1,a+1,b,b+1)}}
  const ge=netzGe(P_,C,I);ge.computeVertexNormals();
  /* unten und an den Rändern wie die Wand beleuchtet, dann verschmilzt die Nase damit */
  {const Nn=ge.attributes.normal,v=new R.Vector3(),w=new R.Vector3();for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const k=j*(N+1)+i,ph=i/N*2-1,th=th0+ph*dth,env=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(ph),2.6)));
-   v.fromBufferAttribute(Nn,k);w.set(Math.cos(th),0.25,Math.sin(th)).normalize();v.lerp(w,1-0.6*(j/M)*env).normalize();Nn.setXYZ(k,v.x,v.y,v.z)}}
+   v.fromBufferAttribute(Nn,k);w.set(Math.cos(th),0.25,Math.sin(th)).normalize();v.lerp(w,0.5-0.35*(j/M)*env).normalize();Nn.setXYZ(k,v.x,v.y,v.z)}}
  g.add(new R.Mesh(ge,WM))}
 /* Radius der rauen Felswand (samt Buckeln) */
 function abRauh(th,y){const L=abStufen(abU(th));for(let k=0;k<3;k++){const a=L[k],b=L[k+1];if(y>=a.y&&y<=b.y&&b.y-a.y>0.05)return abFelsR(a,b,(y-a.y)/(b.y-a.y),th)[0]}return abWand(th,y)}
 /* Radius der Nebenfels-Säule */
-function abSaeuleR(th,f,h,r0,r1){const n=0.5*Math.sin(5*th+f*9)+0.3*Math.sin(11*th-f*13)+0.4*clamp((Math.sin(f*h*2.7+Math.sin(th*3))-0.25)*3,-0.4,1);return lerp(r0,r1,Math.pow(f,0.6))-0.34*Math.sin(Math.PI*f)+n*0.3*(1+0.4*Math.sin(f*9+th*2))}
+function abSaeuleR(th,f,h,r0,r1){const n=0.5*Math.sin(5*th+f*9)+0.3*Math.sin(11*th-f*13)+0.4*clamp((Math.sin(f*h*2.7+Math.sin(th*3))-0.25)*3,-0.4,1);return lerp(r0,r1,Math.pow(f,0.6))-0.34*Math.sin(Math.PI*f)+abBlockTief(abZelle(th,f*h,9))*clamp(Math.min(f/0.06,(1-f)/0.09),0,1)+n*0.2*(1+0.4*Math.sin(f*9+th*2))}
 /* Seilzaun entlang von Punkten: Pfosten und durchhängendes Seil */
 function abZaun(g,pts){WEICH++;for(let i=0;i<pts.length;i++){const q=pts[i];if(!q)continue;const[x,y,z]=q;zbeam(g,0x8a5a32,x,y-0.12,z,x,y+0.72,z,0.15);P(g,'sph',0xd9b25a,x,y+0.74,z,0.2,0.16,0.2);
    const n=pts[i+1];if(n)zschlauch(g,[[x,y+0.62,z],[(x+n[0])/2,(y+n[1])/2+0.5,(z+n[2])/2],[n[0],n[1]+0.62,n[2]]],[0.045,0.045,0.045],0xe2c78a,6,5)}WEICH--}
@@ -4596,7 +4623,7 @@ function abNest(g,x,y,z,r,eier){WEICH++;zdreh(g,[[0,0],[r*0.85,0],[r*0.9,0.16],[
  for(let i=0;i<eier;i++){const a=i*2.4+1,d=eier>1?r*0.34:0;P(g,'sph',i%2?0xe8f0ff:0xfff2d8,x+Math.cos(a)*d,y+0.42,z+Math.sin(a)*d,0.44,0.56,0.44,0,0,0.12*(i-1))}
  WEICH--}
 /* Nester in Felsnischen: [Winkel, Höhe] */
-const ABN=[[140,4.3],[45,6.2]].map(([a,y])=>{const th=a*Math.PI/180;return{th,y,r:abWand(th,y)+0.78}});
+const ABN=[[140,5.0],[45,6.9]].map(([a,y])=>{const th=a*Math.PI/180;let w=0;for(let i=-4;i<=4;i++)for(let j=0;j<=4;j++)w=Math.max(w,abRauh(th+i*0.055,y-0.1+j*0.18));return{th,y,r:w+1.1}});
 /* Wasser läuft aus der Grotte über Wände und Stufen bis in den Teich: Punkte (r,y) an einem Winkel */
 function abLauf(th){const L=abStufen(abU(th)),[,a,b]=L,out=[],von=(p,q,n)=>{for(let j=1;j<=n;j++)out.push([lerp(p[0],q[0],j/n),lerp(p[1],q[1],j/n)])};
  const P0=[abWand(AB.TW,10.9)+0.22,10.95],P1=[abWand(AB.TW,10.6)+0.42,10.66],P2=[lerp(b.i,AB.RP,0.04)+0.22,b.y+0.14],P3=[b.o+0.1,b.y+0.1],P4=[a.i+0.22,a.y+0.14],P5=[a.o+0.1,a.y+0.1],P6=[AB.RB+0.35,0.16];
@@ -4606,7 +4633,7 @@ ZB.berg=(g,H,st)=>{st.hw=st.hh=18; /* Tiere wohnen rund um den Berg, nicht darin
  zdisc(g,0,0,9.5,9.5,0x86b862,0.03);
  /* Nebenfels mit Hängebrücke */
  abSaeule(g,nx,nz,N_.y,2.35,N_.r);
- const br=[];let ab_=null;{const u=abU(N_.a),t=(u+1)/AB.REV,y0=AB.H*t,A=abOrt(N_.a,abR(t)+0.55,y0),B=abOrt(N_.a,N_.d-N_.r+0.15,N_.y);for(let i=0;i<=12;i++){const k=i/12;br.push([lerp(A[0],B[0],k),lerp(A[1],B[1],k)+0.03-Math.sin(Math.PI*k)*0.28,lerp(A[2],B[2],k)])}dBruecke(g,br,1.15);const C_=abOrt(N_.a,abR(t)+0.3,y0);ab_={t:'k',x:C_[0],z:C_[2],y:y0,r:0.75}}
+ const br=[];let ab_=null;{const u=abU(N_.a),t=(u+1)/AB.REV,y0=AB.H*t,A=abOrt(N_.a,abR(t)+0.82,y0+0.08) /* außen an der Wegkante, sonst taucht eine Plankenecke unter den schrägen Weg */,B=abOrt(N_.a,N_.d-N_.r+0.15,N_.y);for(let i=0;i<=12;i++){const k=i/12;br.push([lerp(A[0],B[0],k),lerp(A[1],B[1],k)+0.03-Math.sin(Math.PI*k)*0.28,lerp(A[2],B[2],k)])}dBruecke(g,br,1.15);{const dx=br[1][0]-br[0][0],dz=br[1][2]-br[0][2],l=Math.hypot(dx,dz);for(const e of[-1,1]){const px=br[0][0]-dz/l*0.575*e,pz=br[0][2]+dx/l*0.575*e;zbeam(g,0x8a5a32,px,br[0][1]-0.6,pz,px,br[0][1],pz,0.18)}}const C_=abOrt(N_.a,abR(t)+0.3,y0);ab_={t:'k',x:C_[0],z:C_[2],y:y0,r:0.75}}
  abNest(g,nx-0.55,N_.y+0.1,nz+0.3,0.85,2);
  for(const[a,y,q]of[[20,3.0,0.7],[250,5.0,0.6]])abSims(g,nx,nz,a*Math.PI/180,y,q,q*2.8,q*1.7,(th,yy)=>abSaeuleR(th,clamp(yy/N_.y,0,1),N_.y,2.35,N_.r));
  {const L=[];for(let i=0;i<11;i++){const a=N_.a+Math.PI+0.62+i/10*(2*Math.PI-1.24);L.push([nx+Math.cos(a)*(N_.r-0.12),N_.y+0.06,nz+Math.sin(a)*(N_.r-0.12)])}abZaun(g,L)}
@@ -4614,7 +4641,7 @@ ZB.berg=(g,H,st)=>{st.hw=st.hh=18; /* Tiere wohnen rund um den Berg, nicht darin
  {const stueck=[[]];let t=0.075;while(t<=0.995){const th=abTh(t),p=abOrt(th,abR(t)+AB.W/2-0.14,AB.H*t),weg=abWink(th,T)<0.3||(t>0.5&&t<0.75&&abWink(th,N_.a)<0.3);if(weg){if(stueck[stueck.length-1].length)stueck.push([])}else stueck[stueck.length-1].push(p);t+=1.35/(abR(t)*AB.REV*2*Math.PI)}for(const s of stueck)abZaun(g,s)}
  /* Nischen: vorspringende Felsplatte mit Stützstein, darauf das Nest */
  for(const q of ABN){const w=abWand(q.th,q.y),c=Math.cos(q.th),s=Math.sin(q.th),ry=-q.th;
-   abSims(g,0,0,q.th,q.y-0.08,1.55,2.8,1.8,abRauh);
+   abSims(g,0,0,q.th,q.y-0.08,q.r-abRauh(q.th,q.y)+1.0,3.3,1.6,abRauh);
    abNest(g,c*q.r,q.y-0.05,s*q.r,0.85,q.th>1.5?2:3)}
  /* Gipfel: Felsspitze mit Fähnchen, davor der große Horst */
  abSpitze(g,AB.SP[0],AB.H-0.2,AB.SP[1],3.3,1.15);abNest(g,AB.HO[0],AB.H+0.1,AB.HO[1],0.95,3);
@@ -4649,6 +4676,22 @@ ZB.berg=(g,H,st)=>{st.hw=st.hh=18; /* Tiere wohnen rund um den Berg, nicht darin
  for(const[a,d]of[[60,9.4],[-20,9.6]]){const th=a*Math.PI/180;H.sp(Math.cos(th)*d,Math.sin(th)*d,0,Math.cos(th)*d,Math.sin(th)*d,{em:'🪶'})}
  /* Zufallsfolge wie beim alten Berg, sonst verrutscht die Wiese */
  _sd=sd0;for(let i=0;i<6;i++)sr()};
+/* Bach vom Adlerberg in den See, Weltkoordinaten. Dort öffnen sich die Uferwälle (offen), das Wasser geht fugenlos über (tief) und die Sandufer enden an den Kanten (kante) */
+function bachLauf(see){if(!AB.lage||!see||!see.see)return null;const[bx,bz,bs]=AB.lage,P0=abOrt(AB.TW,9.5,0),p0=[bx+P0[0]*bs,bz+P0[2]*bs],a=see.see.a*see.s,b=see.see.b*see.s;
+ /* d = so weit außerhalb der Wasserkante des Sees */
+ const imSee_=(x,z,d=0)=>{const X=x-see.x,Z=z-see.z,q=d*see.s;let t=Math.atan2(Z/b,X/a);for(let i=0;i<2;i++){const f=SEEFORM(t);t=Math.atan2(Z/(b*f+q*0.85),X/(a*f+q))}const f=SEEFORM(t);return Math.hypot(X/(a*f+q),Z/(b*f+q*0.85))<1};
+ let z1=p0[1];while(!imSee_(p0[0],z1)&&z1<see.z)z1+=0.25;const zu=z1;z1+=1.6;
+ const B=new R.CatmullRomCurve3([[p0[0],0.3,p0[1]],[p0[0]-0.7,0.33,lerp(p0[1],z1,0.3)],[p0[0]+0.5,0.33,lerp(p0[1],z1,0.65)],[p0[0],0.2,z1]].map(q=>new R.Vector3(...q))),pts=[];
+ for(let i=0;i<=36;i++){const q=B.getPoint(i/36);pts.push([q.x,imSee_(q.x,q.z)?0.155:imSee_(q.x,q.z,1.0)?Math.min(q.y,0.19):q.y,q.z]) /* zum See hin auf dessen Wasserspiegel */}
+ const breit=k=>1.9+0.5*Math.sin(k*7)+Math.pow(k,4)*2.6;
+ const ab=(x,z)=>{let d=1e9,h=1;for(let i=0;i<36;i++){const[ax,,az]=pts[i],[ex,,ez]=pts[i+1],dx=ex-ax,dz=ez-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1),0,1),q=Math.hypot(x-ax-dx*t,z-az-dz*t);if(q<d){d=q;h=breit((i+t)/36)/2}}return[d,h]};
+ const offen=(x,z)=>{const[d,h]=ab(x,z);return clamp((h+0.25-d)/0.45,0,1)},tief=(x,z)=>{const[d,h]=ab(x,z);return clamp((h-d)*0.55,0,1.4)};
+ const tuempel=(w,d=0)=>[p0[0]+Math.cos(w)*(2.3+0.25*Math.sin(3*w)+d),p0[1]+Math.sin(w)*(1.9+0.2*Math.sin(2*w+1)+d)];
+ const imT=(x,z,d=0)=>{const X=x-p0[0],Z=z-p0[1],rx=w=>2.3+0.25*Math.sin(3*w)+d,rz=w=>1.9+0.2*Math.sin(2*w+1)+d;let w=Math.atan2(Z/(1.9+d),X/(2.3+d));for(let i=0;i<4;i++)w=Math.atan2(Z/rz(w),X/rx(w));return Math.hypot(X/rx(w),Z/rz(w))<1};
+ /* Wasserflächen überlappen nicht (durchsichtig gezeichnet läge sonst eine sichtbar auf der anderen) */
+ const klemme=(x,z)=>{const am=imT(x,z)?imT:imSee_(x,z)?imSee_:null;if(!am)return z;let a=z,b=z,e=am===imT?0.08:-0.08;for(let i=0;i<200&&am(x,b);i++){a=b;b+=e}for(let i=0;i<10;i++){const m=(a+b)/2;if(am(x,m))a=m;else b=m}return b-Math.sign(e)*0.03};
+ const kante=(x,z)=>{if(imT(x,z,0.3))while(imT(x,z,0.3)&&z<zu)z+=0.05;else while(imSee_(x,z,0.5)&&z>p0[1])z-=0.05;return z};
+ return{p0,pts,breit,offen,tief,tuempel,imT,imSee_,kante,klemme}}
 /* Wasserfall, Becken und Bach in den See (nach den Wasser-Bausteinen) */
 function stBergWasser(st){const s=st.s,T=AB.TW,add=m=>{world.add(m);GEBIETSWASSER.push(m)},W3=([x,y,z])=>[st.x+x*s,y*s,st.z+z*s];
  /* die Kaskade folgt dem Fels, Spalte für Spalte */
@@ -4660,19 +4703,15 @@ function stBergWasser(st){const s=st.s,T=AB.TW,add=m=>{world.add(m);GEBIETSWASSE
   const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('uv',new R.Float32BufferAttribute(U,2));ge.setAttribute('aStufe',new R.Float32BufferAttribute(Sf,1));ge.setIndex(I);
   const m=new R.Mesh(ge,wasserMat(uni,FALL_VS,FALL_FS));m.material.side=2;m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;add(m)}
  /* Becken am Fuß und Bach bis in den See */
- const see=ST.find(q=>q.id==='teich'),P0=abOrt(T,9.5,0),p0=[st.x+P0[0]*s,st.z+P0[2]*s];if(!see||!see.see)return;
- const imSee_=(x,z)=>{const X=(x-see.x)/(see.see.a*see.s),Z=(z-see.z)/(see.see.b*see.s);return Math.hypot(X,Z)<SEEFORM(Math.atan2(Z,X))};
- let z1=p0[1];while(!imSee_(p0[0],z1)&&z1<see.z)z1+=0.25;z1+=1.6;
- const B=new R.CatmullRomCurve3([[p0[0],0.3,p0[1]],[p0[0]-0.7,0.33,lerp(p0[1],z1,0.3)],[p0[0]+0.5,0.33,lerp(p0[1],z1,0.65)],[p0[0],0.2,z1]].map(q=>new R.Vector3(...q))),pts=[];for(let i=0;i<=36;i++){const q=B.getPoint(i/36);pts.push([q.x,q.y,q.z])}
- const breit=k=>1.9+0.5*Math.sin(k*7)+Math.pow(k,4)*2.6,W=wasserNetz(),g=new R.Group();
- const ufer=(a,d=0)=>[p0[0]+Math.cos(a)*(2.3+0.25*Math.sin(3*a)+d),p0[1]+Math.sin(a)*(1.9+0.2*Math.sin(2*a+1)+d)];
- W.fleck(p0[0],p0[1],ufer,0.34,{N:48,M:10,k:0.6});W.band(pts,breit);
- zwall(g,ufer,[[-0.25,0.05,0x5a7a6a],[0,0.36,0xc9ae86],[0.35,0.42,0xf1dfa6],[0.8,0.2,0x7ccc52],[1.3,0.01,0x4fae48]],48);
+ const BL=bachLauf(ST.find(q=>q.id==='teich'));if(!BL)return;
+ const{p0,pts,breit,offen,tief,kante}=BL,ufer=BL.tuempel,W=wasserNetz(),g=new R.Group();
+ W.fleck(p0[0],p0[1],ufer,0.34,{N:64,M:12,k:0.6,tief});W.band(pts,breit,{M:12,klemme:BL.klemme});
+ zwall(g,ufer,[[-0.25,0.05,0x5a7a6a],[0,0.36,0xc9ae86],[0.35,0.42,0xf1dfa6],[0.8,0.2,0x7ccc52],[1.3,0.01,0x4fae48]],48,offen);
  /* Bachufer: Sandstreifen und Steine */
  for(const sd of[-1,1]){const Pn=[],C=[],I=[],c=new R.Color(),prof=[[-0.2,-0.14,0x5a7a6a],[0.05,0.02,0xc9ae86],[0.45,0.05,0xf1dfa6],[0.9,-0.1,0x7ccc52],[1.3,-0.32,0x4fae48]];
-  prof.forEach(([d,dy,f])=>{c.set(f);pts.forEach(([x,y,z],i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(36,i+1)],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,o=breit(i/36)/2+d;Pn.push(x-dz/l*o*sd,Math.max(0.01,y+dy-Math.max(0,i/36-0.8)*0.4),z+dx/l*o*sd);C.push(c.r,c.g,c.b)})});
+  prof.forEach(([d,dy,f])=>{c.set(f);pts.forEach(([x,,z],i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(36,i+1)],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,o=breit(i/36)/2+d,px=x-dz/l*o*sd;Pn.push(px,Math.max(0.01,0.31+dy-Math.max(0,i/36-0.8)*0.4),kante(px,z+dx/l*o*sd));C.push(c.r,c.g,c.b)})});
   for(let j=0;j<prof.length-1;j++)for(let i=0;i<36;i++){const a=j*37+i,b=a+37;if(sd>0)I.push(a,a+1,b,a+1,b+1,b);else I.push(a,b,a+1,a+1,b,b+1)}const ge=netzGe(Pn,C,I);ge.computeVertexNormals();g.add(new R.Mesh(ge,BM))}
- for(let i=5;i<34;i+=4){const[x,y,z]=pts[i],sd=(i>>2)%2?1:-1,sz=0.5+0.35*Math.abs(Math.sin(i));zfels(g,0xa8a4b4,x+sd*(breit(i/36)/2+0.25),y-0.02,z,sz,sz*0.6,sz*0.8,i,0.14)}
+ for(let i=5;i<34;i+=4){const[x,y,z]=pts[i],sd=(i>>2)%2?1:-1,sz=0.5+0.35*Math.abs(Math.sin(i));if(BL.imT(x,z,0.7)||BL.imSee_(x,z,0.9))continue;zfels(g,0xa8a4b4,x+sd*(breit(i/36)/2+0.25),0.3,z,sz,sz*0.6,sz*0.8,i,0.14)}
  for(const a of[0.3,2.5,3.5,4.2,5.6]){const[x,z]=ufer(a,0.15),sz=0.9+0.4*Math.abs(Math.sin(a*3));zfels(g,0xa8a4b4,x,0.3,z,sz,sz*0.65,sz*0.85,a,0.16)}
  castAll(g);mergeGroup(g);g.userData.gruppe=1;add(g);add(W.mesh(WFARBE.blau,[p0[0],p0[1]],0.35))}
 /* ---- Waldlichtung: Lagerfeuer, Ameisenstraße, Vögelchen am Futterhaus ---- */
@@ -5363,7 +5402,7 @@ ZB.teich=(g,H,st)=>{
  const rand_=(x,s_)=>{let z=0;while(drin(x,z+s_*0.1))z+=s_*0.1;return z},ufer=(t,d=0)=>{const f=SEEFORM(t);return[Math.cos(t)*(A*f+d),Math.sin(t)*(B*f+d*0.85)]};
  const WZ=rand_(WX,1)+0.5,JX=-12,JZ=rand_(JX,-1);
  const flaeche=(cx,cz,rx,rz,c,top,ox,oz)=>{const m=new R.Mesh(seeFlaeche(cx,cz,rx,rz,ox,oz),mat(c));m.position.y=top;m.receiveShadow=true;g.add(m)};
- flaeche(0,0,A,B,0x1a6a9a,0.04);zwall(g,ufer,[[-0.3,0.02,0x5a7a6a],[0,0.19,0xc9ae86],[0.35,0.25,0xfbeccb],[0.95,0.22,0xf1dfa6],[1.3,0.18,0x7ccc52],[1.9,0.1,0x4fae48],[2.4,0.01,0x4fae48]],180);
+ flaeche(0,0,A,B,0x1a6a9a,0.04);zwall(g,ufer,[[-0.3,0.02,0x5a7a6a],[0,0.19,0xc9ae86],[0.35,0.25,0xfbeccb],[0.95,0.22,0xf1dfa6],[1.3,0.18,0x7ccc52],[1.9,0.1,0x4fae48],[2.4,0.01,0x4fae48]],180,(()=>{const B=bachLauf(st);return B&&((x,z)=>B.offen(st.x+x*st.s,st.z+z*st.s))})());
  const sd0=_sd,MX=(AB.mundX-st.x)/st.s /* hier kommt der Bach vom Adlerberg an */,amSteg=(x,z)=>(Math.abs(x-JX)<2.4||Math.abs(x-MX)<2.3)&&z<0,amFall=(x,z)=>Math.abs(x-WX)<3.8&&z>0;
  /* Uferfelsen in Grüppchen */
  for(let k=0;k<60;k++){const t=k/60*6.283+srr(-0.05,0.05),[x,z]=ufer(t,srr(0.3,0.9));if(amSteg(x,z)||amFall(x,z)||Math.sin(k*0.9)+Math.sin(k*0.37)<-0.5)continue;zrock(g,x,z,srr(0.45,0.95)*(k%11===0?1.7:1),[0x9a9aa8,0xb4aec4,0x8a869a][k%3])}
@@ -5882,12 +5921,12 @@ function wasserMat(uni,vs,fs){const m=new R.ShaderMaterial({uniforms:R.UniformsU
 const WU={uT:{value:0},uNacht:{value:0}},WFARBE={blau:[0x1486c8,0x5fe0dc,0xd6ecff],quelle:[0x2299ac,0x86ead8,0xe4fff6],eis:[0x0d466f,0x2f8fc4,0xcfe8ff]};
 function wasserNetz(){const P_=[],Z=[],A=[],Sc=[],I=[];return{
  /* rand_(t): Uferpunkt. k: wie schnell es tief wird (Schaum bis etwa 0.14/k vom Ufer). innen(x,z): Abstand zu einer Insel */
- fleck(cx,cz,rand_,y,{N=64,M=10,k=0.5,eck=1.7,innen,schaum}={}){const n0=P_.length/3;
+ fleck(cx,cz,rand_,y,{N=64,M=10,k=0.5,eck=1.7,innen,schaum,tief}={}){const n0=P_.length/3;
   for(let j=0;j<=M;j++){const q=1-Math.pow(1-j/M,eck);for(let i=0;i<=N;i++){const[ex,ez]=rand_(i%N/N*Math.PI*2),x=cx+(ex-cx)*q,z=cz+(ez-cz)*q,u=x-cx,v=z-cz,l=Math.hypot(ex-cx,ez-cz)||1;let d=(1-q)*Math.hypot(ex-cx,ez-cz);if(innen)d=Math.min(d,innen(x,z));
-    P_.push(x,y,z);Z.push(0.3-v/l*0.22,u/l*0.22);A.push(clamp(d*k,0.03,1.4)); /* sanfter Zug, nie null, sonst gibt es in der Mitte einen Stern */Sc.push(schaum?schaum(x,z):0)}}
+    P_.push(x,y,z);Z.push(0.3-v/l*0.22,u/l*0.22);A.push(clamp(Math.max(d*k,tief?tief(x,z):0),0.03,1.4)); /* sanfter Zug, nie null, sonst gibt es in der Mitte einen Stern */Sc.push(schaum?schaum(x,z):0)}}
   for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=n0+j*(N+1)+i,b=a+N+1;I.push(a,a+1,b,a+1,b+1,b)}},
  /* Bach entlang beliebiger Punkte [x,y,z], Strömung in Laufrichtung */
- band(pts,breite,{M=8,k=0.55,zug=0.9}={}){const n0=P_.length/3,N=pts.length-1;for(let i=0;i<=N;i++){const[x,y,z]=pts[i],a=pts[Math.max(0,i-1)],b=pts[Math.min(N,i+1)],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,br=typeof breite==='function'?breite(i/N):breite;for(let j=0;j<=M;j++){const w=j/M-0.5;P_.push(x-dz/l*w*br,y,z+dx/l*w*br);Z.push(zug*dx/l,zug*dz/l);A.push(clamp((0.5-Math.abs(w))*br*k,0.03,1.4));Sc.push(0)}}
+ band(pts,breite,{M=8,k=0.55,zug=0.9,klemme}={}){const n0=P_.length/3,N=pts.length-1;for(let i=0;i<=N;i++){const[x,y,z]=pts[i],a=pts[Math.max(0,i-1)],b=pts[Math.min(N,i+1)],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,br=typeof breite==='function'?breite(i/N):breite;for(let j=0;j<=M;j++){const w=j/M-0.5,px=x-dz/l*w*br,pz=z+dx/l*w*br;P_.push(px,y,klemme?klemme(px,pz):pz);Z.push(zug*dx/l,zug*dz/l);A.push(clamp((0.5-Math.abs(w))*br*k,0.03,1.4));Sc.push(0)}}
   for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=n0+i*(M+1)+j,b=a+M+1;I.push(a,a+1,b,a+1,b+1,b)}},
  /* Fluss entlang x: mitte(x), breite(x) */
  fluss(x0,x1,mitte,breite,y,{N=200,M=14,k=0.55}={}){const n0=P_.length/3;
@@ -5897,8 +5936,8 @@ function wasserNetz(){const P_=[],Z=[],A=[],Sc=[],I=[];return{
   const m=new R.Mesh(ge,wasserMat({uT:{value:0},uNacht:{value:0},uTief:{value:new R.Color(tief)},uFlach:{value:new R.Color(flach)},uHimmel:{value:new R.Color(himmel)},uFall:{value:new R.Vector2(...(fall||[1e4,1e4]))},uRuhe:{value:ruhe}},WASSER_VS,WASSER_FS));
   m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;m.renderOrder=-1;m.userData.merged=1;return m}}}
 /* weiches Ufer: Ringe [Abstand,Höhe,Farbe] um eine Uferform */
-function zwall(g,rand_,prof,N=96){const P_=[],C=[],I=[],c=new R.Color();
- prof.forEach(([d,y,f],j)=>{for(let i=0;i<=N;i++){const t=i%N/N*Math.PI*2,[x,z]=rand_(t,d);c.set(f).multiplyScalar(1+0.05*Math.sin(t*13+j*2.1)*Math.sin(t*5+1));P_.push(x,y,z);C.push(c.r,c.g,c.b)}});
+function zwall(g,rand_,prof,N=96,offen){const P_=[],C=[],I=[],c=new R.Color();
+ prof.forEach(([d,y,f],j)=>{for(let i=0;i<=N;i++){const t=i%N/N*Math.PI*2,[x,z]=rand_(t,d);c.set(f).multiplyScalar(1+0.05*Math.sin(t*13+j*2.1)*Math.sin(t*5+1));P_.push(x,offen?lerp(y,0.02,offen(x,z)) /* hier fließt Wasser durch */:y,z);C.push(c.r,c.g,c.b)}});
  for(let j=0;j<prof.length-1;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,a+1,b,a+1,b+1,b)}
  const ge=netzGe(P_,C,I);ge.computeVertexNormals();WEICH++;g.add(new R.Mesh(ge,BM));WEICH--}
 /* Seerosenblatt mit Kerbe, auf Wunsch mit Blüte */
@@ -6770,7 +6809,7 @@ function stSee(){if(SEE.d&&BOOT.g&&Pl.boot)aussteigen();BOOT.g=null;for(const o 
  /* Wasserfläche und Wasserfall im neuen Stil */
  {const fx=st.x+st.fall.x*s,fz=st.z+st.fall.z*s,H=3.7*s;SEE.fz=fz-0.5*s;SEE.fx=fx;
   const W=wasserNetz(),ufer=t=>{const f=SEEFORM(t);return[st.x+Math.cos(t)*q.a*f*s,st.z+Math.sin(t)*q.b*f*s]};
-  W.fleck(st.x,st.z,ufer,0.15,{N:180,M:44,k:0.3,eck:1.35,innen:(x,z)=>Math.max(0,(Math.hypot((x-d.ix)/(3.3*s),(z-d.iz)/(2.3*s))-1)*2.6*s)});add(W.mesh(WFARBE.blau,[fx,SEE.fz],0.55),true);
+  const BL=bachLauf(st);W.fleck(st.x,st.z,ufer,0.15,{N:180,M:44,k:0.3,eck:1.35,tief:BL&&BL.tief,innen:(x,z)=>Math.max(0,(Math.hypot((x-d.ix)/(3.3*s),(z-d.iz)/(2.3*s))-1)*2.6*s)});add(W.mesh(WFARBE.blau,[fx,SEE.fz],0.55),true);
   const n=26,K=11,P_=[],U=[],Sf=[],I=[],uni={uT:{value:0},uNacht:{value:0}};[0xa6eef2,0x5fd3e8,0x3fb4e0,0x5fd3e8,0x3fb4e0,0xa6eef2].forEach((c,i)=>uni['uF'+i]={value:new R.Color(c)});let lang=0,alt=null;
   for(let i=0;i<=n;i++){const v=1-i/n,y=v*H+0.1,z0=fz+s-(1-v*v)*1.5*s;if(alt)lang+=Math.hypot(y-alt[0],z0-alt[1]);alt=[y,z0];
    for(let k=0;k<K;k++){const f=k/(K-1),u=f*2-1;P_.push(fx-u*1.2*s*(1.15-0.3*v),y,z0+u*u*0.25-Math.sin(f*Math.PI*3)*0.05);U.push(f,lang);Sf.push(clamp((i/n-0.8)/0.2,0,1))}
