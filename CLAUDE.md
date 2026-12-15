@@ -316,3 +316,11 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Sphinx-Rätsel (`RAETSEL`, `S.sph`, ein Rätsel pro Spieltag): 1. Treffer goldenes Sphinx-Kätzchen, 2. Pharaonen-Look (Hut `pharao`, erst dann in den Skins), danach Geld. Rätsel zum Spiel mitpflegen, wenn sich dort etwas ändert.
 - Laternen (`latStart`), Flöte (`floetStart`), Fata Morgana (`fataStart`), alles in `wueUpdate`. Palmenkronen werden durchsichtig (`laub`).
 - Die Bau-Helfer der Einkaufsstraße (`sDreh`, `sKugel`, `sHalm` usw.) stehen jetzt vor den Gebieten (`ZB`).
+
+## Adlerberg neu, See etwas kleiner, Greif (15.12., auf Nisis Wunsch)
+- Adlerberg (`ZB.berg`, Maße in `AB`, Helfer `ab...`): echter Felsberg mit Wendelweg zum Gipfel (`st.klettern`, `treppe:1`), Hängebrücke zur Nebensäule, Nester auf Felsnasen (`abSims` wächst aus der Wand), Gipfelspitze mit Horst. `st.hw/hh=18`: Tiere wohnen rund um den Berg.
+- Wasserfall kommt aus einer kleinen Grotte am Gipfel, fällt über zwei Stufen und fließt als Bach in den Großen See (`stBergWasser`, `st.bergfall`, `wasserNetz().band`).
+- **Großer See** (Steffis Bau) ist auf der Bergseite etwas schmaler (`SEEFORM` / `SEEFORM_ALT`: die Wiese würfelt weiter mit der alten Form). Der See-Wasserfall kommt jetzt auch aus einer Felsgrotte (`seeGrotteGe`).
+- Gleitschirm: am Gipfel Knopf "Segeln!" (`segeln`, `segelUpdate`, `SEGEL.weg`, läuft über `Pl.rut`), Landung auf der Wiese zwischen Schneeland und See. Die Stelle bei etwa (80,54) frei lassen.
+- Greif: Kopf 15 % kleiner.
+- Als Nächstes (wir, nicht Steffi): Schneeland mit weichen Schneehügeln, begehbarem Iglu, Schlittschuhlaufen, Schlittenfahren, Schneemann/Schneeballschlacht. Rutschhügel, Angelloch und Nordlichter bleiben.
