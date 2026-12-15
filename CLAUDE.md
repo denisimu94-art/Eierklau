@@ -324,3 +324,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Gleitschirm: am Gipfel Knopf "Segeln!" (`segeln`, `segelUpdate`, `SEGEL.weg`, läuft über `Pl.rut`), Landung auf der Wiese zwischen Schneeland und See. Die Stelle bei etwa (80,54) frei lassen.
 - Greif: Kopf 15 % kleiner.
 - Als Nächstes (wir, nicht Steffi): Schneeland mit weichen Schneehügeln, begehbarem Iglu, Schlittschuhlaufen, Schlittenfahren, Schneemann/Schneeballschlacht. Rutschhügel, Angelloch und Nordlichter bleiben.
+
+## Idee für später: Tierwünsche (15.12., Nisi gefällt sie, noch nicht gebaut)
+- Warum: Die vielen Spielsachen machen kurz Spaß, aber nichts trägt das Spiel länger, und Geld ist kein Ziel mehr, wenn man alles kaufen kann.
+- Jeden Tag wollen ein paar Tiere was (Pinguin will rutschen, Eule mit auf den Gipfel, Äffchen trommeln).
+- Dafür gibt es Herzen, die man nicht kaufen kann. Damit wächst die Freundschaft: Kunststücke, Mützchen/Schleifchen, ein Ei, das es nur so gibt.
+- Passt zum täglichen Sphinx-Rätsel. Vor dem Bauen mit Nisi und Steffi absprechen.
