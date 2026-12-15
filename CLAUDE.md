@@ -361,3 +361,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 - Adlerberg etwas weiter vor (`z:48` statt 39), weil Steffi und Nisi ihn vergrößern wollen. **Nisis Claude:** der Berg darf nach vorn/seitlich wachsen, nach hinten bleibt nur der Streifen bis zum Schneeland (Berg-Rückseite bei ca. z 35). `AB.lage` folgt `q.z` automatisch, der Bach zum See ebenso.
 - Vulkanland (`lava`, jetzt s 1.2 wegen Kosmos davor) und Urzeit (`urzeit`) haben die Plätze getauscht: Urzeit links neben der Oase (x≈-71), Vulkan rechts vom Tor (x≈40). Rundflug-Route in `rundStart` ist angepasst.
 - Vulkan-Umbau (größer, Schmiede, Geysire, Edelsteine) wurde ausprobiert und von ihr **verworfen** ("lassen wir erst mal"). Nicht wieder einbauen, bevor sie fragt.
+
+## Schlangenkorb: Boden und eingerollte Schlange (15.12., auf Nisis Wunsch, noch nicht abgenommen)
+- Der Korbboden lag unter dem Sand (Sandfläche liegt bei 0.04 + Düne, der alte Boden bei 0 bis 0.045). Jetzt `wKorbBoden`: Bodenscheibe mit geflochtenen Ringen, Höhe aus `korbBoden()` (über dem Sand, aus `sandHoehe`). Wandprofil steht in `KORBR`/`korbWand`, falls der Korb umgebaut wird.
+- Die Schlange liegt immer eingerollt im Korb (`wSchlangeRuhe`: Spirale mit Rückenflecken, Kopf obenauf). Beim Flötespielen (`WUE.sn`) schrumpft der ruhende Kopf weg und die stehende Schlange kommt heraus. Der Kopf der stehenden Schlange ist jetzt eine eigene Funktion (`wSchlangeKopf`), beide benutzen sie.
+- Mit eigenem Renderer in drei Ansichten angeschaut (von oben, von der Seite, stehend), noch nicht im Spiel am Handy.
+

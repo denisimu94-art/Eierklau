@@ -5140,10 +5140,26 @@ function wKorb(g){sDreh(g,[[0.02,0],[0.55,0.03],[0.86,0.35],[0.84,0.66],[0.6,0.9
  for(let k=0;k<6;k++){const y=0.14+k*0.15,r=[0.68,0.82,0.88,0.87,0.8,0.68][k],pts=[];for(let i=0;i<=24;i++){const a=i/24*Math.PI*2;pts.push([Math.cos(a)*r,y,Math.sin(a)*r])}zschlauch(g,pts,pts.map(()=>0.045),k%2?0xb8844a:0x8a5a30,48,6)}}
 function wSchlangeTier(g){ const weg=[[0,0.7,0],[0.3,1.2,0.05],[-0.28,1.75,0.05],[0.12,2.25,0.1],[0.04,2.62,0.24]];zschlauch(g,weg,[0.27,0.25,0.22,0.2,0.2],0x52bc66,80,16);
  const cv=new R.CatmullRomCurve3(weg.map(p=>new R.Vector3(...p)));for(let i=1;i<9;i++){const p=cv.getPointAt(i/10);sKugel(g,0xc8f07a,p.x,p.y,p.z+0.2,0.22,0.1,0.1)}
+ wSchlangeKopf(g)}
+function wSchlangeKopf(g){
  const k=(x,y,z)=>wsm(wEll(x-0.05,y-2.76,z-0.34,0.36,0.3,0.34),wEll(x-0.05,y-2.68,z-0.55,0.27,0.18,0.24),0.12),c=new R.Color();
  wForm(g,k,[-0.5,2.35,-0.1],[0.6,3.15,0.95],0.045,(x,y)=>c.set(y<2.66?0xd8f69a:0x52bc66));
  for(const e of[-1,1]){sKugel(g,0xffffff,0.05+e*0.17,2.92,0.62,0.22,0.25,0.16);sKugel(g,0x1c1420,0.05+e*0.16,2.91,0.71,0.11,0.15,0.06,0,0,0,1);sKugel(g,0xffffff,0.08+e*0.16,2.96,0.745,0.045,0.045,0.02,0,0,0,1);sKugel(g,0xff9eb0,0.05+e*0.3,2.72,0.66,0.12,0.08,0.05)}
  wLinie(g,k,[[-0.12,2.66,0.9],[0.05,2.6,0.92],[0.22,2.66,0.9]],0.016,0x2a5a30,0.008,16);}
+/* ---- Schlangenkorb: Boden über dem Sand und die Schlange eingerollt darin ---- */
+function korbBoden(){const[kx,kz]=WC.schl;let h=sandHoehe(kx,kz);for(let i=0;i<8;i++){const a=i/8*Math.PI*2;h=Math.max(h,sandHoehe(kx+Math.cos(a)*0.9,kz+Math.sin(a)*0.9))}return(0.14+h)/1.15} /* Bodenhöhe im Korb-Maß, liegt über dem Sand */
+const KORBR=[[0.02,0],[0.55,0.03],[0.86,0.35],[0.84,0.66],[0.6,0.92],[0.66,1.02]]; /* Profil wie in wKorb (dort wird y danach mit 1.5 gestreckt) */
+function korbWand(y){const q=y/1.5;for(let i=0;i<KORBR.length-1;i++){const[r0,y0]=KORBR[i],[r1,y1]=KORBR[i+1];if(q<=y1)return lerp(r0,r1,clamp((q-y0)/(y1-y0),0,1))}return KORBR[KORBR.length-1][0]}
+function wKorbBoden(g){const y=korbBoden(),R_=korbWand(y)+0.05;
+ sDreh(g,[[0,y+0.01],[R_,y+0.01],[R_,y-0.12]],0x8a5a30,0xb8844a,0,0,0,32);
+ [0.2,0.4,0.6,0.8,0.97].forEach((f,i)=>{const pts=[];for(let j=0;j<=24;j++){const a=j/24*Math.PI*2;pts.push([Math.cos(a)*R_*f,y+0.03,Math.sin(a)*R_*f])}zschlauch(g,pts,pts.map(()=>0.04),i%2?0xb8844a:0x8a5a30,48,5)})}
+function wSchlangeRuhe(g){const y0=korbBoden()+0.22,N=14,pts=[],rad=[];
+ for(let i=0;i<=N;i++){const t=i/N,a=0.5+t*Math.PI*4,r=0.54-0.26*t;pts.push([Math.cos(a)*r,y0+t*0.82,Math.sin(a)*r]);rad.push((0.06+0.15*Math.min(1,t/0.3))*(1-0.12*Math.max(0,(t-0.8)/0.2)))}
+ zschlauch(g,pts,rad,0x52bc66,90,12);
+ for(let i=2;i<N;i++){const q=pts[i];sKugel(g,0xc8f07a,q[0],q[1]+rad[i]*0.85,q[2],0.07,0.035,0.07)}
+ const E=pts[N],ae=0.5+Math.PI*4,tx=-Math.sin(ae),tz=Math.cos(ae),hg=new R.Group(),in_=new R.Group();
+ wSchlangeKopf(in_);in_.position.set(-0.05,-2.72,-0.4);hg.add(in_); /* Drehpunkt des Kopfes: Mitte der Wangen */
+ hg.position.set(E[0]+tx*0.1,E[1]+0.09,E[2]+tz*0.1);hg.rotation.order='YXZ';hg.rotation.y=Math.atan2(tx,tz);hg.rotation.x=0.18;hg.userData.s=0.78;hg.scale.setScalar(0.78);g.add(hg);return hg}
 function wNoten(g){ for(const[x,y]of[[1.0,2.3],[1.35,2.95],[-0.95,2.75]]){sKugel(g,0x7a4ab8,x,y,0.2,0.2,0.15,0.1,0,0,0.4);zschlauch(g,[[x+0.08,y,0.2],[x+0.09,y+0.46,0.2],[x+0.28,y+0.36,0.2]],[0.028,0.028,0.015],0x7a4ab8,16,6)}}
 /* ---- Himmelslaternen ---- */
 function wLaterne(g,x,y,z,s=1,neig=0){const l=new R.Group();l.position.set(x,y,z);l.rotation.z=neig;l.scale.setScalar(s);g.add(l);const c=new R.Color();
@@ -5182,7 +5198,7 @@ ZB.oase=(g,H,st)=>{const t=new R.Group();g.add(t);const s=st.s;
  const dreh=(x,z)=>[px+z*pb,pz-x*pb],n0=SITZ.length,BETT=zpyramide(pg,{sol:(x,z,r)=>{const[a,b]=dreh(x,z);H.sol(a,b,r*pb)},sp(){}},{x:0,z:0,s:1},0,0);
  for(let i=n0;i<SITZ.length;i++){const q=SITZ[i],[a,b]=dreh(q.x,q.z);q.x=st.x+a*s;q.z=st.z+b*s;q.y*=ph*s;q.yaw=Math.PI/2}
  /* Schlangenkorb (die Schlange selbst lebt), Wunderlampe */
- const[kx,kz_]=WC.schl,kg=new R.Group();kg.position.set(kx,0,kz_);kg.scale.set(1.15,1.15,1.15);t.add(kg);wKorb(kg);for(const o of kg.children)o.scale.y=1.5;
+ const[kx,kz_]=WC.schl,kg=new R.Group();kg.position.set(kx,0,kz_);kg.scale.set(1.15,1.15,1.15);t.add(kg);wKorb(kg);for(const o of kg.children)o.scale.y=1.5;wKorbBoden(kg);
  const[lx,lz]=WC.lampe,la=new R.Group();la.position.set(lx,0,lz);la.rotation.y=2.4;t.add(la);wLampe(la);
  const{a:MA,b:MB,y:MY}=OASE.matte;MA.splice(0,3,-5.4,5.2,-0.8);MB.splice(0,3,1.2,6.2,0.8);
  const PALM=[[9.6,-9.4,5.6,-0.9],[-10.8,-10.4,5.0,0.8],[9.2,0.6,4.6,-0.7],[-11.4,3.0,5.2,0.8]],KRONEN=[[MA[0],MA[1],4.4,MA[2]],[MB[0],MB[1],4.0,MB[2]],...PALM];for(const p of KRONEN)wPalme(t,...p,'stamm');
@@ -5215,7 +5231,7 @@ const wueOrt=([x,z])=>({x:WUE.st.x+x*WUE.st.s,z:WUE.st.z+z*WUE.st.s});
 function wueAus(){floetEnde(false);if(WUE.fl&&WUE.fl.parent)WUE.fl.parent.remove(WUE.fl);WUE.fl=null;WUE.dg=null;WUE.dsch=null;for(const L of WUE.lat)world.remove(L.g);WUE.lat=[];WUE.st=null;WUE.amb=[];WUE.fata=null;WUE.bes=null;WUE.gaeste=[]}
 function wueLaterne(){if(!WUE.proto){const g=new R.Group();wLaterne(g,0,0,0,1);WUE.proto=g}return WUE.proto.clone()}
 function stWueste(st){WUE.st=st;const out=[],s=st.s;
- {const g=new R.Group(),p=wueOrt(WC.schl),k=new R.Group();g.position.set(p.x,0,p.z);g.scale.setScalar(s*1.15);g.rotation.y=WC.schl[2];wSchlangeTier(k);castAll(k);k.position.y=0.8;k.scale.setScalar(0.04);k.visible=false;g.add(k);const no=new R.Group();wNoten(no);no.visible=false;g.add(no);WUE.schl=k;WUE.noten=no;WUE.sn=0.04;out.push(g)}
+ {const g=new R.Group(),p=wueOrt(WC.schl),k=new R.Group();g.position.set(p.x,0,p.z);g.scale.setScalar(s*1.15);g.rotation.y=WC.schl[2];wSchlangeTier(k);castAll(k);k.position.y=0.8;k.scale.setScalar(0.04);k.visible=false;g.add(k);const no=new R.Group();wNoten(no);no.visible=false;g.add(no);const kr=new R.Group();WUE.kopfR=wSchlangeRuhe(kr);castAll(kr);g.add(kr);WUE.ruhe=kr;WUE.schl=k;WUE.noten=no;WUE.sn=0.04;out.push(g)}
  {const g=new R.Group();wDschinn(g);castAll(g);g.visible=false;g.scale.setScalar(0.01);WUE.dg=g;out.push(g)}
  {const p=wueOrt(WC.lp);for(let i=0;i<3;i++){const l=wueLaterne();l.scale.setScalar(0.8);world.add(l);WUE.amb.push({g:l,x:p.x+[-2.4,1.8,0.4][i],z:p.z+[0.6,1.6,-2.2][i],ph:i*1.1});out.push(l)}}
  /* warmes Licht aus der Geheimtür */
@@ -5320,7 +5336,7 @@ function wueUpdate(dt){const st=WUE.st;if(!st||!started)return;const t=WUE.t+=dt
   q.position.set(L.x,L.y,L.z);q.rotation.z=Math.sin(t*1.3+L.ph)*0.07;if(L.y>45){world.remove(q);WUE.lat.splice(i,1)}}
  if(WUE.bes){WUE.ruhe=WUE.arm>0?0:WUE.ruhe+dt;if(WUE.ruhe>22)latEnde()}
  if(WUE.schl){const sp=WUE.floete>0&&WUE.ft>0.6&&WUE.floete>1.2,k=WUE.schl;if(WUE.floete>0){WUE.floete-=dt;if(WUE.fpos&&Math.hypot(Pl.pos.x-WUE.fpos.x,Pl.pos.z-WUE.fpos.z)>0.7)floetEnde(true);else if(WUE.floete<=0)floetEnde(false);else floetPose(dt)}
-  WUE.sn+=((sp?1:0.04)-WUE.sn)*Math.min(1,dt*(sp?1.6:2.4));const m=WUE.sn;k.visible=m>0.07;k.scale.setScalar(Math.max(0.04,m));k.rotation.z=Math.sin(t*(sp?3.1:0.9))*0.2*m;k.rotation.y=Math.sin(t*(sp?1.55:0.4))*0.5*m;WUE.noten.visible=sp&&m>0.5;WUE.noten.position.y=0.9+Math.sin(t*2)*0.25;WUE.noten.rotation.y=t*0.8}
+  WUE.sn+=((sp?1:0.04)-WUE.sn)*Math.min(1,dt*(sp?1.6:2.4));const m=WUE.sn;k.visible=m>0.07;k.scale.setScalar(Math.max(0.04,m));k.rotation.z=Math.sin(t*(sp?3.1:0.9))*0.2*m;k.rotation.y=Math.sin(t*(sp?1.55:0.4))*0.5*m;WUE.noten.visible=sp&&m>0.5;WUE.noten.position.y=0.9+Math.sin(t*2)*0.25;WUE.noten.rotation.y=t*0.8;if(WUE.ruhe){const e_=Math.max(0,1-clamp(m*3.5,0,1));WUE.kopfR.visible=e_>0.02;WUE.kopfR.scale.setScalar(WUE.kopfR.userData.s*Math.max(e_,0.001));WUE.ruhe.scale.y=1+Math.sin(t*1.7)*0.012}}
  dschUpdate(dt);
  if(WUE.licht){const m=WUE.licht;if(WUE.tor>0){WUE.tor-=dt;m.visible=true;m.material.opacity=clamp(Math.min(WUE.tor,1),0,1)*(0.7+0.15*Math.sin(t*6))}else m.visible=false}
  const F=WUE.fata;if(F){F.t+=dt;const a=clamp(Math.min(F.t,(F.dauer-F.t)*0.5),0,1);WUE.fataM.opacity=a*(0.8+0.12*Math.sin(t*5.3)+0.08*Math.sin(t*13));if((F.fun=(F.fun||0)-dt)<0){F.fun=0.45;sticker('✨',F.x+rand(-3,3),rand(1,9),F.z+rand(-2,2))}const g=WUE.fataG;g.scale.set(1.8+0.05*Math.sin(t*7),1.8+0.09*Math.sin(t*4.1),1.8);g.position.y=0.15+0.2*Math.sin(t*1.7);
