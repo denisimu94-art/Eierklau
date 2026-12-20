@@ -1819,7 +1819,7 @@ function schwanzAb(g,boden){g.updateMatrixWorld(true);const T=new Map();g.traver
    if(m.matrixWorld.determinant()<0&&ge.index){const I=ge.index;for(let i=0;i<I.count;i+=3){const x=I.getX(i+1);I.setX(i+1,I.getX(i+2));I.setX(i+2,x)}}
    ge.computeBoundingBox();ge.computeBoundingSphere();m.removeFromParent();m.geometry=ge;m.position.set(0,0,0);m.rotation.set(0,0,0);m.scale.set(1,1,1);m.userData.fest=1;delete m.userData.schwanz;g.add(m)}
   const K=new Float32Array(4);for(const m of ms)if(m.isSprite){ort(m.getWorldPosition(q),K,0);neu(K,0,q);m.parent.worldToLocal(q);m.position.copy(q)}}}
-const LIEGER=/^(Fuchs|Waschbär|Greif|Biber|Fennek|Karakal|Panther|Polarfuchs|Eisbär|Feuerfuchs|Zerberus|Säbelzahntiger|Mammutbaby|Maus|Stinktier|Braunbär|Kojote|Capybara|Schneeleopard)$/,SITZER=/^(Kapuzineräffchen|Hermelin|Eichhörnchen|Otter|Sphinxkatze|Erdmännchen|Äffchen|Faultier|Schneehase|Sternenkatze|Mondhase|Wolpertinger|Eisdrache|Galaxiedrache|Weltraumhamster|Raptor|Knochenkönig)$/;
+const LIEGER=/^(Fuchs|Waschbär|Greif|Biber|Fennek|Karakal|Panther|Polarfuchs|Eisbär|Feuerfuchs|Zerberus|Säbelzahntiger|Mammutbaby|Maus|Stinktier|Braunbär|Kojote|Capybara|Schneeleopard)$/,SITZER=/^(Hermelin|Eichhörnchen|Otter|Sphinxkatze|Erdmännchen|Äffchen|Faultier|Schneehase|Sternenkatze|Mondhase|Wolpertinger|Eisdrache|Galaxiedrache|Weltraumhamster|Raptor|Knochenkönig)$/;
 /* wer wie weit den Kopf ablegt: [Kopfhöhe über Boden, nach vorn, Nicken, Schieflegen] */
 const KOPFAB={huf:[0.7,0.5,0.34,0.16],tier:[0.64,0.42,0.12,0.24],sitz:[1.25,0.3,0.42,0.3],helm:[1.25,0.04,0.2,0.16],dino:[0.62,0.36,0.1,0.14],nixe:[0.8,0.36,0.16,0.24]};
 /* liegende Füße statt Kugeln: flache Pfote mit drei Zehen, bei Huftieren ein Huf mit gerader Front */
@@ -1939,18 +1939,57 @@ Object.assign(NEU,{
   if(!zf)for(const s of[-1,1]){A('y',orange,s*0.26,0.18,0.15,0.07,0.28,0.07);A('s',orange,s*0.26,0.06,0.28,0.22,0.08,0.36)}else for(const s of[-1,1])bein(A,s*0.28,0.3,orange,orange,0.9);
   if(zf)SCHLAF.tief=0.1},
 
- 'Kapuzineräffchen'(H){const{A,ell,smin,kegel,netz,augen,backen,linie,ohren,zug,c1,c2}=H,zf=!!SCHLAF,cr=pmat(c2,0.1),kap=0x3a2418;
-  const f=(x,y,z)=>{const ax=Math.abs(x);let d=ell(x,y-0.82,z+0.05,0.66,0.72,0.58);d=smin(d,ell(x,y-1.78,z-0.1,0.72,0.64,0.64),0.3);
-   d=smin(d,kegel(ax,y,z,[0.55,1.28,0.0],[0.7,0.55,0.32],0.2,0.15),0.12);d=smin(d,ell(ax-0.4,y-0.3,z-0.38,0.3,0.28,0.45),0.1);d=smin(d,ell(ax-0.7,y-0.4,z-0.62,0.17,0.15,0.17),0.08);return d};
-  const K=netz(f,[-1.2,-0.05,-1.1],[1.2,2.7,1.5],0.05,[c1,cr,kap],(x,y,z)=>{const face=1-(x/0.5)**2-((y-1.68)/0.42)**2-((z-0.7)/0.4)**2,collar=Math.min((y-1.1)*4,(1.5-y)*4,z>0.1?1:-1),ch=Math.min(1-(x/0.4)**2-((y-0.85)/0.5)**2-((z-0.5)/0.35)**2,1);return[Math.max(face,collar,ch*0.9),Math.min((y-2.0)*5,(0.52-z)*3)]});
-  augen(K,0.3,1.86,1.05,0.4);backen(K,0.5,1.62,0.9);
-  NEU._nase(H,K,0,1.66,0x3a2418,0.15,0.1,0.1);linie(K,[[-0.15,1.45],[-0.08,1.41],[0,1.44],[0.08,1.41],[0.15,1.45]],0.017);
-  ohren(0,{typ:'rund',b:[0.62,2.0,-0.05],d:[1,0.2,0],L:0.3,W:0.34,T:0.16,innen:0xf2c0a8,col:c1,dreh:0.3});
-  /* langer Ringelschwanz */
-  zug([[0,0.5,-0.5],[0,0.2,-1.0],[0.4,0.12,-1.6],[0.75,0.5,-1.6],[0.6,1.0,-1.2],[0.3,1.15,-0.9]],[[0,0.13],[0.6,0.1],[1,0.08]],c1,10,44);A('s',kap,0.3,1.15,-0.9,0.11,0.11,0.11);
-  if(!zf){A('s',c1,-0.4,0.12,0.0,0.3,0.14,0.42);A('s',c1,0.4,0.12,0.0,0.3,0.14,0.42)}
-  else SCHLAF.sitz=1;
-  for(const s of[-1,1])A('s',cr,s*0.72,0.36,0.66,0.2,0.17,0.2)},
+ 'Kapuzineräffchen'(H){const{A,ell,smin,kegel,netz,augen,backen,linie,ohren,zug,c1}=H,zf=!!SCHLAF,V3=R.Vector3;
+  /* nach Nisis Vorlage (20.12.): Vierbeiner, großer runder Kopf, cremefarbene Maske mit Herz-Kerbe, kleine helle Schnauze, runde Ohren, lange Ringelschwanz */
+  const tan=0xe9bf98,creme=0xf6e6bf,hand=0xf2c9a2,mund=0x7a4a3c,sm_=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
+  const By=zf?0.44:0.92,Hy=zf?0.66:1.66,Hz=zf?0.9:0.62;
+  /* Backenfell wie beim Fuchs: drei flache, spitze Flügel je Seite auf Wangenhöhe, zeigen nach außen und leicht nach hinten, Mitte am längsten */
+  const TUF=[];{const nz=v=>{const l=Math.hypot(...v)||1;return[v[0]/l,v[1]/l,v[2]/l]};
+   for(const[dy,L,W,up,bk]of[[0.0,0.36,0.27,0.3,0.3],[-0.17,0.44,0.31,0,0.55],[-0.34,0.36,0.27,-0.35,0.8]]){
+    const g=nz([1,up,-bk]),t=nz([bk,0,1]),n2=nz([g[1]*t[2]-g[2]*t[1],g[2]*t[0]-g[0]*t[2],g[0]*t[1]-g[1]*t[0]]),bx=0.36,by=Hy+dy,bz=Hz+0.36;
+    TUF.push([[bx+g[0]*L*0.5,by+g[1]*L*0.5,bz+g[2]*L*0.5],g,t,n2,L,W,0.085])}}
+  const ruffD=(x,y,z)=>{const ax=Math.abs(x);let m=9;for(const[c,g,t,n,L,W,T]of TUF){const px=ax-c[0],py=y-c[1],pz=z-c[2],a=px*t[0]+py*t[1]+pz*t[2],b=px*g[0]+py*g[1]+pz*g[2],e=px*n[0]+py*n[1]+pz*n[2];const q=Math.min(1,Math.max(0,(b/(L*0.62)+1)/2));m=Math.min(m,(Math.hypot(a/(W*(1.12-0.18*q)),b/(L*0.62),e/T)-1)*T)}return m};
+  const f=(x,y,z)=>{const ax=Math.abs(x);
+   /* Rumpf: schlank, Keulen hinten etwas kräftiger */
+   let d=ell(x,y-By,z+0.42,0.44,0.4,0.8);d=smin(d,ell(ax-0.06,y-By-0.02,z+0.98,0.4,0.4,0.42),0.22);
+   /* Kopf: fast Kugel, volle Wangen, kleine weiche Schnauze */
+   d=smin(d,ell(x,y-Hy,z-Hz,0.66,0.6,0.62),zf?0.18:0.3);
+   d=smin(d,ell(ax-0.4,y-Hy+0.13,z-Hz-0.2,0.3,0.27,0.3),0.2);
+   d=smin(d,ell(x,y-Hy+0.2,z-Hz-0.55,0.3,0.21,0.24),0.15);
+   d=smin(d,ruffD(x,y,z),0.09);
+   if(!zf){/* Vorderarme und Hinterbeine */
+    d=smin(d,kegel(ax,y,z,[0.3,By-0.02,0.2],[0.34,0.13,0.5],0.17,0.1),0.16);
+    d=smin(d,kegel(ax,y,z,[0.38,By-0.15,-1.0],[0.4,0.52,-0.74],0.22,0.14),0.16);
+    d=smin(d,kegel(ax,y,z,[0.4,0.52,-0.74],[0.37,0.13,-1.04],0.14,0.1),0.1)}
+   else{d=smin(d,kegel(ax,y,z,[0.36,0.26,0.25],[0.7,0.11,1.2],0.14,0.09),0.14);
+    d=smin(d,kegel(ax,y,z,[0.4,0.3,-1.0],[0.54,0.11,-0.5],0.22,0.1),0.14)}
+   return d};
+  /* Farbfelder: erst Hellbraun (Gesicht unten), dann Creme (Maske, Brust, Bauch). Kopfkoordinaten u,v,w. */
+  const K=netz(f,[-1.15,-0.05,-1.75],[1.15,2.55,1.75],0.063,[c1,tan,creme],(x,y,z)=>{const u=x,v=y-Hy,w=z-Hz;
+   const fr=(w-0.1)*4,low=Math.min(1-(u/0.52)**2-((v+0.2)/0.3)**2,fr);
+   const notch=0.5*Math.exp(-((u/0.1)**2))*sm_(0.04,0.2,v);
+   const mask=Math.min(1-(u/0.6)**2-((v-0.1)/0.42)**2-notch,fr);
+   const bib=Math.min(1-(u/0.3)**2-((y-(Hy-0.5))/0.42)**2,(z-0.1)*4,zf?-1:1);
+   const bauch=Math.min(0.22-Math.abs(x),(By-0.16-y)*4,(z+0.7)*3,(0.1-z)*3);
+   const chk=0.36-Math.hypot(Math.abs(x)-0.52,(y-(Hy-0.2))*1.1,(z-(Hz+0.2))*0.9);
+   return[low,Math.max(mask,bib,bauch,chk,0.03-ruffD(x,y,z))]});
+  /* Gesicht */
+  const gy=Hy+0.07;augen(K,0.29,gy,1.18,Hz-0.02);backen(K,0.5,Hy-0.14,1.0);
+  NEU._nase(H,K,0,Hy-0.13,0x8a5a48,0.12,0.085,0.09);
+  const sy=Hy-0.2;linie(K,[[0,Hy-0.17],[0,sy+0.02]],0.011,mund);linie(K,[[-0.15,sy+0.045],[-0.09,sy-0.015],[0,sy+0.02]],0.012,mund);linie(K,[[0.15,sy+0.045],[0.09,sy-0.015],[0,sy+0.02]],0.012,mund);
+  ohren(0,{typ:'rund',b:[0.59,Hy-0.06,Hz-0.12],d:[0.28,1,-0.04],L:0.5,W:0.56,T:0.18,innen:0xee9aa0,col:tan,dreh:0.8});
+  /* Hände und Füße: helle Handfläche mit vier Fingern und Daumen, keine Details darüber hinaus */
+  const klein=NEU._lo||(NEU._lo=new R.SphereGeometry(0.5,12,8)),hnd=(x,z,s,lang)=>{const y0=zf?0.0:0;
+   const p=A('s',hand,x,0.075+y0,z,0.25,0.12,lang?0.3:0.27);p.geometry=klein;
+   for(let i=0;i<4;i++){const dx=(i-1.5)*0.072,L=(i===1||i===2?0.19:0.16);
+    zug([[x+dx*0.8,0.07+y0,z+0.1],[x+dx*1.15,0.062+y0,z+0.1+L*0.6],[x+dx*1.25,0.055+y0,z+0.1+L]],[[0,0.046],[0.85,0.044],[1,0.034]],hand,6,5);
+    const t=A('s',hand,x+dx*1.25,0.055+y0,z+0.1+L,0.07,0.065,0.07);t.geometry=klein}
+   zug([[x-s*0.1,0.07+y0,z+0.02],[x-s*0.2,0.065+y0,z+0.1],[x-s*0.24,0.06+y0,z+0.16]],[[0,0.04],[1,0.03]],hand,6,5);const t=A('s',hand,x-s*0.24,0.06+y0,z+0.16,0.055,0.05,0.055);t.geometry=klein};
+  for(const s of[-1,1]){if(!zf){hnd(s*0.34,0.5,s,0);hnd(s*0.37,-1.0,s,1)}else{hnd(s*0.7,1.2,s,0);hnd(s*0.54,-0.48,s,1)}}
+  /* langer Schwanz mit Ringel am Ende */
+  const SW=zf?[[0,0.2,-1.3],[0.2,0.1,-1.9],[0.85,0.1,-2.05],[1.25,0.1,-1.4],[1.1,0.1,-0.75],[0.9,0.1,-0.7]]:[[0,0.95,-1.25],[0,0.98,-1.8],[0,1.45,-2.1],[0,2.0,-2.05],[0,2.4,-1.8],[0,2.45,-1.4],[0,2.25,-1.3]];
+  zug(SW,[[0,0.13],[0.6,0.1],[1,0.085]],c1,10,44);
+  if(zf)SCHLAF.tief=0},
 
  'Hermelin'(H){const{A,ell,smin,kegel,netz,augen,backen,linie,ohren,zug,c1,c2}=H,zf=!!SCHLAF,cr=pmat(c2,0.05);
   const f=(x,y,z)=>{const ax=Math.abs(x);let d=ell(x,y-0.5,z+0.65,0.5,0.46,0.75);d=smin(d,ell(x,y-0.95,z+0.1,0.42,0.52,0.48),0.34);d=smin(d,ell(x,y-1.5,z-0.12,0.5,0.46,0.46),0.3);
