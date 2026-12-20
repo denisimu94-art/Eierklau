@@ -213,6 +213,14 @@ Auch hier Wortlaut unverändert aus den alten Abschnitten.
 - **Feste Tiergrößen:** `visScale(p)` (Tabelle `VIS_STD`, sonst Klasse BIG 1,4 / MID 1,15 / TINY 0,7 / Standard 0,92, Einhörner 1,3) bestimmt allein, wie groß ein Tier gebaut wird. `p.size` und `p.kg` (Zufallsgewicht, Fusion) ändern nur Text und Einkommen, nie das Aussehen. `petSize` bleibt die grobe Klasse für Plätze/Spots (`max`, `klein`). Neue Tiere brauchen einen Eintrag in `VIS_STD`, sonst gilt die Klassengröße.
 - **Erledigt:** "Unsichtbare Wand" vor den Biomen: im Test nie nachstellbar, nach dem Gehege-Umbau laut Nisi (20.12.) nicht mehr da. Nachts sperrt `isNight` bewusst bei z < 0 (lila Fläche). Falls sie wiederkommt: Position der Figur und Tageszeit erfragen.
 
+## Schneeland neu (20.12. abends, auf Nisis Wunsch, von ihr abgenommen, Handy-Test offen)
+- Neues Gebiet `schnee` in `L.neu` (eigener Seed `SEEDNEU.schnee` 5309), Builder `ZB.schnee`, neben der Einhornwiese rechts im Gehege. Konstanten `SN` (Lage x 47, z 85.3) und `SNP` (Umriss `rb` mit zwei Eck-Blobs `e`, Gitter `snGelaende` asymmetrisch `X0/Z0`, Loch `loch`, Iglu `ig`, Bänke, Schneemänner, Laternen). Zonen-Koordinaten lokal, Welt = (SN.x+x, SN.z+z). Deko der Wiese dort nur gewürfelt (`imSN`). Die Geister-Zone `iglu` in `L.zones` bleibt stehen. Varianten B/C sind raus.
+- Eisfläche zum Schlittschuhlaufen (`SKT`/`ICE`/`SNFX`), Loch am Ostufer (altes Aussehen, 1.25 mal größer), Pinguine angeln dort (nur Pinguine aus den Eiern). Gehegetempo `PEN_MS` 18.
+- Iglu: Kuppel R 6.0 aus Kissen-Blöcken (`schBlock`, mit "Fugenboden", der die Spalten schließt), Türausschnitt als Ellipse (`schIgluGe`), Tunnel beginnt bei `igFE-4.8` (sonst Loch oben), `igFE=R*0.74+3.6`. Mittelpunkt ist so verschoben, dass der Eingang an der alten Stelle bleibt. Schalen aus `st.anim` sind nicht fest, darum `H.sol`-Ringe. Innen Sitzecke und Schlafplätze.
+- Schneemänner (`schMann`) schauen per `atan2` zum See, Schlittschuhe (`schSchuh`) aus `zkr`, Bänke mit Schneekappe, hintere Bank mit Kissen (`schKissen`, Polster mit Keder, Knopf, Quasten). **Stolperfalle:** `zkr`/`wm` drehen Formen zufällig um die Hochachse. Lange, schmale Teile (Schnee auf der Lehne) deshalb mit `wm(...,ry=0)` bauen.
+- Bäume: Tannen (`tannGe`) und lila Frostbäume gemischt, Abstand zum hinteren Zaun beachten. Neue Bäume nie vor Bank, Schneemänner oder Tür.
+- Tests: Zaun-Test `back2` ist 262 (alt 252) wegen eines kleinen Netzes vor dem Zaun (maxz unverändert 106.25). `ek.py pruefen` sauber.
+
 ## Archiv (`docs/ARCHIV.md`): was dort steht
 Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " docs/ARCHIV.md`.
 - Übergabe-Stand vom 14.12. und alle "Steffis Änderungen" vom 14. und 15.12. (nach Uhrzeit).
