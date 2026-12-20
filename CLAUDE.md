@@ -401,3 +401,9 @@ Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker,
 
 ## Fata Morgana entfernt (15.12., abends, ihr Wunsch, nicht wieder einbauen)
 - Das flimmernde Schloss in der Oase samt Belohnung (`fataStart`, `fataEnde`, `WC.fata`, `WUE.fata*`) ist komplett raus. Nichts anderes hing daran: Laternen, Flöte, Wunderlampe und Sphinx laufen unverändert.
+
+## Einkaufsstraße, Glücksrad und Brutkasten weg, Gehege am beigen Boden (20.12., auf Nisis Wunsch, noch nicht abgenommen)
+- Raus: Kopfsteinweg, Bäume und Pflanzen der Straße, Pilzhaus (Shop), Marktwagen (Verkaufen), Zauberblüte (Fusion), Schwanennest (Brutkasten), Glücksrad samt Blütenbogen und alle Schilder. Shop, Verkaufen und Fusion gibt es nur noch über die Menüs, Glücksrad und Brutkasten gar nicht mehr (nie benutzt, ihre Entscheidung).
+- Auch aus dem Code: `STR`, `STAND`, `STATIONS`, `strasseBauen`, `inStrasse`, `dekoAusDerStrasse` (sonst wäre Deko im neuen Gehegeteil bei jedem Laden im Rucksack gelandet), `INC`/`INC_*`, `incuSync`/`incuLabel`/`incuHatch`, `WHEEL`, `PRIZES`, `spinWheel`/`wheelPrize`, `radBlock`, `sFaerben`, die Brutkasten-Zeile im Shop (Tab Upgrades) und der Brutkasten-Knopf im Lager. Die Spielstand-Felder `incuLvl`, `incu`, `wheelAt` fehlen jetzt in den Standardwerten (alte Spielstände mit einem Ei im Brutkasten verlieren es). `reachB` und `giveEgg` bleiben, die Wunderlampe nutzt sie.
+- Zwei Sphinx-Rätsel über Straße, Glücksrad und Brutkasten sind raus. `sphHtml` fängt einen gespeicherten Rätsel-Index ab, der nach dem Kürzen von `RAETSEL` nicht mehr existiert.
+- Gehege: Die vorderen Seitenzäune stehen jetzt am Rand des beigen Vorplatz-Bodens, `WUZ.x` -26.3 und `WUZR.x` 26.3 (Platte ±26, Laufband endet in allen Stufen bei höchstens x 25.9). Links läuft der Zaun wie rechts bei z 2.5 an der Mauer entlang. Für Grenzen weiter `penZ0(x)` benutzen. Der neue Teil links (x -85 bis -26.3, z 2.5 bis 21) ist leer und frei begehbar (Kollisionsgitter geprüft).
