@@ -313,6 +313,8 @@ class Merger{constructor(){this.p=[]}
   for(const[q,c]of parts){const k=q.attributes.position.count;pos.set(q.attributes.position.array,o*3);cc.set(c);for(let i=o;i<o+k;i++){col[i*3]=cc.r;col[i*3+1]=cc.g;col[i*3+2]=cc.b}o+=k;q.dispose()}
   const geo=new R.BufferGeometry();geo.setAttribute('position',new R.BufferAttribute(pos,3));geo.setAttribute('color',new R.BufferAttribute(col,3));geo.computeVertexNormals();geo.computeBoundingSphere();return new R.Mesh(geo,m)}}
 const vcMat=new R.MeshLambertMaterial({vertexColors:true,flatShading:true});
+/* Wiesenboden: spart die Seemulde vom Bergsee aus (Stencil 1, gesetzt von bsLoch) */
+const BODENMAT=vcMat.clone();Object.assign(BODENMAT,{stencilWrite:true,stencilRef:1,stencilFunc:R.NotEqualStencilFunc});
 const glowMat=new R.MeshBasicMaterial({vertexColors:true});
 const waterMat=new R.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:0.8,flatShading:true});
 
@@ -363,7 +365,7 @@ function ground(cx,cz,w,l,c1,c2,sx,sz,y=0){return groundM(cx,cz,w,l,c1,c2,sx,sz,
 function groundM(cx,cz,w,l,c1,c2,sx,sz,y){const g=new R.PlaneGeometry(w,l,sx,sz).toNonIndexed();g.rotateX(-Math.PI/2);g.translate(cx,y,cz);const n=g.attributes.position.count,col=new Float32Array(n*3),a=new R.Color(c1),b=new R.Color(c2),t=new R.Color();
  for(let i=0;i<n;i+=3){t.copy(a).lerp(b,Math.random());for(let k=0;k<3;k++){col[(i+k)*3]=t.r;col[(i+k)*3+1]=t.g;col[(i+k)*3+2]=t.b}}
  g.setAttribute('color',new R.BufferAttribute(col,3));g.computeVertexNormals();const gm=new R.Mesh(g,vcMat);gm.receiveShadow=true;return gm}
-world.add(ground(0,-300,900,1500,0x5aa846,0x4f9a3e,30,40,-0.08));
+{const m=ground(0,-300,900,1500,0x5aa846,0x4f9a3e,30,40,-0.08);m.material=BODENMAT;world.add(m)}
 
 const tree=(m,x,z,s,tc,lc)=>{m.add('cyl',tc,x,1.6*s,z,0.8*s,3.2*s,0.8*s);m.add('rund',jit(lc),x,4.4*s,z,4.4*s,3.8*s,4.4*s,rand(0,3),rand(0,3),0);m.add('rund',jit(lc),x+0.9*s,5.8*s,z-0.4*s,2.8*s,2.6*s,2.8*s,rand(0,3),0,0)};
 const pine=(m,x,z,s,lc,snow)=>{m.add('cyl',0x6a4a2a,x,1*s,z,0.7*s,2*s,0.7*s);for(let k=0;k<3;k++){const y=(2.6+k*1.8)*s,r=(4-k*1.05)*s;m.add('cone',jit(lc),x,y,z,r,2.8*s,r);if(snow)m.add('cone',0xffffff,x,y+0.8*s,z,r*0.55,1.25*s,r*0.55)}};
@@ -449,7 +451,7 @@ const stars=(()=>{const n=500,pos=new Float32Array(n*3);for(let k=0;k<n;k++){con
 
 /* Safe Zone */
 const plaza=new Merger(),plazaGl=new Merger();
-world.add(ground(0,SZD/2,2*SZW+6,SZD+2,0x8ad65a,0x7bc84e,28,12,0.01));
+{const m=ground(0,SZD/2,2*SZW+6,SZD+2,0x8ad65a,0x7bc84e,28,12,0.01);m.material=BODENMAT;world.add(m)}
 world.add(ground(0,10,2*TW,20,0xe0d6c2,0xd2c7b0,10,4,0.03));
 for(const s of[-1,1]){plaza.add('box',0xf4ecd8,s*SZW,1,SZD/2,0.6,2,SZD);plaza.add('box',0xf4ecd8,s*(SZW+TW)/2,1,0,SZW-TW,2,0.6)}plaza.add('box',0xf4ecd8,0,1,SZD,2*SZW,2,0.6);
 for(let k=0;k<80;k++){const a=Math.random(),x=a<.4?rand(-SZW-40,-SZW-4):a<.8?rand(SZW+4,SZW+40):rand(-SZW,SZW),z=a<.8?rand(-6,SZD+30):rand(SZD+5,SZD+40);Math.random()<.6?tree(plaza,x,z,rand(.9,1.4),0x7a4a2a,0x48b040):pine(plaza,x,z,rand(1,1.4),0x2f8a3a)}
@@ -4038,6 +4040,19 @@ function zrock(g,x,z,s,c){const v=Math.abs(Math.round(x*5+z*3))%4;wm(g,knubbel(c
 function zmush(g,x,z,s,c){P(g,'cyl',0xf4ecd8,x,s*0.5,z,0.5*s,s,0.5*s);P(g,'sph',c||0xe0483a,x,s*1.05,z,1.6*s,0.95*s,1.6*s);for(let k=0;k<4;k++){const a=k*1.6+x;P(g,'sph',0xffffff,x+Math.cos(a)*0.45*s,s*1.38,z+Math.sin(a)*0.45*s,0.3*s,0.12*s,0.3*s)}}
 /* ---- Aufteilung: Zellen über die ganze Fläche, in der Mitte Platz für Tor und Haustür ---- */
 const BERG_DX=20;
+/* ===== Bergsee (20.12., auf Nisis Wunsch neu gebaut): See und Berg als EIN Gebiet rechts oben in der Ecke (Draufsicht: oben = Mauer).
+   Zwei Zonen in L.neu: teich = Wasser (Heimat der Wassertiere, SEE.d), berg = Felsen (Berg-Vögel). Eigener Seed, zählt nicht für die Wiese. */
+const BS={x:82,z:28,a:32,b:22,bx:PEN_HW-10,bz:WUZR.z+10,br:12,steg:1.3,ZR:1.3 /* Abstand zu den Zäunen, NIE darüber bauen */};
+const bsF=t=>1+0.07*Math.sin(2*t+0.4)+0.055*Math.sin(3*t+2.2)+0.03*Math.sin(5*t+1.1);
+/* Uferpunkt bei Winkel t, d = Abstand nach außen (negativ = ins Wasser) */
+const bsRand=(t,d=0)=>{const f=bsF(t);return[BS.x+Math.cos(t)*(BS.a*f+d),BS.z+Math.sin(t)*(BS.b*f+d)]};
+/* ungefährer Abstand zum Ufer, unter 0 = im See */
+const bsAb=(x,z)=>{const u=(x-BS.x)/BS.a,v=(z-BS.z)/BS.b;return(Math.hypot(u,v)/bsF(Math.atan2(v,u))-1)*BS.b};
+/* Wiesendeko dort nur würfeln, nicht pflanzen */
+const imBS=(x,z)=>bsAb(x,z)<4.5||Math.hypot(x-PEN_HW,z-WUZR.z)<28;
+/* Berg-Koordinaten in Welt: u = Abstand vom rechten Zaun, v = Abstand vom oberen Zaun (an der Mauer) */
+const bsWelt=(u,y,v)=>[PEN_HW-u,y,WUZR.z+v];
+const SEEDNEU={teich:4711,berg:815};
 function stLayout(cx,b0,b1,tx){const xa=b0+3.5,xb=b1-3.5,za=PEN_Z0+4,zb=PEN_Z1-1,W=xb-xa,D=zb-za,R2=2,hc=24,cw=(W-2*hc)/6,rh=D/R2,
  X=g=>g<3?xa+(g+0.5)*cw:cx+hc+(g-4+0.5)*cw,Zc=r=>za+(r+0.5)*rh,zones=[];
  const put=(id,r,g,n,dw,dh,br,dx=0)=>{const w=br||n*cw,sc=clamp(Math.min(w/dw,rh/dh)*0.94,0.4,1.4);zones.push({id,x:X(g)+(n-1)*cw/2+dx,z:Zc(r),w:br?Math.min(w,dw*sc+2):w,h:rh,dw,dh,s:sc})};
@@ -4059,7 +4074,9 @@ function stLayout(cx,b0,b1,tx){const xa=b0+3.5,xb=b1-3.5,za=PEN_Z0+4,zb=PEN_Z1-1
  zones.push({id:'einhorn',x:cx,z:PEN_Z1-20,w:2*hc,h:22,dw:28,dh:14,s:1.55});
  /* weg: Gebiet ist entfernt (20.12.), bleibt nur als Umriss in der Liste, damit die Wiesendeko gleich gewürfelt wird */
  for(const id of['teich','lava','iglu','berg','kosmos'])zones.find(q=>q.id===id).weg=1;
- return{xa,xb,za,zb,W,D,C:7,cw,rh,mid:3,Cl:3,R:R2,hc,zones,X,Zc,zf:Zc(0)}}
+ return{xa,xb,za,zb,W,D,C:7,cw,rh,mid:3,Cl:3,R:R2,hc,zones,X,Zc,zf:Zc(0),
+  /* neue Gebiete rechts: nicht in zones, damit die Wiese gleich gewürfelt wird */
+  neu:[{id:'teich',x:BS.x,z:BS.z,w:2*BS.a,h:2*BS.b,dw:2*BS.a,dh:2*BS.b,s:1},{id:'berg',x:BS.bx,z:BS.bz,w:2*BS.br,h:2*BS.br,dw:2*BS.br,dh:2*BS.br,s:1}]}}
 /* ---- Die Gebiete (lokale Koordinaten, Vorderseite = +z, werden skaliert) ---- */
 const ZB={};
 /* ---------- Dschungel: Kletterbäume, Baumhäuser, Hängebrücken, Lianen ---------- */
@@ -5751,7 +5768,8 @@ function zufer(g,F){if(!UFGE||UFF!==EWFARBE){const nass=new R.Color(0xc9ae86),sa
  WEICH++;zmesh(g,UFGE,WM);WEICH--}
 /* Schatten-Rauschen für die Wasser-Shader */
 const GLSL_RAUSCH='float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hh(i),hh(i+vec2(1.0,0.0)),f.x),mix(hh(i+vec2(0.0,1.0)),hh(i+vec2(1.0,1.0)),f.x),f.y);}';
-function wasserMat(uni,vs,fs){const m=new R.ShaderMaterial({uniforms:R.UniformsUtils.merge([R.UniformsLib.fog,uni]),fog:true,transparent:true,depthWrite:false,side:2,
+/* uRuhe immer mitgeben: sonst erbt ein Wasser den Wert vom zuvor gezeichneten (gleiches Shader-Programm) */
+function wasserMat(uni,vs,fs){const m=new R.ShaderMaterial({uniforms:R.UniformsUtils.merge([R.UniformsLib.fog,{uRuhe:{value:0}},uni]),fog:true,transparent:true,depthWrite:false,side:2,
   vertexShader:'#include <fog_pars_vertex>\n'+vs,fragmentShader:'#include <fog_pars_fragment>\n'+GLSL_RAUSCH+fs});return m}
 /* ---- Wasser im neuen Stil für alle übrigen Stellen: eine Fläche in beliebiger Uferform (Shader wie Brunnen und Teich) ---- */
 const WU={uT:{value:0},uNacht:{value:0}},WFARBE={blau:[0x1486c8,0x5fe0dc,0xd6ecff],quelle:[0x2299ac,0x86ead8,0xe4fff6],eis:[0x0d466f,0x2f8fc4,0xcfe8ff]};
@@ -5949,6 +5967,99 @@ ZB.einhorn=(g,H,st)=>{const sd0=_sd;st.hw=13.6*st.s;st.hh=10*st.s;
  for(let k=0;k<16;k++)H.ff(srr(-14,12),srr(0.6,2.4),srr(-10,8),srr(0.8,1.8),srr(0.8,1.6));
  /* die Zufallszahlen für alles andere auf der Wiese bleiben wie vorher */
  _sd=sd0;for(let i=0;i<1659;i++)sr()};
+
+/* ===== Bergsee: See (Zone teich) ===== */
+/* Seemulde: Ringe [Abstand zum Ufer, Höhe, Farbe], innen zur Mitte hin verkleinert. Der Wiesenboden spart sie per Stencil aus (bsLoch) */
+const BSMU=[[0.7,0.0,0xd2b98a],[0,-0.06,0xc6b088],[-0.8,-0.2,0xb4a47e],[-2,-0.55,0x7f9c86],[-4,-1.0,0x3f8288],[-7,-1.45,0x2a6c80]],BSMI=[[0.7,-1.65,0x22607a],[0.4,-1.75,0x1e5874],[0,-1.75,0x1e5874]];
+function bsMulde(g,ox,oz){const N=144,P_=[],C=[],I=[],c=new R.Color(),
+  RI=[...BSMU.map(([d,y,f])=>[t=>bsRand(t,d),y,f]),...BSMI.map(([q,y,f])=>[t=>{const[x,z]=bsRand(t,-7);return[BS.x+(x-BS.x)*q,BS.z+(z-BS.z)*q]},y,f])];
+ RI.forEach(([pt,y,f],j)=>{for(let i=0;i<=N;i++){const t=i%N/N*Math.PI*2,[x,z]=pt(t);c.set(f).multiplyScalar(1+0.05*Math.sin(t*9+j*2.3));P_.push(x-ox,y,z-oz);C.push(c.r,c.g,c.b)}});
+ for(let j=0;j<RI.length-1;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,a+1,b,a+1,b+1,b)}
+ const ge=netzGe(P_,C,I);ge.computeVertexNormals();wm(g,ge,0,0,0,1,1,1,0,BM)}
+/* Stencil-Maske: dort zeichnet der Wiesenboden nicht (BODENMAT), man sieht in die Mulde */
+function bsLoch(){const N=144,P_=[BS.x,0.012,BS.z],I=[];for(let i=0;i<N;i++){const[x,z]=bsRand(i/N*Math.PI*2,0.7);P_.push(x,0.012,z);I.push(0,1+i,1+(i+1)%N)}
+ const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setIndex(I);
+ const m=new R.Mesh(ge,new R.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:R.DoubleSide,stencilWrite:true,stencilRef:1,stencilFunc:R.AlwaysStencilFunc,stencilZPass:R.ReplaceStencilOp}));m.renderOrder=-10;m.frustumCulled=false;return m}
+/* Steg: Landseite +z (zeigt in der Draufsicht nach unten), reicht vom Sand ins Wasser */
+function bsSteg(g,x,z){const L=10.5,B=2.6,y=0.55,n=22;
+ for(let i=0;i<n;i++){const zz=z+2.0-(i+0.5)*L/n;P(g,'box',i%2?0xa8743f:0x9a6838,x+((i*7)%3-1)*0.04,y,zz,B,0.14,L/n-0.05,0,((i*5)%3-1)*0.02,0)}
+ for(const e of[-1,1])P(g,'box',0x7a4e2a,x+e*(B/2-0.12),y-0.16,z+2.0-L/2,0.2,0.2,L);
+ for(let k=0;k<4;k++){const zz=z+1.6-k*3.1;for(const e of[-1,1])P(g,'cyl',0x6e4526,x+e*(B/2-0.05),0,zz,0.26,1.9,0.26)}}
+ZB.teich=(g,H,st)=>{const ox=st.x,oz=st.z,L2=([x,z])=>[x-ox,z-oz];WEICH++;
+ bsMulde(g,ox,oz);
+ zwall(g,(t,d)=>L2(bsRand(t,d)),[[-0.8,-0.2,0xb4a47e],[-0.25,0.1,0xd9c497],[0.35,0.22,0xf6e6b8],[1.7,0.2,0xf3e1b0],[2.8,0.1,0xd4d896],[3.6,0.015,0x8ad65a]],160);
+ {const[x,z]=bsRand(BS.steg,0);bsSteg(g,x-ox,z-oz)}
+ WEICH--;
+ {const[x,z]=bsRand(BS.steg-0.22,3.4);zweide(g,x-ox,z-oz,7.5,4.6)} /* Weide rechts neben dem Steg */
+ st.wasser=[{c:[BS.x-ox,BS.z-oz],rand:t=>L2(bsRand(t,-0.1)),y:0.18,o:{N:160,M:12,k:0.3},f:WFARBE.blau,ruhe:0.65}];
+ SEE.d={x:BS.x,z:BS.z,a:BS.a,b:BS.b,ix:PEN_HW,iz:WUZR.z,ir:25,form:bsF}; /* Insel = Berg in der Ecke */
+ st.anim=[{art:'bergsee'}]};
+/* ===== Bergsee: Berg (Zone berg). Felsen aus einem Guss, schmiegt sich als Viertelscheibe in die Ecke.
+   Koordinaten u = Abstand vom rechten Zaun, v = Abstand vom oberen Zaun. Der Fels wird BS.ZR vor beiden Zäunen abgeschnitten. */
+/* runde, unregelmäßige Felssäule: welliger Grundriss (kein Kasten), oben schmaler, Kanten gerundet */
+const felsSaeule=(u,y,v,[cu,cv,y0,y1,r,rund,sd,verj])=>{const du=u-cu,dv=v-cv,a=Math.atan2(dv,du),k=1-verj*clamp((y-y0)/(y1-y0),0,1),rr=r*k*(1+0.11*Math.sin(3*a+sd)+0.07*Math.sin(5*a+sd*2.3)+0.04*Math.sin(8*a+sd*0.7)),
+ qx=Math.hypot(du,dv)-rr+rund,qy=Math.abs(y-(y0+y1)/2)-(y1-y0)/2+rund;return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-rund};
+/* Sockel: Viertelscheibe um die Ecke, zum See hin ein welliger Bogen, hinten etwas höher */
+const bgSockel=(u,y,v)=>{const a=Math.atan2(v,u),rr=Math.hypot(u,v),R_=22.6+1.5*Math.sin(4*a+0.6)+0.9*Math.sin(9*a+2.1)+0.5*Math.sin(15*a+0.4),top=2.3+1.4*clamp(1-rr/R_,0,1),
+ qx=rr-R_+1.8,qy=Math.abs(y-(top-2.4)/2)-(top+2.4)/2+1.8;return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-1.8};
+const BGS=[ /* u, v, unten, oben, Radius, Rundung, Muster, oben schmaler */
+ [7.5,7.5,1,12.6,6.0,1.6,0.3,0.22], /* Gipfel */
+ [17.8,4.8,1,9.3,3.3,1.0,1.7,0.18], /* Säule am oberen Zaun */
+ [4.8,17.6,1,9.8,3.3,1.0,2.9,0.18], /* Säule am rechten Zaun */
+ [11.2,16.2,1,10.8,3.4,1.0,4.1,0.18], /* mittlere Säule */
+ [6.4,22.6,1,5.4,4.3,1.2,5.3,0.1], /* Terrasse unten rechts (Sand, Nest) */
+ [22.8,5.6,1,5.0,3.6,1.1,6.2,0.1]], /* Terrasse oben links */
+ BGSP=[7.2,11.5,7.2,6.6,16.8,6.6,3.3,0.5], /* Gipfelspitze */
+ GP=[7.5,7.5],GD=[0.875,0.484]; /* Wasserfall: vom Gipfel Richtung Seemitte */
+/* Lage entlang des Wasserfalls: s = Strecke vom Gipfel, w = seitlich */
+const bgLang=(u,v)=>{const du=u-GP[0],dv=v-GP[1];return[du*GD[0]+dv*GD[1],-du*GD[1]+dv*GD[0]]};
+const bgHash=(i,j,k)=>{const h=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return h-Math.floor(h)};
+/* Gesteinsblöcke: Zellen (flach geschichtet), jede steht etwas anders vor, Fugen dazwischen */
+function bgZelle(x,y,z){const X=x/1.9,Y=y/1.1,Z=z/1.9,ix=Math.floor(X),iy=Math.floor(Y),iz=Math.floor(Z);let f1=9,f2=9,hb=0;
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const i=ix+a,j=iy+b,k=iz+c,h=bgHash(i,j,k),dx=X-i-0.15-0.7*h,dy=Y-j-0.15-0.7*bgHash(j,k,i),dz=Z-k-0.15-0.7*bgHash(k,i,j),d=dx*dx+dy*dy+dz*dz;if(d<f1){f2=f1;f1=d;hb=h}else if(d<f2)f2=d}
+ return[Math.sqrt(f2)-Math.sqrt(f1),hb]}
+/* Grobform in (u,y,v), ohne Blöcke */
+function bergGrob(u,y,v){let d=bgSockel(u,y,v);for(const b of BGS)d=zSmin(d,felsSaeule(u,y,v,b),0.7);d=zSmin(d,felsSpitz(u,y,v,BGSP),0.7);
+ const[s_,w]=bgLang(u,v);
+ d=zSmin(d,felsBox(s_,y,w,[8.8,2.5,0,2.7,2.5,1.7,0.7]),0.5); /* Absatz zwischen den beiden Wasserfällen */
+ d=Math.max(d,-zEll(s_,y,w,6.0,10.4,0,1.2,0.8,1.0)); /* Kerbe oben am Gipfel, da kommt das Wasser raus */
+ d=Math.max(d,-felsBox(s_,y,w,[14.4,0,0,3.0,3.2,1.5,0.5])); /* Bucht vorne: dort fällt das Wasser in den See */
+ d+=0.32*Math.sin(u*0.55+Math.sin(v*0.45)*1.8)*Math.sin(y*0.5+v*0.38+1.3)*Math.sin(v*0.6+u*0.2)+0.06*Math.sin(y*2.7+Math.sin(u*1.5)*1.3);
+ return Math.max(d,BS.ZR-u,BS.ZR-v)} /* nie über die Zäune */
+function bergUVF(u,y,v){const d=bergGrob(u,y,v);if(Math.abs(d)>0.9)return d;const[e,h]=bgZelle(u,y,v);return Math.max(d-0.2*h+0.13*clamp(1-e/0.16,0,1),BS.ZR-u,BS.ZR-v)}
+/* im Netz (Gruppe in der Ecke): x = -u, z = v */
+const bergF=(x,y,z)=>bergUVF(-x,y,z);
+let BERGGE=null;
+function bergGe(){if(BERGGE)return BERGGE;const ge=hairMesh(bergF,[-27.5,-2.6,0.6],[-0.6,17.6,27.8],0.3),P_=ge.attributes.position,N=ge.attributes.normal,C=new Float32Array(P_.count*3),
+  ton=[0x8f8f99,0x9b9ba5,0x85858f,0xa2a2ab,0x948f8a].map(v=>new R.Color(v)),hell=new R.Color(0xd0d0d6),fuge=new R.Color(0x55555f),nass=new R.Color(0x5a6168),gras=new R.Color(0x67b847),gras2=new R.Color(0x8fd05a),moos=new R.Color(0x5f9a3a),sand=new R.Color(0xe8d19a),c=new R.Color();
+ for(let i=0;i<P_.count;i++){const u=-P_.getX(i),y=P_.getY(i),v=P_.getZ(i),nu=-N.getX(i),ny=N.getY(i),nv=N.getZ(i),[e,h]=bgZelle(u,y,v);
+  c.copy(ton[Math.floor(h*5)]).multiplyScalar(0.94+0.12*bgHash(Math.floor(u/1.9),Math.floor(y/1.1),7));
+  c.lerp(hell,clamp((y-9.5)/5.5,0,1)*0.8); /* oben heller Fels */
+  const frei=clamp(bergGrob(u+nu*0.6,y+ny*0.6,v+nv*0.6)/0.55,0,1);c.lerp(fuge,(1-frei)*0.7); /* Ritzen und Nischen dunkel */
+  c.lerp(fuge,clamp(1-e/0.13,0,1)*0.5); /* Fugen zwischen den Blöcken */
+  if(y<0.5)c.lerp(nass,clamp((0.5-y)/0.6,0,1)*0.7);
+  const fleck=Math.sin(u*0.9+Math.sin(v*0.7)*2)*Math.sin(v*0.8+u*0.3)>-0.35,oben=clamp((ny-0.68)/0.16,0,1)*(y>1.0&&y<13.5?1:0)*(fleck?1:0.25);
+  if(oben){const sd=Math.hypot(u-6.4,v-22.6)<2.6&&y>4?1:0;c.lerp(sd?sand:(Math.sin(u*1.7+v*2.3)>0.3?gras2:gras),oben*(0.65+0.35*frei))}
+  else if(ny>0.3&&y>0.8&&Math.sin(u*1.3+y*0.7)*Math.sin(v*1.1)>0.55)c.lerp(moos,0.35); /* etwas Moos auf Schrägen */
+  C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b}
+ ge.setAttribute('color',new R.BufferAttribute(C,3));return BERGGE=ge}
+ZB.berg=(g,H,st)=>{const G_=new R.Group();G_.position.set(PEN_HW-st.x,0,WUZR.z-st.z);g.add(G_);zmesh(G_,bergGe(),WM)};
+/* Wasserfall vom Berg in den See: der Weg folgt der Felsoberfläche (wie beim Quellfelsen), zwei Stufen */
+let BSWEG=null;
+const bergOben=(u,v,ab)=>{for(let y=ab;y>-0.5;y-=0.05)if(bergUVF(u,y,v)<0)return y;return -9};
+function bsFallWeg(){if(BSWEG)return BSWEG;const roh=[],at=s_=>[GP[0]+GD[0]*s_,GP[1]+GD[1]*s_];let y=10.25;
+ for(let s_=5.3;s_<24;s_+=0.08){const[u,v]=at(s_),h=bergOben(u,v,y+0.3)+0.08;y=Math.max(0.18,Math.min(y,h));roh.push([s_,y]);if(y<=0.18){roh.push([s_+0.6,0.18]);break}}
+ const cu=new R.CatmullRomCurve3(roh.map(([s_,y])=>new R.Vector3(s_,y,0)),false,'centripetal');return BSWEG=cu.getSpacedPoints(110).map(p=>{const[u,v]=at(p.x);return[u,p.y,v]})}
+function bsFall(){const W=bsFallWeg(),n=W.length-1,K=7,P_=[],U=[],Sf=[],I=[];let lang=0;
+ const lg=(i,j)=>Math.hypot(W[i][0]-W[j][0],W[i][1]-W[j][1],W[i][2]-W[j][2]),steil=W.map((p,i)=>i<n&&(p[1]-W[i+1][1])>0.6*lg(i,i+1));
+ for(let i=0;i<=n;i++){const[u,y,v]=W[i];if(i)lang+=lg(i,i-1);
+  /* Schaum: unten an jedem Fall und kurz danach */
+  let sch=0;if(steil[i]){let j=i;while(j<n&&steil[j])j++;sch=clamp(1-(y-W[j][1])/1.2,0,1)}else{for(let j=i-1;j>=Math.max(0,i-6);j--)if(steil[j]){sch=1-(i-j-1)/6;break}}
+  const br=1.5+0.7*i/n;for(let k=0;k<K;k++){const f=k/(K-1),w=(f-0.5)*br,b=0.08*Math.sin(f*Math.PI);P_.push(...bsWelt(u-GD[1]*w+GD[0]*0.06,y+b,v+GD[0]*w+GD[1]*0.06));U.push(f,lang);Sf.push(sch)}
+  if(i)for(let k=0;k<K-1;k++){const a=(i-1)*K+k,b=i*K+k;I.push(a,b,a+1,a+1,b,b+1)}}
+ const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('uv',new R.Float32BufferAttribute(U,2));ge.setAttribute('aStufe',new R.Float32BufferAttribute(Sf,1));ge.setIndex(I);
+ const uni={uT:WU.uT,uNacht:WU.uNacht};[0x8fe8dc,0x62d0e0,0x46b4d8,0x62d0e0,0x46b4d8,0x8fe8dc].forEach((c,i)=>uni['uF'+i]={value:new R.Color(c)});
+ const m=new R.Mesh(ge,wasserMat(uni,FALL_VS,FALL_FS));m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;m.renderOrder=2;return m}
 /* Wolkenschaukel: Sitzwolke aus einem Guss mit Rückenlehne und einem verschlafenen Gesicht, an zwei umwickelten Seilen */
 function zwolkenschaukel(g,len){const ge=zwolkeGe('schaukel',[[0,-0.45,-0.35,1.45,0.46,0.75],[-1.38,-0.4,-0.28,0.64,0.54,0.6],[1.38,-0.4,-0.28,0.64,0.54,0.6],[-0.72,-0.72,-0.3,0.72,0.42,0.6],[0.74,-0.7,-0.32,0.68,0.4,0.58],[0,-0.78,-0.34,0.75,0.42,0.55],
    [-1.02,0.2,-0.92,0.56,0.56,0.42],[0,0.44,-1.0,0.74,0.7,0.46],[1.02,0.18,-0.92,0.56,0.52,0.42]],0.085),f=ge.userData.f,wk=new R.Group();wk.position.y=-len;g.add(wk);zmesh(wk,ge,WOLKE_M);
@@ -6059,9 +6170,9 @@ function fairyFx(dt){if(!FAIRY.length)return;for(const f of FAIRY)if(f.spk)for(c
   const q=m.position;for(let k=0;k<6;k++){const b=f.w*0.07+k*1.047,v=Math.max(0,Math.sin(f.w*0.2+k*2.4));setz(f.n0+k,q.x+Math.cos(b)*(0.5+0.12*(k%2)),q.y+0.3+Math.sin(k*2.1+f.w*0.05)*0.55,q.z+Math.sin(b)*0.5,0.21*v*v,f.w*0.1+k)}
   f.dust.forEach((d,k)=>{d.life-=dt;if(d.life<=0){d.life=0.7+Math.random()*0.6;d.x=q.x+(Math.random()-0.5)*0.5;d.y=q.y+0.1+Math.random()*0.4;d.z=q.z+(Math.random()-0.5)*0.5;d.vy=-(0.25+Math.random()*0.3)}d.y+=d.vy*dt;d.r+=dt*3;setz(f.n0+6+k,d.x,d.y,d.z,Math.min(d.life,0.4)*0.3,d.r)})}
  im.instanceMatrix.needsUpdate=true}
-const ZNAME={jungle:'Dschungel',nest:'Vogeldorf',wald:'Waldlichtung',oase:'Oase',urzeit:'Urzeit-Spielplatz',einhorn:'Einhorn-Wiese'},
- ZTOP={jungle:10.5,nest:16,wald:6,oase:6.4,urzeit:3.8,einhorn:9},
- ZMETA={jungle:{names:['Äffchen','Faultier','Eichhörnchen','Waschbär','Chamäleon','Panther'],bio:[3]},nest:{},wald:{bio:[0]},oase:{bio:[2]},urzeit:{bio:[7]},einhorn:{}};
+const ZNAME={jungle:'Dschungel',nest:'Vogeldorf',wald:'Waldlichtung',oase:'Oase',urzeit:'Urzeit-Spielplatz',einhorn:'Einhorn-Wiese',berg:'Bergsee'},
+ ZTOP={jungle:10.5,nest:16,wald:6,oase:6.4,urzeit:3.8,einhorn:9,teich:1,berg:15.6},
+ ZMETA={jungle:{names:['Äffchen','Faultier','Eichhörnchen','Waschbär','Chamäleon','Panther'],bio:[3]},nest:{},wald:{bio:[0]},oase:{bio:[2]},urzeit:{bio:[7]},einhorn:{},teich:{bio:[1,6]},berg:{}};
 /* ---- Sitzbank, groß genug für die Spielfigur ---- */
 const BANK_Y=1.02,SITZ=[];
 function zbank(g,natur){if(natur)return zbankNatur(g);const H=0xc98a4a,D=0xa86a36,E=0x4a4a58;
@@ -6346,22 +6457,25 @@ function stBuild(){
  const inZ=(x,z,m)=>L.zones.some(z_=>{const q=z_.alt||z_,w=z_.id==='wald',a=(w?17:q.dw)*q.s/2+m,b=(w?17:q.dh)*q.s/2+m;return((x-q.x+(w?10:0))/a)**2+((z-q.z-(q.ez||0)*q.s)/b)**2<1}),
  imWald=(x,z)=>{const q=L.zones.find(v=>v.id==='wald'),u=(x-q.x)/q.s,v=(z-q.z)/q.s;return u>-14.5&&u<14.5&&v>-12&&v<22.5},imNest=(x,z)=>{const q=L.zones.find(v=>v.id==='nest');return((x-q.x)/(q.dw*q.s/2+4))**2+((z-q.z)/(q.dh*q.s/2+4))**2<1},imBerg=(x,z)=>{const q=L.zones.find(v=>v.id==='berg'),a=AB.NEB.a;return Math.hypot(x-q.x,z-q.z)<13.3||(Math.abs(x-AB.mundX)<3.2&&z>q.z+9&&z<q.z+20)/* Bachbett */||Math.hypot(x-q.x-Math.cos(a)*AB.NEB.d*q.s,z-q.z-Math.sin(a)*AB.NEB.d*q.s)<4.5},GEIST=(()=>{const a=L.zones.find(v=>v.id==='nest').alt,b=L.zones.find(v=>v.id==='berg').alt;return[{x:b.x,z:b.z-1.6*b.s,r:4.3*b.s},{x:a.x,z:a.z+2.24,r:1.4},{x:a.x-5.88,z:a.z-4.62,r:2.38},...GEISTSOL]})()/* wo früher Stamm und Tränke standen, nur fürs Würfeln */,imWiese=(x,z)=>{const q=L.zones.find(v=>v.id==='einhorn'),u=(x-q.x)/q.s,v=(z-q.z)/q.s;return u>-21.2&&u<15.4&&v>-14.4&&v<12.6},inBeule=(x,z)=>L.zones.some(q=>q.id==='kosmos'&&Math.hypot((x-q.x)/q.s-KBEULE.x,(z-q.z)/q.s-KBEULE.z)<KBEULE.R+1.2)||L.zones.some(q=>q.id==='jungle'&&[[2,7,6],[10,8,8],[17,6,9],[13.6,-4.6,4],[-12,2.6,4.5]].some(([a,b,r])=>Math.hypot((q.x-x)/q.s-a,(q.z-z)/q.s-b)<r)),inE=(x,z)=>L.zones.some(q=>(q.ez||q.frei)&&((x-q.x)/(q.dw*q.s/2+0.5))**2+((z-q.z-(q.ez||0)*q.s)/(q.dh*q.s/2+0.5))**2<1);
  // Boden-Rahmen: breite Wege und Wiese
- for(const Zn of L.zones){if(Zn.weg){for(let i=SRSKIP[Zn.id]||0;i>0;i--)sr();continue}const sg=new R.Group(),s=Zn.s;sg.position.set(Zn.x,0,Zn.z);sg.scale.setScalar(s);const r=['jungle','nest'].includes(Zn.id)?-1:1,dr=r<0?Math.PI:0;sg.rotation.y=dr;g.add(sg);/* r=-1: Gebiet ist umgedreht, Vorderseite zum Weg */
+ const zoneBau=Zn=>{const sg=new R.Group(),s=Zn.s;sg.position.set(Zn.x,0,Zn.z);sg.scale.setScalar(s);const r=['jungle','nest'].includes(Zn.id)?-1:1,dr=r<0?Math.PI:0;sg.rotation.y=dr;g.add(sg);/* r=-1: Gebiet ist umgedreht, Vorderseite zum Weg */
   const st={id:Zn.id,x:Zn.x,z:Zn.z,s,r,hw:Zn.dw*s/2,hh:Zn.dh*s/2,lbl:ZNAME[Zn.id],spots:[],...ZMETA[Zn.id]};ST.push(st);
   const H={sp:(lx,lz,ly,gx,gz,o)=>{const n=st.spots.length;st.spots.push({x:Zn.x+lx*r*s,z:Zn.z+lz*r*s,y:ly*s,gx:Zn.x+gx*r*s+((n%3)-1)*0.9,gz:Zn.z+gz*r*s+((Math.floor(n/3)%3)-1)*0.9,o:null,act:'sit',lift:0,...o})},
    orb:(lcx,lcz,rad,rzr,ang,gx,gz,o)=>{const n=st.spots.length;st.spots.push({x:Zn.x+lcx*r*s,z:Zn.z+lcz*r*s,y:0,gx:Zn.x+gx*r*s+((n%3)-1)*0.9,gz:Zn.z+gz*r*s+((Math.floor(n/3)%3)-1)*0.9,o:null,lift:0,orbit:1,cx:Zn.x+lcx*r*s,cz:Zn.z+lcz*r*s,rad:rad*s,rzr,ang:ang+dr,...o})},
    sol:(lx,lz,rad,fl)=>PSOL.push({x:Zn.x+lx*r*s,z:Zn.z+lz*r*s,r:rad*s,...fl}), /* r = Drehung des Gebiets, nicht der Radius! */
    ff:(lx,ly,lz,rx,rz)=>FFL.push({cx:Zn.x+lx*r*s,y:ly*s,cz:Zn.z+lz*r*s,rx:rx*s,rz:rz*s,p:sr()*6.28,v:srr(0.5,1.1),sc:srr(0.7,1.2)})};
   const n0=PSOL.length;ZB[Zn.id](sg,H,st);if(Zn.id==='nest')for(let i=n0;i<PSOL.length;i++)PSOL[i].nest=1;
-  const lb=label(384,80,clamp(5.6*s+0.8,3.6,6.2));lb.position.set(Zn.x,ZTOP[Zn.id]*s+1.6,Zn.z);world.add(lb);drawLabel(lb,[[ZNAME[Zn.id],'#ffffff',32]]);stLB.push(lb)}
+  if(ZNAME[Zn.id]){const lb=label(384,80,clamp(5.6*s+0.8,3.6,6.2));lb.position.set(Zn.x,ZTOP[Zn.id]*s+1.6,Zn.z);world.add(lb);drawLabel(lb,[[ZNAME[Zn.id],'#ffffff',32]]);stLB.push(lb)}return n0};
+ for(const Zn of L.zones){if(Zn.weg){for(let i=SRSKIP[Zn.id]||0;i>0;i--)sr();continue}zoneBau(Zn)}
+ /* neue Gebiete (L.neu): eigener Seed, ihre Hindernisse (neu) zählen nicht für die Wiesenbäume, die globale Würfelfolge bleibt gleich */
+ for(const Zn of L.neu){const sd0=_sd;_sd=SEEDNEU[Zn.id];const n0=zoneBau(Zn);for(let i=n0;i<PSOL.length;i++)PSOL[i].neu=1;_sd=sd0}
  const SZ=L.zones.find(q=>q.id==='teich'),imSee=(x,z,m)=>{const dx=(x-SZ.x)/SZ.s,dz=(z-SZ.z)/SZ.s,t=Math.atan2(dz/11,dx/21),f=SEEFORM_ALT(t);return Math.hypot(dx,dz)<Math.hypot(Math.cos(t)*(21*f+m),Math.sin(t)*(11*f+m))},
   WEIDE={x:b1-9.5,z:PEN_Z1-7.5},KB={x:b0+17,z:68},beiWeide=(x,z,m)=>Math.hypot(x-WEIDE.x,z-WEIDE.z)<m||Math.hypot((x-KB.x+3)*0.8,z-KB.z)<m;
  // Haine in den Lücken zwischen den Gebieten, Weg mit Laternen und Bänken vom Tor zur Haustür
  /* diese zwei Wiesenbäume standen im Weg: vor dem Dschungel und zwischen See und Urzeit */
  const WEGBAUM=[[-81.3,79],[48.1,52.7]],imWeg=(x,z)=>WEGBAUM.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.5),baum=(x,z,h,r,c,ziel=g)=>{if(!imWeg(x,z))ztree(ziel,x,z,h,r,c)};
  const treeFree=(x,z)=>![...PSOL.filter(q=>!q.nest&&!q.neu),...GEIST].some(q=>Math.hypot(q.x-x,q.z-z)<q.r+3.0);
- const grove=(x,z,rad,n)=>{for(let k=0;k<n;k++){const a=srr(0,6.28),r=Math.sqrt(sr())*rad,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r*0.85;if(px<L.xa||px>L.xb||pz<L.za||pz>L.zb||(Math.abs(px-cx)<8&&pz>PEN_ZH-4.5)||imSee(px,pz,3.5)||beiWeide(px,pz,9)||inE(px,pz))continue;const q=sr(),dorf=imNest(px,pz),ziel=dorf||imBerg(px,pz)||imSchnee(px,pz)||imWald(px,pz)||inBeule(px,pz)||imWiese(px,pz)?new R.Group():g;
-  if(q<0.28&&treeFree(px,pz)){baum(px,pz,srr(2.6,4.4),srr(1.5,2.4),sr()<0.5?0x3d9a45:0x4aa84a,ziel);if(ziel===g)PSOL.push({x:px,z:pz,r:0.5});else if(dorf||imBerg(px,pz))GEIST.push({x:px,z:pz,r:0.5})}else if(q<0.58)zbush(ziel,px,pz,srr(0.9,1.6),0x3d9a45,sr()<0.35?0xe0483a:0);else if(q<0.72)zmush(ziel,px,pz,srr(0.5,0.9),sr()<0.5?0xe0483a:0xffd23f);else zflw(ziel,px,pz,[0xff8ac8,0xffffff,0xc79aff,0xffd23f][k%4],srr(1,1.4))}};
+ const grove=(x,z,rad,n)=>{for(let k=0;k<n;k++){const a=srr(0,6.28),r=Math.sqrt(sr())*rad,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r*0.85;if(px<L.xa||px>L.xb||pz<L.za||pz>L.zb||(Math.abs(px-cx)<8&&pz>PEN_ZH-4.5)||imSee(px,pz,3.5)||beiWeide(px,pz,9)||inE(px,pz))continue;const q=sr(),dorf=imNest(px,pz),ziel0=dorf||imBerg(px,pz)||imSchnee(px,pz)||imWald(px,pz)||inBeule(px,pz)||imWiese(px,pz)?new R.Group():g,neuW=ziel0===g&&imBS(px,pz) /* Bergsee: nur würfeln */,ziel=neuW?new R.Group():ziel0;
+  if(q<0.28&&treeFree(px,pz)){baum(px,pz,srr(2.6,4.4),srr(1.5,2.4),sr()<0.5?0x3d9a45:0x4aa84a,ziel);if(ziel===g)PSOL.push({x:px,z:pz,r:0.5});else if(dorf||imBerg(px,pz)||neuW)GEIST.push({x:px,z:pz,r:0.5})}else if(q<0.58)zbush(ziel,px,pz,srr(0.9,1.6),0x3d9a45,sr()<0.35?0xe0483a:0);else if(q<0.72)zmush(ziel,px,pz,srr(0.5,0.9),sr()<0.5?0xe0483a:0xffd23f);else zflw(ziel,px,pz,[0xff8ac8,0xffffff,0xc79aff,0xffd23f][k%4],srr(1,1.4))}};
  for(const zn of L.zones){const q=zn.alt||zn,alt=zn.id==='wald' /* wie beim alten, kleinen Wald würfeln */,w=alt?L.cw:q.w,zw=(alt?17:q.dw)*q.s,gap=w-zw;if(gap>3.5)for(const sd of[-1,1])grove(q.x-(alt?10:0)+sd*(zw/2+gap/4+0.4),q.z+srr(-1.5,1.5),Math.min(gap/4,5),Math.round(Math.min(gap,16)*0.8))}
  const tx=cx-12.5,zf=L.zf,px=cx;
  // Blumenstreifen, Laternen und Bänke am Weg, in der Mitte ein Brunnen
@@ -6380,8 +6494,8 @@ function stBuild(){
  // verstreute Wiesenblumen, Büsche, Bäume
  const FC=[0xff8ac8,0xffffff,0xc79aff,0xff6a6a,0x8ad0ff,0xffd23f],n=Math.round(L.W*L.D/70);
  for(let i=0;i<n;i++){const x=srr(L.xa,L.xb),z=srr(L.za,L.zb);if(inZ(x,z,0.9)||imSee(x,z,2.2)||beiWeide(x,z,3))continue;if(Math.abs(x-tx)<3.2&&z<33.5)continue;if(Math.hypot(x-cx,z-zf)<10.4||(Math.abs(x-cx)<11&&(Math.abs(z-29.5)<3.4||Math.abs(z-55)<3.4))||(Math.abs(x-cx)<8&&z>PEN_ZH-4.5))continue;
-  const rr=sr();if(Math.abs(x-cx)<5.6)continue;const dorf=imNest(x,z),ziel=Math.hypot(x+81,z-69)<7||dorf||imWald(x,z)||imBerg(x,z)||imSchnee(x,z)||inBeule(x,z)||imWiese(x,z)||anBank(x,z)?new R.Group():g; /* im Wald nur würfeln, nicht pflanzen */
-  if(rr<0.58)zflw(ziel,x,z,FC[i%6],srr(0.9,1.4));else if(rr<0.76)zbush(ziel,x,z,srr(0.9,1.5),0x3d9a45,sr()<0.4?0xe0483a:0);else if(rr<0.88)zrock(ziel,x,z,srr(0.5,1.0),0x9a9aa8);else if(Math.abs(x-cx)>3.2&&treeFree(x,z)&&!imSee(x,z,4)&&!beiWeide(x,z,9)){baum(x,z,srr(2.6,3.8),srr(1.5,2.2),undefined,ziel);if(ziel===g||anBank(x,z))PSOL.push({x,z,r:0.5});else if(dorf||imBerg(x,z))GEIST.push({x,z,r:0.5})}else zflw(ziel,x,z,FC[i%6],1.1)}
+  const rr=sr();if(Math.abs(x-cx)<5.6)continue;const dorf=imNest(x,z),ziel0=Math.hypot(x+81,z-69)<7||dorf||imWald(x,z)||imBerg(x,z)||imSchnee(x,z)||inBeule(x,z)||imWiese(x,z)||anBank(x,z)?new R.Group():g,neuW=ziel0===g&&imBS(x,z),ziel=neuW?new R.Group():ziel0; /* im Wald nur würfeln, nicht pflanzen */
+  if(rr<0.58)zflw(ziel,x,z,FC[i%6],srr(0.9,1.4));else if(rr<0.76)zbush(ziel,x,z,srr(0.9,1.5),0x3d9a45,sr()<0.4?0xe0483a:0);else if(rr<0.88)zrock(ziel,x,z,srr(0.5,1.0),0x9a9aa8);else if(Math.abs(x-cx)>3.2&&treeFree(x,z)&&!imSee(x,z,4)&&!beiWeide(x,z,9)){baum(x,z,srr(2.6,3.8),srr(1.5,2.2),undefined,ziel);if(ziel===g||anBank(x,z))PSOL.push({x,z,r:0.5});else if(dorf||imBerg(x,z)||neuW)GEIST.push({x,z,r:0.5})}else zflw(ziel,x,z,FC[i%6],1.1)}
  /* Lücke, wo früher das Laufband stand: feste Blumen (ohne Würfel, damit die Wiese nicht verrutscht) */
  [[-1.9,23.4,0],[0.6,24.8,2],[1.9,22.9,5],[-0.4,27.3,1],[2.1,28.6,3],[-2.2,29.4,4],[0.9,31.6,0],[-1.3,32.3,2]].forEach(([dx,z,k])=>{if(!inZ(tx+dx,z,0.5)&&!imSee(tx+dx,z,1))zflw(g,tx+dx,z,FC[k],1+(k%3)*0.12)});
  for(let i=PSOL.length-1;i>=0;i--)if(PSOL[i].r===0.5&&(imWeg(PSOL[i].x,PSOL[i].z)||anBank(PSOL[i].x,PSOL[i].z)))PSOL.splice(i,1);
@@ -6475,7 +6589,7 @@ function riverFx(dt){ZGLPUNKT.emissiveIntensity=0.95*nightK;for(const m of ZBOGM
  RIV.bogen.visible=nightK>0.02;RIV.bogen.material.opacity=(0.34+0.05*Math.sin(T*0.9))*nightK}
 /* ---- Lebendiger See: glitzerndes Wasser, Wasserfall, Spritzer, Wellenringe, springende Delfine ---- */
 const SEE={objs:[],d:null,tr:[],rg:[],wild:[],t:0};
-const seeIn=(x,z,f=1)=>{const d=SEE.d;if(!d)return false;const X=(x-d.x)/d.a,Z=(z-d.z)/d.b;return Math.hypot(X,Z)<SEEFORM(Math.atan2(Z,X))*f&&Math.hypot(x-d.ix,z-d.iz)>d.ir};
+const seeIn=(x,z,f=1)=>{const d=SEE.d;if(!d)return false;const X=(x-d.x)/d.a,Z=(z-d.z)/d.b;return Math.hypot(X,Z)<(d.form||SEEFORM)(Math.atan2(Z,X))*f&&Math.hypot(x-d.ix,z-d.iz)>d.ir};
 const pickSee=()=>{for(let k=0;k<30;k++){const x=SEE.d.x+rand(-SEE.d.a,SEE.d.a)*1.25,z=SEE.d.z+rand(-SEE.d.b*2.3,SEE.d.b*1.2);if(seeIn(x,z,0.86))return[x,z]}return[SEE.d.x+8,SEE.d.z]};
 function tropfen(x,y,z,n,kraft,breit=0.3){if(!SEE.tr.length)return;for(let i=0;i<n;i++){const p=SEE.tr[SEE.ti=(SEE.ti+1)%SEE.tr.length],a=rand(0,6.283),v=rand(0.3,1)*kraft*0.45;p.x=x+Math.cos(a)*breit*Math.random();p.z=z+Math.sin(a)*breit*Math.random();p.y=y;p.vx=Math.cos(a)*v;p.vz=Math.sin(a)*v;p.vy=rand(0.55,1)*kraft;p.l=1;p.s=rand(0.14,0.3)*(kraft>7?1.5:1)}}
 function welle(x,z,gr){if(!SEE.rg.length)return;const r=SEE.rg[SEE.ri=(SEE.ri+1)%SEE.rg.length];r.position.set(x,0.19,z);r.userData.t=0;r.userData.gr=gr;r.visible=true}
@@ -6511,6 +6625,7 @@ function stSpiel(){for(const o of SPIEL.objs){world.remove(o);o.traverse(m=>{if(
  for(const st of KORBST?[...ST,KORBST]:ST)for(const a of st.anim||[]){
   if(a.art==='wueste'){for(const g of stWueste(st)){if(!g.parent)world.add(g);SPIEL.objs.push(g)}continue}
   if(a.art==='vdorf'){stVogeldorf(st);continue}
+  if(a.art==='bergsee'){for(const m of[bsLoch(),bsFall()]){m.userData.merged=1;world.add(m);SPIEL.objs.push(m)}continue}
   if(a.art==='jteich'){SPIEL.jt=jtWasser(st);for(const m of SPIEL.jt){world.add(m);SPIEL.objs.push(m)}continue}
   if(a.art==='fresser'){const g=stFresser(st);world.add(g);SPIEL.objs.push(g);continue}
   if(a.art==='trommeln'){for(const g of stTrommeln(st)){world.add(g);SPIEL.objs.push(g)}continue}
