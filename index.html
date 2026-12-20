@@ -5985,12 +5985,104 @@ function bsSteg(g,x,z){const L=10.5,B=2.6,y=0.55,n=22;
  for(let i=0;i<n;i++){const zz=z+2.0-(i+0.5)*L/n;P(g,'box',i%2?0xa8743f:0x9a6838,x+((i*7)%3-1)*0.04,y,zz,B,0.14,L/n-0.05,0,((i*5)%3-1)*0.02,0)}
  for(const e of[-1,1])P(g,'box',0x7a4e2a,x+e*(B/2-0.12),y-0.16,z+2.0-L/2,0.2,0.2,L);
  for(let k=0;k<4;k++){const zz=z+1.6-k*3.1;for(const e of[-1,1])P(g,'cyl',0x6e4526,x+e*(B/2-0.05),0,zz,0.26,1.9,0.26)}}
+/* ===== Bergsee: Deko am See (Nisis Wahl 20.12.): Weide, Sandinsel mit Palme, Seerosen und Schilf, Sandbank, Segelfloß, Bäume ===== */
+const bsAt=(g,x,y,z,ry=0)=>{const q=new R.Group();q.position.set(x,y,z);q.rotation.y=ry;g.add(q);return q};
+function bsWeide(g,H,ox,oz,wx,wz,h,br,dick=1.5){const sd=_sd;_sd=9100+Math.round(wx*3+wz);
+ zfeinweide(g,wx-ox,wz-oz,h,br,(x,z,k)=>0.5+0.3*Math.abs(Math.sin(k*1.7)),WEIDE_FEIN,520,dick);H.sol(wx-ox,wz-oz,0.95);_sd=sd}
+/* Insel: Sandring (zwall) mit Kuppe, Platz zum Liegen */
+/* Insel: Sandring (zwall) mit Kuppe, Platz zum Liegen */
+function bsInselRing(g,cx,cz,rx,rz,rot,gras){const R0=Math.min(rx,rz),cs=Math.cos(rot),sn=Math.sin(rot);
+ const fn=(t,d)=>{const f=1+0.07*Math.sin(2*t+cx)+0.05*Math.sin(3*t+cz)+0.03*Math.sin(5*t),sc=Math.max(0,1-d/R0),ex=Math.cos(t)*rx*f*sc,ez=Math.sin(t)*rz*f*sc;return[cx+cs*ex-sn*ez,cz+sn*ex+cs*ez]};
+ const prof=[[-2.7,-1.9,0x8c8a68],[-1.6,-1.15,0xb4a47e],[-0.9,-0.5,0xd9c497],[-0.35,0.02,0xe6d6a2],[0.15,0.22,0xf6e6b8],[1.0,0.34,0xf6e6b8]];
+ if(gras)prof.push([R0*0.55,0.4,0xe2dc9c],[R0*0.78,0.44,0x9ad65a],[R0,0.48,0x7fcf55]);else prof.push([R0*0.62,0.42,0xf3e1b0],[R0,0.46,0xf0dca8]);
+ zwall(g,fn,prof,120)}
+/* Sandinsel mit einer Palme, einem Kuschelnest, Steinen und Treibholz */
+function bsInsel(g,H,ox,oz){const sd=_sd;_sd=9200;
+ const D={x:72,z:27,rx:4.8,rz:4.0,rot:0.4,it:[['palm',-0.5,0.3,6.6,1.8],['fels',2.0,1.3,1.0],['fels',2.5,0.5,0.55],['buesch',-2.0,-1.3],['buesch',-2.3,-0.7],['nest',1.0,-1.2,0.8,0xd9b97a,0xff9ac4],['holz',-1.0,1.8]]};
+ const lx=D.x-ox,lz=D.z-oz,cs=Math.cos(D.rot),sn=Math.sin(D.rot),W=(a,b)=>[lx+cs*a-sn*b,lz+sn*a+cs*b],toL=Math.atan2(-(BS.z-D.z),BS.x-D.x);
+ bsInselRing(g,lx,lz,D.rx,D.rz,D.rot,0);
+ for(const[k,a,b,p1,p2,p3]of D.it){const[x,z]=W(a,b),q=bsAt(g,x,0.42,z);
+  if(k==='palm'){q.rotation.y=toL;zpalm(q,0,0,p1,Math.abs(p2),0x3d9a45)}
+  else if(k==='fels')zfels(q,0x9a9aa6,0,0.1,0,p1*1.6,p1*1.0,p1*1.3,a*2);
+  else if(k==='buesch')zbueschel(q,0,0,0x5cb860,1.25);
+  else if(k==='nest')zkuschelnest(q,0,0,p1,p2,p3);
+  else if(k==='holz'){P(q,'cyl',0x8a6a45,0,0.18,0,0.3,2.4,0.3,0,0,Math.PI/2);P(q,'cyl',0x7a5a38,0.6,0.32,0.2,0.18,1.2,0.18,0,0.4,Math.PI/2)}}
+ _sd=sd}
+/* viele Seerosen (mit Blüten) und Schilf am Ufer */
+function bsSeeDeko(g,ox,oz){const sd=_sd;_sd=9400;
+ const L=([x,z])=>[x-ox,z-oz],BL=[0xff9ad0,0xffffff,0xc79aff,0xffd0e6];
+ [[0.6,3.0],[1.25,2.7],[2.7,3.2],[4.35,3.0],[4.95,3.5],[5.7,3.1]].forEach(([t,d],ci)=>{const[cx,cz]=L(bsRand(t,-d));for(let k=0;k<6;k++){const a=k*2.1+ci,r=0.9+0.6*(k%3);zseerose(g,cx+Math.cos(a)*r*1.3,0.2,cz+Math.sin(a)*r,0.66+0.2*(k%2),k*1.3+ci,k%2===0?BL[(k+ci)%4]:undefined)}});
+ for(const t of[0.3,1.7,3.3,4.2,5.3,5.95,2.35,0.95]){const[x,z]=L(bsRand(t,-0.45)),q=bsAt(g,x,0.14,z);q.scale.setScalar(1.7);zschilf(q,0,0,10)}
+ _sd=sd}
+/* Bäume und Büsche im Waldstil (Laubkronen und Tannen) */
+function bsBaeume(g,H,ox,oz){const sd=_sd;_sd=9500;
+ const nahW2=()=>false;
+ const T=[[117.6,29.4,6.6],[118.4,41.0,5.4],[117.4,45.5,6.0],[117.6,50.0,7.0],[118.4,38.6,5.0]];
+ for(const[x,z,h]of T)if(!nahW2(x,z)){zpine(g,x-ox,z-oz,h,0);H.sol(x-ox,z-oz,0.7)}
+ for(const[x,z,h,c]of[[114.4,42.5,4.6,2.7],[116.2,48.0,5.0,2.8],[113.8,52.0,4.4,2.6]])if(!nahW2(x,z)){ztree(g,x-ox,z-oz,h,c,0x3d9a45);H.sol(x-ox,z-oz,0.8)}
+ for(const[x,z,s]of[[116.9,34.2,2.0],[115.4,44.6,1.9],[117.8,47.6,2.2],[112.2,50.2,1.8]])if(!nahW2(x,z))zlaub(bsAt(g,x-ox,0,z-oz),0,0.8,0,s,0x4c8a36,Math.round(x+z));
+ _sd=sd}
+function zbootFloss(){const g=new R.Group(),H1=0xb98a50,H2=0x9a6e3c;
+ for(let i=-3;i<=3;i++)P(g,'cyl',i%2?H1:H2,i*0.46,0.12,0,0.5,3.5,0.5,Math.PI/2,0,0);
+ for(const z of[-1.1,1.1])P(g,'box',0x7a4e2a,0,0.42,z,3.4,0.14,0.22);
+ P(g,'cyl',0x7a4e2a,0,2.0,0.3,0.13,3.6,0.13);
+ const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute([0,3.7,0.3, 0,1.0,0.3, 1.9,1.0,0.45, 0,3.4,0.3, 0,3.4,0.3, -1.2,1.0,0.35],3));ge.setIndex([0,1,2,0,5,1]);ge.computeVertexNormals();
+ const sail=new R.Mesh(ge,new R.MeshBasicMaterial({color:0xfff8ec,side:2}));g.add(sail);
+ const fl=new R.BufferGeometry();fl.setAttribute('position',new R.Float32BufferAttribute([0,3.95,0.3, 0,3.55,0.3, 0.7,3.75,0.34],3));fl.setIndex([0,1,2]);fl.computeVertexNormals();g.add(new R.Mesh(fl,new R.MeshLambertMaterial({color:0xff6a8a,side:2})));
+ P(g,'cyl',0xe0604a,-1.0,0.7,-0.8,0.55,0.6,0.55);P(g,'sph',0xffd23f,0.9,0.62,-0.7,0.5,0.4,0.5);
+ return g}
+
+/* Segelfloß im See */
+function bsBoot(g,ox,oz){const b=zbootFloss();b.position.set(89-ox,0.1,37.8-oz);b.rotation.y=-0.55;g.add(b)}
+/* Bewuchs auf dem Berg: flache Stellen suchen, Tannen/Büsche/Gras/Blumen/Steine; Nester für die Berg-Vögel */
+
+/* ---- Berg A: Wiesen auf den Gipfeln, Nester, Büsche und Blümchen im Wald-Stil ---- */
+function bergDeko(G_,v){const sd=_sd;_sd=9300;if(!v){_sd=sd;return}
+ const flach=(u,y,v2)=>{const e=0.22,gx=bergFin(u+e,y,v2)-bergFin(u-e,y,v2),gy=bergFin(u,y+e,v2)-bergFin(u,y-e,v2),gz=bergFin(u,y,v2+e)-bergFin(u,y,v2-e);return gy/Math.hypot(gx,gy,gz)},C=[];
+ for(let u=2.4;u<26.5;u+=0.8)for(let v2=2.4;v2<26.5;v2+=0.8){const y=bergOben(u,v2,17.5);if(y<0.9)continue;const ny=flach(u,y-0.06,v2);if(ny>0.93)C.push([u,y,v2])}
+ for(let i=C.length-1;i>0;i--){const j=Math.floor(sr()*(i+1));[C[i],C[j]]=[C[j],C[i]]}
+ const P_=[],okd=(u,v2,d)=>P_.every(q=>Math.hypot(q[0]-u,q[1]-v2)>d);let nT=0,nB=0,nF=0,nN=0,nS=0,nG=0,nK=0;const out={nest:[],tanne:0};
+ /* Quellhöhle und Wasserlauf freihalten */
+ const wasserNah=(u,v2)=>{const[s_,w]=bgLang(u,v2);return s_>FB.s0-2&&Math.abs(w)<2.6};
+ for(const[u,y,v2]of C){if(wasserNah(u,v2))continue;const q=bsAt(G_,-u,y-0.04,v2,srr(0,6.28)),gipfel=y>8.6,hoch=y>5.6,mid=y>2.4;
+  if(hoch&&nN<3&&okd(u,v2,6.5)){dNest(q,0,0.06,0,0.95,nN+3);for(const[dx,dz,c]of[[0.24,0.1,0xfff6e0],[-0.22,-0.08,0xbfe6ff]])if(nN%2===0)P(q,'sph',c,dx,0.4,dz,0.22,0.26,0.22);out.nest.push([u,y,v2]);P_.push([u,v2]);nN++;continue}
+  if(gipfel&&nK<2&&okd(u,v2,4.6)){P(q,'cyl',0x7a5a3a,0,0.62,0,0.12,1.3,0.12);zlaub(q,0,1.55,0,1.05,0x5fa23e,Math.round(u*5+v2),1);P_.push([u,v2]);nK++;continue}
+  if(mid&&!gipfel&&nT<5&&okd(u,v2,3.2)){zpine(q,0,0,2.2+sr()*1.6,0);P_.push([u,v2]);nT++;continue}
+  if(nB<(gipfel?7:4)&&okd(u,v2,gipfel?2.2:2.4)){zlaub(q,0,0.45,0,0.8+sr()*0.5,[0x4c8a36,0x5fa23e,0x3f7d33][nB%3],Math.round(u*3+v2));P_.push([u,v2]);nB++;continue}
+  if(nF<(gipfel?16:8)&&okd(u,v2,1.5)){zgrueppchen(q,0,0,Math.round(u+v2));P_.push([u,v2]);nF++;continue}
+  if(gipfel&&nG<14&&okd(u,v2,0.9)){zbueschel(q,0,0,[0x5cb860,0x7ccc5a][nG%2],1.3);P_.push([u,v2]);nG++;continue}
+  if(!gipfel&&nS<10&&okd(u,v2,1.2)){zfels(q,0x9a9aa6,0,0.1,0,0.45+sr()*0.35,0.3+sr()*0.2,0.4+sr()*0.3,u,0.12);zbueschel(q,0.7,0.5,0x5cb860,1.2);P_.push([u,v2]);nS++}}
+ /* Wasserfall: runde Steine im Becken unten und am Absatz, mit Moos */
+ try{const W=bsFallWeg(),n=W.length-1,L=W[n],q0=W[Math.max(0,n-8)],dx=L[0]-q0[0],dz=L[2]-q0[2],dl=Math.hypot(dx,dz)||1,px=-dz/dl,pz=dx/dl;
+  for(const[a,b,s_]of[[-1.7,0.9,1.0],[1.8,0.6,0.85],[-2.6,-0.6,0.7],[2.7,-0.9,0.75],[-0.5,2.0,0.6],[0.9,2.3,0.55]]){const u=L[0]+px*a+dx/dl*b,v2=L[2]+pz*a+dz/dl*b,q=bsAt(G_,-u,0,v2,srr(0,6.28));zfels(q,0x9a9aa6,0,0.05,0,s_*0.95,s_*0.6,s_*0.85,Math.round(u*7),0.12);if(s_>0.7)zbueschel(q,0.1,0.25,0x5cb860,1.0)}}catch(e){}
+ _sd=sd;return out}
+
+/* ---- Gischt, Dunst und Wellenringe am Wasserfall (wie am Einhorn-Wasserfall) ---- */
+const BSFX={mist:[],ring:[],tr:null,an:false};
+function bsGischt(){const out=[],W=bsFallWeg(),n=W.length-1,lang=(i,j)=>Math.hypot(W[i][0]-W[j][0],W[i][1]-W[j][1],W[i][2]-W[j][2]),steil=W.map((p,i)=>i<n&&(p[1]-W[i+1][1])>0.6*lang(i,i+1)),land=[];
+ for(let i=0;i<n;i++)if(steil[i]&&!steil[i+1]&&W[i+1][1]<W[i][1]-0.1){land.push(W[i+1])}
+ if(!land.length||land[land.length-1]!==W[n])land.push(W[n]);
+ BSFX.mist=[];BSFX.ring=[];const dm=punktTex();
+ const D=[],per=60,N=land.length*per,pos=new Float32Array(N*3);
+ const neu=(d,i,L)=>{const w=bsWelt(L[0]+(Math.random()-0.5)*0.9,L[1]+0.12,L[2]+(Math.random()-0.5)*0.9),a=Math.random()*6.28,sp=0.5+Math.random()*1.1;d.vx=Math.cos(a)*sp*0.7;d.vz=Math.sin(a)*sp*0.7;d.vy=2.0+Math.random()*2.6;d.boden=Math.max(0.2,L[1]-0.05);d.L=L;pos[i*3]=w[0];pos[i*3+1]=w[1];pos[i*3+2]=w[2]};
+ land.forEach((L,k)=>{for(let j=0;j<per;j++){const d={},i=k*per+j;neu(d,i,L);for(let t=Math.random()*14;t>0;t--){d.vy-=7*0.03;pos[i*3]+=d.vx*0.03;pos[i*3+1]=Math.max(d.boden,pos[i*3+1]+d.vy*0.03);pos[i*3+2]+=d.vz*0.03}D.push(d)}
+  for(let m=0;m<8;m++){const w=bsWelt(L[0]+(m%4-1.5)*0.42,L[1]+0.25,L[2]+(m>3?0.6:-0.3)),mt=new R.SpriteMaterial({map:dm,color:0xffffff,transparent:true,depthWrite:false,opacity:0}),sp=new R.Sprite(mt);sp.userData={x:w[0],y:w[1],z:w[2],ph:m*0.37+k*0.2};sp.position.set(w[0],w[1],w[2]);sp.renderOrder=5;out.push(sp);BSFX.mist.push(sp)}
+  for(let m=0;m<2;m++){const w=bsWelt(L[0],Math.max(0.2,L[1]+0.03),L[2]),mt=new R.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:2}),rg=new R.Mesh(new R.RingGeometry(0.5,0.78,40),mt);rg.rotation.x=-Math.PI/2;rg.position.set(w[0],w[1],w[2]);rg.userData={ph:m*0.5+k*0.17};rg.renderOrder=3;out.push(rg);BSFX.ring.push(rg)}});
+ const ge=new R.BufferGeometry();ge.setAttribute('position',new R.BufferAttribute(pos,3));const mt=new R.PointsMaterial({color:0xffffff,size:0.23,map:dm,transparent:true,depthWrite:false,opacity:0.95}),pt=new R.Points(ge,mt);pt.frustumCulled=false;pt.renderOrder=4;out.push(pt);
+ BSFX.tr={D,pos,ge,neu,mt};BSFX.an=true;return out}
+function bsFx(dt){if(!BSFX.an)return;const tr=BSFX.tr,P_=tr.pos;
+ for(let i=0;i<tr.D.length;i++){const d=tr.D[i];d.vy-=7*dt;P_[i*3]+=d.vx*dt;P_[i*3+1]+=d.vy*dt;P_[i*3+2]+=d.vz*dt;if(P_[i*3+1]<d.boden&&d.vy<0)tr.neu(d,i,d.L)}
+ tr.ge.attributes.position.needsUpdate=true;tr.mt.color.setScalar(1-0.45*nightK);
+ for(const m of BSFX.mist){const u=m.userData,f=(T*0.5+u.ph)%1;m.position.y=u.y+f*1.2;m.scale.setScalar(1.3+f*2.2);m.material.opacity=0.6*Math.sin(f*Math.PI)*(1-0.5*nightK)}
+ for(const r of BSFX.ring){const f=(T*0.45+r.userData.ph)%1;r.scale.setScalar(0.6+f*3.0);r.material.opacity=0.8*(1-f)*(1-0.4*nightK)}}
+
 ZB.teich=(g,H,st)=>{const ox=st.x,oz=st.z,L2=([x,z])=>[x-ox,z-oz];WEICH++;
  bsMulde(g,ox,oz);
  zwall(g,(t,d)=>L2(bsRand(t,d)),[[-0.8,-0.2,0xb4a47e],[-0.25,0.1,0xd9c497],[0.35,0.22,0xf6e6b8],[1.7,0.2,0xf3e1b0],[2.8,0.1,0xd4d896],[3.6,0.015,0x8ad65a]],160);
  {const[x,z]=bsRand(BS.steg,0);bsSteg(g,x-ox,z-oz)}
  WEICH--;
- {const[x,z]=bsRand(BS.steg-0.22,3.4);zweide(g,x-ox,z-oz,7.5,4.6)} /* Weide rechts neben dem Steg */
+ {const[x,z]=bsRand(BS.steg-0.22,3.4);bsWeide(g,H,ox,oz,x,z,8.0,4.8)} /* feine Weide rechts neben dem Steg */
+ bsWeide(g,H,ox,oz,90.6,6.7,8.4,4.6);bsInsel(g,H,ox,oz);bsSeeDeko(g,ox,oz);bsBaeume(g,H,ox,oz);bsBoot(g,ox,oz);
  st.wasser=[{c:[BS.x-ox,BS.z-oz],rand:t=>L2(bsRand(t,-0.1)),y:0.18,o:{N:160,M:12,k:0.3},f:WFARBE.blau,ruhe:0.65}];
  SEE.d={x:BS.x,z:BS.z,a:BS.a,b:BS.b,ix:PEN_HW,iz:WUZR.z,ir:25,form:bsF}; /* Insel = Berg in der Ecke */
  st.anim=[{art:'bergsee'}]};
@@ -6002,35 +6094,45 @@ const felsSaeule=(u,y,v,[cu,cv,y0,y1,r,rund,sd,verj])=>{const du=u-cu,dv=v-cv,a=
 /* Sockel: Viertelscheibe um die Ecke, zum See hin ein welliger Bogen, hinten etwas höher */
 const bgSockel=(u,y,v)=>{const a=Math.atan2(v,u),rr=Math.hypot(u,v),R_=22.6+1.5*Math.sin(4*a+0.6)+0.9*Math.sin(9*a+2.1)+0.5*Math.sin(15*a+0.4),top=2.3+1.4*clamp(1-rr/R_,0,1),
  qx=rr-R_+1.8,qy=Math.abs(y-(top-2.4)/2)-(top+2.4)/2+1.8;return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-1.8};
-const BGS=[ /* u, v, unten, oben, Radius, Rundung, Muster, oben schmaler */
- [7.5,7.5,1,12.6,6.0,1.6,0.3,0.22], /* Gipfel */
- [17.8,4.8,1,9.3,3.3,1.0,1.7,0.18], /* Säule am oberen Zaun */
- [4.8,17.6,1,9.8,3.3,1.0,2.9,0.18], /* Säule am rechten Zaun */
- [11.2,16.2,1,10.8,3.4,1.0,4.1,0.18], /* mittlere Säule */
- [6.4,22.6,1,5.4,4.3,1.2,5.3,0.1], /* Terrasse unten rechts (Sand, Nest) */
- [22.8,5.6,1,5.0,3.6,1.1,6.2,0.1]], /* Terrasse oben links */
- BGSP=[7.2,11.5,7.2,6.6,16.8,6.6,3.3,0.5], /* Gipfelspitze */
- GP=[7.5,7.5],GD=[0.875,0.484]; /* Wasserfall: vom Gipfel Richtung Seemitte */
+
+const VAR={};
+/* Säulen: u, v, unten, oben, Radius, Rundung, Muster, oben schmaler. Grate: u1,v1,u2,v2,h1,h2,r1,r2,Senke,Rundung,Muster */
+const BVAR={
+ A:{ /* Bergkamm: alle Gipfel hängen über Grate zusammen */
+  S:[[7.5,7.5,1,13.4,6.2,2.2,0.3,0.30],[18.6,5.3,1,10.6,3.9,1.6,1.7,0.28],[5.3,18.3,1,11.0,3.9,1.6,2.9,0.28],[12.2,16.8,1,11.6,3.8,1.6,4.1,0.28],[6.8,22.9,1,6.0,4.0,1.2,5.3,0.1],[22.4,5.9,1,6.2,3.5,1.1,6.2,0.1]],
+  G:[[7.5,7.5,18.6,5.3,12.0,9.8,4.6,3.0,3.0,1.0,0.5],[7.5,7.5,5.3,18.3,12.2,10.2,4.6,3.0,2.2,1.0,1.5],[18.6,5.3,12.2,16.8,9.8,10.8,3.0,3.0,3.6,1.0,2.5],[12.2,16.8,5.3,18.3,10.8,10.2,3.0,3.0,1.6,1.0,3.5],[5.3,18.3,6.8,22.9,10.2,6.0,3.0,3.6,0.2,1.0,4.5],[18.6,5.3,22.4,5.9,9.8,6.2,3.0,3.2,0.6,1.0,5.5],[12.2,16.8,6.8,22.9,10.8,6.0,3.0,3.6,0.6,1.0,6.5]],
+  SP:[],cy:10.4}
+};
+const BV=BVAR[VAR.berg||'A'],BGS=BV.S,BGG=BV.G,BGSP=BV.SP,GP=[7.5,7.5],GD=[0.875,0.484]; /* Wasserfall: vom Gipfel Richtung Seemitte */
+/* Grat zwischen zwei Gipfeln: Kamm mit Sattel in der Mitte */
+const felsGrat=(u,y,v,[u1,v1,u2,v2,h1,h2,r1,r2,dip,rund,sd])=>{const dx=u2-u1,dz=v2-v1,t=clamp(((u-u1)*dx+(v-v1)*dz)/(dx*dx+dz*dz),0,1),dd=Math.hypot(u-u1-dx*t,v-v1-dz*t),
+ top=lerp(h1,h2,t)-dip*Math.sin(Math.PI*t),k=1-0.2*clamp((y-1)/Math.max(top-1,0.5),0,1),rr=lerp(r1,r2,t)*k*(1+0.1*Math.sin(t*7+sd)+0.06*Math.sin(t*15+sd*2)),
+ qx=dd-rr+rund,qy=Math.abs(y-(1+top)/2)-(top-1)/2+rund;return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-rund};
+const bsSm=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+
 /* Lage entlang des Wasserfalls: s = Strecke vom Gipfel, w = seitlich */
 const bgLang=(u,v)=>{const du=u-GP[0],dv=v-GP[1];return[du*GD[0]+dv*GD[1],-du*GD[1]+dv*GD[0]]};
 const bgHash=(i,j,k)=>{const h=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return h-Math.floor(h)};
 /* Gesteinsblöcke: Zellen (flach geschichtet), jede steht etwas anders vor, Fugen dazwischen */
-function bgZelle(x,y,z){const X=x/1.9,Y=y/1.1,Z=z/1.9,ix=Math.floor(X),iy=Math.floor(Y),iz=Math.floor(Z);let f1=9,f2=9,hb=0;
+function bgZelle(x,y,z){const X=x/(VAR.zx||1.9),Y=y/(VAR.zy||1.1),Z=z/(VAR.zx||1.9),ix=Math.floor(X),iy=Math.floor(Y),iz=Math.floor(Z);let f1=9,f2=9,hb=0;
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const i=ix+a,j=iy+b,k=iz+c,h=bgHash(i,j,k),dx=X-i-0.15-0.7*h,dy=Y-j-0.15-0.7*bgHash(j,k,i),dz=Z-k-0.15-0.7*bgHash(k,i,j),d=dx*dx+dy*dy+dz*dz;if(d<f1){f2=f1;f1=d;hb=h}else if(d<f2)f2=d}
  return[Math.sqrt(f2)-Math.sqrt(f1),hb]}
 /* Grobform in (u,y,v), ohne Blöcke */
-function bergGrob(u,y,v){let d=bgSockel(u,y,v);for(const b of BGS)d=zSmin(d,felsSaeule(u,y,v,b),0.7);d=zSmin(d,felsSpitz(u,y,v,BGSP),0.7);
- const[s_,w]=bgLang(u,v);
- d=zSmin(d,felsBox(s_,y,w,[8.8,2.5,0,2.7,2.5,1.7,0.7]),0.5); /* Absatz zwischen den beiden Wasserfällen */
- d=Math.max(d,-zEll(s_,y,w,6.0,10.4,0,1.2,0.8,1.0)); /* Kerbe oben am Gipfel, da kommt das Wasser raus */
- d=Math.max(d,-felsBox(s_,y,w,[14.4,0,0,3.0,3.2,1.5,0.5])); /* Bucht vorne: dort fällt das Wasser in den See */
- d+=0.32*Math.sin(u*0.55+Math.sin(v*0.45)*1.8)*Math.sin(y*0.5+v*0.38+1.3)*Math.sin(v*0.6+u*0.2)+0.06*Math.sin(y*2.7+Math.sin(u*1.5)*1.3);
+function bergGrob(u,y,v,rau=1){let d=bgSockel(u,y,v);for(const b of BGS)d=zSmin(d,felsSaeule(u,y,v,b),0.7);for(const g of BGG)d=zSmin(d,felsGrat(u,y,v,g),1.1);for(const q of BGSP)d=zSmin(d,felsSpitz(u,y,v,q),0.7);
+ if(rau)d+=0.32*Math.sin(u*0.55+Math.sin(v*0.45)*1.8)*Math.sin(y*0.5+v*0.38+1.3)*Math.sin(v*0.6+u*0.2)+0.06*Math.sin(y*2.7+Math.sin(u*1.5)*1.3)+(VAR.schicht===0?0:0.13*Math.sin(y*2.9+0.8*Math.sin(u*0.45+v*0.6)));
  return Math.max(d,BS.ZR-u,BS.ZR-v)} /* nie über die Zäune */
 function bergUVF(u,y,v){const d=bergGrob(u,y,v);if(Math.abs(d)>0.9)return d;const[e,h]=bgZelle(u,y,v);return Math.max(d-0.2*h+0.13*clamp(1-e/0.16,0,1),BS.ZR-u,BS.ZR-v)}
 /* im Netz (Gruppe in der Ecke): x = -u, z = v */
-const bergF=(x,y,z)=>bergUVF(-x,y,z);
+/* Wasserrinne: im Streifen um die Mittellinie wird das saubere Profil der Mittellinie seitlich fortgesetzt (glatter, gleich breiter Lauf), Quellhöhle oben */
+const FB={w:1.25,bl:0.9,fe:1.4,s0:0,s1:15.5,cy:BV.cy,cs:0};
+{let a=1;for(;a<14;a+=0.02)if(bergGrob(GP[0]+GD[0]*a,FB.cy,GP[1]+GD[1]*a,0)>0)break;FB.cs=a-0.3;FB.s0=a-0.9}
+function bergFin(u,y,v){let d=bergUVF(u,y,v);const[s_,w]=bgLang(u,v),aw=Math.abs(w);
+ if(aw<FB.w+FB.bl&&s_>FB.s0-FB.fe&&s_<FB.s1+FB.fe){const dc=bergGrob(GP[0]+GD[0]*s_,y,GP[1]+GD[1]*s_,0),t=bsSm(aw,FB.w,FB.w+FB.bl),fs=bsSm(s_,FB.s0-FB.fe,FB.s0)*(1-bsSm(s_,FB.s1,FB.s1+FB.fe));d=lerp(d,lerp(dc,d,t),fs)}
+ d=Math.max(d,-zEll(s_,y,w,FB.cs,FB.cy-0.05,0,1.5,0.95,1.15));
+ return Math.max(d,BS.ZR-u,BS.ZR-v)}
+const bergF=(x,y,z)=>bergFin(-x,y,z);
 let BERGGE=null;
-function bergGe(){if(BERGGE)return BERGGE;const ge=hairMesh(bergF,[-27.5,-2.6,0.6],[-0.6,17.6,27.8],0.3),P_=ge.attributes.position,N=ge.attributes.normal,C=new Float32Array(P_.count*3),
+function bergGe(){if(BERGGE)return BERGGE;const ge=hairMesh(bergF,[-27.5,-2.6,0.6],[-0.6,17.6,27.8],VAR.res||0.3),P_=ge.attributes.position,N=ge.attributes.normal,C=new Float32Array(P_.count*3),
   ton=[0x8f8f99,0x9b9ba5,0x85858f,0xa2a2ab,0x948f8a].map(v=>new R.Color(v)),hell=new R.Color(0xd0d0d6),fuge=new R.Color(0x55555f),nass=new R.Color(0x5a6168),gras=new R.Color(0x67b847),gras2=new R.Color(0x8fd05a),moos=new R.Color(0x5f9a3a),sand=new R.Color(0xe8d19a),c=new R.Color();
  for(let i=0;i<P_.count;i++){const u=-P_.getX(i),y=P_.getY(i),v=P_.getZ(i),nu=-N.getX(i),ny=N.getY(i),nv=N.getZ(i),[e,h]=bgZelle(u,y,v);
   c.copy(ton[Math.floor(h*5)]).multiplyScalar(0.94+0.12*bgHash(Math.floor(u/1.9),Math.floor(y/1.1),7));
@@ -6038,24 +6140,31 @@ function bergGe(){if(BERGGE)return BERGGE;const ge=hairMesh(bergF,[-27.5,-2.6,0.
   const frei=clamp(bergGrob(u+nu*0.6,y+ny*0.6,v+nv*0.6)/0.55,0,1);c.lerp(fuge,(1-frei)*0.7); /* Ritzen und Nischen dunkel */
   c.lerp(fuge,clamp(1-e/0.13,0,1)*0.5); /* Fugen zwischen den Blöcken */
   if(y<0.5)c.lerp(nass,clamp((0.5-y)/0.6,0,1)*0.7);
-  const fleck=Math.sin(u*0.9+Math.sin(v*0.7)*2)*Math.sin(v*0.8+u*0.3)>-0.35,oben=clamp((ny-0.68)/0.16,0,1)*(y>1.0&&y<13.5?1:0)*(fleck?1:0.25);
+  const fleck=Math.sin(u*0.9+Math.sin(v*0.7)*2)*Math.sin(v*0.8+u*0.3)>-0.35,oben=Math.max(clamp((ny-0.68)/0.16,0,1)*(y>1.0&&y<15.5?1:0)*(fleck||y>4.2?1:0.25),y>4.2&&y<15.5?clamp((ny-0.55)/0.22,0,1):0);
   if(oben){const sd=Math.hypot(u-6.4,v-22.6)<2.6&&y>4?1:0;c.lerp(sd?sand:(Math.sin(u*1.7+v*2.3)>0.3?gras2:gras),oben*(0.65+0.35*frei))}
   else if(ny>0.3&&y>0.8&&Math.sin(u*1.3+y*0.7)*Math.sin(v*1.1)>0.55)c.lerp(moos,0.35); /* etwas Moos auf Schrägen */
   C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b}
  ge.setAttribute('color',new R.BufferAttribute(C,3));return BERGGE=ge}
-ZB.berg=(g,H,st)=>{const G_=new R.Group();G_.position.set(PEN_HW-st.x,0,WUZR.z-st.z);g.add(G_);zmesh(G_,bergGe(),WM)};
+ZB.berg=(g,H,st)=>{const G_=new R.Group();G_.position.set(PEN_HW-st.x,0,WUZR.z-st.z);g.add(G_);zmesh(G_,bergGe(),WM);bergDeko(G_,'leicht')};
 /* Wasserfall vom Berg in den See: der Weg folgt der Felsoberfläche (wie beim Quellfelsen), zwei Stufen */
 let BSWEG=null;
-const bergOben=(u,v,ab)=>{for(let y=ab;y>-0.5;y-=0.05)if(bergUVF(u,y,v)<0)return y;return -9};
-function bsFallWeg(){if(BSWEG)return BSWEG;const roh=[],at=s_=>[GP[0]+GD[0]*s_,GP[1]+GD[1]*s_];let y=10.25;
- for(let s_=5.3;s_<24;s_+=0.08){const[u,v]=at(s_),h=bergOben(u,v,y+0.3)+0.08;y=Math.max(0.18,Math.min(y,h));roh.push([s_,y]);if(y<=0.18){roh.push([s_+0.6,0.18]);break}}
- const cu=new R.CatmullRomCurve3(roh.map(([s_,y])=>new R.Vector3(s_,y,0)),false,'centripetal');return BSWEG=cu.getSpacedPoints(110).map(p=>{const[u,v]=at(p.x);return[u,p.y,v]})}
+const bergOben=(u,v,ab)=>{for(let y=ab;y>-0.5;y-=0.05)if(bergFin(u,y,v)<0)return y;return -9};
+function bsFallWeg(){if(BSWEG)return BSWEG;
+ const F=(s_,y)=>bergFin(GP[0]+GD[0]*s_,y,GP[1]+GD[1]*s_),e=0.03;let s_=FB.cs+0.15,y=FB.cy+1.2;
+ for(;y>-1;y-=0.02)if(F(s_,y)<0)break;
+ const pts=[];
+ for(let i=0;i<1600&&y>0.2;i++){const gx=F(s_+e,y)-F(s_-e,y),gy=F(s_,y+e)-F(s_,y-e),gl=Math.hypot(gx,gy)||1,nx=gx/gl,ny=gy/gl,f=F(s_,y);
+  s_-=nx*f;y-=ny*f;pts.push([s_+nx*0.14,y+ny*0.14]);s_+=ny*0.06;y-=nx*0.06}
+ const sm=pts.map((p,i)=>{let a=0,b=0,n=0;for(let k=-3;k<=3;k++){const q=pts[clamp(i+k,0,pts.length-1)];a+=q[0];b+=q[1];n++}return[a/n,b/n]});
+ const last=sm[sm.length-1];sm.push([last[0]+0.7,0.18]);
+ const cu=new R.CatmullRomCurve3(sm.map(([s2,y2])=>new R.Vector3(s2,y2,0)),false,'centripetal');
+ return BSWEG=cu.getSpacedPoints(150).map(p=>{const u=GP[0]+GD[0]*p.x,v=GP[1]+GD[1]*p.x;return[u,Math.max(0.18,p.y),v]})}
 function bsFall(){const W=bsFallWeg(),n=W.length-1,K=7,P_=[],U=[],Sf=[],I=[];let lang=0;
  const lg=(i,j)=>Math.hypot(W[i][0]-W[j][0],W[i][1]-W[j][1],W[i][2]-W[j][2]),steil=W.map((p,i)=>i<n&&(p[1]-W[i+1][1])>0.6*lg(i,i+1));
  for(let i=0;i<=n;i++){const[u,y,v]=W[i];if(i)lang+=lg(i,i-1);
   /* Schaum: unten an jedem Fall und kurz danach */
   let sch=0;if(steil[i]){let j=i;while(j<n&&steil[j])j++;sch=clamp(1-(y-W[j][1])/1.2,0,1)}else{for(let j=i-1;j>=Math.max(0,i-6);j--)if(steil[j]){sch=1-(i-j-1)/6;break}}
-  const br=1.5+0.7*i/n;for(let k=0;k<K;k++){const f=k/(K-1),w=(f-0.5)*br,b=0.08*Math.sin(f*Math.PI);P_.push(...bsWelt(u-GD[1]*w+GD[0]*0.06,y+b,v+GD[0]*w+GD[1]*0.06));U.push(f,lang);Sf.push(sch)}
+  const br=1.5+0.7*i/n;for(let k=0;k<K;k++){const f=k/(K-1),w=(f-0.5)*br,b=0.08*Math.sin(f*Math.PI);P_.push(...bsWelt(u-GD[1]*w,y+b,v+GD[0]*w));U.push(f,lang);Sf.push(sch)}
   if(i)for(let k=0;k<K-1;k++){const a=(i-1)*K+k,b=i*K+k;I.push(a,b,a+1,a+1,b,b+1)}}
  const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('uv',new R.Float32BufferAttribute(U,2));ge.setAttribute('aStufe',new R.Float32BufferAttribute(Sf,1));ge.setIndex(I);
  const uni={uT:WU.uT,uNacht:WU.uNacht};[0x8fe8dc,0x62d0e0,0x46b4d8,0x62d0e0,0x46b4d8,0x8fe8dc].forEach((c,i)=>uni['uF'+i]={value:new R.Color(c)});
@@ -6625,7 +6734,7 @@ function stSpiel(){for(const o of SPIEL.objs){world.remove(o);o.traverse(m=>{if(
  for(const st of KORBST?[...ST,KORBST]:ST)for(const a of st.anim||[]){
   if(a.art==='wueste'){for(const g of stWueste(st)){if(!g.parent)world.add(g);SPIEL.objs.push(g)}continue}
   if(a.art==='vdorf'){stVogeldorf(st);continue}
-  if(a.art==='bergsee'){for(const m of[bsLoch(),bsFall()]){m.userData.merged=1;world.add(m);SPIEL.objs.push(m)}continue}
+  if(a.art==='bergsee'){for(const m of[bsLoch(),bsFall(),...bsGischt()]){m.userData.merged=1;world.add(m);SPIEL.objs.push(m)}continue}
   if(a.art==='jteich'){SPIEL.jt=jtWasser(st);for(const m of SPIEL.jt){world.add(m);SPIEL.objs.push(m)}continue}
   if(a.art==='fresser'){const g=stFresser(st);world.add(g);SPIEL.objs.push(g);continue}
   if(a.art==='trommeln'){for(const g of stTrommeln(st)){world.add(g);SPIEL.objs.push(g)}continue}
@@ -7024,7 +7133,7 @@ function vogAct(px,pz){if(!VOG.st||VOG.futter)return null;if(VOG.pfiff)return{t:
  const K=VOG.heim.korb;if(Math.hypot(px-K.x,pz-K.z)<5.2)return{t:'rundflug',l:'Rundflug'};
  const N=VOG.nest;if(Math.hypot(px-N.x,pz-N.z)<6.4)return{t:'wurm',l:'Wurm füttern'};
  return inDorf(px,pz)?{t:'pfeifen',l:'Pfeifen'}:null}
-function stFx(dt){fackelFx(dt);dinoFx(dt);waldFx(dt);riverFx(dt);spielFx(dt);fountainFx(dt);fairyFx(dt);
+function stFx(dt){fackelFx(dt);dinoFx(dt);waldFx(dt);riverFx(dt);bsFx(dt);spielFx(dt);fountainFx(dt);fairyFx(dt);
  for(const f of FFL){f.p+=dt*f.v;const m=f.m;m.position.set(f.cx+Math.sin(f.p*1.3)*f.rx,f.y+Math.sin(f.p*2.1)*0.35,f.cz+Math.cos(f.p*0.9)*f.rz);const k=0.5+0.5*Math.sin(f.p*3.7);m.scale.setScalar((0.28+0.32*nightK)*f.sc*(0.45+0.55*k))}}
 const spotFree=sp=>!sp.o||!sp.o.obj||!sp.o.obj.userData.act||sp.o.obj.userData.act.sp!==sp;
 const WATERN=['Schwan','Ente','Frosch','Biber','Otter','Schildkröte','Axolotl','Flamingo','Seeschlange','Lavakröte','Astro-Axolotl'],BERGV=['Eule','Schneeeule','Geier','Phönix','Flugsaurier','Greif'],NESTV=['Tukan','Papagei','Pfau'];
