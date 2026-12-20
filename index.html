@@ -1908,19 +1908,43 @@ const NEU={
   if(zf)SCHLAF.tief=0.1},
 };
 Object.assign(NEU,{
- 'Krabbe'(H){const{A,ell,smin,netz,augen,backen,linie,zug,face,c1,c2}=H,zf=!!SCHLAF,hell=pmat(c2,0.1),dot=pmat(0xff9a70,0.1);
-  const f=(x,y,z)=>{let d=ell(x,y-0.55,z,1.0,0.55,0.8);d=smin(d,ell(x,y-0.45,z-0.1,0.9,0.4,0.78),0.2);return d};
-  const K=netz(f,[-1.2,-0.05,-1.1],[1.2,1.2,1.1],0.05,[c1,hell,dot],(x,y,z)=>[(y<0.36?(0.36-y)*6:-1)+(z>0.5&&y<0.58?0.2:0)*0,(Math.sin(x*10+1)*Math.sin(z*10)-0.78)*(y>0.62?3:-1)]);
-  /* Augen auf Stielen */
-  for(const s of[-1,1]){zug([[s*0.3,0.8,0.42],[s*0.33,1.05,0.5],[s*0.33,1.28,0.52]],[[0,0.09],[1,0.08]],c1,8,12)}
-  face(0,1.4,0.52,{muzzle:false,nose:false,blush:false,ex:0.33,ey:0,ez:0.18,es:1.05});
-  backen(K,0.58,0.4,0.9);linie(K,[[-0.12,0.42],[-0.05,0.37],[0.05,0.37],[0.12,0.42]],0.017);
-  /* Scheren: Arm, Hand mit zwei Zangenspitzen */
-  for(const s of[-1,1]){zug([[s*0.85,0.5,0.35],[s*1.15,0.72,0.6],[s*1.2,0.95,0.8]],[[0,0.13],[1,0.11]],c1,10,14);
-   A('s',c1,s*1.18,1.1,0.9,0.44,0.38,0.34,0,0,s*0.2);A('s',c1,s*1.08,1.42,0.92,0.2,0.34,0.17,0,0,-s*0.22);A('s',c1,s*1.3,1.38,0.92,0.17,0.3,0.15,0,0,s*0.3);A('s',hell,s*1.18,1.04,1.1,0.25,0.2,0.1)}
-  /* sechs kleine Beine */
-  for(const s of[-1,1])for(let i=0;i<3;i++){const z=0.3-i*0.38;zug([[s*0.85,0.4,z],[s*1.3,0.62,z-0.05],[s*1.5,0.22,z-0.08],[s*1.55,0.05,z-0.1]],[[0,0.085],[1,0.06]],c1,8,12);A('s',hell,s*1.55,0.05,z-0.07,0.12,0.07,0.14)}
-  if(zf)SCHLAF.tief=0.1},
+ 'Krabbe'(H){const{A,ell,smin,kegel,netz,augen,backen,linie,c1,c2}=H,zf=!!SCHLAF,V='B';/* B = Kulleraugen auf Stielen (Steffis Wahl), A = Augen im Panzer */
+  /* Neu (20.12., Steffis Claude): runder Panzer mit hellem Bauch, Gesicht vorn, Scheren als weiche Fäustlinge mit Zangen,
+     sechs Beine mit Knie, die spitz auf dem Boden stehen. Alles ein netz, Farben über Felder. */
+  const sm_=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)},creme=0xffe2c4,punkt=0xff8a66,By=zf?0.44:0.62;
+  const SP=[[0,-0.25,0.2],[0.42,0.05,0.13],[-0.42,0.05,0.13],[0.3,-0.45,0.11],[-0.3,-0.45,0.11],[0.62,-0.25,0.09],[-0.62,-0.25,0.09],[0,0.22,0.1]];
+  /* Scheren und Beine als Kegelketten [a,b,ra,rb] */
+  const TEIL=[],SCH=[];
+  for(const s of[-1,1]){
+   const sh=[s*0.78,By-0.1,0.42],el=zf?[s*0.95,By-0.18,0.82]:[s*1.18,By-0.02,0.72],wr=zf?[s*0.85,0.27,0.88]:[s*1.12,By+0.16,0.92],hd=zf?[s*0.78,0.27,1.08]:[s*1.08,By+0.28,1.12];
+   TEIL.push([sh,el,0.12,0.09],[el,wr,0.09,0.095]);
+   /* Zange: oberer (beweglicher) und unterer Finger, gebogen, mit Spalt dazwischen */
+   const P=(dx,dy,dz)=>[hd[0]+s*dx,hd[1]+dy,hd[2]+dz];
+   /* [a,b,ra,rb,Finger 0 oben/1 unten,Zahn]: zackige Zange (Nisis/Steffis Wahl 20.12.) */
+   SCH.push({hd,wr,s,R:[0.29,0.31,0.38],f:[[P(0,0.14,0.2),P(-0.02,0.27,0.5),0.15,0.105,0],[P(-0.02,0.27,0.5),P(-0.07,0.11,0.82),0.105,0.028,0],
+    [P(0.01,-0.14,0.2),P(-0.02,-0.2,0.48),0.14,0.1,1],[P(-0.02,-0.2,0.48),P(-0.06,-0.05,0.78),0.1,0.028,1],
+    [P(-0.02,0.18,0.4),P(-0.02,0.08,0.43),0.05,0.012,0,1],[P(-0.04,0.15,0.6),P(-0.04,0.06,0.63),0.042,0.01,0,1],
+    [P(-0.02,-0.12,0.38),P(-0.02,-0.03,0.41),0.05,0.012,1,1],[P(-0.035,-0.1,0.58),P(-0.035,-0.01,0.61),0.042,0.01,1,1]]});
+   for(let i=0;i<3;i++){const z=0.12-i*0.36,a=[s*0.72,By-0.16,z],k=zf?[s*1.1,0.28,z-0.08]:[s*1.3,By+0.12,z-0.12],fu=zf?[s*1.12,0.05,z-0.2]:[s*1.58,0.045,z-0.3];
+    TEIL.push([a,k,0.135,0.1],[k,fu,0.1,0.042])}}
+  const glied=(x,y,z)=>{let d=9;for(const[a,b,ra,rb]of TEIL)d=smin(d,kegel(x,y,z,a,b,ra,rb),0.05);return d};
+  const zange=(x,y,z,nur)=>{let d=9,fi=9,za=9;for(const c of nur?[nur]:SCH){let h=ell(x-c.hd[0],y-c.hd[1],z-c.hd[2],...c.R),fg=[9,9];for(const[a,b,ra,rb,g,t]of c.f){const k=kegel(x,y,z,a,b,ra,rb);fg[g]=smin(fg[g],k,t?0.025:0.04);if(t)za=Math.min(za,k);else fi=Math.min(fi,k)}d=Math.min(d,smin(smin(smin(h,fg[0],0.09),fg[1],0.09),kegel(x,y,z,c.wr,c.hd,0.095,0.2),0.08))}return[d,fi,za]};
+  const panzer=(x,y,z)=>{let d=ell(x,y-By,z+0.04*(1-z),1.0+0.08*sm_(-0.6,0.5,z),0.47,0.78);d=smin(d,ell(x,y-By+0.17,z-0.04,0.86,0.33,0.68),0.18);
+   if(V==='B')for(const s of[-1,1])d=smin(d,smin(kegel(x,y,z,[s*0.28,By+0.3,0.42],[s*0.34,By+0.62,0.56],0.12,0.1),ell(x-s*0.35,y-By-0.72,z-0.58,0.24,0.24,0.22),0.08),0.1);
+   return d};
+  const f=(x,y,z)=>smin(panzer(x,y,z),glied(x,y,z),0.08);
+  const K=netz(f,[-1.95,-0.05,-1.25],[1.95,V==='B'?1.72:1.42,1.75],0.05,[c1,creme,punkt],(x,y,z)=>{
+   const pz=panzer(x,y,z),zd=9;
+   const bauch=Math.min((By-0.1-y)*8,Math.min(glied(x,y,z),zd)-pz+0.02);
+   let pk=-1;for(const[sx,sz,r]of SP)pk=Math.max(pk,1-Math.hypot(x-sx,z-sz)/r);pk=Math.min(pk,(y-By-0.18)*6,Math.min(glied(x,y,z),zd)-pz);
+   return[bauch,pk]});
+  /* Scheren: eigenes, feineres Netz je Seite (Zähnchen und Spitzen brauchen das feine Raster) */
+  for(const c of SCH){const h=c.hd;netz((x,y,z)=>zange(x,y,z,c)[0],[h[0]-0.6,h[1]-0.6,h[2]-0.45],[h[0]+0.6,h[1]+0.65,h[2]+1.1],0.034,[c1,creme,0x3a2a2c],(x,y,z)=>{const[,fi,za]=zange(x,y,z,c),ZE=c.k!==undefined,tip=Math.min(0.03-fi,(z-h[2]-(ZE?0.66*c.k:c.R[2]>0.33?0.67:0.52))*6);return ZE?[0.02-za,tip]:[Math.max(tip,0.02-za),-1]})}
+  /* Gesicht */
+  if(V==='B'){augen(K,0.35,By+0.74,0.95,0.58);backen(K,zf?0.42:0.56,By+(zf?0.1:0.02),0.8)}
+  else{augen(K,0.3,By+0.16,1.05,0);backen(K,zf?0.42:0.6,By+(zf?0.06:-0.04),0.85)}
+  const my=V==='B'?By+0.0:By-0.1,mc=0x6a2a26;linie(K,[[-0.13,my+0.04],[-0.065,my-0.015],[0,my+0.02],[0.065,my-0.015],[0.13,my+0.04]],0.014,mc);
+  if(zf)SCHLAF.tief=0},
 
  'Schwan'(H){const{A,ell,smin,kegel,netz,augen,linie,face,zug,c1,c2}=H,zf=!!SCHLAF,blau=pmat(0xe3edff,0.1),orange=0xff9a3a;
   const N=[[0,1.05,0.5,0.3],[0,1.5,0.82,0.21],[0,1.98,0.8,0.18],[0,2.28,0.9,0.17]];
