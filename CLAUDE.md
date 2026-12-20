@@ -194,6 +194,14 @@ Auch hier Wortlaut unverändert aus den alten Abschnitten.
 - Geprüft (alter Stand gegen neuen): Würfelstand und `PSOL` gleich, nichts über den Zäunen (0 Punkte), alle 99 Arten 3000 Bilder Tag und Nacht ohne Fehler, `ek.py pruefen` sauber, Berg hat etwa so viele Dreiecke wie vorher.
 - Noch offen: Handy-Test. Nester brauchen Spots (`act:'nest'`, `vogel:1`, `lift`) und `flugStart` landet der Berg-Vögel noch "vor dem Berg" (liegt im See). Berg ist solide (kein Klettern). Insel und Floß nur Optik (keine Liegeplätze, kein Fahren), Schwimmen fehlt.
 
+## Fehlerliste vom 20.12. (abends, auf Nisis Wunsch, noch nicht abgenommen)
+- **Tempo:** Im Gehege und auf dem Vorplatz (z > 0) läuft die Figur fest mit `PEN_MS` (7,5), unabhängig vom Speed-Wert. In den Biomen gilt weiter `moveSpeed`. `Pl.ms(true)` liefert immer das Biom-Tempo (für die HUD-Anzeige).
+- **Vogelbaum:** Das Antrittsbrett vor der Wurzeltreppe ist weg (`VD.EIN` jetzt kurz vor der ersten Stufe). Oben gibt es ein Seil-Geländer am Treppenende bis zum Nestkranz (Block in `vTreppe`, Maße in Steg-Koordinaten).
+- **Verkaufen (Pets, Tab Gehege):** Doppelte Arten (gleiche `pkey`, Mutation egal) stehen oben alphabetisch mit "×N", darunter "Alle anderen" wie bisher.
+- **Gehege-Ausbau neu:** 28 Stufen (`PEN_CAP` 8 bis 168, `PENCOST` 150 bis 1,2e13 (12 T), Preis steigt ca. x3 am Anfang, ab Stufe 19 konstant x2,6, vorher x8; letzte Stufe auf Nisis Wunsch teurer gemacht). Ab Stufe 19 (104 Plätze) passt jede Art einmal hinein. Spielstand-Version `penV` 3: alte Stände (`penV` 2, Tabelle `PEN_CAP_V2`) bekommen die kleinste neue Stufe mit mindestens so vielen Plätzen. Die Preise sind über ein grobes Einkommensmodell geschätzt, bitte beim Spielen prüfen und in `PENCOST` nachziehen.
+- **Feste Tiergrößen:** `visScale(p)` (Tabelle `VIS_STD`, sonst Klasse BIG 1,4 / MID 1,15 / TINY 0,7 / Standard 0,92, Einhörner 1,3) bestimmt allein, wie groß ein Tier gebaut wird. `p.size` und `p.kg` (Zufallsgewicht, Fusion) ändern nur Text und Einkommen, nie das Aussehen. `petSize` bleibt die grobe Klasse für Plätze/Spots (`max`, `klein`). Neue Tiere brauchen einen Eintrag in `VIS_STD`, sonst gilt die Klassengröße.
+- **Offen:** "Unsichtbare Wand" vor den Biomen konnte nicht nachgestellt werden (Kollisionsgitter und Laufen im Test sauber; nachts sperrt `isNight` bewusst bei z < 0).
+
 ## Archiv (`docs/ARCHIV.md`): was dort steht
 Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " docs/ARCHIV.md`.
 - Übergabe-Stand vom 14.12. und alle "Steffis Änderungen" vom 14. und 15.12. (nach Uhrzeit).
