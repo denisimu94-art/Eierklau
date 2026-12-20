@@ -1,7 +1,9 @@
-# Eierklau 3D
+# DreamVale
 
 Browser-Spiel (three.js r160), komplett in `index.html`. Zwei Freundinnen bauen daran, jede mit ihrem eigenen Claude.
 Schwerpunkt in diesem Repo waren bisher die **Tiere**. Sprache: Deutsch, locker, kurz, ehrlich.
+
+**Name (20.12.):** Das Spiel heißt jetzt **DreamVale** (vorher "Eierklau 3D"). Geändert nur, was man sieht: Tab-Titel und Startseite (`index.html`), App-Name (`manifest.json`), README, Kopf von `tools/ek.py`. **Bewusst unverändert:** das Repo heißt weiter `Eierklau` (und damit der Live-Link unten), und der Spielstand-Schlüssel bleibt `eierklau3d_v1` (`KEY`). Den Schlüssel nie umbenennen, sonst sind alle Spielstände weg (auch Steffis alter Stand). Die internen Kürzel `ek_...`, `EK` und `ek.py` bleiben ebenfalls. Auf der Startseite steht `Dream<span>Vale</span>` (Vale in Orange), das "3D" ist bewusst weg. Wenn du "Eierklau" im Code, im Repo-Namen oder im Live-Link siehst, ist das gewollt und kein vergessener Rest. Das Eierklauen selbst bleibt das Spielprinzip (`sfx` `klau`, Texte auf der Startseite). Falls das Repo doch mal umbenannt wird: Der Pages-Link ändert sich und der alte wird nicht weitergeleitet, Steffi braucht `git remote set-url`, der Live-Link unten muss angepasst werden, und die Homescreen-Icons am Handy müssen neu hinzugefügt werden (vorher den Spielstand sichern).
 
 ## Das Wichtigste (zuerst lesen)
 1. **Nichts überschreiben.** Erst `git pull`, nur auf dem aktuellen `main` bauen. Nie eine alte oder fremde `index.html` drüberkopieren, sondern nur die einzelnen Neuerungen übertragen.

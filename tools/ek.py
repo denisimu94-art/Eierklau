@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Testwerkzeug für Eierklau 3D. Bilder landen in bilder/.
+"""Testwerkzeug für DreamVale. Bilder landen in bilder/.
   python3 tools/ek.py pruefen            alle Tiere + Mutationen + Wächter bauen, Fehler melden
   python3 tools/ek.py tiere [typ|Namen]  Übersicht aller Tiere (oder ein Typ wie mam, sit, bird, blob, oder "Fuchs,Eule")
   python3 tools/ek.py tier "Fuchs"       ein Tier aus 4 Blickwinkeln
