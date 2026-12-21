@@ -7370,16 +7370,20 @@ function angelPose(o){const u=o.userData,a=u.act,sp=a.sp,Q=o.position,k=(SNFX.t+
    Lokale Koordinaten um (KO.x, KO.z): +x rechts, +z nach vorn (zur Kamera), -z hinten (Zaun). Gebaut in L.neu mit eigenem Seed. */
 const KOFX={objs:[],t:0,chimes:[],stars:[],shoot:[],neb:null,dust:null};
 const KOP={pl:{x:-7.2,z:-7.9,r:6.2,y:1.5,u:[0.6,0.8]},plaza:{x:0.8,z:0.2,r:3.4},neb:{x:15.9,z:9.8,r:5.4},gate:{x:-11,z:6.2},
- swing:{x:10.6,z:-6.2,ly:5.4,len:4.2},
+ swing:{x:10.6,z:-6.2,ly:7.8,len:6.6},
  krater:[[6.8,-9.8,2.3],[-3.4,5.4,1.9],[-12.8,11.0,2.1],[22.0,2.0,2.5],[28.0,-8.5,1.8],[4.6,13.4,1.7],[-15.0,2.4,1.5]]};
 /* feste Dinge im Gebiet (lokale Koordinaten): Kraterfeld, Kiesel und Bäume richten sich danach */
-const KOBAUM=[[-16.8,-5.0,7.4,0x5b8de6,{silber:1}],[-16.2,0.6,4.6,0x38c2b2,{anh:3}],[3.4,-13.6,7.8,0x9a68e0,{col2:0xb48af0,silber:1}],[-0.2,-14.9,5.4,0x38c2b2],[15.6,-8.2,8.6,0xe8c04a,{lean:[-0.5,0],cr:3.4,ang:3.1416}],[16.4,0.6,5.6,0x5b8de6,{silber:1,anh:3}],[-17.0,-15.0,10.6,0x5b8de6,{silber:1,anh:5,cr:3.0,ang:-1.57}],[25.5,-13.5,6.6,0x9a68e0,{silber:1}],[29.0,-3.5,8.0,0x5b8de6,{anh:3}],[26.5,9.5,6.0,0x38c2b2,{silber:1}],[20.5,17.5,5.4,0x9a68e0,{col2:0xb48af0}],[4.5,19.5,4.8,0x5b8de6],[-10.5,17.8,5.0,0x38c2b2],
+const KOBAUM_ALL=[[-16.8,-5.0,7.4,0x5b8de6,{silber:1}],[-16.2,0.6,4.6,0x38c2b2,{anh:3}],[3.4,-13.6,7.8,0x9a68e0,{col2:0xb48af0,silber:1}],[-0.2,-14.9,5.4,0x38c2b2],[15.6,-8.2,11.4,0xe8c04a,{lean:[-0.5,0],cr:4.3,ang:3.1416}],[16.4,0.6,5.6,0x5b8de6,{silber:1,anh:3}],[-17.0,-15.0,10.6,0x5b8de6,{silber:1,anh:5,cr:3.0,ang:-1.57}],[25.5,-13.5,6.6,0x9a68e0,{silber:1}],[29.0,-3.5,8.0,0x5b8de6,{anh:3}],[26.5,9.5,6.0,0x38c2b2,{silber:1}],[20.5,17.5,5.4,0x9a68e0,{col2:0xb48af0}],[4.5,19.5,4.8,0x5b8de6],[-10.5,17.8,5.0,0x38c2b2],
  [9.0,-15.0,6.0,0x38c2b2,{silber:1}],[21.5,-14.8,6.4,0xe8c04a],[14.0,-15.6,4.8,0x9a68e0],[32.8,-0.4,6.6,0x9a68e0,{silber:1,anh:3}],[32.6,7.2,5.8,0x5b8de6],[31.0,15.0,5.4,0x38c2b2],[13.5,20.0,5.2,0x9a68e0],[-4.0,20.6,5.8,0x5b8de6,{silber:1}],[-16.0,11.5,5.6,0x9a68e0,{col2:0xb48af0}],[-18.0,-10.0,5.4,0x38c2b2],[-10.5,-16.2,5.6,0xe8c04a],[-17.2,15.8,5.0,0x5b8de6],[31.0,-9.0,5.4,0x5b8de6,{silber:1}],[-12.6,19.2,4.4,0x9a68e0]];
-const KOBUSCH=[[6.6,-12.0,1.1,0xd868b8],[10.0,-11.4,0.9,0x9a68e0],[13.8,-11.2,1.0,0x38c2b2],[-17.2,3.8,1.1,0xd868b8],[-9.6,12.8,1.1,0x5b8de6],[-1.8,10.2,0.9,0x9a68e0],[8.2,9.0,1.0,0xd868b8],[3.2,15.8,1.0,0x38c2b2],[11.2,-0.6,0.9,0xd868b8],[22.4,-3.0,1.0,0xd868b8],[24.6,6.2,1.1,0x5b8de6],[28.8,-10.0,1.0,0x38c2b2],[22.0,12.8,1.1,0x38c2b2],[30.0,12.0,1.0,0xd868b8],[16.0,19.4,1.0,0x5b8de6],[10.0,19.8,1.1,0x9a68e0],[-3.5,20.0,1.0,0xd868b8],
+const KOBUSCH_ALL=[[6.6,-12.0,1.1,0xd868b8],[10.0,-11.4,0.9,0x9a68e0],[13.8,-11.2,1.0,0x38c2b2],[-17.2,3.8,1.1,0xd868b8],[-9.6,12.8,1.1,0x5b8de6],[-1.8,10.2,0.9,0x9a68e0],[8.2,9.0,1.0,0xd868b8],[3.2,15.8,1.0,0x38c2b2],[11.2,-0.6,0.9,0xd868b8],[22.4,-3.0,1.0,0xd868b8],[24.6,6.2,1.1,0x5b8de6],[28.8,-10.0,1.0,0x38c2b2],[22.0,12.8,1.1,0x38c2b2],[30.0,12.0,1.0,0xd868b8],[16.0,19.4,1.0,0x5b8de6],[10.0,19.8,1.1,0x9a68e0],[-3.5,20.0,1.0,0xd868b8],
  [-18.6,6.8,1.0,0x5b8de6],[-18.0,13.0,1.1,0x38c2b2],[-15.0,16.8,1.0,0xd868b8],[-7.0,19.0,1.0,0x9a68e0],[0.5,18.6,1.1,0x38c2b2],[7.0,20.4,1.0,0x5b8de6],[18.0,20.0,1.0,0xd868b8],[24.5,16.0,1.1,0x9a68e0],[30.0,9.6,1.0,0x38c2b2],[33.0,3.8,0.9,0xd868b8],[24.6,-0.6,1.0,0x38c2b2],[30.4,-5.8,1.1,0x9a68e0],[27.0,-10.0,1.0,0x5b8de6],[18.0,-14.0,1.1,0xd868b8],[11.6,-14.0,1.0,0x38c2b2],[5.2,-15.4,1.0,0x9a68e0],[-5.0,-15.8,1.1,0xd868b8],[-14.8,-13.6,1.0,0x5b8de6],[-19.2,-3.4,1.0,0x9a68e0],[-19.0,0.6,0.9,0xd868b8],[-14.6,17.8,1.0,0x38c2b2],[31.4,5.6,1.0,0xd868b8],[26.0,5.8,0.9,0x38c2b2]];
+/* Vorderrand zur Wiese (lokal z ab 15, x -14 bis 27) ist frei: keine Bäume und Büsche, damit es nicht abgesperrt wirkt; Büsche behalten ihre alten Seeds über KOBUSCH_ALL */
+const koVorn=b=>b[1]>=15&&b[0]>-14&&b[0]<27;
+const KOBAUM=KOBAUM_ALL.filter(b=>!koVorn(b)),KOBUSCH=KOBUSCH_ALL.filter(b=>!koVorn(b)&&!(b[0]===22.4&&b[1]===-3.0));
 const KOPILZ=[[6.4,-6.6,0xff8ac8],[-3.5,-8.0,0x6ad6e0],[-14.2,13.0,0xc79aff],[2.6,13.4,0xff8ac8],[27.0,-6.0,0xc79aff],[32.2,2.4,0xff8ac8],[21.6,15.8,0xff8ac8],[31.2,-3.6,0x6ad6e0]];
 const KODECKE={x:27.8,z:2.6,a:2.35,b:1.85}; /* Kuscheldecke am grünen Kreuz */
-const KOSONST=[[4.6,3.8,1.2],[16.9,-3.2,0.9],[KODECKE.x,KODECKE.z,3.3]]; /* Bank, Hocker, Flagge */
+const KODECKE2={x:23.6,z:-4.4,a:2.0,b:1.7,yaw:0.45}; /* zweite Decke, da wo Nisi stand */
+const KOSONST=[[4.6,3.8,1.2],[16.9,-3.2,0.9],[KODECKE.x,KODECKE.z,3.3],[KODECKE2.x,KODECKE2.z,3.2]]; /* Bank, Hocker, Flagge */
 const koSm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 /* Boden: Höhe und Farbe (Mondgestein, graulila, mit Kraterringen) */
 const koRho0=(x,z)=>{const X=(x-KO.ex)/KO.ax,Z=(z-KO.ez)/KO.az,a=Math.atan2(z,x);return Math.pow(Math.abs(X)**3+Math.abs(Z)**3,1/3)*(1+0.014*Math.sin(a*5+1)+0.01*Math.sin(a*9))};
@@ -7391,8 +7395,8 @@ const koVN=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(
 function koFrei(x,z,r){const q=KOP,pl=q.pl,U=pl.u;if(Math.hypot(x-pl.x,z-pl.z)<pl.r+2.6+r)return false;
  {const t=(x-pl.x)*U[0]+(z-pl.z)*U[1],sd=-(x-pl.x)*U[1]+(z-pl.z)*U[0];if(t>0&&t<pl.r+4.8+r&&Math.abs(sd)<2.7+r)return false}
  if(Math.hypot(x-q.neb.x,z-q.neb.z)<q.neb.r+1.6+r||Math.hypot(x-q.gate.x,z-q.gate.z)<4.4+r||Math.hypot(x-q.swing.x,z-q.swing.z)<2.8+r)return false;
- for(const b of KOBAUM)if(Math.hypot(x-b[0],z-b[1])<1.3+r)return false;
- for(const b of KOBUSCH)if(Math.hypot(x-b[0],z-b[1])<b[2]*1.0+r*0.6)return false;
+ for(const b of KOBAUM_ALL)if(Math.hypot(x-b[0],z-b[1])<1.3+r)return false;
+ for(const b of KOBUSCH_ALL)if(Math.hypot(x-b[0],z-b[1])<b[2]*1.0+r*0.6)return false;
  for(const b of KOPILZ)if(Math.hypot(x-b[0],z-b[1])<1.0+r*0.6)return false;
  for(const b of KOSONST)if(Math.hypot(x-b[0],z-b[1])<b[2]+r)return false;return true}
 /* Kraterfeld: die zwölf großen (mit Randsteinen) plus viele kleine, feste Zufallsfolge */
@@ -7697,6 +7701,35 @@ function koDecke(g,H){const D=KODECKE,cx=D.x,cz=D.z,a=D.a,b=D.b;let yb=0;for(let
  zkristall(g,cx-3.2,cz-1.7,0.7,0x9a7af0,0x6ad6e0);zkristall(g,cx+3.0,cz+1.9,0.62,0xff9ad0,0x9a7af0);zkristall(g,cx-0.6,cz+2.9,0.5,0x6ad6e0,0xff9ad0);
  {const lx=cx+2.95,lz=cz-1.5,ly=koH(lx,lz);P(g,'cyl28',0x8a5e38,lx,ly+0.2,lz,0.5,0.4,0.5);P(g,'box',0xfff0b0,lx,ly+0.62,lz,0.22,0.3,0.22,0,0.3,0,1.0);P(g,'cone4',0xe8c25a,lx,ly+0.86,lz,0.36,0.18,0.36,0,0.3+Math.PI/4,0);P(g,'sph',0xe8c25a,lx,ly+0.99,lz,0.06,0.06,0.06)}
 }
+/* zweite Kuscheldecke (Nisi 21.12.): rechteckig und schräg, Rosa/Creme mit Indigo-Rand, Nackenrolle, Wolkenkissen, Puff. Andere Form und Farben als koDecke. */
+function koDecke2(g,H){const D=KODECKE2,cx=D.x,cz=D.z,a=D.a,b=D.b,yw=D.yaw,cs=Math.cos(yw),sn=Math.sin(yw);let yb=0;for(let k=0;k<16;k++){const t=k/16*6.283;yb=Math.max(yb,koH(cx+Math.cos(t)*a*1.1,cz+Math.sin(t)*b*1.1))}yb=Math.max(yb,koH(cx,cz));
+ const W=(dx,dz)=>[cx+dx*cs+dz*sn,cz-dx*sn+dz*cs]; /* Decken-Raum -> Zonen-Raum (gleiche Drehung wie koQuilt und P mit ry=yaw) */
+ const rim=(t,k=1)=>{const c=Math.cos(t),s_=Math.sin(t);return[Math.sign(c)*Math.pow(Math.abs(c),0.5)*a*k,Math.sign(s_)*Math.pow(Math.abs(s_),0.5)*b*k]};
+ WEICH++;
+ koQuilt(g,cx,yb+0.05,cz,yw,a+0.16,b+0.16,0.11,0x5b54b8,0x7a6ed6,{nx:44,nz:40,per:1.3,puff:0.02});
+ koQuilt(g,cx,yb+0.12,cz,yw,a-0.02,b-0.02,0.17,0xf7b4c6,0xfff1da,{nx:56,nz:46,per:0.7});
+ /* Goldkante: Ring aus kleinen Kugeln dicht am Rand, Lichter dazwischen */
+ for(let k=0;k<64;k++){const t=k/64*6.2832,[dx,dz]=rim(t,1.0),[x,z]=W(dx,dz);P(g,'sph',k%2?0xf0cf70:0xe8c25a,x,yb+0.33,z,0.12,0.1,0.12,0,0,0,0.12);if(k%4===1){const[ex,ez]=W(...rim(t+0.05,1.1));P(g,'sph',0xfff0a0,ex,yb+0.26,ez,0.06,0.06,0.06,0,0,0,1.0)}}
+ /* Quasten an den vier Ecken */
+ for(const[sx,sz]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const[x,z]=W(sx*a*0.9,sz*b*0.9);P(g,'cyl',0xf0cf70,x,yb+0.34,z,0.1,0.18,0.1);P(g,'sph',0xfff2d8,x,yb+0.2,z,0.3,0.28,0.3);for(let k=0;k<5;k++){const an=k*1.2566;P(g,'cyl',0xfff2d8,x+Math.cos(an)*0.14,yb+0.04,z+Math.sin(an)*0.14,0.055,0.26,0.055)}}
+ const top=yb+0.3,knopf=(x,y,z,c=0xffe27a)=>{P(g,'sph',c,x,y,z,0.08,0.055,0.08,0,0,0,0.3)};
+ /* Nackenrolle (Bolster) am oberen Rand, quer zur Decke */
+ {const[x,z]=W(-0.15,-b+0.62);P(g,'cyl',0x6a5fd0,x,top+0.3,z,0.5,2.1,0.5,0,0,Math.PI/2);/* ry/rz: liegt entlang der Decken-x-Achse */
+  const m=g.children[g.children.length-1];m.rotation.set(0,0,0);m.rotation.order='YXZ';m.rotation.y=yw;m.rotation.z=Math.PI/2;
+  for(const e of[-1,1]){const[ex,ez]=W(-0.15+e*1.07,-b+0.62);P(g,'sph',0xf0cf70,ex,top+0.3,ez,0.34,0.34,0.34,0,0,0,0.1);knopf(ex,top+0.3,ez)}
+  for(const o of[-0.45,0.35]){const[bx,bz]=W(-0.15+o,-b+0.62);P(g,'tor',0xf0cf70,bx,top+0.3,bz,0.55,0.55,0.18,0,yw+Math.PI/2,0)}}
+ /* Wolkenkissen: drei weiche Kugeln, ein Mondkissen, Sternkissen in Rosa und Mint, kleiner Zierstreifen */
+ {const[x,z]=W(1.05,-0.45);P(g,'sph',0xfff7f0,x,top+0.28,z,0.9,0.42,0.7,0,yw+0.3,0);const[x2,z2]=W(1.5,-0.5);P(g,'sph',0xfff7f0,x2,top+0.22,z2,0.62,0.34,0.5,0,yw,0);const[x3,z3]=W(0.7,-0.05);P(g,'sph',0xfff7f0,x3,top+0.2,z3,0.58,0.32,0.5,0,yw-0.4,0);
+  const[x4,z4]=W(1.1,-0.4);P(g,'sph',0xdcd0fa,x4,top+0.5,z4,0.1,0.06,0.1)}
+ for(const[dx,dz,sc,c,r]of[[-1.0,0.15,0.62,0xff9ec6,0.3],[-0.15,0.65,0.5,0x9ee6d6,-0.6]]){const[x,z]=W(dx,dz),m=koStar(g,x,top+0.15,z,sc,c,0.14,0,1,0);m.quaternion.premultiply(new R.Quaternion().setFromAxisAngle(new R.Vector3(0,1,0),r+yw));m.scale.set(sc,sc,sc*1.8);m.userData.weich=1;knopf(x,top+0.33,z)}
+ {const[x,z]=W(-0.45,0.05),m=new R.Mesh(koMondGe(0.6,0.46,0.22,0.24),mat(0xffe9a0,0.2));m.userData.weich=1;m.rotation.set(-Math.PI/2,0,-0.3+yw);m.position.set(x,top+0.16,z);g.add(m)}
+ {const[x,z]=W(0.35,0.95);koQuilt(g,x,top-0.02,z,yw+0.12,0.8,0.34,0.09,0xfff0c8,0xf7b4c6,{nx:26,nz:12,per:0.4,puff:0.03})}
+ WEICH--;
+ /* Puff (Hocker) neben der Decke */
+ {const[x,z]=W(-a-0.9,b*0.4),y=koH(x,z);WEICH++;P(g,'cyl28',0xff9ec6,x,y+0.3,z,0.95,0.6,0.95);P(g,'cyl28',0xf0cf70,x,y+0.62,z,0.9,0.06,0.9,0,0,0,0.1);const m=koStar(g,x,y+0.7,z,0.34,0xffe27a,0.4);m.rotation.set(-Math.PI/2,0,0.4);WEICH--}
+ /* Schlafplätze: kuscheln gemeinsam, wie auf der anderen Decke */
+ for(const[dx,dz,gx,gz]of[[-0.85,-0.2,-3.4,-1.2],[0.35,-0.4,-0.6,-3.6],[1.25,0.45,3.6,0.6],[-0.15,0.7,-0.4,3.4]]){const[x,z]=W(dx,dz),[ax,az]=W(gx,gz);H.sp(x,z,top+0.02,ax,az,{act:'sleep',max:1.35,lift:1,em:'💤'})}
+ zkristall(g,...W(-a-0.4,-b-0.9),0.66,0xff9ad0,0x9a7af0);zkristall(g,...W(a+0.9,b+0.5),0.6,0x6ad6e0,0xff9ad0);zkristall(g,...W(a*0.5,-b-1.3),0.5,0x9a7af0,0x6ad6e0)}
 ZB.kosmos=(g,H,st)=>{const Q=KOP,pl=Q.pl,[U0,U1]=pl.u,zr=laubZufall(4242),W=(x,z)=>koW(x,z);st.hw=KO.R*0.78;st.hh=KO.R*0.78;
  koBoden(g);koKiesel(g);koPlattform(g);
  koObenBau(g,H,st);
@@ -7713,16 +7746,16 @@ ZB.kosmos=(g,H,st)=>{const Q=KOP,pl=Q.pl,[U0,U1]=pl.u,zr=laubZufall(4242),W=(x,z
  /* ---- Sternenbäume ---- */
  for(const[x,z,h,c,o]of KOBAUM){koBaum(g,x,z,h,c,o);H.sol(x,z,0.75)}
  /* Mondschaukel am Ast des rechten Baums */
- {const s=Q.swing;zschlauch(g,[[15.4,4.0,-8.0],[14.5,4.9,-7.4],[13.2,5.4,-6.4],[12.0,5.46,s.z+0.3],[s.x,5.46,s.z+0.3],[s.x-1.6,5.5,s.z+0.3]],[0.34,0.28,0.22,0.18,0.17,0.1],0x7d5a3a,40,10);
+ {const s=Q.swing;const by=s.ly+0.06;zschlauch(g,[[15.4,5.2,-8.0],[14.4,6.5,-7.4],[13.1,7.4,-6.4],[12.0,by+0.1,s.z+0.3],[s.x,by,s.z+0.3],[s.x-1.6,by+0.04,s.z+0.3]],[0.44,0.36,0.28,0.22,0.2,0.12],0x7d5a3a,40,10);
   st.anim=[{art:'schaukel',key:'sw_mond',lx:s.x,ly:s.ly,lz:s.z,len:s.len,yaw:0,mond:1}];H.sp(s.x,s.z,s.ly-s.len,s.x+1.6,s.z+1.8,{act:'play',lift:1,ger:'sw_mond',seite:-1,spiel:1,em:'🌙'})}
  /* ---- Büsche, Pilze, Kristalle, Leuchtgras ---- */
- KOBUSCH.forEach(([x,z,s,c],i)=>koBusch(g,x,z,s,c,i+3));
+ KOBUSCH.forEach((b,i)=>koBusch(g,b[0],b[1],b[2],b[3],KOBUSCH_ALL.indexOf(b)+3));
  KOPILZ.forEach(([x,z,c],i)=>{WEICH++;zpilzGross(g,x,z,0.7+0.1*i%3,0.5,c,0xfff4e6,i+5,1);zpilzGross(g,x+0.55,z+0.25,0.42,0.3,c,0xfff4e6,i+8,1);WEICH--});
  [[-4.8,-5.6],[6.8,-2.4],[-5.6,2.8],[6.4,8.4],[-14.8,9.4],[-1.2,12.6],[10.4,-12.4],[-9.6,-14.0],[23.5,-8.2],[28.6,6.2],[23.2,4.6],[12.6,18.0],[-7.0,19.6]].forEach(([x,z],i)=>zkristall(g,x,z,0.7+0.2*(i%3),[0x9a7af0,0x6ad6e0,0xff9ad0][i%3],[0x6ad6e0,0xff9ad0,0x9a7af0][i%3]));
- for(let k=0;k<22;k++){const a=zr(0,6.28),r=zr(3,17.5),x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-pl.x,z-pl.z)<6.4||Math.hypot(x-Q.neb.x,z-Q.neb.z)<Q.neb.r+1.2||Math.hypot(x-Q.gate.x,z-Q.gate.z)<4||Math.hypot(x-KODECKE.x,z-KODECKE.z)<3.5)continue;WEICH++;zbueschel(g,x,z,k%2?0x5fd8c8:0xb89ae6,0.9);WEICH--}
+ for(let k=0;k<22;k++){const a=zr(0,6.28),r=zr(3,17.5),x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-pl.x,z-pl.z)<6.4||Math.hypot(x-Q.neb.x,z-Q.neb.z)<Q.neb.r+1.2||Math.hypot(x-Q.gate.x,z-Q.gate.z)<4||Math.hypot(x-KODECKE.x,z-KODECKE.z)<3.5||Math.hypot(x-KODECKE2.x,z-KODECKE2.z)<3.5)continue;WEICH++;zbueschel(g,x,z,k%2?0x5fd8c8:0xb89ae6,0.9);WEICH--}
  for(let k=0;k<30;k++){const a=zr(0,6.28),r=zr(2,18),x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-pl.x,z-pl.z)<6.2||Math.hypot(x-Q.neb.x,z-Q.neb.z)<Q.neb.r+1.2||Math.hypot(x-Q.gate.x,z-Q.gate.z)<3.4)continue;WEICH++;const m=koStar(g,x,koH(x,z)+0.05,z,0.22+0.1*zr(0,1),0xffe27a,0.8);m.rotation.set(-Math.PI/2,0,k);WEICH--}
   /* ---- Verlängerung zum Schnee: Sterne und Leuchtgras ---- */
-  for(let k=0;k<46;k++){const b=k%2,x=b?zr(-14,32):zr(18,32),z=b?zr(17,22):zr(-17,21);if(koRho(x,z)>0.9||Math.hypot(x-pl.x,z-pl.z)<6.2||Math.hypot(x-KODECKE.x,z-KODECKE.z)<3.5)continue;WEICH++;if(k%3){const m=koStar(g,x,koH(x,z)+0.05,z,0.22+0.1*zr(0,1),0xffe27a,0.8);m.rotation.set(-Math.PI/2,0,k)}else zbueschel(g,x,z,k%2?0x5fd8c8:0xb89ae6,0.9);WEICH--}
+  for(let k=0;k<46;k++){const b=k%2,x=b?zr(-14,32):zr(18,32),z=b?zr(17,22):zr(-17,21);if(koRho(x,z)>0.9||Math.hypot(x-pl.x,z-pl.z)<6.2||Math.hypot(x-KODECKE.x,z-KODECKE.z)<3.5||Math.hypot(x-KODECKE2.x,z-KODECKE2.z)<3.5)continue;WEICH++;if(k%3){const m=koStar(g,x,koH(x,z)+0.05,z,0.22+0.1*zr(0,1),0xffe27a,0.8);m.rotation.set(-Math.PI/2,0,k)}else zbueschel(g,x,z,k%2?0x5fd8c8:0xb89ae6,0.9);WEICH--}
  /* ---- Hocker, Flagge ---- */
  {WEICH++;const sx=4.6,sz=3.8;P(g,'cyl28',0x8a6a4a,sx,0.3,sz,1.0,0.5,1.0);P(g,'cyl28',0x7a6ad8,sx,0.58,sz,1.1,0.18,1.1);const m=koStar(g,sx,0.7,sz,0.32,0xe8c25a,0.4);m.rotation.set(-Math.PI/2,0,0.3);WEICH--}
  {const fx=16.9,fz=-3.2;P(g,'cyl',0xc9a04a,fx,2.3,fz,0.12,4.6,0.12);P(g,'sph',0xe8c25a,fx,4.65,fz,0.22,0.22,0.22,0,0,0,0.4);P(g,'box',0x6a5ad8,fx-0.78,3.95,fz,1.5,0.95,0.04);P(g,'box',0x8a7ae6,fx-0.78,3.95,fz+0.02,1.3,0.75,0.02);
@@ -7733,9 +7766,9 @@ ZB.kosmos=(g,H,st)=>{const Q=KOP,pl=Q.pl,[U0,U1]=pl.u,zr=laubZufall(4242),W=(x,z
    P(gg,'box',0x8a5a34,0,3.86,0,7.4,0.3,0.34);P(gg,'box',0xa97a48,0,4.06,0,7.0,0.1,0.38);
    {const m=new R.Mesh(koMondGe(0.55,0.44,0.2,0.18),mat(0xf2c24a,0.3));m.position.set(0,4.45,0);gg.add(m)}
    const sx=3.9,sz=2.8;P(gg,'cyl',0x8a5a34,sx,0.7,sz,0.18,1.4,0.18);P(gg,'box',0xc79a62,sx,1.55,sz,1.7,0.9,0.1);P(gg,'box',0xe0b97e,sx,1.55,sz+0.06,1.5,0.7,0.04);koStar(gg,sx,1.55,sz+0.1,0.28,0xe8b84a,0.35,0,0,1);H.sol(G_.x+sz*k1,G_.z-sx*k1,0.3*k1)}
- koDecke(g,H);
+ koDecke(g,H);koDecke2(g,H);
  /* Schlafplätze für die Tiere */
- for(const[x,z,gx,gz]of[[-12.8,-3.4,-12.0,-1.8],[5.6,-11.2,4.8,-9.4],[13.0,-3.6,12.0,-1.6],[-6.0,13.0,-4.8,11.6],[8.0,15.6,7.4,14.0],[24.0,-5.4,23.0,-3.8],[27.5,11.8,26.4,10.4],[14.6,18.0,13.6,16.6]])H.sp(x,z,0,gx,gz,{act:'sleep',max:1.35,em:'💤'});
+ for(const[x,z,gx,gz]of[[-12.8,-3.4,-12.0,-1.8],[5.6,-11.2,4.8,-9.4],[13.0,-3.6,12.0,-1.6],[-6.0,13.0,-4.8,11.6],[8.0,15.6,7.4,14.0],[27.5,11.8,26.4,10.4],[14.6,18.0,13.6,16.6]])H.sp(x,z,0,gx,gz,{act:'sleep',max:1.35,em:'💤'});
 };
 /* ======== Kosmos: Nebel-Krater mit Schwerelosigkeit, Sternschnuppen, Glockenspiel, Sterne gucken ======== */
 const KOG={get x(){return koW(KOP.gate.x,KOP.gate.z)[0]},get z(){return koW(KOP.gate.x,KOP.gate.z)[1]}},KOGL={freq:[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5],
