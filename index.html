@@ -4377,7 +4377,7 @@ const snRho=(x,z)=>{const q=SNP.see,[u,v]=snLake(x,z);return Math.hypot(u/q.a,v/
 /* Punkt am Seeufer: t = Winkel im Seesystem, d = Abstand nach außen (negativ = aufs Eis) */
 const snRand=(t,d=0)=>{const q=SNP.see,f=snF(q.w,t),u=q.a*f*Math.cos(t),v=q.b*f*Math.sin(t),nx=Math.cos(t)/q.a,nz=Math.sin(t)/q.b,l=Math.hypot(nx,nz),uu=u+nx/l*d,vv=v+nz/l*d,c=Math.cos(q.rot),s=Math.sin(q.rot);return[q.x+uu*c-vv*s,q.z+uu*s+vv*c]};
 const eisBei=(wx,wz,m=0.97)=>snRho(wx-SN.x,wz-SN.z)<m;
-const imSN=(x,z)=>snRb(x-SN.x,z-SN.z)<1.16;
+const imSN=(x,z)=>snRb(x-SN.x,z-SN.z)<1.16||uebX(x,z)<2.5;
 /* ======== Kosmos neu (21.12., Nisis Wunsch): Mondland in der hinteren rechten Ecke, neben dem Schneeland ======== */
 const KO={x:105,z:89.9,RL:19.4,s:0.8,r:-1,R:15.52,ex:7.05,ez:2.1,ax:26.05,az:21.1},koW=(lx,lz)=>[KO.x+lx*KO.r*KO.s,KO.z+lz*KO.r*KO.s],imKO=(x,z)=>koRho((x-KO.x)/(KO.r*KO.s),(z-KO.z)/(KO.r*KO.s))<1.14;
 
@@ -5189,13 +5189,14 @@ const WL={fx:2.4,fz:1.6,ax:-9.6,az:0.0,bx:-7.6,bz:1.8,vx:9.4,vz:4.6},WALD={objs:
 /* feine Trauerweide mit dünnen Zweigen und einzelnen Blättchen (Waldlichtung grün, Einhorn-Wiese rosa) */
 const WEIDE_FEIN={ast:0x7a4e2a,kuppe:0x7fb44e,hell:[0x8fc858,0x7cba4c,0xacdc70,0x98d062],tipp:0xe6f7a4,knauf:0x8fc75a},WEIDE_ROSA={ast:0x8a5a62,kuppe:0xff9fd2,hell:[0xffb0e0,0xff92d0,0xffd0ee,0xe2b4ff],tipp:0xfffafd,knauf:0xffbce4};
 WEIDE_ROSA.mt=new R.MeshLambertMaterial({vertexColors:true,side:2,emissive:0x552841});
-function zfeinweide(g,x,z,h,br,unten,f=WEIDE_FEIN,N=620,dick=1.7){zstamm(g,x,z,h*0.66,dick);for(let k=0;k<7;k++){const a=k*0.9+0.4;zschlauch(g,[[x,h*0.42,z],[x+Math.cos(a)*br*0.22,h*0.68,z+Math.sin(a)*br*(Math.sin(a)<0?0.12:0.22)],[x+Math.cos(a)*br*0.5,h*0.76,z+Math.sin(a)*br*(Math.sin(a)<0?0.26:0.5)]],[0.2*dick,0.118*dick,0.041*dick],f.ast,14,7)}
+function zfeinweide(g,x,z,h,br,unten,f=WEIDE_FEIN,N=620,dick=1.7,frei=null){zstamm(g,x,z,h*0.66,dick);for(let k=0;k<7;k++){const a=k*0.9+0.4;zschlauch(g,[[x,h*0.42,z],[x+Math.cos(a)*br*0.22,h*0.68,z+Math.sin(a)*br*(Math.sin(a)<0?0.12:0.22)],[x+Math.cos(a)*br*0.5,h*0.76,z+Math.sin(a)*br*(Math.sin(a)<0?0.26:0.5)]],[0.2*dick,0.118*dick,0.041*dick],f.ast,14,7)}
    const yk=h*0.66,ho=h*0.36;WEICH++;zkr(g,f.kuppe,x,yk+ho*0.22,z+br*0.09,br*0.95,ho*1.05,br*0.6);
    const P_=[],C_=[],I_=[],col=new R.Color(),gelb=new R.Color(f.tipp),S=30;
    const v=(px,py,pz,f)=>{P_.push(px,py,pz);C_.push(col.r*f,col.g*f,col.b*f);return P_.length/3-1};
    for(let k=0;k<N;k++){const a=k*2.39996+srr(-0.12,0.12),u=(k+0.5)/N,a0=Math.sqrt(u)*1.1,rd_=(br*(0.5+0.55*Math.sqrt(u))+srr(-0.5,0.5))*(1+0.24*Math.max(0,Math.sin(a))**4),y1=Math.max(0.7,h*0.46*(1-u)+srr(-0.5,2.0)),ph=srr(0,6.28),dreh=srr(-0.16,0.16),hell=f.hell[k%4],sr0=Math.sin(a0*0.9)*rd_*0.7,hoch=yk+ho*(0.3+Math.cos(a0*1.2)*0.78);
     const Q=[];for(let i=0;i<=S;i++){const t=i/S,T=0.38;let r,y;if(t<T){const q=t/T;r=sr0+(rd_-sr0)*Math.sin(q*Math.PI/2);y=yk+(hoch-yk)*Math.cos(q*Math.PI/2)+0.15}else{const q=(t-T)/(1-T);r=rd_+Math.sin(q*Math.PI)*0.35-q*q*0.25;y=yk+0.15+(y1-yk-0.15)*q}
      const aa=a+dreh*t+Math.sin(t*6+ph)*0.03,ca=Math.cos(aa),sa=Math.sin(aa),px=x+ca*r,pz=z+sa*r*(sa<0?0.55:1);Q.push([px,Math.max(y,unten(px,pz,k)),pz,ca,sa])}
+    if(frei&&Q.some(q=>frei(q[0],q[1],q[2])))continue; /* Lücke für Laternen (nur Eisweide) */
     col.set(hell).lerp(gelb,u*0.1);let la=-1,lb=-1;
     for(let i=0;i<=S;i++){const[px,py,pz,ca,sa]=Q[i],w=0.045*(i<S?1:0.2),a1=v(px-sa*w,py,pz+ca*w,0.86),a2=v(px+sa*w,py,pz-ca*w,0.86);if(i)I_.push(la,lb,a1,lb,a2,a1);la=a1;lb=a2}
     for(let i=2;i<=S;i++){const[px,py,pz,ca,sa]=Q[i],[qx,qy,qz]=Q[i-1];let dx=px-qx,dy=py-qy,dz=pz-qz;const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;const e=i%2?1:-1,sx=-sa*e,sz=ca*e,L=srr(0.34,0.55),ex=dx*0.75+sx*0.45,ey=dy*0.75-0.2,ez=dz*0.75+sz*0.45;
@@ -6278,7 +6279,7 @@ function zgrossbaum(g,x,z){const H0=0x8a5a3a;
  WEICH--}
 ZB.einhorn=(g,H,st)=>{const sd0=_sd;st.hw=13.6*st.s;st.hh=10*st.s;
  const F=EWB[EWFARBE],[tx,tz]=EW.teich,bz=zRivZ(0);
- const UM=[[-15.5,-10.4],[-10,-12.4],[-4,-13.2],[1,-12.3],[6,-13.0],[11.2,-11.5],[13.6,-7.6],[12.9,-3.0],[14.1,1.5],[13.0,6.5],[10.2,10.5],[4,10.9],[-2,11.3],[-8,10.5],[-13.6,10.6],[-17.2,7.4],[-16.4,2.5],[-17.7,-2.5],[-16.5,-7]];
+ const UM=EWUM;
  zflaeche(g,UM,F.rand,0.03,[-1.5,-1]);
  zflaeche(g,UM.map(([x,z],i)=>{const k=0.8+0.09*Math.sin(i*2.3);return[-1.5+(x+1.5)*k,-1+(z+1)*k]}),F.mitte,0.042,[-1.5,-1]);
  /* weiche Flecken im Gras */
@@ -6842,16 +6843,55 @@ ZB.oase=(g,H,st)=>{wuBau(g,H,st);const S=st.s,lo=(x,z)=>[(x-st.x)/S,(z-st.z)/S],
   Hl(opx-1.2,opz+4.7,0.05,opx-1.2,opz+5.8,{act:'sleep'});Hl(opx+3.6,opz+4.2,0.05,opx+3.6,opz+5.3,{act:'sleep'});Hl(47.0,13.6,0,47.0,14.8,{act:'sit',em:'🎵'});
   }};
 /* ======== Schneeland neu: Bau (20.12.) ======== */
-function snH(x,z){const rho=snRho(x,z),rb=snRb(x,z);
+/* ======== Übergänge (21.12., Nisis Wunsch): der Boden von Einhorn-Wiese, Schneeland und Kosmos fließt ineinander ========
+   Das Schnee-Netz (snGelaende) bekommt Brücken-Stücke in den Lücken (Feld uebX: Abstand zum erweiterten Boden, negativ = Boden) und
+   färbt sich zur Einhorn-Wiese rosa und zum Kosmos lila (Abstandsfelder uebSd*). Das Kosmos-Netz mischt zum Schnee hin dieselbe Farbe,
+   darum passen beide Netze nahtlos zusammen. Die Einhorn-Polygone (EWUM) bleiben unverändert. Bei Änderungen an den Umrissen
+   (EWUM, SNP.rb, koRho) wirken die Felder von selbst mit. Die Wiesendeko dort wird nur gewürfelt (imSN). */
+const EWUM=[[-15.5,-10.4],[-10,-12.4],[-4,-13.2],[1,-12.3],[6,-13.0],[11.2,-11.5],[13.6,-7.6],[12.9,-3.0],[14.1,1.5],[13.0,6.5],[10.2,10.5],[4,10.9],[-2,11.3],[-8,10.5],[-13.6,10.6],[-17.2,7.4],[-16.4,2.5],[-17.7,-2.5],[-16.5,-7]];
+const UEB={W1:8,W2:7,D1:9,B2:10,ZMAX:104.8,TE:2.0,TK:3.0};
+let UEB_P=null;
+function uebPoly(){if(UEB_P)return UEB_P;const s=1.55,ox=pBase.cx,oz=PEN_Z1-20,cu=new R.CatmullRomCurve3(EWUM.map(([x,z])=>new R.Vector3(ox+x*s,0,oz+z*s)),true);UEB_P=cu.getPoints(240).map(v=>[v.x,v.z]);return UEB_P}
+/* Abstand zum Einhorn-Umriss in Metern (negativ = drin) */
+function uebSdE(x,z){const P=uebPoly(),n=P.length;let dm=1e9,ins=false;for(let i=0,j=n-1;i<n;j=i++){const ax=P[j][0],az=P[j][1],bx=P[i][0],bz=P[i][1];if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)ins=!ins;const ex=bx-ax,ez=bz-az,l2=ex*ex+ez*ez,t=l2>0?clamp(((x-ax)*ex+(z-az)*ez)/l2,0,1):0,dx=x-ax-ex*t,dz=z-az-ez*t,d2=dx*dx+dz*dz;if(d2<dm)dm=d2}return ins?-Math.sqrt(dm):Math.sqrt(dm)}
+/* Abstand (grob, in Metern) für Umrisse, die als "Radius = 1 am Rand" gegeben sind */
+function uebD(f,x,z){const e=0.3,g=Math.hypot(f(x+e,z)-f(x-e,z),f(x,z+e)-f(x,z-e))/(2*e);return(f(x,z)-1)/Math.max(g,0.02)}
+const uebSdS=(x,z)=>uebD((a,b)=>snRb(a-SN.x,b-SN.z),x,z),
+ uebSdK=(x,z)=>uebD((a,b)=>koRho((a-KO.x)/(KO.r*KO.s),(b-KO.z)/(KO.r*KO.s)),x,z);
+/* erweiterter Boden: Brücken zwischen den Gebieten (negativ = Boden). Nie tief in den Gebieten selbst (TE Einhorn, TK Kosmos), nie am hinteren Zaun */
+function uebX(x,z){if(x<8||x>96||z<56||z>108)return 99;const sS=uebSdS(x,z);let r=99;
+ if(x<52){const sE=uebSdE(x,z);r=Math.max((Math.max(sE,0)+Math.max(sS,0)-UEB.W1)*0.5,-(sE+UEB.TE))}
+ if(x>58){const sK=uebSdK(x,z);r=Math.min(r,Math.max((Math.max(sS,0)+Math.max(sK,0)-UEB.W2)*0.5,-(sK+UEB.TK)))}
+ return Math.max(r,z-UEB.ZMAX)}
+/* ---- Bäume auf den Übergängen (Welt-Koordinaten, gebaut in der Schnee-Zone): rosa Blütenbäume und Tannen zum Einhorn, Sternen- und Frostbäume zum Kosmos.
+   Fest stehende Positionen, würfeln nichts. Laub darf nie über den hinteren Zaun (z 106) ragen. ---- */
+const UEBB={sakura:[[21.9,79.2,3.2,2.3]],tanne:[[22.8,66.4,4.6]],weide:[[19.6,97.6,3]],
+ stern:[[83.6,101.4,4.4,0x38c2b2,{anh:3}]],frost:[[79.6,101.0,3.4,2.3]]};
+function uebBaeume(g,H,st){const L=(x)=>x-SN.x,M=(z)=>z-SN.z;
+ for(const[x,z,sd]of UEBB.weide)snWeide(g,H,st,L(x),M(z),sd);
+ for(const[x,z,h,cr]of UEBB.sakura){const lx=L(x),lz=M(z);zstamm(g,lx,lz,h+cr*0.2,Math.max(0.5,cr*0.3));zlaub(g,lx,h,lz,cr,0xf6a9cc,Math.abs(Math.round(x*3+z)),60);H.sol(lx,lz,0.6)}
+ for(const[x,z,h]of UEBB.tanne){const lx=L(x),lz=M(z);snTanne(g,lx,lz,h,x*0.3+z,false);H.sol(lx,lz,0.55)}
+ for(const[x,z,h,c,o]of UEBB.stern){const lx=L(x),lz=M(z);koBaum(g,lx,lz,h,c,o);H.sol(lx,lz,0.7)}
+ for(const[x,z,h,cr]of UEBB.frost){const lx=L(x),lz=M(z);snFrost(g,lx,lz,h,cr,x+z);H.sol(lx,lz,0.6)}}
+function snH(x,z,rbx){const rho=snRho(x,z),rb=Math.min(snRb(x,z),rbx===undefined?99:rbx);
  let h=0.085+0.028*Math.sin(x*0.5+1.3)*Math.sin(z*0.43+0.4)+0.015*Math.sin(x*1.15-z*0.8);
  h+=0.15*snS(0.98,1.12,rho)*(1-snS(1.12,1.8,rho)); /* sanfter Uferwall */
  h=lerp(-0.14,h,snS(0.94,1.02,rho)); /* unter dem Eis */
  return lerp(h,-0.07,snS(0.9,1.0,rb))}
 /* Schneedecke: flaches, weiches Netz (kein Sockel, kein Hügel), läuft am Rand unter dem Gras aus */
-function snGelaende(g){const X0=-28.5,Z0=-24.5,d=0.42,nx=Math.round(64.5/d),nz=Math.round(47/d),P_=[],C=[],I=[],c=new R.Color(),cs=new R.Color(0xf7fbff),ch=new R.Color(0xd5e4f5),ce=new R.Color(0xe3f0fc),cr=new R.Color(0xeef6ff),idx=new Int32Array((nx+1)*(nz+1)).fill(-1),zr=laubZufall(5);
- for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=X0+i*d,z=Z0+j*d,rb=snRb(x,z);if(rb>1.1)continue;const rho=snRho(x,z),h=snH(x,z);
+const SNC={cs:new R.Color(0xf7fbff),ch:new R.Color(0xd5e4f5),ce:new R.Color(0xe3f0fc),cr:new R.Color(0xeef6ff)};
+/* Farbe der Schneedecke an einer Stelle (lokale Koordinaten) */
+function snFarbe(x,z,h,rho,rb,c){const{cs,ch,ce,cr}=SNC;return c.copy(cs).lerp(ch,clamp((0.05-h)*9,0,0.5)).lerp(ce,snS(1.0,1.4,rho)*(1-snS(1.4,2.8,rho))*0.55).lerp(cr,snS(0.8,1.0,rb)*0.6).multiplyScalar(0.985+0.03*Math.abs(Math.sin(x*3.1+z*2.3)*Math.sin(z*1.7-x*0.9)))}
+const UEBC=new R.Color(),UEBK=new R.Color(),UEBS=new R.Color();
+/* Übergangsfarbe an einer Welt-Stelle: Weite Mischung Schnee <-> Kosmos (0 = Schnee, 1 = Kosmos) */
+const uebA2=(wx,wz)=>snS(-UEB.B2,UEB.B2,uebSdS(wx,wz)-uebSdK(wx,wz));
+function uebFarbeS(wx,wz,c){ /* Schnee-Netz: rosa zur Einhorn-Wiese, lila zum Kosmos */
+ if(wx<50){if(wx>8){const w=1-snS(0,UEB.D1,uebSdE(wx,wz));if(w>0)c.lerp(UEBC.set(EWB[EWFARBE].rand),w)}}
+ else if(wx>58&&wx<100){const a=uebA2(wx,wz);if(a>0.001){koFarbeW(wx,wz,UEBK);c.lerp(UEBK,a)}}}
+function snGelaende(g){const X0=-37,Z0=-27,d=0.42,nx=Math.round(83/d),nz=Math.round(52/d),P_=[],C=[],I=[],c=new R.Color(),idx=new Int32Array((nx+1)*(nz+1)).fill(-1),zr=laubZufall(5);
+ for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=X0+i*d,z=Z0+j*d,wx=SN.x+x,wz=SN.z+z,rb=Math.min(snRb(x,z),1+uebX(wx,wz)/28);if(rb>1.1)continue;const rho=snRho(x,z),h=snH(x,z,rb);
   idx[j*(nx+1)+i]=P_.length/3;P_.push(x,h,z);
-  c.copy(cs).lerp(ch,clamp((0.05-h)*9,0,0.5)).lerp(ce,snS(1.0,1.4,rho)*(1-snS(1.4,2.8,rho))*0.55).lerp(cr,snS(0.8,1.0,rb)*0.6).multiplyScalar(0.985+0.03*Math.abs(Math.sin(x*3.1+z*2.3)*Math.sin(z*1.7-x*0.9)));C.push(c.r,c.g,c.b)}
+  snFarbe(x,z,h,rho,rb,c);uebFarbeS(wx,wz,c);C.push(c.r,c.g,c.b)}
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=idx[j*(nx+1)+i],b=idx[j*(nx+1)+i+1],e=idx[(j+1)*(nx+1)+i],f=idx[(j+1)*(nx+1)+i+1];if(a<0||b<0||e<0||f<0)continue;I.push(a,e,b,b,e,f)}
  void zr;const ge=netzGe(P_,C,I);ge.computeVertexNormals();WEICH++;g.add(new R.Mesh(ge,BM));WEICH--}
 /* ---- Eisfläche: Textur mit Rissen, Luftbläschen und Frostrand; darauf malen die Schlittschuhe ihre Spuren ---- */
@@ -7096,6 +7136,43 @@ function snTanne(g,x,z,h,sd,licht){zstamm(g,x,z,h*0.3,h*0.12);const T=5,sh=Math.
  WEICH--;
  if(licht){for(let k=0;k<26;k++){const t=k/25,y=h*(0.3+0.72*t),r=0.47*(1.1*h-y)*1.03,a=k*0.95+sd;P(g,'sph',[0xffd23f,0xff7a6a,0x7ad8ff,0xb8ff8a][k%4],x+Math.cos(a)*r,y,z+Math.sin(a)*r,0.17,0.17,0.17,0,0,0,0.95)}P(g,'oct',0xffe27a,x,h*1.13,z,0.5,0.5,0.2,0,0,0,0.9)}}
 function snFrost(g,x,z,h,cr,sd){zstamm(g,x,z,h+cr*0.2,Math.max(0.5,cr*0.3));zlaub(g,x,h,z,cr,0xd9c4ec,Math.abs(Math.round(sd)));WEICH++;zkr(g,0xfafdff,x+cr*0.05,h+cr*0.98,z,cr*0.5,cr*0.15,cr*0.46);zkr(g,0xfafdff,x-cr*0.5,h+cr*0.55,z+cr*0.2,cr*0.4,cr*0.12,cr*0.36);WEICH--}
+/* ---- Eis-Trauerweide (21.12.): wie die anderen feinen Trauerweiden (`zfeinweide`), nur eisblau, dazu Wurzeln mit Schnee, Laternen-Äste und Kristalle. Man geht unten durch (nur der Stamm ist fest) ---- */
+const WEM=new R.MeshLambertMaterial({vertexColors:true,side:R.DoubleSide,emissive:0x2f6f98,emissiveIntensity:0.5});
+const WEIDE_EIS={ast:0x6b4a36,kuppe:0xbfe3f7,hell:[0xcdeafd,0xb4e0fa,0xdff3ff,0xa5d7f4],tipp:0xffffff,knauf:0xd8f0ff,mt:WEM};
+/* Laterne: Ring am Ast, Seil mit Knoten, Dach mit Knauf und Schneehaube, sechseckiger Glaskörper mit leuchtendem Kern, sechs goldene Stäbe, Bänder oben und unten, Boden mit Kugel. ya = Aufhängepunkt am Ast */
+function weideLaterne(g,x,ya,z,len){const GOLD=0xe8b84a,yl=ya-len,add=m=>{m.userData.weich=1;g.add(m);return m},
+ dreh=(pkt,mt,y,seg)=>{const m=new R.Mesh(new R.LatheGeometry(pkt.map(([r,h])=>new R.Vector2(r,h)),seg),mt);m.position.set(x,y,z);return add(m)},
+ band=(r,y)=>{const m=new R.Mesh(new R.TorusGeometry(r,0.016,5,6),mat(GOLD));m.position.set(x,y,z);m.rotation.set(Math.PI/2,0,Math.PI/6);add(m)},
+ ball=(r,y,c,em)=>{const m=new R.Mesh(G.sph,mat(c,em));m.scale.setScalar(r*2);m.position.set(x,y,z);add(m)};
+ const ring=new R.Mesh(new R.TorusGeometry(0.075,0.017,5,10),mat(GOLD));ring.position.set(x,ya-0.01,z);add(ring);
+ zschlauch(g,[[x,ya-0.08,z],[x+0.01,ya-len*0.5,z],[x,yl+0.04,z]],[0.02,0.02,0.02],0x8a6a44,6,5);ball(0.045,yl+0.02,GOLD);
+ ball(0.055,yl-0.04,GOLD);
+ dreh([[0,-0.05],[0.08,-0.11],[0.24,-0.2],[0.35,-0.27],[0.32,-0.3],[0,-0.3]],mat(0x3f6f8a),yl,6);
+ const sn=zkr(g,0xfafdff,x,yl-0.2,z,0.5,0.14,0.5);sn.userData.weich=1;
+ band(0.31,yl-0.31);
+ const glas=new R.MeshLambertMaterial({color:0xffe08a,emissive:0xffcc66,emissiveIntensity:0.95,transparent:true,opacity:0.9,flatShading:true});
+ dreh([[0.27,-0.31],[0.3,-0.36],[0.305,-0.52],[0.27,-0.76],[0.2,-0.82]],glas,yl,6);
+ ball(0.12,yl-0.57,0xfff3c0,1);
+ for(let k=0;k<6;k++){const a=k*Math.PI/3,c=Math.sin(a),s=Math.cos(a),m=zschlauch(g,[[x+c*0.3,yl-0.33,z+s*0.3],[x+c*0.28,yl-0.58,z+s*0.28],[x+c*0.205,yl-0.82,z+s*0.205]],[0.017,0.017,0.017],GOLD,6,5);m.userData.weich=1}
+ band(0.205,yl-0.82);dreh([[0,-0.92],[0.08,-0.88],[0.2,-0.83],[0.23,-0.81],[0,-0.8]],mat(GOLD),yl,6);ball(0.055,yl-0.93,GOLD);
+ /* kleiner Stern als Anhänger */
+ const st=new R.Mesh(koStarGe(),mat(0xffe27a,0.9));st.scale.setScalar(0.1);st.position.set(x,yl-1.08,z);add(st);zschlauch(g,[[x,yl-0.95,z],[x,yl-1.03,z]],[0.01,0.01],GOLD,2,4)}
+function snWeide(g,H,st,x,z,sd){const h=9.5,br=5.0,ph=sd*0.7,key='weide'+Math.round(x*10)+'_'+Math.round(z*10),T=new R.Group();T.position.set(x,0,z);g.add(T);WEICH++;
+ const bark=[0x6b4a36,0x7a5640,0x5e4130];
+ /* Wurzeln mit Schneehauben (kommen aus dem Stamm der Weide) */
+ for(let k=0;k<7;k++){const a=ph+k*2*Math.PI/7+0.35*Math.sin(k*2.3),c=Math.cos(a),s=Math.sin(a),L=3.0+0.8*Math.sin(k*1.9+1);
+  zschlauch(T,[[0.3*c,1.3,0.3*s],[0.9*c,0.55,0.9*s],[1.8*c,0.17,1.8*s],[L*0.8*c,0.0,L*0.8*s],[L*c,-0.14,L*s]],[0.5,0.4,0.3,0.17,0.05],bark[k%3],14,8);
+  zkr(T,0xfafdff,1.1*c,0.64,1.1*s,0.8,0.22,0.6);zkr(T,0xfafdff,1.9*c,0.3,1.9*s,0.7,0.2,0.5)}
+ /* Laternen-Äste: dünne Äste wachsen aus dem Stamm, biegen sich nach außen und ragen unter der Krone hervor. Der Ring der Laterne sitzt auf dem Ast. */
+ const lan=[[0,3.1],[1,3.4],[2,3.0],[3,3.3],[4,3.2]].map(([k,R_])=>{const a=ph+0.5+k*2*Math.PI/5,c=Math.cos(a),s=Math.sin(a);return{k,R_,c,s,x:x+c*R_*0.88,z:z+s*R_*0.88,len:0.95+0.15*(k%2)}});
+ lan.forEach(({k,R_,c,s,len})=>{const pts=[[0,3.0,0],[c*R_*0.42,3.35,s*R_*0.42],[c*R_*0.8,3.62,s*R_*0.8],[c*R_,3.62,s*R_]];
+  zschlauch(T,pts,[0.3,0.19,0.11,0.07],bark[0],16,7);zschlauch(T,[pts[3],[c*(R_+0.35),3.68,s*(R_+0.35)]],[0.07,0.03],bark[0],4,5);
+  weideLaterne(T,c*R_*0.88,3.605,s*R_*0.88,len)});
+ for(const[r,a,s]of[[3.4,0.6,1.0],[4.0,2.5,0.85],[3.3,4.3,0.95]])zkristall(g,x+Math.cos(a+ph)*r,z+Math.sin(a+ph)*r,s,0x8fdcff,0xc8f0ff,true);
+ for(let k=0;k<6;k++){const a=ph+k*1.047+0.5;zkr(T,0xfafdff,Math.cos(a)*1.4,0.1,Math.sin(a)*1.4,1.5,0.32,1.1)}
+ WEICH--;
+ st.anim.push({art:'laub',merge:1,key,kugeln:[[x,7.2,z+0.4,5.2],[x,3.6,z+1.2,4.6]],bau:q=>{const sd0=_sd;_sd=5300+Math.round(x*7+z*3);zfeinweide(q,x,z,h,br,(px,pz,k)=>0.55+0.35*Math.abs(Math.sin(k*1.7)),WEIDE_EIS,620,1.9,(px,py,pz)=>py>2.0&&py<4.2&&lan.some(q=>Math.hypot(px-q.x,pz-q.z)<0.9));_sd=sd0}});
+ H.sol(x,z,1.3)}
 function snStech(g,x,z,s,sd){zlaubGross(g,[[x,0.7*s,z,3.0*s,2.1*s,3.0*s],[x+0.7*s,0.55*s,z-0.3*s,1.8*s,1.4*s,1.8*s]],0.0,Math.abs(Math.round(sd))+9,[0x1f5a30,0x2f7a40,0x4a9a55]);WEICH++;
  for(let k=0;k<11;k++){const a=k*2.4+sd,e=0.3+0.6*((k*5)%7)/6;P(g,'sph',0xd94a4a,x+Math.cos(a)*1.28*s*Math.cos(e),0.62*s+Math.sin(e)*1.0*s,z+Math.sin(a)*1.28*s*Math.cos(e),0.19*s,0.19*s,0.19*s)}
  zkr(g,0xfafdff,x,1.5*s,z,0.9*s,0.24*s,0.8*s);WEICH--}
@@ -7150,7 +7227,8 @@ ZB.schnee=(g,H,st)=>{const V=SNP,zr=laubZufall(77),ig=V.ig,lo=V.loch,see=V.see,W
  let nl=0;const TANNEN=[[-7.4,18.2,6.6],[7.2,18.0,6.4],[5.6,17.0,8.2],[17.0,15.6,7.2],[25.2,7.0,6.4],[24.6,-7.2,5.2],[16.6,-16.0,4.0],[-22.4,2.8,6.6],[-23.0,-4.6,5.8],[-20.6,-11.6,4.8],[-14.4,-16.4,3.8],[-23.2,9.2,7.0],[-22.6,16.6,6.4],[-18.6,18.6,5.4],[12.6,10.4,4.8],[-8.2,12.6,5.0],[20.4,8.2,5.4],[22.2,-3.2,4.8],[19.6,-10.0,4.2],[29.6,6.2,6.6],[30.6,-1.4,6.0]];
  for(const[x,z0,h]of TANNEN){const z=Math.min(z0,19.8-0.42*h-0.6); /* Laub darf nie über den hinteren Zaun (z 106) ragen */
   if(!frei(x,z,1.0,0.99)||!dazu(x,z,2.9))continue;snTanne(g,x,z,h,x*0.3+z,h>=5&&h<=7.8&&((Math.round(x+z)%3)===0)&&++nl<=4);H.sol(x,z,0.55);nah.push([x,z])}
- for(const[x,z1,h,cr]of[[-19.6,-1.0,3.4,2.5],[15.6,10.2,3.6,2.6],[-17.0,-14.2,3.2,2.4],[24.0,3.8,3.8,2.7],[23.0,-9.8,3.4,2.5],[23.8,15.4,3.6,2.6],[-22.8,13.4,3.8,2.7],[18.4,-13.8,3.2,2.3],[-12.0,16.0,3.6,2.6],[10.6,15.6,3.7,2.6],[21.2,12.6,3.6,2.6],[26.4,0.8,3.8,2.7],[29.2,-9.4,3.4,2.5],[29.6,13.4,3.8,2.7],[6.0,17.2,3.4,2.5],[-23.0,-5.4,3.6,2.6],[25.2,-13.2,3.6,2.6],[21.0,-15.4,3.4,2.5],[29.0,-12.4,3.6,2.6]]){const z=Math.min(z1,19.4-cr*1.1);if(!frei(x,z,2.0,0.97)||!dazu(x,z,3.4))continue;snFrost(g,x,z,h,cr,x+z);H.sol(x,z,0.6);nah.push([x,z])}
+ for(const[x,z1,h,cr]of[[-19.6,-1.0,3.4,2.5],[15.6,10.2,3.6,2.6],[-17.0,-14.2,3.2,2.4],[24.0,3.8,3.8,2.7],[23.0,-9.8,3.4,2.5],[23.8,15.4,3.6,2.6],[-22.8,13.4,3.8,2.7],[18.4,-13.8,3.2,2.3],[-12.0,16.0,3.6,2.6],[10.6,15.6,3.7,2.6],[21.2,12.6,3.6,2.6],[26.4,0.8,3.8,2.7],[29.6,13.4,3.8,2.7],[6.0,17.2,3.4,2.5],[-23.0,-5.4,3.6,2.6],[25.2,-13.2,3.6,2.6],[21.0,-15.4,3.4,2.5],[29.0,-12.4,3.6,2.6]]){const z=Math.min(z1,19.4-cr*1.1);if(!frei(x,z,2.0,0.97)||!dazu(x,z,3.4))continue;snFrost(g,x,z,h,cr,x+z);H.sol(x,z,0.6);nah.push([x,z])}
+ snWeide(g,H,st,29.4,-9.4,7);nah.push([29.4,-9.4]);
  for(const[x,z1,s]of[[-18.4,-6.4,1.1],[14.0,-14.6,1.0],[-9.6,15.0,0.9],[17.6,11.2,1.0],[23.6,10.4,1.0],[19.0,17.0,0.9],[-21.0,-2.0,1.0],[26.2,-4.2,1.0]]){const z=Math.min(z1,19.4-2.2*s);if(!frei(x,z,1.0,0.97)||!dazu(x,z,2.2))continue;snStech(g,x,z,s,x*0.7+z);H.sol(x,z,0.9*s);nah.push([x,z])}
  /* weiche Schneehügel (flach, begehbar), Felsen mit Schneehaube, Eiskristalle */
  WEICH++;for(let k=0;k<54;k++){const x=zr(-23,26),z=zr(-18,18),w=zr(1.2,2.8),rb=snRb(x,z);if(rb>0.9||rb<0.5||!frei(x,z,w*0.5))continue;zkr(g,0xf9fcff,x,w*0.14,z,w,w*0.4,w*0.85)}WEICH--;
@@ -7186,7 +7264,9 @@ ZB.schnee=(g,H,st)=>{const V=SNP,zr=laubZufall(77),ig=V.ig,lo=V.loch,see=V.see,W
  /* Plätze: Schlafmulden im Schnee, Pinguine angeln am Loch, Tiere drehen Runden auf dem Eis */
  for(let k=0;k<10;k++){const x=zr(-22,24),z=zr(-16,16);if(!frei(x,z,1.4)||snRb(x,z)>0.85)continue;H.sp(x,z,0.05,x,z+1.4,{act:'sleep'})}
  {const lw=W(lo[0],lo[1]);for(const[e,off]of[[-1,0],[1,4.6]])H.sp(lo[0]+e*2.35,lo[1],0,lo[0]+e*2.5,lo[1]+0.75,{act:'angeln',nur:'Pinguin',spiel:1,em:'🐟',off,hole:lw})}
- {const a=see.a,b=see.b;H.orb(see.x,see.z,a*0.34,b/a*0.9,0,see.x,see.z-b-1.6,{act:'play',em:'⛸️'});H.orb(see.x,see.z,a*0.2,b/a*0.9,3,see.x,see.z-b-1.6,{act:'play',em:'❄️'})}}
+ {const a=see.a,b=see.b;H.orb(see.x,see.z,a*0.34,b/a*0.9,0,see.x,see.z-b-1.6,{act:'play',em:'⛸️'});H.orb(see.x,see.z,a*0.2,b/a*0.9,3,see.x,see.z-b-1.6,{act:'play',em:'❄️'})}
+  /* Bäume auf den Übergängen zu Einhorn-Wiese und Kosmos (21.12.) */
+  uebBaeume(g,H,st)}
 /* ---- Schlittschuhlaufen auf dem Eissee: Schwung, Kufen an den Füßen, Spuren im Eis, Pirouette ---- */
 const SKT={acc:2.4,rei:0.5,pi:0,pit:1.5,sp:0,ph:0,sf:0,spur:0,heal:0};
 function skateOn(c){return c===Pl&&!rideOn()&&!KL.an&&!TRO.on&&!sitzZ&&!schauk&&!c.rut&&!c.boot&&!c.flug&&!c.sitz&&!(WUE.floete>0)&&!KOS.mode&&!SCHWEB&&c.rag<=0&&c.trapped<=0&&!c.tread&&c.pos.y<0.7&&(c.floor||0)<0.2&&eisBei(c.pos.x,c.pos.z)}
@@ -7301,13 +7381,20 @@ function koMondGe(Ro,ri,d,tief){const ys=(Ro*Ro-ri*ri+d*d)/(2*d),xs=Math.sqrt(Ma
  const pl=Math.atan2(ys-d,-xs);let pr=Math.atan2(ys-d,xs);if(pr<pl)pr+=Math.PI*2;for(let i=0;i<=N;i++){const a=pl+(pr-pl)*i/N;sh.lineTo(Math.cos(a)*ri,d+Math.sin(a)*ri)}sh.closePath();
  const ge=new R.ExtrudeGeometry(sh,{depth:tief,bevelEnabled:true,bevelThickness:Math.min(0.12,Ro*0.1),bevelSize:Math.min(0.12,Ro*0.1),bevelSegments:3,curveSegments:10});ge.translate(0,0,-tief/2);return ge}
 const koStar=(g,x,y,z,s,c,em,fx,fy,fz)=>{const m=new R.Mesh(koStarGe(),mat(c||0xffe27a,em===undefined?0.9:em));m.position.set(x,y,z);m.scale.setScalar(s);if(fx!==undefined)m.quaternion.setFromUnitVectors(new R.Vector3(0,0,1),new R.Vector3(fx,fy,fz).normalize());g.add(m);return m};
-function koBoden(g){const AX=KO.ax*1.06,AZ=KO.az*1.06,d=0.42,nx=Math.round(2*AX/d),nz=Math.round(2*AZ/d),P_=[],C=[],I=[],idx=new Int32Array((nx+1)*(nz+1)).fill(-1),c=new R.Color(),zr=laubZufall(11),
- cB=new R.Color(0x9d94b4),cL=new R.Color(0xb7b0cb),cD=new R.Color(0x7c7396),cR=new R.Color(0xc9c4d8),cK=new R.Color(0x6e6588),cP=new R.Color(0xaaa0c2);
- for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=KO.ex-AX+i*d,z=KO.ez-AZ+j*d,rho=koRho(x,z);if(rho>1.0)continue;const h=koH(x,z);idx[j*(nx+1)+i]=P_.length/3;P_.push(x,h,z);
+const KOC={cB:new R.Color(0x9d94b4),cL:new R.Color(0xb7b0cb),cD:new R.Color(0x7c7396),cR:new R.Color(0xc9c4d8),cK:new R.Color(0x6e6588),cP:new R.Color(0xaaa0c2)};
+/* Farbe des Mondbodens an einer Stelle (lokale Koordinaten) */
+function koFarbe(x,z,rho,c){const{cB,cL,cD,cR,cK,cP}=KOC;
   const f=0.5+0.5*Math.sin(x*0.7+Math.sin(z*0.5)*1.3)*Math.sin(z*0.6-x*0.3);c.copy(cB).lerp(cL,f*0.55).lerp(cP,0.5*(0.5+0.5*Math.sin(x*0.23-z*0.31)));
   for(const[a,b,r]of KOP.krater){const q=Math.hypot(x-a,z-b)/r;if(q<1.7)c.lerp(cD,0.75*(1-koSm(0.5,1.0,q))).lerp(cR,0.55*Math.exp(-(((q-1.05)*4)**2)))}
   {const q=Math.hypot(x-KOP.neb.x,z-KOP.neb.z)/KOP.neb.r;if(q<1.5)c.lerp(cK,0.9*(1-koSm(0.8,1.0,q))).lerp(cR,0.5*Math.exp(-(((q-1.12)*4)**2)))}
-  c.lerp(cR,koSm(0.9,0.98,rho)*0.55).multiplyScalar(0.97+0.05*Math.abs(Math.sin(x*2.7+z*1.9)*Math.sin(z*1.3-x*1.1)));C.push(c.r,c.g,c.b)}
+  return c.lerp(cR,koSm(0.9,0.98,rho)*0.55).multiplyScalar(0.97+0.05*Math.abs(Math.sin(x*2.7+z*1.9)*Math.sin(z*1.3-x*1.1)))}
+/* dasselbe an einer Welt-Stelle */
+function koFarbeW(wx,wz,c){const lx=(wx-KO.x)/(KO.r*KO.s),lz=(wz-KO.z)/(KO.r*KO.s);return koFarbe(lx,lz,koRho(lx,lz),c)}
+/* Kosmos-Netz: zum Schnee hin dieselbe Mischung wie im Schnee-Netz (uebFarbeS), damit die Netze nahtlos zusammenpassen */
+function uebFarbeK(wx,wz,c){if(wx<58||wx>100)return;const a=uebA2(wx,wz);if(a<0.999){const lx=wx-SN.x,lz=wz-SN.z,rb=snRb(lx,lz),rho=snRho(lx,lz);snFarbe(lx,lz,snH(lx,lz,Math.min(rb,1+uebX(wx,wz)/28)),rho,Math.min(rb,1+uebX(wx,wz)/28),UEBS);c.lerp(UEBS,1-a)}}
+function koBoden(g){const AX=KO.ax*1.06,AZ=KO.az*1.06,d=0.42,nx=Math.round(2*AX/d),nz=Math.round(2*AZ/d),P_=[],C=[],I=[],idx=new Int32Array((nx+1)*(nz+1)).fill(-1),c=new R.Color(),zr=laubZufall(11);
+ for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=KO.ex-AX+i*d,z=KO.ez-AZ+j*d,rho=koRho(x,z);if(rho>1.0)continue;const h=koH(x,z);idx[j*(nx+1)+i]=P_.length/3;P_.push(x,h,z);
+  koFarbe(x,z,rho,c);{const w=koW(x,z);uebFarbeK(w[0],w[1],c)}C.push(c.r,c.g,c.b)}
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=idx[j*(nx+1)+i],b=idx[j*(nx+1)+i+1],e=idx[(j+1)*(nx+1)+i],f=idx[(j+1)*(nx+1)+i+1];if(a<0||b<0||e<0||f<0)continue;I.push(a,e,b,b,e,f)}
  void zr;const ge=netzGe(P_,C,I);ge.computeVertexNormals();WEICH++;g.add(new R.Mesh(ge,BM));WEICH--}
 /* Plattform: Felssockel mit Schichten, oben flach (y 1.5) */
@@ -7440,10 +7527,26 @@ function stKosmos(){for(const o of KOFX.objs){world.remove(o);o.traverse(m=>{if(
   /* Deko-Anhänger zwischen den Stäben (nur Zierde) */
   for(const[dx,l,c]of[[-2.65,0.8,0],[-0.3,0.55,1],[1.95,0.9,0],[2.7,0.6,1]]){const pv=new R.Group();pv.position.set(dx,3.75,0.05);const s2=new R.Mesh(G.cyl,sm);s2.scale.set(0.02,l,0.02);s2.position.y=-l/2;pv.add(s2);
    const o=c?new R.Mesh(koStarGe(),mat(0xffe27a,0.9)):new R.Mesh(G.sph,mat(0xffd870,0.6));o.scale.setScalar(c?0.18:0.14);o.position.y=-l-0.1;pv.add(o);gk.add(pv);KOFX.chimes.push({pv,L:0,amp:0,ph:dx,i:-1})}}
- /* Sternschnuppen: kleine Kometen mit Schweif */
- for(let k=0;k<6;k++){const g=new R.Group(),tail=new R.Mesh(new R.CylinderGeometry(0.0,0.1,1,6,1,true),new R.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:0.8,depthWrite:false,fog:false})),head=new R.Mesh(koStarGe(),new R.MeshBasicMaterial({color:0xfff6c0,fog:false}));
-  tail.raycast=head.raycast=()=>{};g.add(tail);g.add(head);head.scale.setScalar(0.4);g.visible=false;g.frustumCulled=false;add(g);KOFX.shoot.push({g,tail,head,t:0,life:0,on:false})}}
-function koKomet(S){const dir=new R.Vector3(rand(-0.9,0.9),-rand(0.35,0.6),rand(-0.6,0.5)).normalize(),L=rand(4,7);S.life=rand(0.9,1.4);S.t=0;S.on=true;S.v=rand(26,36);S.dir=dir;S.L=L;S.p=new R.Vector3(KO.x+rand(-22,22)-dir.x*14,rand(20,30),KO.z+rand(-18,14)-dir.z*14);S.g.visible=true;
+ /* Sternschnuppen: heller Stern mit schimmerndem Farbband und Funkelsternchen, die hinter ihm verblassen */
+ {const tex=glintMat(0xffffff).map,gs=new R.Group();gs.frustumCulled=false;add(gs);
+  const sm=c=>new R.SpriteMaterial({map:tex,color:c,transparent:true,depthWrite:false,fog:false,blending:R.AdditiveBlending}),pal=[0xffffff,0xffd6f2,0xd8ccff,0xbfe8ff,0xffe9a8].map(sm);
+  /* Band: zwei gekreuzte Streifen, vorn hell und warm, hinten rosa, lila, blau und ausgeblendet (additiv: schwarz = unsichtbar) */
+  const tg=(()=>{const N=16,P_=[],C=[],I=[],cc=new R.Color(),st_=[[0,0xfff6d0],[0.22,0xffc4ec],[0.55,0xb7a4ff],[1,0x000000]];
+   for(let pl=0;pl<2;pl++)for(let j=0;j<=N;j++){const t=j/N,w=0.22*Math.pow(1-t,1.2)+0.012;let q=1;while(q<st_.length-1&&t>st_[q][0])q++;const[t0,c0]=st_[q-1],[t1,c1]=st_[q];cc.set(c0).lerp(new R.Color(c1),(t-t0)/(t1-t0));const f=Math.pow(1-t,0.6);
+    P_.push(pl?w:0,-0.5+t,pl?0:w, pl?-w:0,-0.5+t,pl?0:-w);C.push(cc.r*f,cc.g*f,cc.b*f,cc.r*f,cc.g*f,cc.b*f)}
+   for(let pl=0;pl<2;pl++)for(let j=0;j<N;j++){const a=(pl*(N+1)+j)*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}
+   const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('color',new R.Float32BufferAttribute(C,3));ge.setIndex(I);return ge})();
+  for(let k=0;k<6;k++){const g=new R.Group(),tail=new R.Mesh(tg,new R.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:R.AdditiveBlending,depthWrite:false,side:R.DoubleSide,fog:false})),head=new R.Mesh(koStarGe(),new R.MeshBasicMaterial({color:0xfff4c8,fog:false})),
+    h1=new R.Sprite(sm(0xfff0d0)),h2=new R.Sprite(sm(0xd6c8ff));h2.material.rotation=Math.PI/4;h1.scale.setScalar(2.6);h2.scale.setScalar(1.7);
+   tail.raycast=head.raycast=h1.raycast=h2.raycast=()=>{};g.add(tail);g.add(head);g.add(h1);g.add(h2);head.scale.setScalar(0.4);g.visible=false;g.frustumCulled=false;add(g);
+   const sp=[];for(let i=0;i<18;i++){const s=new R.Sprite(pal[i%5]);s.visible=false;s.raycast=()=>{};gs.add(s);sp.push({s,age:9,life:1,v:new R.Vector3(),sz:1,ph:i*1.7})}
+   KOFX.shoot.push({g,tail,head,h1,h2,sp,ei:0,em:0,t:0,life:0,on:false})}}}
+function koKomet(S){ /* Flugbahn quer über den Himmel über dem Gebiet, flach absinkend (nie bis zum Boden), möglichst im Bild */
+ S.life=rand(2.4,3.2);S.v=rand(15,21);const L=rand(6,9);let P0=null;
+ for(let t=0;t<8&&!P0;t++){const ray=new R.Vector3(rand(-0.8,0.8),rand(0.1,0.75),0.5).unproject(camera).sub(camera.position).normalize(),d=rand(28,60),p=camera.position.clone().addScaledVector(ray,d);if(Math.hypot(p.x-KO.x,p.z-KO.z)<KO.R+12)P0=p}
+ if(!P0)P0=new R.Vector3(KO.x+rand(-18,18),0,KO.z+rand(-14,14));P0.y=clamp(P0.y,12,26);
+ const rt=new R.Vector3().setFromMatrixColumn(camera.matrixWorld,0).setY(0).normalize(),fw=new R.Vector3(-rt.z,0,rt.x),sg=Math.random()<0.5?1:-1,dir=rt.multiplyScalar(sg).addScaledVector(fw,rand(-0.4,0.4)).setY(-rand(0.06,0.14)).normalize();
+ S.t=0;S.on=true;S.dir=dir;S.L=L;S.p=P0.addScaledVector(dir,-S.v*S.life*0.5);S.g.visible=true;S.em=0;
  S.tail.scale.set(1,L,1);S.tail.quaternion.setFromUnitVectors(new R.Vector3(0,1,0),dir.clone().negate());S.tail.position.copy(dir).multiplyScalar(-L/2)}
 function koFx(dt){const st=ST.find(q=>q.id==='kosmos');if(!st)return;const F=KOFX,T=F.t+=dt,nb=koNeb();
  if(F.neb){F.neb.rotation.z=-T*0.25;F.neb2.rotation.z=T*0.17;const k=0.75+0.2*Math.sin(T*0.9);F.neb.material.opacity=k;F.neb2.material.opacity=0.8}
@@ -7452,7 +7555,11 @@ function koFx(dt){const st=ST.find(q=>q.id==='kosmos');if(!st)return;const F=KOF
  for(const c of F.chimes){c.amp*=Math.exp(-dt*1.1);c.ph+=dt*(c.i<0?1.6:2.6+c.i*0.12);const w=0.025*Math.sin(T*0.8+c.i*1.3)+c.amp*Math.sin(c.ph*3.0);c.pv.rotation.x=w;c.pv.rotation.z=(c.amp*Math.cos(c.ph*2.4)*0.4)+0.015*Math.sin(T*0.6+c.i)}
  /* Sternschnuppen: tagsüber seltener, beim Sterne gucken öfter */
  F.next=(F.next===undefined?1.5:F.next)-dt;if(F.next<=0){const frei=F.shoot.find(s=>!s.on);if(frei)koKomet(frei);F.next=KOS.mode==='sterne'?rand(0.9,2.0):lerp(rand(3.5,7),rand(1.6,3.5),nightK)}
- for(const S of F.shoot){if(!S.on)continue;S.t+=dt;if(S.t>=S.life){S.on=false;S.g.visible=false;continue}S.p.addScaledVector(S.dir,S.v*dt);S.g.position.copy(S.p);const k=Math.sin(Math.PI*clamp(S.t/S.life,0,1));S.tail.material.opacity=0.9*k;S.head.rotation.y=S.t*8;S.head.scale.setScalar(0.35+0.15*k)}}
+ for(const S of F.shoot){
+  if(S.on){S.t+=dt;if(S.t>=S.life){S.on=false;S.g.visible=false}else{const u=S.t/S.life,k=clamp(u/0.12,0,1)*clamp((1-u)/0.3,0,1);S.p.addScaledVector(S.dir,S.v*dt);S.g.position.copy(S.p);
+    S.tail.material.opacity=k;S.head.rotation.y=S.t*8;S.head.scale.setScalar(0.08+0.5*k);const pu=0.85+0.15*Math.sin(S.t*17);S.h1.scale.setScalar((0.4+2.2*k)*pu);S.h2.scale.setScalar((0.3+1.5*k)*(1.8-pu));S.h2.material.rotation=Math.PI/4+S.t*1.5;
+    S.em-=dt;while(S.em<=0){S.em+=0.05;const q=S.sp[S.ei++%S.sp.length];q.age=0;q.life=rand(0.9,1.5);q.sz=rand(0.45,1.0)*(0.4+0.6*k);q.v.set(rand(-0.4,0.4),rand(-1.0,-0.25),rand(-0.4,0.4));q.s.position.copy(S.p).addScaledVector(S.dir,-rand(0.2,S.L*0.55));q.s.position.x+=rand(-0.12,0.12);q.s.position.z+=rand(-0.12,0.12);q.s.visible=true}}}
+  for(const q of S.sp){if(!q.s.visible)continue;q.age+=dt;const u=q.age/q.life;if(u>=1){q.s.visible=false;continue}q.s.position.addScaledVector(q.v,dt);q.s.scale.setScalar(q.sz*Math.pow(Math.sin(Math.PI*u),0.7)*(0.7+0.3*Math.sin(q.age*16+q.ph)))}}}
 /* ---------- Spielfigur und Tiere ---------- */
 const koStern=()=>{const st=ST.find(q=>q.id==='kosmos');if(!st||!st.stern)return null;const w=koW(st.stern.x,st.stern.z);return{x:w[0],z:w[1],y:st.stern.y*KO.s,r:st.stern.r*KO.s}};
 function koAct(px,pz){const st=ST.find(q=>q.id==='kosmos');if(!st||Pl.carrying||rideOn())return null;
