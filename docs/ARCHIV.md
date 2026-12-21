@@ -918,3 +918,10 @@ Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " doc
 - Zwei Haltungen: ruht er, sitzt er (wie im Bild). Läuft er, steht er auf allen vieren, Umhang als Decke über dem Rücken. Steffis Vorgabe: nicht sitzend über den Boden rutschen.
 - Umschalten über `userData.gang(mv,ph,dt)`, neu in `Guardian.update` aufgerufen. Setzt sich erst nach 0.7 s Stehen wieder hin, sonst zappelt er.
 - Getestet: Syntax, Aufbau aller 13 Wächter und `gang` mit Ersatz-`THREE`, Bilder und Lauf-GIF aus eigenem WebGL-Testrenderer. **`ek.py` nicht gelaufen** (three.js fehlte in der Umgebung).
+
+## Japan-Garten: Teich am See, Torii, Ranken, Blumen (21.12. nachts, Steffis Claude, von Steffi freigegeben, Handy-Test offen)
+- **Teich und Bergsee** sind eine Wasserform (`gwSd`, `GWL`, `gwBett`): kurzer Hals mit Trittsteinen, flache kantige Ufersteine (`gwStein`) nach Zielbild. Mondbrücke und Teich stehen mit Abstand zum Torii. Verworfen: Bachlauf, lange Bucht, runde Kiesel, dicke Findlinge/hohe Standsteine.
+- **Torii** (`asTorii`) groß genug, dass die erste Treppe darunter durchgeht. Steg weiter Richtung Outback (`BS.stegX`), Trauerweide steht westlich vom Teich.
+- **Bambus** (`asBambus`) und **Ranken** (`efeuWerk`, auch `bergRanken` am Adlerberg) neu.
+- **Pflanzen** (`gaPflanzen`): Blauregen, zwei rote Ahorne, Azaleen, Hortensien, Schwertlilien, Lotus, Blütenpolster; alle Kirschbäume in Asien größer.
+- Getestet: `ek.py pruefen` ohne Fehler, Brücke/Steg/Treppe ablaufen, Koi füttern, Wunschfenster. Nicht getestet: Handy. Dreiecke gesamt ca. 8,7 auf 9,7 Mio.

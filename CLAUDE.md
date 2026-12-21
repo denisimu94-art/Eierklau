@@ -34,7 +34,7 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 
 ## Nicht wieder einbauen / bewusst so
 Vor dem Wiedereinbauen immer fragen.
-- **Grundsätzlich:** Single Player (`BOTDEF` leer). Keine Wege (Ausnahme: Rampe und Bohlenweg im Moor). Die ersten 9 Wächter sind abgenommen, nicht ohne Wunsch anfassen.
+- **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (21.12., Steffi: Nisi hat grundsätzlich nichts gegen Wege; die Trittsteine im Japan-Garten bleiben). Die ersten 9 Wächter sind abgenommen, nicht ohne Wunsch anfassen.
 - **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (auf der Asien-Terrasse gibt es seit 21.12. wieder Himmelslaternen, Steffis Wunsch), T-Rex als Haustier (jetzt Brachiosaurus).
 - **Figur:** keine Steigbügel/Riemen am Sattel, keine runden Schulterkugeln. Pony lang genug, Augen frei, nichts Strähniges oder "im Wind", keine Würste, Zöpfe und Gummis am Kopf.
 - **Füttern** ist Werfen und Fangen: Arm nur drehen (`armDreh`), nie strecken, kein Bücken. **Tier-Menü** `#pbar` sitzt fest unten, neue Knöpfe ins Raster.
@@ -75,7 +75,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - **Tiere:** neue Art braucht `VIS_STD` (bestimmt allein die Größe). `netz`-Farbfunktion liefert genau `cols.length-1` Werte, frühere Farben gewinnen. In `feld` nie `wert*(bedingung?1:-1)`. Vogel ohne eigenen Zweig wird zum Kometenvogel. Unter Helligkeit 0.12 werden Schlaf-Lidbögen weiß. Große `netz`-Körper brauchen `userData.fest=1` gegen Kopfknicken.
 
 ## Offen
-- Asien-Garten (Steffi): Koi-Teich mit dem Bergsee verbinden (2 Varianten, Wasser endet vor dem Kosmos), Bambus und Ranken verfeinern (Adlerberg-Ranken erst nach ihrem OK ändern). Trittsteine im Garten noch mit Nisi absprechen.
+- Asien-Garten (Steffi): Umbau am 21.12. hochgeladen (Teich am See, großes Torii, Blumen). Handy-Test offen, gut ein Zehntel mehr Dreiecke: bei Ruckeln Blumen/Bäume schlanker machen. Idee von Steffi: Wasserfall-Terrassen am Adlerberg (Beispielbild kommt, erst Variante zeigen).
 - **Vulkangebiet** neu (Nisis Wunsch 21.12. abends): leere Stelle auf dem Moor-Plateau, x -121.5 bis -92, z 3 bis 29, Höhe 3. Rund und weich wie Adlerberg und Dschungel, Boden lebendig. Screenshot/Zielbild kommt.
 - Urzeit: Spielplatz entfernt, Nisi und Steffi planen das neu.
 - Tiere überarbeiten: Meganeura, Galaxie-Schmetterling, Roboter, Kugelfisch, Rochen.
