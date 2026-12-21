@@ -9327,7 +9327,7 @@ function stBuild(){
  KL.an=false;KL.leiter=null;
  if(stG){world.remove(stG);stG.traverse(o=>{if(o.isMesh&&o.userData.merged)o.geometry.dispose()});stG=null}
  for(const l of stLB)dropLabel(l);stLB=[];for(const f of FFL)world.remove(f.m);FFL.length=0;ST.length=0;PSOL.length=0;SITZ.length=0;spassAus();wueAus();koAus();if(sitzZ||schauk){aufstehen();rutschEnde()}
- for(const s of pBase.slots)if(s.obj){const u=s.obj.userData;if(u.act){u.act=null;s.obj.position.y=0.05;u.wait=rand(0.5,2)}u.aq=undefined}
+ for(const s of pBase.slots)if(s.obj){const u=s.obj.userData;if(u.act){u.act=null;s.obj.position.y=0.05;u.wait=rand(0.5,2)}u.aq=undefined;u.mw=undefined}
  _sd=7;const[b0,b1]=pBase.bounds(),cx=pBase.cx,L=stLayout(cx,b0,b1,cx-12.5),g=new R.Group();stG=g;
  const inZ=(x,z,m)=>L.zones.some(z_=>{const q=z_.alt||z_,w=z_.id==='wald',a=(w?17:q.dw)*q.s/2+m,b=(w?17:q.dh)*q.s/2+m;return((x-q.x+(w?10:0))/a)**2+((z-q.z-(q.ez||0)*q.s)/b)**2<1}),
  imWald=(x,z)=>{const q=L.zones.find(v=>v.id==='wald'),u=(x-q.x)/q.s,v=(z-q.z)/q.s;return u>-14.5&&u<14.5&&v>-12&&v<22.5},imNest=(x,z)=>{const q=L.zones.find(v=>v.id==='nest');return((x-q.x)/(q.dw*q.s/2+4))**2+((z-q.z)/(q.dh*q.s/2+4))**2<1},imBerg=(x,z)=>{const q=L.zones.find(v=>v.id==='berg'),a=AB.NEB.a;return Math.hypot(x-q.x,z-q.z)<13.3||(Math.abs(x-AB.mundX)<3.2&&z>q.z+9&&z<q.z+20)/* Bachbett */||Math.hypot(x-q.x-Math.cos(a)*AB.NEB.d*q.s,z-q.z-Math.sin(a)*AB.NEB.d*q.s)<4.5},GEIST=(()=>{const a=L.zones.find(v=>v.id==='nest').alt,b=L.zones.find(v=>v.id==='berg').alt;return[{x:b.x,z:b.z-1.6*b.s,r:4.3*b.s},{x:a.x,z:a.z+2.24,r:1.4},{x:a.x-5.88,z:a.z-4.62,r:2.38},...GEISTSOL]})()/* wo früher Stamm und Tränke standen, nur fürs Würfeln */,imWiese=(x,z)=>{const q=L.zones.find(v=>v.id==='einhorn'),u=(x-q.x)/q.s,v=(z-q.z)/q.s;return u>-21.2&&u<15.4&&v>-14.4&&v<12.6},inBeule=(x,z)=>L.zones.some(q=>q.id==='kosmos'&&Math.hypot((x-q.x)/q.s-KBEULE.x,(z-q.z)/q.s-KBEULE.z)<KBEULE.R+1.2)||L.zones.some(q=>q.id==='jungle'&&[[2,7,6],[10,8,8],[17,6,9],[13.6,-4.6,4],[-12,2.6,4.5]].some(([a,b,r])=>Math.hypot((q.x-x)/q.s-a,(q.z-z)/q.s-b)<r)),inE=(x,z)=>L.zones.some(q=>(q.ez||q.frei)&&((x-q.x)/(q.dw*q.s/2+0.5))**2+((z-q.z-(q.ez||0)*q.s)/(q.dh*q.s/2+0.5))**2<1);
@@ -9472,7 +9472,10 @@ function riverFx(dt){ZGLPUNKT.emissiveIntensity=0.95*nightK;for(const m of ZBOGM
  RIV.bogen.visible=nightK>0.02;RIV.bogen.material.opacity=(0.34+0.05*Math.sin(T*0.9))*nightK}
 /* ---- Lebendiger See: glitzerndes Wasser, Wasserfall, Spritzer, Wellenringe, springende Delfine ---- */
 const SEE={objs:[],d:null,tr:[],rg:[],wild:[],t:0};
-const seeIn=(x,z,f=1)=>{const d=SEE.d;if(!d)return false;const X=(x-d.x)/d.a,Z=(z-d.z)/d.b;return Math.hypot(X,Z)<(d.form||SEEFORM)(Math.atan2(Z,X))*f&&Math.hypot(x-d.ix,z-d.iz)>d.ir&&!(d.aus&&d.aus(x,z))&&!(d.ins&&d.ins(x,z))&&!(d.flach&&d.flach(x,z))};
+/* Moorsee (Moor, 21.12.): flaches Wasser (Oberfläche 0.09, Boden ca. -0.1) ohne Schlammstellen. Moor-Tiere (u.mw) schwimmen dort wie die Wassertiere im Bergsee. seeInB = nur Bergsee (Figur, Boot), seeIn = beide. */
+const moorIn=(x,z,f=1)=>x>-89&&x<-47&&z>28&&z<60&&uvSee(x,z)<-(0.5+(1-f)*10)&&uvSchl(x,z)<0.45;
+const seeIn=(x,z,f=1)=>seeInB(x,z,f)||moorIn(x,z,f);
+const seeInB=(x,z,f=1)=>{const d=SEE.d;if(!d)return false;const X=(x-d.x)/d.a,Z=(z-d.z)/d.b;return Math.hypot(X,Z)<(d.form||SEEFORM)(Math.atan2(Z,X))*f&&Math.hypot(x-d.ix,z-d.iz)>d.ir&&!(d.aus&&d.aus(x,z))&&!(d.ins&&d.ins(x,z))&&!(d.flach&&d.flach(x,z))};
 
 /* ===== Bergsee: Ruderboot, Schwimmen, Spritzer und Wellenringe (zurück aus der Git-Historie, an den neuen See angepasst) ===== */
 const BOOT={g:null,ruder:[],heim:null,t:0};
@@ -9489,7 +9492,7 @@ function zboot(){const g=new R.Group(),ROT=0xe0604a,HOLZ=0xc89a5a,HELL=0xfff0dc;
  const ruder=[-1,1].map(sd=>{const r=new R.Group();r.position.set(sd*1.14,0.5,0.1);g.add(r);P(r,'cyl',0xb98a50,sd*0.55,-0.12,0,0.09,1.9,0.09,0,0,sd*1.33);P(r,'box',HELL,sd*1.55,-0.36,0,0.6,0.08,0.34,0,0,-sd*0.24);return r});
  return{g,ruder}}
 /* frei = Wasser, nicht im Berg, nicht an der Insel, Abstand zu festen Sachen */
-const bootFrei=(x,z)=>{const d=SEE.d;return !!d&&seeIn(x,z,0.9)&&!d.ins(x,z,2.2)&&!d.aus(x,z)&&!festBei(x,z,0.45,1.7)&&!bsBergNah(x,z,2.6)};
+const bootFrei=(x,z)=>{const d=SEE.d;return !!d&&seeInB(x,z,0.9)&&!d.ins(x,z,2.2)&&!d.aus(x,z)&&!festBei(x,z,0.45,1.7)&&!bsBergNah(x,z,2.6)};
 const bsBergNah=(x,z,m)=>bgSockel(PEN_HW-x,0.18,z-WUZR.z)<m;
 function einsteigen(){if(!BOOT.g||Pl.boot)return;aufstehen();Pl.boot={x:BOOT.heim.x,z:BOOT.heim.z,yaw:BOOT.heim.yaw,zur:{x:Pl.pos.x,z:Pl.pos.z},v:0};platsch(Pl.boot.x,Pl.boot.z,0.5);float('Leinen los!','#9ae8ff',Pl.boot.x,5,Pl.boot.z)}
 function aussteigen(){const b=Pl.boot;if(!b)return;Pl.boot=null;Pl.pos.set(b.zur.x,0,b.zur.z);Pl.vy=0;sitzen(Pl.av,false);Pl.sh.scale.setScalar(1)}
@@ -9504,7 +9507,7 @@ function bootFx(dt){if(!BOOT.g||!SEE.d)return;const t=BOOT.t+=dt,b=Pl.boot,q=b||
  a.armL.rotation.x=a.armR.rotation.x=-0.75-Math.sin(ph)*0.35*w;a.armL.rotation.z=-0.3;a.armR.rotation.z=0.3;Pl.sh.scale.setScalar(0.01)}
 /* Schwimmen: im See (nicht im Berg, nicht auf der Insel) wird aus Gehen ein Kraulen */
 const SCHW={neig:1.1,hub:-0.22,tempo:0.72,wt:0};
-const schwimmBei=(x,z)=>seeIn(x,z,0.97);
+const schwimmBei=(x,z)=>seeInB(x,z,0.97);
 function schwimmUpdate(c,dt,t){const a=c.av;
  const frei=!rideOn()&&!KL.an&&!TRO.on&&!sitzZ&&!schauk&&!c.rut&&!c.boot&&!c.flug&&c.rag<=0&&c.trapped<=0&&!c.tread&&(c.floor||0)<0.2&&c.pos.y<0.7;
  const nass=frei&&schwimmBei(c.pos.x,c.pos.z),vor=c.sw||0;
@@ -9545,8 +9548,16 @@ const pickSee=(self)=>{const D=SEE.d,C=[],Q=self&&self.obj&&self.obj.position,hi
  const O=[];for(const q of pBase.slots){const u=q.obj&&q.obj.userData;if(!u||q===self||!u.aq||!q.c||q.c.k!=='pet')continue;if(seeIn(q.obj.position.x,q.obj.position.z,0.98))O.push([q.obj.position.x,q.obj.position.z]);if(u.tx!==undefined&&seeIn(u.tx,u.tz,0.98))O.push([u.tx,u.tz])}
  let best=C[0],bs=-1;for(const c of C){let m=1e9;for(const o of O){const d=Math.hypot(c[0]-o[0],c[1]-o[1]);if(d<m)m=d}const sc=Math.min(m,18)+rand(0,2.5);if(sc>bs){bs=sc;best=c}}
  return best};
+/* Zielwahl im Moorsee für Moor-Tiere: im Wasser ein Stück weiter (5 bis 13 m, möglichst weit weg von den anderen Schwimmern), an Land die nächste freie Stelle im See */
+function pickMoor(self){const Q=self&&self.obj&&self.obj.position;if(!Q)return null;const hier=moorIn(Q.x,Q.z,0.98),O=[];
+ for(const q of pBase.slots){const u=q.obj&&q.obj.userData;if(!u||q===self||!u.mw||!q.c||q.c.k!=='pet')continue;O.push([q.obj.position.x,q.obj.position.z]);if(u.tx!==undefined)O.push([u.tx,u.tz])}
+ let best=null,bs=-1e9;
+ for(let k=0;k<60;k++){let x,z;if(hier){const a=rand(0,6.283),r=rand(5,13);x=Q.x+Math.cos(a)*r;z=Q.z+Math.sin(a)*r}else{x=rand(-86,-50);z=rand(30,58)}
+  if(!moorIn(x,z,0.85)||solidAt(x,z,1,0.7))continue;let m=18;for(const o of O)m=Math.min(m,Math.hypot(x-o[0],z-o[1]));
+  const sc=hier?m+rand(0,3):-Math.hypot(x-Q.x,z-Q.z)+rand(0,6);if(sc>bs){bs=sc;best=[x,z]}}
+ return best}
 function tropfen(x,y,z,n,kraft,breit=0.3){if(!SEE.tr.length)return;for(let i=0;i<n;i++){const p=SEE.tr[SEE.ti=(SEE.ti+1)%SEE.tr.length],a=rand(0,6.283),v=rand(0.3,1)*kraft*0.45;p.x=x+Math.cos(a)*breit*Math.random();p.z=z+Math.sin(a)*breit*Math.random();p.y=y;p.vx=Math.cos(a)*v;p.vz=Math.sin(a)*v;p.vy=rand(0.55,1)*kraft;p.l=1;p.s=rand(0.14,0.3)*(kraft>7?1.5:1)}}
-function welle(x,z,gr){if(!SEE.rg.length)return;const r=SEE.rg[SEE.ri=(SEE.ri+1)%SEE.rg.length];r.position.set(x,0.19,z);r.userData.t=0;r.userData.gr=gr;r.visible=true}
+function welle(x,z,gr){if(!SEE.rg.length)return;const r=SEE.rg[SEE.ri=(SEE.ri+1)%SEE.rg.length];r.position.set(x,moorIn(x,z)?0.1:0.19,z);r.userData.t=0;r.userData.gr=gr;r.visible=true}
 function platsch(x,z,gr=1){tropfen(x,0.2,z,Math.round(14+gr*14),4+gr*3.4,0.5*gr);welle(x,z,2.2+gr*2.4);welle(x,z,1.2+gr*1.2)}
 /* Sprungbogen: k läuft von 0 bis 1 */
 const bogen=(k,h)=>h*4*k*(1-k);
@@ -9556,10 +9567,10 @@ function wasserPet(s,dt){const o=s.obj,u=o.userData,Q=o.position,n=spOf(s.c.p).n
  const schlaf=u.act&&u.act.sp.act==='sleep'&&u.act.ph!=='go',gera=!!(u.act&&u.act.sp.ger&&u.act.ph!=='go') /* sitzt auf einem Spielgerät (Schaukel): nicht ins Wasser tauchen, sonst steckt der Kopf im Brett */;
  /* Schwimmer meiden den Schwungbereich der Seeschaukel (Brett schwingt ca. +-2.5 m, Brettbreite 3.2 m) */
  {const D=SPIEL.dev.sw_see;if(D&&D.yaw!==undefined&&!(u.act&&u.act.sp.ger==='sw_see')&&seeIn(Q.x,Q.z,0.98)){const dx=Math.sin(D.yaw),dz=Math.cos(D.yaw),tt=clamp((Q.x-D.x)*dx+(Q.z-D.z)*dz,-2.6,2.6),px=D.x+dx*tt,pz=D.z+dz*tt,ex=Q.x-px,ez=Q.z-pz,dd=Math.hypot(ex,ez),R=2.4;if(dd<R){const nx=dd>0.01?ex/dd:-dz,nz=dd>0.01?ez/dd:dx;Q.x=px+nx*R;Q.z=pz+nz*R}}}
- if(!SEE.d||schlaf||gera||!(u.aq||s.c.p.folgt)||!seeIn(Q.x,Q.z,0.98)){if(u.nass){u.nass=0;u.jmp=null;o.rotation.x=0;platsch(Q.x,Q.z,0.4)}return}
+ if(!SEE.d||schlaf||gera||!(u.aq||u.mw||s.c.p.folgt)||!seeIn(Q.x,Q.z,0.98)){if(u.nass){u.nass=0;u.jmp=null;o.rotation.x=0;platsch(Q.x,Q.z,0.4)}return}
  if(!u.hgt){const b=new R.Box3(),y=Q.y;o.updateMatrixWorld(true);o.traverse(m=>{if(m.isMesh)b.expandByObject(m)});u.hgt=Math.max(1,(b.max.y-y)/(o.scale.y||1)*u.sc)}
- const wal=n==='Sternenwal',delf=n==='Delfin',springt=wal||delf||u.glide&&!/schlange|Leviathan/.test(n),tief=wal?0.38:delf?0.34:u.glide?0.3:0.32;
- u.nass=1;o.rotation.order='YXZ';o.scale.setScalar(u.sc*(1+0.012*Math.sin(u.ph)));let y=0.18-u.hgt*tief+Math.sin(u.ph*0.55)*0.14,pitch=Math.sin(u.ph*0.55+1)*0.05;
+ const wm=moorIn(Q.x,Q.z,0.98),wal=n==='Sternenwal',delf=n==='Delfin',springt=!wm&&(wal||delf||u.glide&&!/schlange|Leviathan/.test(n)),tief=(wal?0.38:delf?0.34:u.glide?0.3:0.32)*(wm?0.55:1);
+ u.nass=1;o.rotation.order='YXZ';o.scale.setScalar(u.sc*(1+0.012*Math.sin(u.ph)));let y=(wm?0.09:0.18)-u.hgt*tief+Math.sin(u.ph*0.55)*(wm?0.06:0.14),pitch=Math.sin(u.ph*0.55+1)*0.05;
  if(springt){if(u.spr===undefined)u.spr=rand(2,9);
   if(!u.jmp){u.spr-=dt;if(u.spr<0){u.jmp={t:0,d:wal?2.1:delf?1.5:0.9,h:wal?4.6:delf?5:2.2};platsch(Q.x,Q.z,wal?1.8:delf?0.9:0.4)}}
   else{const j=u.jmp;j.t+=dt;const k=Math.min(1,j.t/j.d);y+=bogen(k,j.h);pitch=-(1-2*k)*(wal?0.6:0.95);const nx=Q.x+Math.sin(u.yaw)*dt*4,nz=Q.z+Math.cos(u.yaw)*dt*4;if(seeIn(nx,nz,0.85)){Q.x=nx;Q.z=nz}
@@ -10104,8 +10115,8 @@ function slotSync(base,s){if(s.obj){world.remove(s.obj);s.obj.traverse(o=>{if(o.
 const petN=p=>p.name||spOf(p).n;
 function petLabel(s){const p=s.c.p;drawLabel(s.lab,[[petN(p)+(p.mut?' · '+p.mut:''),p.mut?MUT[p.mut].c:RAR[p.r].c,30],[cash(petInc(p)*idxBonus())+'/s','#7dffa6',36]])}
 function petsUpdate(base,dt){const[bx0,bx1]=base.bounds(),x0=bx0+2.5,x1=bx1-2.5,z0=PEN_Z0+2.5,z1=PEN_Z1-2,ps=[],eggs=[];for(const s of base.slots)if(s.c&&s.obj){if(s.c.k==='pet')ps.push(s);else eggs.push(s)}
- for(const s of ps){const o=s.obj,u=o.userData,Q=o.position,qx=Q.x,qz=Q.z;if(u.aq===undefined){const q=base===pBase?stOf(s.c.p):null;u.aq=q&&q.id==='teich'?1:0;u.heim=q||null;if(u.frisch){u.frisch=0;if(q&&!s.c.p.folgt){const[hx,hz]=u.aq&&SEE.d?pickSee(s):pickPt(q.x-q.hw*0.6,q.x+q.hw*0.6,q.z-q.hh*0.6,q.z+q.hh*0.6,0);u.heimweg={x:hx,z:hz,t:-1.6,w:null}}}else if(u.aq&&SEE.d&&!s.c.p.folgt){const[px,pz]=pickSee();Q.x=px;Q.z=pz;u.wait=rand(0,2)}}const hl=!!HOL&&HOL.o===o,fo=!hl&&!(petA&&petA.schmus&&petA.o===o)&&base===pBase&&!!s.c.p.folgt&&!(u.act&&(u.act.sp.ger||u.act.besuch)),busy=!hl&&!fo&&base===pBase&&u.act?actStep(s,dt):false,hold=busy&&(u.act.ph==='up'||u.act.ph==='down'||u.act.ph==='flug'),yKeep=Q.y;
-  if(hl)holLauf(u,Q,dt);else if(fo)folge(u,Q,dt);else if(u.heimweg&&!u.act)heimweg(s,dt);else if(u.treff&&!u.act)spassLauf(s,dt);else if(!busy){if(u.wait>0){u.wait-=dt;u.mv=0;if(u.wait<=0){if(!(base===pBase&&Math.random()<(s.c.p&&spOf(s.c.p).n==='Flamingo'?(bsExt(Q.x,Q.z)>0.6?0.08:0.25):u.fw?0.85:0.5)&&actPlan(s))){const t=u.aq&&SEE.d&&Math.random()<(s.c.p&&spOf(s.c.p).n==='Flamingo'?0.97:0.85)?pickSee(s):u.heim&&Math.random()<0.92?pickPt(Math.max(x0,u.heim.x-u.heim.hw),Math.min(x1,u.heim.x+u.heim.hw),Math.max(penZ0(u.heim.x)+2.5,u.heim.z-u.heim.hh),Math.min(z1,u.heim.z+u.heim.hh),u.aq):pickPt(x0,x1,z0,z1,u.aq);u.tx=t[0];u.tz=t[1]}}}
+ for(const s of ps){const o=s.obj,u=o.userData,Q=o.position,qx=Q.x,qz=Q.z;if(u.aq===undefined){const q=base===pBase?stOf(s.c.p):null;u.aq=q&&q.id==='teich'?1:0;u.mw=q&&q.id==='moor'?1:0;u.heim=q||null;if(u.frisch){u.frisch=0;if(q&&!s.c.p.folgt){const[hx,hz]=u.aq&&SEE.d?pickSee(s):pickPt(q.x-q.hw*0.6,q.x+q.hw*0.6,q.z-q.hh*0.6,q.z+q.hh*0.6,0);u.heimweg={x:hx,z:hz,t:-1.6,w:null}}}else if(u.aq&&SEE.d&&!s.c.p.folgt){const[px,pz]=pickSee();Q.x=px;Q.z=pz;u.wait=rand(0,2)}}const hl=!!HOL&&HOL.o===o,fo=!hl&&!(petA&&petA.schmus&&petA.o===o)&&base===pBase&&!!s.c.p.folgt&&!(u.act&&(u.act.sp.ger||u.act.besuch)),busy=!hl&&!fo&&base===pBase&&u.act?actStep(s,dt):false,hold=busy&&(u.act.ph==='up'||u.act.ph==='down'||u.act.ph==='flug'),yKeep=Q.y;
+  if(hl)holLauf(u,Q,dt);else if(fo)folge(u,Q,dt);else if(u.heimweg&&!u.act)heimweg(s,dt);else if(u.treff&&!u.act)spassLauf(s,dt);else if(!busy){if(u.wait>0){u.wait-=dt;u.mv=0;if(u.wait<=0){if(!(base===pBase&&Math.random()<(s.c.p&&spOf(s.c.p).n==='Flamingo'?(bsExt(Q.x,Q.z)>0.6?0.08:0.25):u.fw?0.85:0.5)&&actPlan(s))){const t=(u.mw&&Math.random()<(moorIn(Q.x,Q.z,0.98)?0.85:0.7)&&pickMoor(s))||(u.aq&&SEE.d&&Math.random()<(s.c.p&&spOf(s.c.p).n==='Flamingo'?0.97:0.85)?pickSee(s):u.heim&&Math.random()<0.92?pickPt(Math.max(x0,u.heim.x-u.heim.hw),Math.min(x1,u.heim.x+u.heim.hw),Math.max(penZ0(u.heim.x)+2.5,u.heim.z-u.heim.hh),Math.min(z1,u.heim.z+u.heim.hh),u.aq):pickPt(x0,x1,z0,z1,u.aq));u.tx=t[0];u.tz=t[1]}}}
   else{const dx=u.tx-Q.x,dz=u.tz-Q.z,d=Math.hypot(dx,dz);if(d<0.5||(u.mt=(u.mt||0)+dt)>9){u.mt=0;u.wait=rand(1.5,5);u.mv=0}else{const st=Math.min(d,u.spd*(u.act&&u.act.besuch?2:1)*dt);let ux=dx/d,uz=dz/d;if(base===pBase&&!(u.act&&u.act.weg)){const w=petSteer(Q,dx,dz,u.aq,u,dt);ux=w[0];uz=w[1]}Q.x+=ux*st;Q.z+=uz*st;u.yaw=angLerp(u.yaw,Math.atan2(ux,uz),Math.min(1,dt*5));u.mv=1}}
   const nah=petA&&petA.schmus&&petA.o===o;for(const q of ps)if(!nah&&q!==s&&!q.obj.userData.fliegt){const ox=Q.x-q.obj.position.x,oz=Q.z-q.obj.position.z,d=Math.hypot(ox,oz);if(d<2.6&&d>0.001){const k=(2.6-d)*dt*2/d;Q.x+=ox*k;Q.z+=oz*k}}
   for(const e of eggs){const ox=Q.x-e.obj.position.x,oz=Q.z-e.obj.position.z,d=Math.hypot(ox,oz);if(d<2.2&&d>0.001){const k=(2.2-d)*dt*3/d;Q.x+=ox*k;Q.z+=oz*k}}
