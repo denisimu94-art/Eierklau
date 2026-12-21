@@ -7732,6 +7732,8 @@ function koDecke2(g,H){const D=KODECKE2,cx=D.x,cz=D.z,a=D.a,b=D.b,yw=D.yaw,cs=Ma
  zkristall(g,...W(-a-0.4,-b-0.9),0.66,0xff9ad0,0x9a7af0);zkristall(g,...W(a+0.9,b+0.5),0.6,0x6ad6e0,0xff9ad0);zkristall(g,...W(a*0.5,-b-1.3),0.5,0x9a7af0,0x6ad6e0)}
 ZB.kosmos=(g,H,st)=>{const Q=KOP,pl=Q.pl,[U0,U1]=pl.u,zr=laubZufall(4242),W=(x,z)=>koW(x,z);st.hw=KO.R*0.78;st.hh=KO.R*0.78;
  koBoden(g);koKiesel(g);koPlattform(g);
+ /* Schwerelos-Krater: genau 2 Schwebeplätze für Tiere (die Obergrenze), Kosmos-Tiere nutzen sie von selbst, beim Schweben der Figur läuft immer eins dazu */
+ {const nb=koNeb();for(const[ex,y,ez]of[[-1.5,1.6,-0.9],[1.5,2.4,-1.0]])st.spots.push({x:nb.x+ex,z:nb.z+ez,y,gx:nb.x+ex*1.4,gz:nb.z+ez*1.4,o:null,act:'schweb',lift:1,max:1.35,em:'✨',get spiel(){return Math.random()<0.12}})} /* spiel: nur manchmal "gern", sonst wäre der Krater fast immer besetzt */
  koObenBau(g,H,st);
  /* ---- Kraterränder: ein paar flache Steine, keine Perlenkette ---- */
  for(const[a,b,r]of Q.krater){const n=Math.max(2,Math.round(r*1.3));for(let k=0;k<n;k++){const an=k*2.5+a*1.7,rr=r*(1.05+0.12*Math.sin(k*3.1)),s=0.28+0.22*((k*0.37+a)%1);const px=a+Math.cos(an)*rr,pz=b+Math.sin(an)*rr;WEICH++;zfels(g,k%2?0x938ba9:0xa59dbc,px,koH(px,pz)+s*0.12,pz,s*2.0,s*1.0,s*1.5,k,0.14);WEICH--}}
@@ -7888,14 +7890,20 @@ function koUpdate(dt){if(!started)return;koFx(dt);const a=Pl.av;
 /* Schwerelos im Nebel-Krater (aus der alten Kuppel übernommen) */
 let SCHWEB=null;
 function schwebStart(){const nb=koNeb(),st=ST.find(q=>q.id==='kosmos');if(!st||Math.hypot(Pl.pos.x-nb.x,Pl.pos.z-nb.z)>nb.R)return;aufstehen();const k={st,x:nb.x,z:nb.z,R:nb.R};
- SCHWEB={t:0,k,p:[],ymax:3.1,rmax:nb.R*0.88};float('Schwerelos ✨','#ffffff',Pl.pos.x,7,Pl.pos.z);
- const platz=([ex,y,ez])=>s=>[k.st,{x:k.x+ex,z:k.z+ez,y,gx:k.x+ex*1.4,gz:k.z+ez*1.4,o:null,lift:1,act:'schweb',em:'✨'}];
- besuchStart(k.x,k.z,[[-1.5,1.6,-0.9],[1.5,2.4,-1.0],[0.2,2.0,1.6]].map(platz),{max:1,dazu:(s,a)=>SCHWEB&&SCHWEB.p.push({s,a})})}
-function schwebEnde(){if(!SCHWEB)return;BESUCH=null;const a=Pl.av;for(const{s,a:ak}of SCHWEB.p)if(s.obj&&s.obj.userData.act===ak){s.obj.userData.act=null;s.obj.userData.wait=rand(0.3,1.2);s.obj.position.y=0.05;s.obj.rotation.x=s.obj.rotation.z=0}
+ SCHWEB={t:0,k,ymax:3.1,rmax:nb.R*0.88,nein:new Set()};float('Schwerelos ✨','#ffffff',Pl.pos.x,7,Pl.pos.z)}
+/* Tiere beim Schweben: höchstens 2 (so viele feste Plätze gibt es), eins läuft immer los, wirklich zu Fuß, ein zweites kommt ab und zu dazu */
+function schwebGast(dt){const S=SCHWEB,k=S.k;if((S.gt=(S.gt===undefined?rand(0.6,1.4):S.gt)-dt)>0)return;S.gt=rand(1.5,3);
+ const sps=k.st.spots.filter(q=>q.act==='schweb'),belegt=sps.filter(q=>!spotFree(q)).length,sp=sps.find(spotFree);
+ if(!sp||belegt>=2||(belegt>=1&&(S.t<8||Math.random()>0.2)))return;
+ const d=s=>Math.hypot(s.obj.position.x-k.x,s.obj.position.z-k.z)+(s.obj.userData.act?20:0),
+  ok=pBase.slots.filter(s=>besuchFrei(s)&&!S.nein.has(s)&&petSize(s.c.p)<=sp.max&&!(s.obj.userData.act&&s.obj.userData.act.sp.act==='schweb'));
+ const s=ok.find(q=>q.c.p.folgt)||ok.sort((a,c)=>d(a)-d(c))[0];if(!s)return;
+ const u=s.obj.userData;if(u.act&&u.act.sp.o===s)u.act.sp.o=null;u.act=null;u.treff=null;actGeh(s,k.st,sp);u.act.dur=1e9;u.act.besuch=1;u.act.zurueck=()=>S.nein.add(s)}
+function schwebEnde(){if(!SCHWEB)return;const a=Pl.av;for(const sp of SCHWEB.k.st.spots)if(sp.act==='schweb'&&!spotFree(sp)){const u_=sp.o.obj.userData,q=u_.act;if(q&&q.dur>1e8){if(q.ph==='go'){sp.o=null;u_.act=null;u_.wait=rand(1,3)}else q.dur=q.ph==='stay'?q.t+rand(1.5,4):rand(2,5)}} /* Gäste schweben von selbst wieder herunter, wer noch läuft, bleibt weg */
  SCHWEB=null;Pl.g.rotation.order='XYZ';Pl.g.rotation.set(0,Pl.yaw,0);Pl.g.position.y=Pl.pos.y;a.armL.rotation.set(0,0,0);a.armR.rotation.set(0,0,0);a.legL.rotation.set(0,0,0);a.legR.rotation.set(0,0,0);a.body.rotation.x=0;Pl.sh.scale.setScalar(1)}
 function schwebUpdate(dt){if(!SCHWEB)return;const k=SCHWEB.k,a=Pl.av;if(Pl.rag>0||Pl.trapped>0||Pl.carrying||rideOn()||Pl.sitz||schauk||KOS.mode||Math.hypot(Pl.pos.x-k.x,Pl.pos.z-k.z)>k.R+2){schwebEnde();return}
  {const dx=Pl.pos.x-k.x,dz=Pl.pos.z-k.z,d=Math.hypot(dx,dz);SCHWEB.lim=Math.max(SCHWEB.rmax,(SCHWEB.lim===undefined?d:Math.min(SCHWEB.lim,Math.max(d,SCHWEB.rmax)))-dt*4);if(d>SCHWEB.lim){Pl.pos.x=k.x+dx/d*SCHWEB.lim;Pl.pos.z=k.z+dz/d*SCHWEB.lim}}
- SCHWEB.t+=dt;const t=SCHWEB.t,an=Math.min(1,t*0.8),y=an*(SCHWEB.ymax-0.45+Math.sin(t*0.9)*0.45);Pl.g.position.set(Pl.pos.x,Math.min(Pl.pos.y+y,SCHWEB.ymax),Pl.pos.z);Pl.g.rotation.order='YXZ';Pl.g.rotation.set(an*Math.sin(t*0.6)*0.22,Pl.yaw,an*Math.sin(t*0.43)*0.3);
+ schwebGast(dt);SCHWEB.t+=dt;const t=SCHWEB.t,an=Math.min(1,t*0.8),y=an*(SCHWEB.ymax-0.45+Math.sin(t*0.9)*0.45);Pl.g.position.set(Pl.pos.x,Math.min(Pl.pos.y+y,SCHWEB.ymax),Pl.pos.z);Pl.g.rotation.order='YXZ';Pl.g.rotation.set(an*Math.sin(t*0.6)*0.22,Pl.yaw,an*Math.sin(t*0.43)*0.3);
  a.armL.rotation.set(Math.sin(t*1.3)*0.35,0,-an*(1.5+Math.sin(t*1.1)*0.3));a.armR.rotation.set(Math.sin(t*1.3+2)*0.35,0,an*(1.5+Math.sin(t*1.1+1)*0.3));a.legL.rotation.set(Math.sin(t*1.2)*0.4,0,-0.1);a.legR.rotation.set(Math.sin(t*1.2+Math.PI)*0.4,0,0.1);a.body.rotation.x=0;Pl.sh.scale.setScalar(0.55)}
 ZB.teich=(g,H,st)=>{const ox=st.x,oz=st.z,L2=([x,z])=>[x-ox,z-oz];WEICH++;
  bsMulde(g,ox,oz);
@@ -9492,7 +9500,7 @@ function pfad(x0,z0,x1,z1,aq){const a=nahFrei(x0,z0,aq),b=nahFrei(x1,z1,aq);such
 /* Einstiege, die hinter Deko oder Felsen liegen, auf den nächsten erreichbaren Punkt legen */
 function einstiege(){wegNeu();for(const aq of[0,1]){suche(nahFrei(0,30,aq),-1,aq);const R_=[];for(let i=0;i<WVON.length;i++)if(WVON[i]>=0)R_.push(i);
  for(const st of ST)if((st.id==='teich'?1:0)===aq)for(const sp of st.spots){if(WVON[wi(sp.gx,sp.gz)]>=0)continue;let best=-1,bd=1e9;for(const i of R_){const d=Math.hypot(wx(i)-sp.gx,wz(i)-sp.gz);if(d<bd){bd=d;best=i}}if(best>=0){sp.gx=wx(best);sp.gz=wz(best)}}}}
-function actGeh(s,st,sp){const u=s.obj.userData;sp.o=s;const Q0=s.obj.position;u.act={st,sp,ph:'go',t:0,dur:sp.ger?rand(16,26):sp.act==='angeln'?rand(22,34):rand(9,18),ang:sp.ang||0,fx:0,fz:0,lim:10+Math.hypot(sp.gx-Q0.x,sp.gz-Q0.z)/Math.max(1.5,u.spd*0.65)};u.tx=sp.gx;u.tz=sp.gz;u.wait=0}
+function actGeh(s,st,sp){const u=s.obj.userData;sp.o=s;const Q0=s.obj.position;u.act={st,sp,ph:'go',t:0,dur:sp.ger?rand(16,26):sp.act==='angeln'?rand(22,34):sp.act==='schweb'?rand(16,28):rand(9,18),ang:sp.ang||0,fx:0,fz:0,lim:10+Math.hypot(sp.gx-Q0.x,sp.gz-Q0.z)/Math.max(1.5,u.spd*0.65)};u.tx=sp.gx;u.tz=sp.gz;u.wait=0}
 function actPlan(s){const st=stOf(s.c.p);if(!st)return false;
  /* Igel kuscheln sich gern ins Laub in der Höhle */
  if(spOf(s.c.p).n==='Igel'&&Math.random()<(isNight?1:0.55)){const n=st.spots.filter(q=>q.nur==='Igel'&&spotFree(q));if(n.length){actGeh(s,st,pick(n));s.obj.userData.act.dur=rand(30,60);return true}}
@@ -9856,7 +9864,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;actHeld=false});
 /* lange Wörter (Marshmallows, Korbschaukel) kleiner schreiben, sonst rutschen sie aus der Mitte des runden Knopfs */
 function actText(l){const t=$('actL');if(t.textContent===l)return;t.textContent=l;let f=16;t.style.fontSize='';while(f>10&&t.scrollWidth>t.clientWidth)t.style.fontSize=--f+'px'}
 let act=null,stealT=0;
-function findAct(){if(VOG.flug)return VOG.flug.ph==='flug'&&!VOG.flug.heim?{t:'vlanden',l:'Landen'}:null;if(Pl.rut)return null;if(KL.an&&Pl.pos.y>1.2)return KL.st.id==='nest'&&Pl.pos.y>5?(VOG.pfiff?{t:'tschuess',l:'Tschüss!'}:{t:'pfeifen',l:'Pfeifen'}):null;const p=Pl;if(p.rag>0||p.trapped>0)return null;
+function findAct(){if(VOG.flug)return VOG.flug.ph==='flug'&&!VOG.flug.heim?{t:'vlanden',l:'Landen'}:null;if(Pl.rut)return null;if(KL.an&&Pl.pos.y>1.2&&KL.st.id!=='kosmos')return KL.st.id==='nest'&&Pl.pos.y>5?(VOG.pfiff?{t:'tschuess',l:'Tschüss!'}:{t:'pfeifen',l:'Pfeifen'}):null;const p=Pl;if(p.rag>0||p.trapped>0)return null;
  if(petA&&petA.schmus&&petA.kind==='kick')return{t:'ballende',l:'Fertig'};const px=p.pos.x,pz=p.pos.z,d2=(x,z)=>(x-px)**2+(z-pz)**2;
  if(schauk&&!schauk.lieg&&SPIEL.dev[schauk.k]&&SPIEL.dev[schauk.k].art==='matte')return{t:'hinlegen',l:'Hinlegen'};
  if(p.sitz||schauk)return{t:'aufstehen',l:'Aufstehen'};
