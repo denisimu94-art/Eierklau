@@ -7567,7 +7567,7 @@ function skateTrail(c){if(!ICE.cx||!ICE.U)return;const U=ICE.U,N=ICE.N,cs=Math.c
  ICE.last=now}
 function skateUpdate(c,dt,t){const a=c.av,on=skateOn(c),k0=c.sk||0;c.sk=k0+((on?1:0)-k0)*Math.min(1,dt*8);const k=c.sk;
  for(const L of[a.legL,a.legR]){let b=L.userData.kufe;if(!b){b=L.userData.kufe=schKufe();L.add(b)}b.visible=k>0.3}
- if(!on){SKT.sp=0;if(c.ev)c.ev=null;if(c.skAn){c.skAn=false;SKT.pi=0;c.skL=0}ICE.last=null;return}
+ if(!on){SKT.sp=0;if(c.ev)c.ev=null;if(c.skAn){c.skAn=false;SKT.pi=0;SKT.q=0;c.skL=0}ICE.last=null;return}
  c.skAn=true;const v=SKT.sp,ph=SKT.ph+=dt*(0.8+Math.min(v,9)*0.45),s=Math.sin(ph),push=clamp(v/4,0,1),arm=!c.carrying&&c.swingT<=0;
  c.g.rotation.order='YXZ';c.g.rotation.x=(0.05+Math.min(0.17,v*0.014))*k;
  a.legL.rotation.x=lerp(a.legL.rotation.x,-0.1+s*0.5*push,k);a.legR.rotation.x=lerp(a.legR.rotation.x,-0.1-s*0.5*push,k);
@@ -7580,9 +7580,10 @@ function skateUpdate(c,dt,t){const a=c.av,on=skateOn(c),k0=c.sk||0;c.sk=k0+((on?
  if(SKT.pi>0){SKT.pi-=dt;const p=1-Math.max(0,SKT.pi)/SKT.pit,e=p*p*(3-2*p),h=Math.sin(Math.min(1,p*1.15)*Math.PI);c.g.rotation.y=c.yaw+e*Math.PI*4;
   if(arm){a.armL.rotation.x=-2.9*h+a.armL.rotation.x*(1-h);a.armR.rotation.x=-2.9*h+a.armR.rotation.x*(1-h);a.armL.rotation.z=-0.2*h+a.armL.rotation.z*(1-h);a.armR.rotation.z=0.2*h+a.armR.rotation.z*(1-h)}
   a.legR.rotation.x=lerp(a.legR.rotation.x,0.9,h);a.legL.rotation.x=lerp(a.legL.rotation.x,-0.05,h);c.g.position.y+=h*0.18;
-  if((SKT.sf-=dt)<0){SKT.sf=0.12;sticker('✨',c.pos.x+rand(-1,1),rand(0.5,3.6),c.pos.z+rand(-1,1),0.8)}}
+  if((SKT.sf-=dt)<0){SKT.sf=0.12;sticker('✨',c.pos.x+rand(-1,1),rand(0.5,3.6),c.pos.z+rand(-1,1),0.8)}
+  if(SKT.pi<=0){SKT.pi=0;if(SKT.q){SKT.q=0;SKT.pi=SKT.pit;SKT.sf=0}}}
  skateTrail(c)}
-function skPiro(){if(SKT.pi>0||!skateOn(Pl))return;SKT.pi=SKT.pit;SKT.sf=0;float('Pirouette! ⛸️','#ffffff',Pl.pos.x,6,Pl.pos.z)}
+function skPiro(){if(!skateOn(Pl))return;if(SKT.pi>0){SKT.q=1;return}SKT.pi=SKT.pit;SKT.sf=0;float('Pirouette! ⛸️','#ffffff',Pl.pos.x,6,Pl.pos.z)}
 /* Eis-Textur: Spuren hochladen und langsam verblassen lassen */
 function eisTexUpdate(dt){if(!ICE.cx||!ICE.tex)return;ICE.t+=dt;if(ICE.t<0.2)return;const d=ICE.t;ICE.t=0;
  if(!ICE.base){ICE.base=document.createElement('canvas');ICE.base.width=ICE.base.height=ICE.N;ICE.base.getContext('2d').drawImage(ICE.cv,0,0)}
@@ -10396,7 +10397,7 @@ function findAct(){if(VOG.flug)return VOG.flug.ph==='flug'&&!VOG.flug.heim?{t:'v
  if(petA&&petA.schmus&&petA.kind==='kick')return{t:'ballende',l:'Fertig'};const px=p.pos.x,pz=p.pos.z,d2=(x,z)=>(x-px)**2+(z-pz)**2;
  if(schauk&&!schauk.lieg&&SPIEL.dev[schauk.k]&&SPIEL.dev[schauk.k].art==='matte')return{t:'hinlegen',l:'Hinlegen'};
  if(p.sitz||schauk)return{t:'aufstehen',l:'Aufstehen'};
- if(!p.carrying&&!SKT.pi&&skateOn(p))return{t:'pirouette',l:'Pirouette'};
+ if(!p.carrying&&skateOn(p))return{t:'pirouette',l:'Pirouette'};
  if(p.boot)return{t:'aussteigen',l:'Aussteigen'};
  if(placing)return{t:'placeDeco',l:placing.ok?'Hinstellen':'Hier nicht'};
  if(p.carrying){const fr=pBase.slots.slice(0,pBase.unlocked()).find(s=>!s.c);const[bx0,bx1]=pBase.bounds();if(fr&&px>bx0&&px<bx1&&pz>penZ0(px)+5&&pz<PEN_Z1)return{t:'place',s:fr,l:'Ablegen'};
