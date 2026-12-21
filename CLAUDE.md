@@ -76,7 +76,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - **Tiere:** neue Art braucht `VIS_STD` (bestimmt allein die Größe). `netz`-Farbfunktion liefert genau `cols.length-1` Werte, frühere Farben gewinnen. In `feld` nie `wert*(bedingung?1:-1)`. Vogel ohne eigenen Zweig wird zum Kometenvogel. Unter Helligkeit 0.12 werden Schlaf-Lidbögen weiß. Große `netz`-Körper brauchen `userData.fest=1` gegen Kopfknicken.
 
 ## Offen
-- Asien-Garten (Steffi): Umbau am 21.12. hochgeladen (Teich am See, großes Torii, Blumen). Handy-Test offen, gut ein Zehntel mehr Dreiecke: bei Ruckeln Blumen/Bäume schlanker machen. Idee von Steffi: Wasserfall-Terrassen am Adlerberg (Beispielbild kommt, erst Variante zeigen).
+- Asien-Garten (Steffi): am 22.12. Feigenbaum mit Seil, Bambus, Tierbereich (11 Asien-Tiere), Brücke, Laternenplatz hochgeladen. Handy-Test offen (bei Ruckeln Blumen/Bäume schlanker). Noch in Arbeit, erst Bilder zeigen: See-Insel (nach hinten, Tiere sollen drauf liegen), Kletterbaum (näher ans Wasser, Weg am Schneegebiet frei), Wasserfall-Terrassen (nur Test).
 - Vulkangebiet: Handy-Test offen (Ruckeln, Ladezeit). Danach rechts daneben das Dino-Gebiet (Nisi), gehört nicht in den Vulkan.
 - Urzeit: Spielplatz entfernt, Nisi und Steffi planen das neu.
 - Tiere überarbeiten: Meganeura, Galaxie-Schmetterling.

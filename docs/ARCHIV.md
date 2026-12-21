@@ -954,3 +954,11 @@ Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " doc
 - **Kugelfisch:** Mund erst im zweiten Anlauf richtig (kleines Schnäuzchen mit Sichelmund, weißer Bauch darf nicht in die Sichel ragen).
 - **Äffchen:** Fellkranz und Brustfell sind aus Kopf und Körper herausgewölbt (keine aufgesetzten Büschel: die sahen erst stachelig, dann nach Popcorn aus). Körper nach den Ansichten im Zielbild vermessen, Kopf wird als Gruppe leicht verkleinert (`vorKopf`). Vorher als „dürr“ und „breitbeinig“ (A-förmige Beine) abgelehnt.
 - **Aufwand:** mehr Dreiecke als vorher (Äffchen ca. 41 auf 56 Tsd., Kugelfisch 27 auf 35, Rochen 19 auf 31, Roboter 26 auf 43), Bauzeit pro Tier länger. Bei Ruckeln hier zuerst gröber vernetzen.
+
+## Asien: Feigenbaum, Tierbereich, Brücke, Laternenplatz (22.12., Steffis Claude, von Steffi nach Bildern freigegeben, Handy-Test offen)
+- **Feigenbaum** mit Luftwurzeln und Seil: vom Land greifen, schwingen, mit Salto in den See. Bambus für die Koalas dazu.
+- **Tierbereich** für die 11 Asien-Tiere (`asienBau`): Äste, Lianenschaukeln, Flughund kopfüber, Kletterfels, Sonnenstein, Elefanten-Dusche, Tiger schwimmt, Matschstellen im Moor.
+- **Mondbrücke:** man läuft seitlich nicht mehr raus (`gaGelaender`).
+- **Blauregen** jetzt ganz lila. **Laternenplatz** auf der Terrasse (`asLaternenplatz`).
+- **Wasserspiel** oben am Wunschbaum ohne Steine, Trauerweide vor der Brücke entfernt.
+- **Getestet:** `ek.py pruefen` ohne Fehler, Brücke/Steg/Treppe/Wege ablaufen, Seil und Sprung, Zaun unverändert. Nicht getestet: Handy.
