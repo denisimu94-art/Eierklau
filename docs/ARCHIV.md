@@ -941,3 +941,10 @@ Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " doc
 - **Geysire** (Steffi fand sie komisch, Nisi mochte sie): Fontäne und türkises Wasser bleiben, Becken und Schlot aus dem Quellenstein (`vuRingGe`), bunte Teller und Kristallzähne raus.
 - **Kleinkram:** Baumstumpf aus dem Laufweg nach vorne links, Zaunblumen neben dem Vulkan entfernt, V1 im Westen beschnitten.
 - **Getestet:** `ek.py pruefen` ohne Fehler (mit längerem Ladezeitlimit, der Rechner war langsam), Reinspringen von allen Seiten, Rampe hoch, Westzaun. Nicht getestet: Handy, ob Tiere beim Reinspringen mitkommen.
+
+## Vulkangebiet: Gesteinsstruktur, Wiesenkante, Geländer (22.12. kurz nach Mitternacht, Nisis Claude, von Nisi nach Bildern freigegeben, Handy-Test offen)
+- **Felsen** (`vuMat`, `vuFelsTex`): kachelbare 512er-Textur (Blöcke, Ritzen, Farbton), dreiseitig aufgetragen, Relief über Normalen-Störung. Gilt für Berge, Ränder, Kante und Steine. Erste Fassung war zu knittrig. Ringsteine und Brocken kantiger, kleine Steine tiefer im Boden. Bei Ruckeln am Handy hier zuerst sparen (6 Texturzugriffe je Pixel).
+- **Kante zur Wiese** an der Rampe: feste, leicht gewellte Linie `vuZG` (vorn) und `vuXO` (rechts), Bodenplatten werden genau darauf gezogen, dunkler Saum. Der Sand-Weg auf der Rampe in `uvFarbe` ist raus (verwischte die Kante).
+- **Geländer:** Höhlenberg um die Plattform weiter und weich ausgeschnitten, Pfosten stecken nicht mehr im Fels.
+- **Drei tote Bäume** zusätzlich (West-Rand, vorne, zwischen Vulkan 2 und Höhle).
+- **Getestet:** `ek.py pruefen` ohne Fehler, Rampe und Kante ablaufen. Nicht getestet: Handy.

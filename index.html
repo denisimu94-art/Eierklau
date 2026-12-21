@@ -10421,8 +10421,6 @@ function uvFarbe(x,z,h,sl,c){const R_=UV,n=uvN(x*2.1,z*2.1),n2=uvN(x*0.7+5,z*0.7
  /* Klippen der oberen Ebene: Erdschichten */
  const tq=h/R_.H1,dxr=x-R_.RP.x,klippe=uvS(0.35,0.9,sl)*uvS(0.05,0.24,tq)*(1-uvS(0.82,0.97,tq))*(z<40&&dxr<0?1-uvS(-11,-5,dxr):1);
  if(klippe>0){const f=uvS(R_.H1,0,h)*0.85+0.15*n2,k=0.5+0.5*uvN(x*0.8,z*0.8+4);c.lerp(UVC.erde,klippe*0.92).lerp(UVC.erde2,klippe*f).lerp(UVC.fels,klippe*uvS(0.6,0.9,k)*0.55).multiplyScalar(1-klippe*0.18*(1-uvS(0,R_.H1,h)))}
- /* Rampe: Sandweg */
- {const w=1-uvS(1.7,3.0,Math.abs(x-R_.RP.x-0.6*Math.sin(z*0.35)));if(w>0&&z>R_.RP.z1-1.5&&z<R_.RP.z0+0.5)c.lerp(UVC.sand,w*0.7*uvS(R_.RP.z0+0.5,R_.RP.z0-1,z))}
  /* Teich: Sandrand, Grund */
  /* Teich und Bach: nasse Erde am Wasser, Erde, Sandstreifen, dann Wiese (Runde 4, wie am Adlerberg-Teich) */
  {const r=uvTR(x,z),e=0.5+0.5*n2;if(r<1.4){const k=uvTmp2;k.copy(UVC.erde2).lerp(UVC.erde,uvS(0.88,0.96,r));k.lerp(UVC.sand,uvS(0.94,1.03,r)*0.85*(0.7+0.3*e));c.lerp(k,uvS(1.1+0.05*e,0.93,r)*0.95)}}
@@ -10430,7 +10428,7 @@ function uvFarbe(x,z,h,sl,c){const R_=UV,n=uvN(x*2.1,z*2.1),n2=uvN(x*0.7+5,z*0.7
  {const b2=uvBach2D(x,z);if(b2<1.5){const e=0.5+0.5*n2,k=uvTmp2;k.copy(UVC.erde2).lerp(UVC.erde,uvS(0.2,0.6,b2));k.lerp(UVC.sand,uvS(0.5,0.9,b2)*0.6*(0.6+0.4*e));c.lerp(k,(1-uvS(0.7,1.3+0.2*e,b2))*0.9)}}
  {const fz=z-29.3;if(fz>-0.3&&fz<5.8&&x>-76&&x<-61){const fd=Math.abs(x-uvFallX(z))-uvFallHw(z);if(fd<1.8)c.lerp(UVC.erde2,(1-uvS(0.3,1.8,fd))*0.8*uvS(-0.3,0.8,fz)*uvS(0.05,0.6,h)).lerp(UVC.moos,(1-uvS(0.8,1.8,fd))*0.3*uvS(0.5,1.4,fz)*uvS(0.2,0.8,h))}}
  {const fz=z-27.9;if(fz>-0.3&&fz<4.2&&x>-64&&x<-54){const fd=Math.abs(x-uvFall2X(z))-uvFall2Hw(z);if(fd<1.5)c.lerp(UVC.erde2,(1-uvS(0.3,1.5,fd))*0.8*uvS(-0.3,0.8,fz)*uvS(0.05,0.6,h))}}
- {const vm=vuM(x,z);if(vm>0)c.lerp(vuFarbe(x,z,uvTmp2),vm)}
+ {const vm=vuRampe(x,z)&&!(z<vuZG(x)-0.5&&x<vuXO(z)-0.5)?0:vuM(x,z);if(vm>0)c.lerp(vuFarbe(x,z,uvTmp2),vm)} /* an der Rampe etwas innen bleiben: kein gezackter Saum */
  c.multiplyScalar(0.97+0.05*n2)}
 /* Gelände als Netz */
 function uvGitter(X0,Z0,d,nx,nz,skip){const H=new Float32Array((nx+1)*(nz+1)),P_=[],C=[],I=[],c=new R.Color(),idx=new Int32Array((nx+1)*(nz+1)).fill(-1),inc=new Uint8Array((nx+1)*(nz+1));
@@ -10914,9 +10912,13 @@ const VU={Y:3.0,
  G:[{x:-79.6,z:23.7,s:1},{x:-85.5,z:26.0,s:0.82}],
  E:{x:-89.2},P:{x0:-85.0,x1:-79.6,z0:11.6,z1:15.5,h:4.6},L:{x:-81.9,z0:17.7,z1:15.55}};
 /* wie stark ein Punkt zum Vulkanboden gehört (0 = Moorwiese) */
+/* Vulkanboden an der Rampe: klare, leicht gewellte Kante zur Wiese (vorne z, rechts x) */
+const vuZG=x=>{const k=uvS(-92.9,-91.3,x);return 34.3*(1-k)+(36.9+0.26*Math.sin(x*1.9)+0.15*Math.sin(x*4.7+1))*k};
+const vuXO=z=>UV.RP.x+0.6*Math.sin(z*0.35)+3.75+0.22*Math.sin(z*2.3)+0.1*Math.sin(z*5.1);
+const vuRampe=(x,z)=>x>-95.5&&x<-76&&z>29;
 function vuM(x,z){if(x>-75.5||x<-122.4||z>39.5||z<1.5)return 0;const n=uvN(x*1.7+3,z*1.9)*0.8+uvN(x*4.1,z*3.7+2)*0.3;
  let m=uvS(-76.2,-78.6,x+n)*uvS(1.02,1.3,uvTR(x,z));if(m<=0)return 0;
- const h=uvH(x,z),zaun=(x<-119.2&&z<36.5)||(z<5.2);if(x>(z>34.2?-92.4:-95.5)&&x<-80&&z>28)return m*uvS(0,0.1,h)*uvS(37.8,36.8,z);
+ const h=uvH(x,z),zaun=(x<-119.2&&z<36.5)||(z<5.2);if(vuRampe(x,z))return z<vuZG(x)&&x<vuXO(z)?m:0;
  return m*(zaun?1:uvS(0.02,0.35,h))}
 const VUC={};for(const[k,v]of Object.entries({a:0x584a4c,hell:0x716061,dunkel:0x403338,rost:0x6e443a,schwefel:0x9c7c48,warm:0x7c3a26,weg:0x8a746b}))VUC[k]=new R.Color(v);
 function vuFarbe(x,z,c){const n1=uvN(x*1.15+2,z*1.3),n2=uvN(x*0.45+7,z*0.52+2),n3=uvN(x*2.6-4,z*2.4+9);c.copy(VUC.a);
@@ -10929,7 +10931,7 @@ function vuFarbe(x,z,c){const n1=uvN(x*1.15+2,z*1.3),n2=uvN(x*0.45+7,z*0.52+2),n
 /* Boden: feine Textur mit Schieferplatten, Rissen und glühenden Adern (nur oben auf dem Plateau, der Rand bleibt Eckenfarbe) */
 const VUB={x0:-124,z0:2,w:48,h:36,S:24};
 const VUVE=new Map();
-function vuEcke(x,z){const k=Math.round(x/0.15)*4096+Math.round(z/0.15);let v=VUVE.get(k);if(v===undefined){v=vuM(x,z)>0.999&&(x>(z>34.2?-92.4:-95.5)&&x<-80&&z>28||uvH(x,z)>2.6||Math.hypot(uvH(x+0.2,z)-uvH(x-0.2,z),uvH(x,z+0.2)-uvH(x,z-0.2))/0.4<0.75);VUVE.set(k,v)}return v}
+function vuEcke(x,z){const k=Math.round(x/0.15)*4096+Math.round(z/0.15);let v=VUVE.get(k);if(v===undefined){v=vuM(x,z)>0.999&&(vuRampe(x,z)||uvH(x,z)>2.6||Math.hypot(uvH(x+0.2,z)-uvH(x-0.2,z),uvH(x,z+0.2)-uvH(x,z-0.2))/0.4<0.75);VUVE.set(k,v)}return v}
 function vuVoll(cx,cz){const d=0.15;return cx<-78&&cz<37.5&&vuEcke(cx-d,cz-d)&&vuEcke(cx+d,cz-d)&&vuEcke(cx-d,cz+d)&&vuEcke(cx+d,cz+d)}
 let VUTEX=null;
 function vuTex(){if(VUTEX)return VUTEX;const{x0,z0,w,h,S}=VUB,W=w*S,Ht=h*S,mk=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=Ht;return cv},cv=mk(),g=cv.getContext('2d'),em=mk(),e=em.getContext('2d'),rn=laubZufall(2121),col=new R.Color();
@@ -10965,6 +10967,9 @@ function vuTex(){if(VUTEX)return VUTEX;const{x0,z0,w,h,S}=VUB,W=w*S,Ht=h*S,mk=()
   for(const[c,lw,a]of[[g,br+9,0.22],[g,br+3,0.5]]){c.lineWidth=lw;c.strokeStyle=`rgba(190,60,20,${a*st})`;zug(c,K);c.stroke()}
   g.lineWidth=br+0.6;g.strokeStyle=`rgba(255,126,34,${st})`;zug(g,K);g.stroke();g.lineWidth=Math.max(1,br*0.4);g.strokeStyle=`rgba(255,214,110,${st})`;zug(g,K);g.stroke();
   e.lineWidth=br+7;e.strokeStyle=`rgba(120,30,0,${0.55*st})`;zug(e,K);e.stroke();e.lineWidth=br+0.8;e.strokeStyle=`rgba(230,90,10,${st})`;zug(e,K);e.stroke();e.lineWidth=Math.max(1,br*0.4);e.strokeStyle=`rgba(255,170,60,${st})`;zug(e,K);e.stroke()}
+ /* Saum an der Kante zur Wiese */
+ {const L=[];let x=-92.6;for(;x<vuXO(vuZG(x));x+=0.2)L.push([x,vuZG(x)]);for(let z=vuZG(x)-0.1;z>29.2;z-=0.2)L.push([vuXO(z),z]);
+  for(const[lw,a]of[[30,0.22],[15,0.45],[7,0.7]]){g.lineWidth=lw;g.strokeStyle=`rgba(22,12,17,${a})`;zug(g,L);g.stroke()}}
  /* Steinchen */
  for(let i=0;i<2600;i++){const x=rn(x0,-78.4),z=rn(z0,z0+h),f=fade(x,z),r=rn(0.03,0.1)*(rn(0,1)<0.06?2.1:1),a=rn(0,3.14);if(f<=0)continue;
   g.fillStyle=`rgba(14,6,10,${0.4*f})`;g.beginPath();g.ellipse(px(x)+r*S*0.45,py(z)+r*S*0.5,r*S*1.05,r*S*0.8,a,0,7);g.fill();
@@ -10972,8 +10977,8 @@ function vuTex(){if(VUTEX)return VUTEX;const{x0,z0,w,h,S}=VUB,W=w*S,Ht=h*S,mk=()
   g.fillStyle=`rgba(255,230,215,${0.18*f})`;g.beginPath();g.ellipse(px(x)-r*S*0.25,py(z)-r*S*0.3,r*S*0.45,r*S*0.3,a,0,7);g.fill()}
  const T=c=>{const t=new R.CanvasTexture(c);t.colorSpace=R.SRGBColorSpace;t.anisotropy=8;return t};return VUTEX={map:T(cv),em:T(em)}}
 let VUBM=null,VUBGE=null;
-function vuBodenNetz(){if(!VUBGE){const d=0.3,P_=[],U=[],I=[],ix=new Map(),{x0,z0,w,h}=VUB,v=(i,j)=>{const k=j*1000+i;let n=ix.get(k);if(n===undefined){const x=-123.5+i*d,z=2.0+j*d;n=P_.length/3;P_.push(x,uvH(x,z)+0.025,z);U.push((x-x0)/w,1-(z-z0)/h);ix.set(k,n)}return n};
-  for(let j=0;j<140;j++)for(let i=0;i<160;i++){if(!vuVoll(-123.5+(i+0.5)*d,2.0+(j+0.5)*d))continue;const a=v(i,j),b=v(i+1,j),e=v(i,j+1),f=v(i+1,j+1);I.push(a,e,b,b,e,f)}
+function vuBodenNetz(){if(!VUBGE){const d=0.3,P_=[],U=[],I=[],ix=new Map(),{x0,z0,w,h}=VUB,v=(i,j)=>{const k=j*1000+i;let n=ix.get(k);if(n===undefined){let x=-123.5+i*d,z=2.0+j*d;if(vuRampe(x,z)){z=Math.min(z,vuZG(x));x=Math.min(x,vuXO(z))}n=P_.length/3;P_.push(x,uvH(x,z)+0.05,z);U.push((x-x0)/w,1-(z-z0)/h);ix.set(k,n)}return n};
+  for(let j=0;j<140;j++)for(let i=0;i<160;i++){const cx=-123.5+(i+0.5)*d,cz=2.0+(j+0.5)*d;if(!vuVoll(cx,cz)&&!(vuRampe(cx,cz)&&cz-0.15<vuZG(cx)&&cx-0.15<vuXO(cz)))continue;const a=v(i,j),b=v(i+1,j),e=v(i,j+1),f=v(i+1,j+1);I.push(a,e,b,b,e,f)}
   const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('uv',new R.Float32BufferAttribute(U,2));ge.setIndex(I);ge.computeVertexNormals();VUBGE=ge;
   const t=vuTex();VUBM=new R.MeshLambertMaterial({map:t.map,emissiveMap:t.em,emissive:0xffffff})}
  const m=new R.Mesh(VUBGE,VUBM);m.receiveShadow=true;m.userData.weich=1;return m}
@@ -11011,7 +11016,7 @@ function vuHoehlenBerg(){const Y=VU.Y,P_=VU.P,T=[[-88.0,2.0,9.6,5.5,5.6,5.2,1],[
   if(nasen&&d<1.6)d=nasen(x,y,z,d,0.22);
   if(z>12.2){const u=x-VU.E.x,de=vuEll(u,yy-1.1,0,2.5,3.15,9),a=Math.atan2(yy-1.1,u);if(de<1.6&&de>-0.6){const wulst=Math.max(d-0.5-0.14*Math.sin(a*11)-0.07*Math.sin(a*23+1),Math.abs(de-0.42)-0.46,12.6-z);d=zSmin(d,wulst,0.16)}}
   d=Math.max(d,-(vuEll(x-VU.E.x,yy-1.1,z-14.4,2.5,3.15,5.9)+0.12*Math.sin(x*3+yy*2)*Math.sin(z*2.5))); /* Höhle */
-  {const bx=Math.max(P_.x0+0.4-x,x-P_.x1-0.8),bz=Math.max(P_.z0-0.2-z,z-P_.z1-2.4),by=Y+P_.h-0.3-y;d=Math.max(d,-Math.max(bx,bz,by))} /* Absatz unter der Plattform */
+  {const bx=Math.max(P_.x0-0.65-x,x-P_.x1-0.8),bz=Math.max(P_.z0-0.65-z,z-P_.z1-2.4),by=Y+P_.h-0.3-y;d=-zSmin(-d,Math.max(bx,bz,by),0.3)} /* Absatz unter der Plattform */
   {const bx=Math.abs(x-VU.L.x)-1.0,bz=VU.L.z1-0.9-z;d=Math.max(d,-Math.max(bx,bz))} /* Platz für die Leiter */
   return Math.max(d,-(yy+0.7),2.85-z)};
  nasen=vuNasen(f,-86.8,9.6,44,977,0.3,7.6,[0.75,1.5],(x,yy,z)=>z>3.6&&x<-78.4&&!(z>12&&Math.hypot((x-VU.E.x)/3.2,(yy-1.1)/4)<1.15)&&!(z>10.6&&x>P_.x0-0.7&&x<P_.x1+1&&yy>P_.h-1.2));
@@ -11019,16 +11024,31 @@ function vuHoehlenBerg(){const Y=VU.Y,P_=VU.P,T=[[-88.0,2.0,9.6,5.5,5.6,5.2,1],[
 let VUF=null;
 const vuWest=f=>(x,y,z)=>-zSmin(-f(x,y,z),x+120.15,0.7);
 function vuFormen(){return VUF||(VUF=[{f:vuWest(vuKegel(VU.V[0])),mn:[-121.6,2.2,2.6],mx:[-99.4,17.6,23.4],h:0.3,v:VU.V[0]},{f:vuKegel(VU.V[1]),mn:[-107.4,2.2,2.6],mx:[-90.6,13.6,17.8],h:0.27,v:VU.V[1]},{f:vuHoehlenBerg(),mn:[-96.4,2.2,2.6],mx:[-77.6,13.2,17.6],h:0.27}])}
-let VUMAT=null;
+let VUFT=null,VUMAT=null;
+/* kachelbare Gesteinsstruktur: R Hoehe (kantige Bloecke), G Ritzen, B Farbton je Block */
+function vuFelsTex(){if(VUFT)return VUFT;const S=512,D=new Uint8Array(S*S*4),rn=laubZufall(4711),lage=n=>{const P_=[];for(let j=0;j<n;j++)for(let i=0;i<n;i++)P_.push([i+rn(0.12,0.88),j+rn(0.12,0.88),rn(-1,1),rn(-1,1),rn(0,1)]);
+  return(u,v)=>{const x=u*n,y=v*n,ix=Math.floor(x),iy=Math.floor(y);let d1=9,d2=9,P1=null,dx=0,dy=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const i=((ix+a)%n+n)%n,j=((iy+b)%n+n)%n,q=P_[j*n+i],px=q[0]+(ix+a-i),py=q[1]+(iy+b-j),d=Math.hypot(x-px,y-py);if(d<d1){d2=d1;d1=d;P1=q;dx=x-px;dy=y-py}else if(d<d2)d2=d}return[d2-d1,dx*P1[2]+dy*P1[3],P1[4]]}};
+ const A=lage(5),B=lage(12);
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){const u=i/S,v=j/S,wu=u+0.016*Math.sin(6.2832*(3*v+0.3))+0.004*Math.sin(6.2832*(9*v+u*4)),wv=v+0.016*Math.sin(6.2832*(2*u+0.7))+0.004*Math.sin(6.2832*(11*u+v*3)),
+   a=A(wu,wv),b=B(wv+0.37,wu+0.11),h=0.5*uvS(0,0.26,a[0])+0.26*a[1]+0.12*uvS(0,0.34,b[0])+0.07*b[1]+0.14,ritze=Math.max(1-uvS(0.012,0.07,a[0]),(1-uvS(0.02,0.08,b[0]))*0.3),q=(j*S+i)*4;
+   D[q]=clamp(h,0,1)*255;D[q+1]=ritze*255;D[q+2]=(a[2]*0.65+b[2]*0.35)*255;D[q+3]=255}
+ const t=new R.DataTexture(D,S,S,R.RGBAFormat);t.wrapS=t.wrapT=R.RepeatWrapping;t.magFilter=R.LinearFilter;t.minFilter=R.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return VUFT=t}
 function vuMat(){if(VUMAT)return VUMAT;const m=new R.MeshLambertMaterial({vertexColors:true});
- m.onBeforeCompile=s=>{s.vertexShader='attribute float aGlut;varying float vGlut;varying vec3 vWp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGlut=aGlut;vWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
-  s.fragmentShader='varying float vGlut;varying vec3 vWp;\n'+GLSL_RAUSCH+'\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ m.onBeforeCompile=s=>{s.uniforms.uFels={value:vuFelsTex()};s.vertexShader='attribute float aGlut;varying float vGlut;varying vec3 vWp;varying vec3 vWn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGlut=aGlut;vWp=(modelMatrix*vec4(transformed,1.0)).xyz;vWn=mat3(modelMatrix)*objectNormal;');
+  s.fragmentShader='uniform sampler2D uFels;varying float vGlut;varying vec3 vWp;varying vec3 vWn;\n'+GLSL_RAUSCH+'\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  vec3 bw=pow(abs(normalize(vWn)),vec3(6.0));bw/=bw.x+bw.y+bw.z;
+  vec3 g1=vWp*0.155,g2=vWp*0.42;
+  vec3 f1=texture2D(uFels,g1.zy*vec2(1.0,1.3)).rgb*bw.x+texture2D(uFels,g1.xz).rgb*bw.y+texture2D(uFels,g1.xy*vec2(1.0,1.3)).rgb*bw.z;
+  vec3 f2=texture2D(uFels,g2.zy+0.31).rgb*bw.x+texture2D(uFels,g2.xz+0.31).rgb*bw.y+texture2D(uFels,g2.xy+0.31).rgb*bw.z;
+  float felsH=f1.r*0.17+f2.r*0.028;
   {vec3 w=vWp;float n1=nz(vec2(w.x*1.5+w.y*0.35,w.z*1.5-w.y*1.2)),n2=nz(vec2(w.x*4.6-w.y*2.1,w.z*4.9+w.y*3.0));
-  diffuseColor.rgb*=0.78+0.3*n1+0.16*n2;
-  float r1=abs(nz(vec2(w.x*0.85+w.z*0.45+n1*0.6,w.y*1.15+w.z*0.6-w.x*0.2))-0.5);
-  float mk=smoothstep(0.45,0.68,nz(vec2(w.x*0.42+w.y*0.25,w.z*0.42-w.y*0.3)));
-  diffuseColor.rgb*=1.0-0.28*mk*(1.0-smoothstep(0.0,0.04,r1));
-  float n3=nz(vec2(w.x*11.0+w.y*5.0,w.z*11.0-w.y*7.0));diffuseColor.rgb*=0.94+0.12*n3;}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vGlut;')};
+  diffuseColor.rgb*=0.82+0.24*n1+0.12*n2;
+  float mk=0.35+0.65*smoothstep(0.35,0.62,nz(vec2(w.x*0.42+w.y*0.25,w.z*0.42-w.y*0.3)));
+  diffuseColor.rgb*=(1.0-0.36*mk*f1.g)*(1.0-0.1*mk*f2.g)*(0.91+0.18*f1.b)*(0.93+0.14*f1.r);}`)
+  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  {vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition),r1=cross(q1,normal),r2=cross(normal,q0);float det=dot(q0,r1);
+  normal=normalize(abs(det)*normal-sign(det)*(dFdx(felsH)*r1+dFdy(felsH)*r2));}`)
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vGlut;')};
  m.customProgramCacheKey=()=>'vulkan';return VUMAT=m}
 const VUGE=[];
 function vuBergGe(k){if(VUGE[k])return VUGE[k];const F=vuFormen()[k],f=F.f,v=F.v,Y=VU.Y,ge=hairMesh(f,F.mn,F.mx,F.h),P_=ge.attributes.position,N=ge.attributes.normal,n=P_.count,C=new Float32Array(n*3),G_=new Float32Array(n),
@@ -11133,7 +11153,7 @@ const VUBR={},VUPAL=[[0x55454a,0x625052,0x4a3b42,0x6c5856],[0x9e8c7e,0x8e7e78,0x
 function vuBrockenGe(v,hell){const key=v+'_'+hell;if(VUBR[key])return VUBR[key];const rn=laubZufall(900+v*13),E=[];
  for(let i=0;i<4;i++){const a=i*1.7+rn(0,1.2),r=rn(0.35,0.62);E.push([Math.cos(a)*r,rn(-0.2,0.34),Math.sin(a)*r,rn(0.42,0.7),rn(0.34,0.62),rn(0.42,0.7)])}
  const f=(x,y,z)=>{let d=vuEll(x,y,z,0.82,0.7,0.76);for(const e of E)d=zSmin(d,vuEll(x-e[0],y-e[1],z-e[2],e[3],e[4],e[5]),0.1);
-  d+=0.085*Math.sin(x*4.1+v+y*2.1)*Math.sin(y*3.7-z*2.6+v)*Math.sin(z*4.6+x*1.7)+0.03*Math.sin(x*8+z*7)*Math.sin(y*7+v);
+  d+=0.085*Math.sin(x*4.1+v+y*2.1)*Math.sin(y*3.7-z*2.6+v)*Math.sin(z*4.6+x*1.7)+0.09*(Math.abs(Math.sin(x*3.1+y*2.3+v*2))+Math.abs(Math.sin(z*3.5-y*2.7+v))-1.25);
   return Math.max(d,-(y+0.6),x*0.78+y*0.62-0.92-0.05*v,-z*0.8+y*0.6-0.88)},
   ge=hairMesh(f,[-1.6,-0.85,-1.6],[1.6,1.4,1.6],0.17),P_=ge.attributes.position,N=ge.attributes.normal,C=new Float32Array(P_.count*3),pal=VUPAL[hell],c=new R.Color(),b=new R.Color(pal[v%4]),o=new R.Color([0x86726e,0xc2b09e,0x9c867c][hell]),t=new R.Color([0x241a20,0x4a3c40,0x342428][hell]);
  for(let i=0;i<P_.count;i++){const x=P_.getX(i),y=P_.getY(i),z=P_.getZ(i),nx=N.getX(i),ny=N.getY(i),nz_=N.getZ(i);
@@ -11141,7 +11161,7 @@ function vuBrockenGe(v,hell){const key=v+'_'+hell;if(VUBR[key])return VUBR[key];
  ge.setAttribute('color',new R.BufferAttribute(C,3));return VUBR[key]=ge}
 /* wie zfels: sx/sy/sz sind ungefähr Breite, Höhe, Tiefe */
 function vuFels(g,x,y,z,sx,sy,sz,ry,v=0,hell=0){return wm(g,vuBrockenGe(((v%4)+4)%4,hell),x,y,z,sx*0.5,sy*0.6,sz*0.5,ry,vuMat())}
-function vuStein(g,x,z,sx,sy,sz,i=0,dy=0){{const h=uvH(x,z),r=Math.max(sx,sz)*0.48;if(h>1.5&&Math.min(uvH(x-r,z),uvH(x+r,z),uvH(x,z-r),uvH(x,z+r))<h-0.35)return null}return vuFels(g,x,uvH(x,z)+sy*0.2+dy,z,sx,sy,sz,x*2+z,i)}
+function vuStein(g,x,z,sx,sy,sz,i=0,dy=0){{const h=uvH(x,z),r=Math.max(sx,sz)*0.48;if(h>1.5&&Math.min(uvH(x-r,z),uvH(x+r,z),uvH(x,z-r),uvH(x,z+r))<h-0.35)return null}return vuFels(g,x,uvH(x,z)+sy*0.1+dy,z,sx,sy,sz,x*2+z,i)}
 /* Steinring um ein Becken: EINE zusammenhängende Form aus unterschiedlich großen Blöcken (keine Kugelkette), auf Wunsch mit Stufen */
 function vuRingGe(o){const{cx,cz,rand_,n,pal}=o,Y=o.y0,rn=laubZufall(o.seed),B=Array.from({length:n},()=>({h:rn(0.8,1.18),w:rn(0.82,1.22),o:rn(-0.1,0.12),c:Math.floor(rn(0,pal.length))%pal.length}));
  const T=(x,z)=>Math.atan2((x-cx)/o.rx,(z-cz)/o.rz),blk=t=>{const q=((t/6.2832+1)%1)*n+0.24*Math.sin(t*5+o.seed),i=Math.floor(q);return{i:((i%n)+n)%n,f:q-i}};
@@ -11149,7 +11169,7 @@ function vuRingGe(o){const{cx,cz,rand_,n,pal}=o,Y=o.y0,rn=laubZufall(o.seed),B=A
  const ringF=(x,y,z)=>{const t=T(x,z),[px,pz]=rand_(t,0),r=Math.hypot(x-cx,z-cz),rp=Math.hypot(px-cx,pz-cz),b=blk(t),Bl=B[b.i],d=r-rp-Bl.o,yy=y-Y,e=Math.min(b.f,1-b.f),fuge=Math.exp(-e*e/0.004),H=o.hoch*Bl.h,w=o.breit*Bl.w;
   let v=(Math.hypot((d-0.08)/w,(yy-(H-o.kopf))/o.kopf)-1)*Math.min(w,o.kopf);
   const boesch=(H-o.kopf*0.8)*clamp(1-(d-0.1)/(o.breit*2.1),0,1);v=zSmin(v,Math.max((yy-boesch)*0.75,-0.34-d,d-o.breit*2.1),0.16);
-  v+=fuge*o.fuge+0.045*Math.sin(x*5.1+z*3+y*4)*Math.sin(z*6.2-x*2+y*2);
+  v+=fuge*o.fuge*1.2+0.062*(Math.abs(Math.sin(x*3.7+z*2.1+y*2.9))+Math.abs(Math.sin(z*4.3-x*1.9+y*3.3))-1.25)+0.02*Math.sin(x*9+z*7+y*8);
   if(o.luecke)v=Math.max(v,(o.luecke[1]-Math.abs(vuWi(t-o.luecke[0])))*rp*0.6);
   if(o.kerbe!==undefined)v=Math.max(v,-Math.max(Math.abs(vuWi(t-o.kerbe))*rp-0.48,o.wasser-yy));
   return v};
@@ -11330,7 +11350,7 @@ function vuBau(W,st,H){const Y=VU.Y,rn=laubZufall(5151),sol=(x,z,r)=>H.sol(x-st.
    const da=vuStein(W,x,z,s*1.25,vorn?s*0.7:s,s*1.1,i);if(!vorn||i%2)vuStein(W,x+s*0.62,z+(i%2?0.35:-0.35),s*0.62,s*0.55,s*0.6,i+2);if(!vorn&&i%3===0)vuStein(W,x-s*0.55,z+0.3,s*0.45,s*0.36,s*0.45,i+1);if(da&&s>1.3)sol(x,z,s*0.55)});
  {const m=new R.Mesh(vuKanteGe(),vuMat());m.castShadow=m.receiveShadow=true;m.userData.weich=1;K.add(m)}
  /* tote Bäume */
- vuTot(W,-78.8,15.0,5.2,91);sol(-78.8,15.0,0.55);vuStumpf(W,-116.4,32.8,1.05);sol(-116.4,32.8,0.6);vuTot(W,-118.6,31.4,3.4,93);sol(-118.6,31.4,0.45);
+ vuTot(W,-78.8,15.0,5.2,91);sol(-78.8,15.0,0.55);vuStumpf(W,-116.4,32.8,1.05);sol(-116.4,32.8,0.6);vuTot(W,-118.6,31.4,3.4,93);sol(-118.6,31.4,0.45);vuTot(W,-119.3,27.0,4.1,96);sol(-119.3,27.0,0.45);vuTot(W,-95.5,15.6,4.4,98);sol(-95.5,15.6,0.45);vuTot(W,-111.3,32.3,2.9,99);sol(-111.3,32.3,0.4);
  /* Steinplatten die Rampe hinauf */
  for(let i=0;i<9;i++){const z=36.4-i*1.15,x=UV.RP.x-0.6*-Math.sin(z*0.35)+(i%2?0.45:-0.4);const m=vuFels(W,x,uvH(x,z)+0.0,z,2.5-(i%3)*0.3,0.3,1.15,i%2?0.18:-0.14,i,2);m.rotation.x=z>28.5&&z<38?0.3:0}
  WEICH--;
