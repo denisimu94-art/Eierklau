@@ -948,3 +948,9 @@ Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " doc
 - **Geländer:** Höhlenberg um die Plattform weiter und weich ausgeschnitten, Pfosten stecken nicht mehr im Fels.
 - **Drei tote Bäume** zusätzlich (West-Rand, vorne, zwischen Vulkan 2 und Höhle).
 - **Getestet:** `ek.py pruefen` ohne Fehler, Rampe und Kante ablaufen. Nicht getestet: Handy.
+
+## Kugelfisch, Roboter, Rochen, Kapuzineräffchen neu (22.12., Nisis Claude, nach Nisis Zielbildern, von Nisi nach Bildern freigegeben, Handy-Test offen)
+- **Code:** die vier Builder gleichen Namens neu, dazu Helfer in `NEU`: `_vm`, `_mal`, `_treff`, `_blick` (eingelassene Glanzaugen), `_zu` (Schlaflider), `_flosse`. `PETS`-Farben von Rochen und Äffchen angepasst. Alle vier mit eigener Schlafpose.
+- **Kugelfisch:** Mund erst im zweiten Anlauf richtig (kleines Schnäuzchen mit Sichelmund, weißer Bauch darf nicht in die Sichel ragen).
+- **Äffchen:** Fellkranz und Brustfell sind aus Kopf und Körper herausgewölbt (keine aufgesetzten Büschel: die sahen erst stachelig, dann nach Popcorn aus). Körper nach den Ansichten im Zielbild vermessen, Kopf wird als Gruppe leicht verkleinert (`vorKopf`). Vorher als „dürr“ und „breitbeinig“ (A-förmige Beine) abgelehnt.
+- **Aufwand:** mehr Dreiecke als vorher (Äffchen ca. 41 auf 56 Tsd., Kugelfisch 27 auf 35, Rochen 19 auf 31, Roboter 26 auf 43), Bauzeit pro Tier länger. Bei Ruckeln hier zuerst gröber vernetzen.
