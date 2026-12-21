@@ -240,7 +240,8 @@ const BIOMES=[
  {n:'Urzeit',req:2e6,g1:0x9a9a52,g2:0x878744,sky:0xe0cf98,egg:0xe8d8b0,egg2:0x6a5a3a,gd:'trex',gn:'Der T-Rex',inc:32000,kg:34000,rail:0x6a5a3a},
  {n:'Kosmos',req:1e7,g1:0x2e2058,g2:0x241848,sky:0x150c33,egg:0x2a1a5a,egg2:0xff6ad0,gd:'dragon',gn:'Der Sternendrache',inc:130000,kg:130000,rail:0x8a5aff},
  {n:'Outback',req:5e7,g1:0xc86a3c,g2:0xb85c32,sky:0xffc88c,egg:0xffe2b8,egg2:0xe0562c,gd:'rainbow',gn:'Die Regenbogenschlange',inc:520000,kg:520000,rail:0x7a3a22},
- {n:'Moor',req:2.5e8,g1:0x56743e,g2:0x4a6836,sky:0xb4cdb0,egg:0xe4ecd2,egg2:0x5a7a3a,gd:'moor',gn:'Der Moorbär',inc:2100000,kg:2100000,rail:0x4e3a26}];
+ {n:'Moor',req:2.5e8,g1:0x56743e,g2:0x4a6836,sky:0xb4cdb0,egg:0xe4ecd2,egg2:0x5a7a3a,gd:'moor',gn:'Der Moorbär',inc:2100000,kg:2100000,rail:0x4e3a26},
+ {n:'Asien',req:1.2e9,g1:0x7fb868,g2:0x6aa65a,sky:0xffe2ec,egg:0xfff0f4,egg2:0xe8718f,gd:'wolf',gn:'Der Mondwolf',inc:8400000,kg:8400000,rail:0xa83a3a}];
 const NB=BIOMES.length;
 const PETS=[
  [{n:'Eichhörnchen',t:'sit',c:[0xd0783a,0xf8e6c8],f:'ears:tuft tail:bushy nut'},{n:'Fuchs',t:'mam',c:[0xf07a2a,0xffffff],f:'ears:point tail:fox'},{n:'Igel',t:'igel',c:[0x6a4a32,0xf2d6b0],f:''},{n:'Eule',t:'bird',c:[0xa07a52,0xf6e2b0],f:'tufts eyerings'},{n:'Waldgeist',t:'blob',c:[0xaaffcc,0x4ac04a],f:'ghost'},{n:'Waschbär',t:'mam',c:[0x8a8a96,0x2a2a33],f:'ears:point tail:ringed mask'},{n:'Rehkitz',t:'mam',c:[0xc8844a,0xffffff],f:'ears:point tail:puff spots'},{n:'Greif',t:'mam',c:[0xe0b040,0xffffff],f:'griffin'},{n:'Maus',t:'mam',c:[0xb8b0bc,0xffb0c0],f:'ears:mouse tail:mouse',bel:0xfff4f4,r:0},{n:'Stinktier',t:'mam',c:[0x2a2a35,0xffffff],bel:0x2a2a35,f:'ears:round tail:skunk',r:0},{n:'Braunbär',t:'mam',c:[0x7a4a2a,0xd9b48a],bel:0x7a4a2a,f:'ears:round tail:puff',r:5}],
@@ -253,7 +254,8 @@ const PETS=[
  [{n:'Raptor',t:'dino',c:[0x7a9a40,0xd8a850],f:'raptor'},{n:'Triceratops',t:'dino',c:[0x8fae6a,0xf08a4a],f:'quad frill'},{n:'Flugsaurier',t:'bird',c:[0xb0603a,0xf0b088],f:'ptero'},{n:'Stegosaurus',t:'dino',c:[0x5a8a6a,0xf06a3a],f:'quad plates'},{n:'Knochenkönig',t:'dino',c:[0xf4eedc,0x5a4a4a],f:'skull'},{n:'Mammutbaby',t:'mam',c:[0x8a5a3a,0xf4ecd8],f:'ears:side tail:stub trunk'},{n:'Säbelzahntiger',t:'mam',c:[0xe8a04a,0x5a3a22],f:'ears:round tail:thin fangs stripes'},{n:'Wolpertinger',t:'sit',c:[0xc8a080,0xf0e0d0],f:'ears:small tail:puff antlers wings'},{n:'Dodo',t:'bird',c:[0x9a9aa8,0xe8c050],f:'bigbeak tufttail',r:0},{n:'Meganeura',t:'bug',neu:1,c:[0x4aa88a,0x2a3a4a],f:'',r:0},{n:'Brachiosaurus',t:'dino',c:[0x6dbfa8,0xe9dcb2],f:'',r:5}],
  [{n:'Sternenkatze',t:'sit',c:[0x4a3aa0,0xffe24a],f:'ears:point tail:thin star'},{n:'Mondhase',t:'sit',c:[0xdcdcff,0x8a8aff],f:'ears:long tail:puff moon'},{n:'Alienblob',t:'blob',c:[0x8aff7a,0x3a2a6a],f:'alien'},{n:'Kometenvogel',t:'bird',c:[0x5affff,0xffffff],f:'crest glowtail'},{n:'Galaxiedrache',t:'dragon',c:[0x8a3aff,0xff6ad0],f:''},{n:'Astro-Axolotl',t:'blob',c:[0xffb0d0,0xff6aa8],f:'axolotl astro'},{n:'Saturnschildkröte',t:'turtle',c:[0x8a7ad0,0xffd08a],f:'saturn'},{n:'Sternenwal',t:'fish',c:[0x3a4aa0,0xbfe6ff],f:'whale'},{n:'Weltraumhamster',t:'sit',c:[0xf0b070,0x7ac8ff],f:'ears:round tail:puff helmet cheeks',bel:0xfff0dc,r:0},{n:'Galaxie-Schmetterling',t:'bug',neu:1,c:[0x4a2a8a,0xff7ad8],f:'',r:0},{n:'Roboter',t:'blob',neu:1,c:[0xe8eef8,0x4ad8c8],f:'',r:5}],
  [{n:'Känguru',t:'sit',c:[0xc98a52,0xf3dcc0],f:'ears:long tail:thin',r:0},{n:'Koala',t:'sit',c:[0x9a9aa6,0xeceaf0],f:'ears:round tail:none'},{n:'Vogelspinne',t:'bug',c:[0x6a4a3a,0xe8a070],f:''},{n:'Ameisenigel',t:'igel',c:[0x6a4a32,0xf2d6b0],f:''},{n:'Dornteufel',t:'dino',c:[0xd98a30,0xf0c050],f:'flat spots'},{n:'Emu',t:'bird',c:[0x8a6a50,0xd8c0a0],f:''},{n:'Zebrafink',t:'bird',c:[0xb8b0a8,0xff7a2a],f:'bill'},{n:'Waran',t:'dino',c:[0x7a8a52,0xe8d890],f:'flat spots'},{n:'Bilby',t:'sit',c:[0xb8a8b8,0xfff0f0],f:'ears:long tail:thin',r:1},{n:'Kragenechse',t:'dino',c:[0xc8a050,0xe0602a],f:'flat spots',r:0},{n:'Rosakakadu',t:'bird',c:[0xff9ab8,0xf4f0f0],f:'crest',r:5}],
- [{n:'Sumpfgrashüpfer',t:'bug',neu:1,c:[0x7ac43a,0xd8f090],f:'',r:0},{n:'Wildschwein',t:'mam',neu:1,c:[0x6a4a34,0xb89a78],f:'ears:point tail:stub'},{n:'Storch',t:'bird',neu:1,c:[0xf4f4f4,0x2a2a33],f:'bill'},{n:'Brüllaffe',t:'sit',neu:1,c:[0xa8502e,0xe8b890],f:'ears:round tail:thin'},{n:'Alligator',t:'dino',neu:1,c:[0x4a9a3a,0xd8e090],f:'flat spots'},{n:'Reiher',t:'bird',neu:1,c:[0xa8b8c8,0xf0f0f4],f:'bill'},{n:'Piranha',t:'fish',neu:1,c:[0x6a8aa8,0xff6a2a],f:''},{n:'Flusspferd',t:'sit',neu:1,c:[0x9a88a8,0xd8c0c8],f:'ears:round tail:none'},{n:'Tapir',t:'mam',neu:1,c:[0x3a3a40,0xe8e8ec],f:'ears:round tail:stub',r:2},{n:'Ameisenbär',t:'mam',neu:1,c:[0x6a5a4a,0xe8dcc8],f:'ears:round tail:puff',r:3},{n:'Sumatra-Orang-Utan',t:'sit',neu:1,c:[0xc8561e,0x8a6a58],f:'ears:round tail:none',r:5}]];
+ [{n:'Sumpfgrashüpfer',t:'bug',neu:1,c:[0x7ac43a,0xd8f090],f:'',r:0},{n:'Wildschwein',t:'mam',neu:1,c:[0x6a4a34,0xb89a78],f:'ears:point tail:stub'},{n:'Storch',t:'bird',neu:1,c:[0xf4f4f4,0x2a2a33],f:'bill'},{n:'Brüllaffe',t:'sit',neu:1,c:[0xa8502e,0xe8b890],f:'ears:round tail:thin'},{n:'Alligator',t:'dino',neu:1,c:[0x4a9a3a,0xd8e090],f:'flat spots'},{n:'Reiher',t:'bird',neu:1,c:[0xa8b8c8,0xf0f0f4],f:'bill'},{n:'Piranha',t:'fish',neu:1,c:[0x6a8aa8,0xff6a2a],f:''},{n:'Flusspferd',t:'sit',neu:1,c:[0x9a88a8,0xd8c0c8],f:'ears:round tail:none'},{n:'Tapir',t:'mam',neu:1,c:[0x3a3a40,0xe8e8ec],f:'ears:round tail:stub',r:2},{n:'Ameisenbär',t:'mam',neu:1,c:[0x6a5a4a,0xe8dcc8],f:'ears:round tail:puff',r:3},{n:'Sumatra-Orang-Utan',t:'sit',neu:1,c:[0xc8561e,0x8a6a58],f:'ears:round tail:none',r:5}],
+ [{n:'Schimpanse',t:'sit',neu:1,c:[0x2e2420,0xe2b392],f:'',r:0},{n:'Indischer Riesenflughund',t:'sit',neu:1,c:[0x7a4a2a,0xd8a050],f:''},{n:'Manul',t:'mam',neu:1,c:[0x9c9488,0xe6dccb],f:''},{n:'Schönlori',t:'bird',neu:1,c:[0x3aa83a,0x3a58c8],f:''},{n:'Panda',t:'sit',neu:1,c:[0xf8f6f2,0x26242a],f:''},{n:'Binturong',t:'mam',neu:1,c:[0x2e2a2c,0x8a7e76],f:''},{n:'Sichuan-Takin',t:'mam',neu:1,c:[0xd8b070,0x5a4a40],f:''},{n:'Roter Panda',t:'mam',neu:1,c:[0xb5461f,0xf4ece4],f:''},{n:'Elefant',t:'mam',neu:1,c:[0xb8b8c0,0xeab0b0],f:'',r:2},{n:'Nashorn',t:'mam',neu:1,c:[0xa09890,0x7e766e],f:'',r:3},{n:'Tiger',t:'mam',neu:1,c:[0xe8862c,0xf6efe4],f:'',r:5}]];
 const UNIV=[
  {n:'Regenbogen-Einhorn',k:'Regenbogen',lc:'#ff7ad8',c:[0xffffff,0xffb0e0],bel:0xfff4fb,mn:[0xff6a8a,0xffb020,0xffe24a,0x4ade80,0x4aa8ff,0xb56aff],me:0.15,horn:0xffd23f,shell:0xfff6fc,w:34},
  {n:'Blüten-Einhorn',k:'Blüten',lc:'#ff9ac8',c:[0xffd8ea,0x8ad070],bel:0xfff4f8,mn:[0xffa8cc,0xb8eea0,0xffd0e6,0x8ad8a8,0xffa8cc,0xc8f0b0],me:0.1,horn:0xffb8d8,shell:0xfff0f6,fx:'flowers',w:26},
@@ -415,6 +417,18 @@ const lpilz=(m,gl,x,z,s,c)=>{WEICH++;m.add('cyl',0xe8e4cc,x,0.6*s,z,0.45*s,1.2*s
 const moorTuempel=(m,wm,x,z,w,d)=>{WEICH++;m.add('cyl',jit(0x4a3a28,.03),x,0.05,z,w+1.8,0.1,d+1.8);wm.add('cyl',jit(0x58a08a,.03),x,0.07,z,w,0.14,d);
  for(let k=0;k<5;k++){const a=rand(0,6.28),r=rand(0.15,0.75),px=x+Math.cos(a)*w*0.5*r,pz=z+Math.sin(a)*d*0.5*r,q=rand(0.9,1.5);m.add('cyl',jit(0x4a8a3a),px,0.14,pz,q,0.05,q);if(k===0)m.add('sph',0xff9ac8,px,0.3,pz,0.5,0.3,0.5)}WEICH--};
 
+/* Asien-Biom (21.12.): Kirschbäume, Bambus, rote Torii, Steinlaternen, Pagode */
+const kirsche=(m,x,z,s)=>{const st=jit(0x5a3a2c,.04),ro=[0xffb6cc,0xff9fbf,0xffc9d8,0xf48fb1];m.add('cyl',st,x,1.2*s,z,0.55*s,2.4*s,0.55*s,0,0,0.06);m.add('cyl',st,x+0.3*s,2.6*s,z,0.4*s,1.8*s,0.4*s,0,0,-0.4);m.add('cyl',st,x-0.3*s,2.5*s,z,0.36*s,1.6*s,0.36*s,0,0,0.5);
+ m.add('sph',jit(pick(ro),.03),x,4.3*s,z,3.6*s,2.4*s,3.6*s);m.add('sph',jit(pick(ro),.03),x+1.5*s,3.6*s,z,2.6*s,1.8*s,2.6*s);m.add('sph',jit(pick(ro),.03),x-1.5*s,3.5*s,z+0.3*s,2.7*s,1.8*s,2.6*s);m.add('sph',jit(pick(ro),.03),x+0.2*s,5.3*s,z-0.3*s,2.4*s,1.5*s,2.4*s)};
+const bambus=(m,x,z,s)=>{const n=5+Math.floor(rand(0,3));for(let i=0;i<n;i++){const dx=rand(-1.2,1.2)*s,dz=rand(-1.2,1.2)*s,h=rand(7,12)*s,c=jit(pick([0x7ab84a,0x6aa83e,0x8cc45a]),.03);m.add('cyl',c,x+dx,h/2,z+dz,0.34*s,h,0.34*s);
+  for(let k=1;k<5;k++)m.add('cyl',0x4f7a30,x+dx,h*k/5,z+dz,0.42*s,0.12*s,0.42*s);for(let k=0;k<4;k++)m.add('cone',jit(0x5fa83a,.04),x+dx+rand(-.5,.5)*s,h-rand(0.3,2.2)*s,z+dz+rand(-.5,.5)*s,0.9*s,2.2*s,0.9*s,rand(-.9,.9),0,rand(-.9,.9))}};
+const torii=(m,x,z,s,ry=0)=>{const ro=0xd8302a,sw=0x2a2428,c=Math.cos(ry),sn=Math.sin(ry),P=(a,b)=>[x+a*c+b*sn,z-a*sn+b*c];
+ for(const a of[-1.6,1.6]){const[px,pz]=P(a*s,0);m.add('cyl',ro,px,2.4*s,pz,0.5*s,4.8*s,0.5*s);m.add('cyl',sw,px,0.15*s,pz,0.7*s,0.3*s,0.7*s)}
+ m.add('box',sw,x,5.2*s,z,4.8*s,0.34*s,0.8*s,0,ry,0);m.add('box',ro,x,4.9*s,z,4.0*s,0.3*s,0.5*s,0,ry,0);m.add('box',ro,x,4.1*s,z,3.4*s,0.28*s,0.34*s,0,ry,0)};
+const toro=(m,gl,x,z,s)=>{const gr=jit(0x9a9aa4,.03);m.add('box',gr,x,0.25*s,z,1.1*s,0.5*s,1.1*s);m.add('cyl',gr,x,1.2*s,z,0.5*s,1.4*s,0.5*s);m.add('box',gr,x,2.1*s,z,1.1*s,0.35*s,1.1*s);m.add('box',jit(0x8a8a96,.03),x,2.7*s,z,0.9*s,0.9*s,0.9*s);gl.add('box',0xffd88a,x,2.7*s,z+0.42*s,0.4*s,0.45*s,0.1*s);m.add('cone4',gr,x,3.55*s,z,1.7*s,0.8*s,1.7*s,0,Math.PI/4,0);m.add('sph',gr,x,4.05*s,z,0.3*s,0.3*s,0.3*s)};
+const pagode=(m,x,z,s)=>{const ro=0xb8322a,ho=0x7a4a2a;for(let t=0;t<4;t++){const w=(5-t*0.8)*s,y=t*2.6*s;m.add('box',jit(0xf0e4d0,.02),x,y+1.0*s,z,w*0.7,2.0*s,w*0.7);m.add('cone4',ro,x,y+2.5*s,z,w*1.5,0.95*s,w*1.5,0,Math.PI/4,0)}
+ m.add('cyl',ho,x,10.8*s,z,0.2*s,2.6*s,0.2*s);m.add('sph',0xf0c850,x,12.2*s,z,0.5*s,0.5*s,0.5*s)};
+const lampion=(m,gl,x,z,s)=>{m.add('cyl',0x4a3a30,x,1.8*s,z,0.14*s,3.6*s,0.14*s);m.add('cyl',0x4a3a30,x+0.5*s,3.5*s,z,1.1*s,0.1*s,0.1*s);gl.add('sph',pick([0xff5a4a,0xff7a4a,0xffb040]),x+1.0*s,3.0*s,z,0.8*s,1.0*s,0.8*s)};
 const DECOR=[
  (m,gl,z0)=>{for(let k=0;k<44;k++){const[x,z]=side(z0);Math.random()<.65?tree(m,x,z,rand(.8,1.3),0x7a4a2a,0x3fae3a):pine(m,x,z,rand(.9,1.3),0x2f8a3a)}for(let k=0;k<16;k++){const[x,z]=side(z0);bush(m,x,z,rand(.7,1.2),0x3a9a36)}for(let k=0;k<10;k++){const[x,z]=side(z0);mush(m,x,z,rand(.8,1.4),0xe83a3a)}for(let k=0;k<8;k++){const[x,z]=side(z0);rock(m,x,z,rand(.8,1.6),0x9a9a9a)}for(let k=0;k<7;k++){const[x,z]=inside(z0);bush(m,x,z,rand(.6,.9),0x48a83e)}for(let k=0;k<45;k++)m.add('sph',pick([0xff6a8a,0xffe24a,0xffffff,0xb56aff]),rand(-TW+1,TW-1),0.2,rand(z0-2,z0-BL+2),0.45,0.35,0.45)},
  (m,gl,z0,_w,side=seeSeite)=>{const zf=z0-26,mitte=x=>zf+Math.sin(x*0.085)*2.6*clamp((Math.abs(x)-TW-1)/10,0,1),breite=x=>8+Math.sin(x*0.13+1)*1.4*clamp((Math.abs(x)-TW-1)/10,0,1),teiche=[];
@@ -452,7 +466,17 @@ const DECOR=[
   for(let k=0;k<20;k++){const[x,z]=side(z0);schilf(m,x,z,rand(.9,1.4))}for(let k=0;k<20;k++){const[x,z]=side(z0);fern(m,x,z,rand(1,1.6),0x3f7a34)}
   for(let k=0;k<16;k++){const[x,z]=side(z0);lpilz(m,gl,x,z,rand(.9,1.5),pick([0x8affd0,0xb8ff8a,0xffe28a]))}for(let k=0;k<6;k++){const[x,z]=side(z0);mush(m,x,z,rand(.8,1.4),pick([0xc8884a,0xd8c07a,0x9a6a4a]))}
   for(let k=0;k<10;k++){const[x,z]=side(z0),s=rand(.8,1.8);rock(m,x,z,s,0x6c7a62);WEICH++;m.add('sph',0x5a8a3e,x,0.45*s+0.5,z,s*1.5,s*0.5,s*1.5);WEICH--}
-  for(let k=0;k<8;k++){const[x,z]=inside(z0);schilf(m,x,z,rand(.6,.9))}for(let k=0;k<6;k++){const[x,z]=inside(z0);fern(m,x,z,rand(.7,1),0x3f7a34)}}];
+  for(let k=0;k<8;k++){const[x,z]=inside(z0);schilf(m,x,z,rand(.6,.9))}for(let k=0;k<6;k++){const[x,z]=inside(z0);fern(m,x,z,rand(.7,1),0x3f7a34)}},
+ (m,gl,z0,wm)=>{for(let k=0;k<14;k++){const[x,z]=side(z0);m.add('sph',jit(pick([0x7fb868,0x88c070,0x76ac62]),.04),x,0,z,rand(14,26),rand(3,6),rand(10,18))}
+  for(const[x,h,w,c]of[[-86,28,40,0xa8bcd0],[-70,20,34,0xb4c6d8],[88,32,44,0xa8bcd0],[74,22,34,0xb4c6d8]])m.add('cone',c,x,h/2-1,z0-36+rand(-10,10),w,h,w*0.8);
+  for(let k=0;k<22;k++){const[x,z]=side(z0);kirsche(m,x,z,rand(.9,1.35))}for(let k=0;k<12;k++){const[x,z]=side(z0);bambus(m,x,z,rand(.9,1.3))}
+  for(let k=0;k<5;k++){const[x,z]=side(z0),w=rand(8,14),d=rand(6,10);moorTuempel(m,wm,x,z,w,d)}
+  for(const[x,z,r]of[[-30,z0-12,0],[34,z0-34,0],[-34,z0-56,0]])torii(m,x,z,1.15,r);
+  for(let k=0;k<10;k++){const[x,z]=side(z0);toro(m,gl,x,z,rand(.9,1.2))}for(let k=0;k<9;k++){const[x,z]=side(z0);lampion(m,gl,x,z,rand(.9,1.2))}
+  for(const[x,z]of[[-52,z0-30],[56,z0-48]])pagode(m,x,z,1.1);
+  for(let k=0;k<12;k++){const[x,z]=side(z0),s=rand(.8,1.8);rock(m,x,z,s,0x8a9098)}for(let k=0;k<12;k++){const[x,z]=side(z0);fern(m,x,z,rand(1,1.6),0x4f9a44)}
+  for(let k=0;k<8;k++){const[x,z]=inside(z0);bush(m,x,z,rand(.6,.9),0xff9fbf)}for(let k=0;k<8;k++){const[x,z]=inside(z0);toro(m,gl,x,z,rand(.5,.7))}}
+];
 
 const nests=[],guardians=[];
 let BIOSEE=null;
@@ -487,7 +511,7 @@ for(let i=0;i<NB;i++){const B=BIOMES[i],z0=-i*BL,zc=z0-BL/2;
  festMerger(FEST0,m.p);festMerger(FEST0,gl.p);
  world.add(m.build(vcMat));if(gl.p.length)world.add(gl.build(glowMat));if(wm.p.length)world.add(wm.build(waterMat));
 }
-particles(4,320,0xffffff,0.5,'snow');particles(9,200,0xffd8a0,0.3,'ember');particles(10,200,0xd8ff8a,0.3,'ember');particles(5,220,0xffa040,0.35,'ember');particles(6,260,0xbff4ff,0.45,'bubble');
+particles(4,320,0xffffff,0.5,'snow');particles(9,200,0xffd8a0,0.3,'ember');particles(10,200,0xd8ff8a,0.3,'ember');particles(11,260,0xffc0d8,0.4,'snow');particles(5,220,0xffa040,0.35,'ember');particles(6,260,0xbff4ff,0.45,'bubble');
 {const n=700,pos=new Float32Array(n*3);for(let k=0;k<n;k++){const x=(Math.random()<.5?-1:1)*rand(20,120);pos[k*3]=Math.random()<.3?rand(-30,30):x;pos[k*3+1]=rand(8,90);pos[k*3+2]=rand(-8*BL,-9*BL)}const g=new R.BufferGeometry();g.setAttribute('position',new R.BufferAttribute(pos,3));world.add(new R.Points(g,new R.PointsMaterial({color:0xffffff,size:0.6,fog:false})))}
 const stars=(()=>{const n=500,pos=new Float32Array(n*3);for(let k=0;k<n;k++){const a=rand(0,Math.PI*2),e=rand(0.15,1.4),r=320;pos[k*3]=Math.cos(a)*Math.cos(e)*r;pos[k*3+1]=Math.sin(e)*r;pos[k*3+2]=Math.sin(a)*Math.cos(e)*r}const g=new R.BufferGeometry();g.setAttribute('position',new R.BufferAttribute(pos,3));const p=new R.Points(g,new R.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,fog:false,transparent:true,opacity:0}));p.frustumCulled=false;scene.add(p);return p})();
 
@@ -1431,7 +1455,58 @@ function moorWaechter(){
    return on(BODY,az,Math.max(-70,el),fl).p},C.blatt[(k*2+1)%4]);fertigBlatt(m)}
  K.fertig();
  const u=g.userData;u.head=drehen.head;u.jaw=new R.Object3D();u.rachen=()=>{};u.legs=[drehen.vl,drehen.vr];u.r=3.2;u.h=12.8;return g}
+function wolfWaechter(){
+ /* Neu (21.12., Steffis Claude, nach Steffis Bild): weißer Wolf mit zwei Schweifen, roten Zeichen auf Stirn und Nase, bernsteinfarbenen Augen, Strohseil (Shimenawa) mit roten Quasten und Jadering um den Hals, ohne Steinsockel */
+ const g=new R.Group(),K=wKit(g,3),{drehen,gelenk,sel,V,D,put,ell,gitter,on,form,tube,spike}=K;
+ const C={fell:0xf3f7fb,schatten:0xdbe7f2,blau:0xcfe6f6,tip:0xa6e6dc,rot:0xd8302a,nase:0x1a1216,auge:0xe9a62c,pupille:0x1c0f08,ohr:0xf2b8c0,seil:0xd8b070,seil2:0xb88a50,quast:0xd8302a,jade:0x58c8a8,tan:0xe8b878,zeh:0x4a3a42};
+ gelenk('head',0,2.3,0.3);gelenk('vl',-0.4,1.7,0.3);gelenk('vr',0.4,1.7,0.3);
+ /* Rumpf sitzend, Brust aufrecht */
+ const BODY={c:V(0,0.98,-0.45),r:[0.9,0.98,1.08],f:d=>1+0.05*Math.max(0,d.y)};
+ form(BODY,C.fell,64,44);
+ form({c:V(0,1.65,0.12),r:[0.66,0.98,0.62]},C.fell,48,34);
+ /* Hinterbeine: Keulen und nach vorn gelegte Pfoten */
+ for(const s of[-1,1]){ell(V(s*0.74,0.6,-0.55),[0.5,0.58,0.82],C.fell);
+  ell(V(s*0.62,0.17,0.5),[0.3,0.17,0.46],C.fell);for(const dx of[-0.12,0,0.12])ell(V(s*0.62+dx,0.1,0.92-Math.abs(dx)*0.5),[0.07,0.06,0.09],C.zeh)}
+ /* Vorderbeine mit Pfoten */
+ for(const[n,s]of[['vl',-1],['vr',1]]){sel(n);
+  tube([[s*0.4,1.8,0.2],[s*0.38,1.0,0.5],[s*0.37,0.2,0.74]],0.27,0.2,C.fell,16,12);
+  ell(V(s*0.37,0.11,0.95),[0.26,0.14,0.34],C.fell);for(const dx of[-0.1,0,0.1])ell(V(s*0.37+dx,0.07,1.24-Math.abs(dx)*0.6),[0.06,0.05,0.07],C.zeh)}
+ /* Kopf */
+ sel('head');
+ const HEAD={c:V(0,3.0,0.5),r:[0.66,0.6,0.64]};form(HEAD,C.fell,64,44);
+ ell(V(0,2.84,1.12),[0.3,0.27,0.52],C.fell);ell(V(0,2.7,1.0),[0.27,0.18,0.5],C.fell);
+ ell(V(0,2.93,1.64),[0.15,0.11,0.1],C.nase);ell(V(-0.04,2.96,1.7),[0.05,0.03,0.025],0xffffff,undefined,0.4);
+ /* Wangenfell: weiche Zipfel */
+ for(const s of[-1,1])for(const[y,z,L,a]of[[2.9,0.2,0.46,0.5],[2.76,0.1,0.52,0.65],[2.62,0.0,0.5,0.8],[3.1,0.15,0.4,0.35]]){const p=V(s*(0.58-0.04*(3.0-y)),y,z);spike(p,V(s*(0.7+a*0.4),-0.45,-0.1),0.2,L,C.fell,0.05)}
+ /* Ohren */
+ for(const s of[-1,1]){const dir=V(s*0.28,1,-0.12).normalize();ell(V(s*0.42,3.52,0.32),[0.17,0.1,0.5],C.fell,dir);ell(V(s*0.43,3.52,0.38),[0.1,0.06,0.36],C.ohr,dir);
+  for(const q of[0,1])spike(V(s*(0.44+q*0.04),3.18+q*0.1,0.3),V(s*0.6,-0.5,-0.1),0.1,0.32,C.fell,0.05)}
+ /* Augen: bernsteinfarben, rot umrandet, mit orangem Wangenstrich */
+ for(const s of[-1,1]){const e=on(HEAD,s*28,12,0.0),n=e.n;ell(e.p,[0.15,0.105,0.05],C.auge,n);const p2=on(HEAD,s*29,11,0.03);ell(p2.p,[0.045,0.075,0.03],C.pupille,p2.n);const h=on(HEAD,s*31,16,0.045);ell(h.p,[0.03,0.03,0.015],0xffffff,h.n,0.8);
+  tube([on(HEAD,s*40,9,0.012).p,on(HEAD,s*52,8,0.012).p,on(HEAD,s*62,3,0.012).p],0.022,0.01,C.rot,8,6);
+  tube([on(HEAD,s*34,-4,0.012).p,on(HEAD,s*40,-14,0.012).p,on(HEAD,s*44,-22,0.012).p],0.02,0.008,C.tan,8,6)}
+ /* rote Zeichnung: Stirn, Nasenrücken */
+ {const a=on(HEAD,0,48,0.01),q=on(HEAD,0,30,0.01);ell(a.p,[0.1,0.2,0.03],C.rot,a.n);ell(q.p,[0.05,0.1,0.02],C.rot,q.n);const m=on(HEAD,0,10,0.01);ell(m.p,[0.035,0.07,0.02],C.rot,m.n);
+  for(const s of[-1,1]){tube([on(HEAD,s*5,52,0.012).p,on(HEAD,s*16,56,0.012).p,on(HEAD,s*26,50,0.012).p],0.03,0.012,C.rot,10,6);tube([on(HEAD,s*6,40,0.012).p,on(HEAD,s*14,43,0.012).p,on(HEAD,s*20,38,0.012).p],0.022,0.01,C.rot,10,6)}}
+ tube([[-0.16,2.74,1.54],[-0.08,2.7,1.58],[0,2.69,1.6],[0.08,2.7,1.58],[0.16,2.74,1.54]],0.014,0.014,C.nase,10,6);
+ /* Fellkragen und Halsstrick */
+ sel('body');
+ for(let i=0;i<22;i++){const a=i/22*Math.PI*2,sn=Math.sin(a),cs=Math.cos(a),f=Math.max(0,cs);spike(V(sn*0.7,2.25+0.08*Math.sin(a*3),0.25+cs*0.62),V(sn*0.6,-0.55-0.2*f,cs*0.7+0.1),0.27,0.45+0.4*f,i%3?C.fell:C.blau,0.04)}
+ for(const[x,y,z,L]of[[-0.35,2.0,0.7,0.8],[0,1.9,0.8,0.95],[0.35,2.0,0.7,0.8],[-0.18,2.1,0.74,0.7],[0.18,2.1,0.74,0.7]])spike(V(x,y,z),V(x*0.4,-1,0.3),0.17,L,C.fell,0.04);
+ {const N=60,pa=[],pb=[],pc=[];for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,sn=Math.sin(a),cs=Math.cos(a),cy=2.22-0.1*Math.max(0,cs)+0.04*Math.sin(a*4),R0=0.86,tw=Math.sin(a*14)*0.05,w=Math.cos(a*14)*0.05;
+   pa.push(V(sn*(R0+tw),cy+w,0.3+cs*(0.76+tw)));pb.push(V(sn*(R0-tw),cy-w,0.3+cs*(0.76-tw)))}
+  tube(pa,0.075,0.075,C.seil,160,8);tube(pb,0.075,0.075,C.seil2,160,8)}
+ for(const s of[-1,1]){ell(V(s*0.78,2.1,0.78),[0.07,0.07,0.07],C.seil);ell(V(s*0.8,1.9,0.8),[0.075,0.22,0.075],C.quast);ell(V(s*0.8,1.68,0.8),[0.09,0.05,0.09],C.quast)}
+ ell(V(0,2.0,1.08),[0.2,0.2,0.07],C.jade,V(0,0.1,1));ell(V(0,2.0,1.12),[0.09,0.09,0.06],C.fell,V(0,0.1,1));tube([[0,2.2,0.99],[0,2.12,1.04],[0,2.06,1.1]],0.03,0.03,C.seil,6,6);
+ /* zwei Schweife: hoch aufgerichtet, Fellspitzen blau-weiß mit türkisen Enden */
+ for(const s of[-1,1]){const P=[[s*0.25,0.55,-1.4],[s*0.55,0.85,-2.0],[s*0.9,1.6,-2.35],[s*1.15,2.5,-2.25],[s*1.05,3.3,-1.95]],cu=tube(P,0.4,0.2,C.fell,30,12);
+  for(let i=1;i<=13;i++){const t=0.04+i/14*0.92,p=cu.getPointAt(t),tg=cu.getTangentAt(t),sd=V(s,0.1,0.25).normalize(),L=0.55*(1.05-0.5*t)+0.1;
+   for(const w of[-1,1]){const d=tg.clone().multiplyScalar(0.55).addScaledVector(sd,w*0.9).add(V(0,0.12,-0.2*(w>0?1:-1))).normalize();spike(p.clone().addScaledVector(sd,w*0.2),d,0.26,L,t>0.85?C.tip:(i%3?C.fell:C.blau),0.06)}}
+  const e=cu.getPointAt(1);spike(e.clone().add(V(0,-0.1,0)),V(s*0.05,1,-0.1),0.2,0.95,C.blau,0.06);spike(e.clone().add(V(s*0.1,-0.1,0.05)),V(s*0.4,1,0.2),0.14,0.7,C.tip,0.06)}
+ K.fertig();
+ const u=g.userData;u.head=drehen.head;u.jaw=new R.Object3D();u.rachen=()=>{};u.legs=[drehen.vl,drehen.vr];u.r=3.6;u.h=13.2;return g}
 const GUARD={
+ wolf(){return wolfWaechter()},
  bear(){return baerWaechter()},
   frog(){return froschWaechter()},
   scorp(){return skorpionWaechter()},
@@ -1516,7 +1591,7 @@ const CUTE={
  'Äffchen'(A,c,f,zug){const{Q,eyes}=cuteKit(A,0.9),d=0x3a2418;for(const s of[-1,1]){Q(c,s*0.4,0.42,0,0.5,0.6,0.5);Q(f,s*0.47,0.16,0.25,0.55,0.3,0.65);const arm=Q(c,s*0.82,0.95,0.15,0.45,1.15,0.45,-0.3,0,s*0.5),hand=Q(f,s*1.08,0.47,0.32,0.55,0.5,0.55),greif=new R.Group();arm.userData.arm=s;hand.userData.hand=s;greif.userData.keep=1;arm.parent.add(greif);greif.add(arm,hand);Q(c,s,2.6,0,0.8,0.8,0.3);Q(f,s*1.03,2.6,0.14,0.48,0.48,0.14);Q(f,s*0.28,2.5,0.6,0.82,0.82,0.5);Q(d,s*0.1,2.17,0.93,0.1,0.08,0.06);Q(0xff8aa0,s*0.62,2.12,0.74,0.3,0.17,0.12)}
   Q(c,0,1.1,0,1.45,1.4,1.2);Q(f,0,1.05,0.4,0.95,1,0.55);Q(c,0,2.45,0,1.85,1.7,1.6);Q(f,0,2.05,0.66,1.15,0.75,0.55);eyes(0.32,2.48,0.87,0.33);Q(d,0,2.0,0.955,0.32,0.26,0.5,0.45,0,Math.PI).geometry=halfTor;for(const[x,h,z]of[[0.02,0.42,0.3],[-0.16,0.26,0.22],[0.18,0.24,0.2]])zug([[x*0.3,2.95,0.14],[x*0.8,3.02+h,0.2],[x*1.6,2.98+h*0.75,z+0.12]],[[0,0.13],[0.5,0.09],[1,0.006]],c,10,16);SCHLAF?zug([[0,0.72,-0.45],[0,0.48,-1.0],[0.18,0.4,-1.4],[0.6,0.39,-1.52],[0.98,0.39,-1.28],[1.02,0.39,-0.9],[0.82,0.39,-0.72]],[[0,0.13],[1,0.085]],c,14,40):Q(c,0,1.15,-0.95,1.1,1.1,1.5,0,Math.PI/2,0,'t')}};
 /* Größen nach den echten Tieren */
-const BIG='Brachiosaurus,Braunbär,Kamel,Pegasus,Greif,Kelpie,Eisbär,Triceratops,Stegosaurus,Mammutbaby,Knochenkönig,Sternenwal,Eisdrache,Galaxiedrache,Leviathan,Flusspferd'.split(','),MID='Emu,Känguru,Schneeleopard,Capybara,Kojote,Rehkitz,Rentierkalb,Glutpony,Säbelzahntiger,Panther,Zerberus,Delfin,Raptor,Flugsaurier,Flamingo,Pfau,Seeschlange,Karakal,Phönix,Robbe,Tapir,Wildschwein,Alligator,Sumatra-Orang-Utan,Ameisenbär'.split(','),TINY='Vogelspinne,Zebrafink,Ameisenigel,Dornteufel,Bilby,Kragenechse,Galaxie-Schmetterling,Meganeura,Rußmännchen,Glühgecko,Kugelfisch,Krabbe,Hermelin,Pfauenspinne,Glutkäfer,Clownfisch,Seepferdchen,Seestern,Weltraumhamster,Lavaschnecke,Sumpfgrashüpfer,Piranha'.split(',');
+const BIG='Brachiosaurus,Braunbär,Kamel,Pegasus,Greif,Kelpie,Eisbär,Triceratops,Stegosaurus,Mammutbaby,Knochenkönig,Sternenwal,Eisdrache,Galaxiedrache,Leviathan,Flusspferd,Elefant,Nashorn'.split(','),MID='Emu,Känguru,Schneeleopard,Capybara,Kojote,Rehkitz,Rentierkalb,Glutpony,Säbelzahntiger,Panther,Zerberus,Delfin,Raptor,Flugsaurier,Flamingo,Pfau,Seeschlange,Karakal,Phönix,Robbe,Tapir,Wildschwein,Alligator,Sumatra-Orang-Utan,Ameisenbär,Tiger,Sichuan-Takin,Panda'.split(','),TINY='Vogelspinne,Zebrafink,Ameisenigel,Dornteufel,Bilby,Kragenechse,Galaxie-Schmetterling,Meganeura,Rußmännchen,Glühgecko,Kugelfisch,Krabbe,Hermelin,Pfauenspinne,Glutkäfer,Clownfisch,Seepferdchen,Seestern,Weltraumhamster,Lavaschnecke,Sumpfgrashüpfer,Piranha,Schönlori'.split(',');
 /* Tier-Menü: fester Platz unten, wandert nicht mit dem Tier mit */
 const pbar=document.createElement('div');pbar.id='pbar';const pName=document.createElement('span'),pbtn=[];
 {const st=document.createElement('style');st.textContent=`#pbar{position:fixed;z-index:4;left:8px;right:8px;margin:0 auto;max-width:360px;bottom:calc(168px + env(safe-area-inset-bottom,0px));display:none;grid-template-columns:repeat(3,1fr);gap:6px;padding:7px;border-radius:18px 0 18px 18px;background:var(--glass)}
@@ -1850,7 +1925,7 @@ const VIS_STD={Maus:0.65,Eichhörnchen:0.75,Igel:0.75,Eule:0.88,Waldgeist:0.9,Re
  Raptor:1.05,Triceratops:1.4,Flugsaurier:1.2,Stegosaurus:1.4,Knochenkönig:1.4,Mammutbaby:1.35,Säbelzahntiger:1.2,Wolpertinger:0.9,Meganeura:0.7,Brachiosaurus:1.25,
  Sternenkatze:0.9,Mondhase:0.78,Alienblob:0.9,Kometenvogel:0.9,Galaxiedrache:1.4,'Astro-Axolotl':0.72,Saturnschildkröte:1.05,Sternenwal:1.4,Weltraumhamster:0.65,'Galaxie-Schmetterling':0.65,Roboter:1,
  Känguru:1.15,Koala:0.85,Vogelspinne:0.7,Ameisenigel:0.7,Dornteufel:0.7,Emu:1.25,Zebrafink:0.55,Waran:1.0,Bilby:0.7,Kragenechse:0.75,Rosakakadu:0.85,
- Sumpfgrashüpfer:0.6,Wildschwein:1.05,Storch:1.2,Brüllaffe:0.85,Alligator:1.1,Reiher:1.2,Piranha:0.6,Flusspferd:1.5,Tapir:1.25,Ameisenbär:1.1,'Sumatra-Orang-Utan':1.25};
+ Sumpfgrashüpfer:0.6,Wildschwein:1.05,Storch:1.2,Brüllaffe:0.85,Alligator:1.1,Reiher:1.2,Piranha:0.6,Flusspferd:1.5,Tapir:1.25,Ameisenbär:1.1,'Sumatra-Orang-Utan':1.25,Schimpanse:0.9,'Indischer Riesenflughund':0.9,Manul:0.8,Schönlori:0.7,Panda:1.1,Binturong:0.85,'Sichuan-Takin':1.2,'Roter Panda':0.8,Elefant:1.6,Nashorn:1.5,Tiger:1.1};
 const visScale=p=>{if(p.u)return 1.3;const n=spOf(p).n,v=VIS_STD[n];return v!==undefined?v:BIG.includes(n)?1.4:MID.includes(n)?1.15:TINY.includes(n)?0.7:0.92};
 /* Seidige Mähne & Schweif: glatte, glänzende Strähnen, die über den Körper fallen */
 const HB=[[0,1.15,-0.3,0.75,0.625,0.975],[0,2.45,0.8,0.75,0.675,0.7],[0,2.2,1.35,0.475,0.36,0.425]],HNA=new R.Vector3(0,1.396,0.139),HND=new R.Vector3(0,0.904,0.621),_hq=new R.Vector3(),HX=new R.Vector3(1,0,0);
@@ -2118,6 +2193,7 @@ function flugStart(s,st,bett){const Q=s.obj.position,frei=st.spots.filter(q=>q.a
  sp.o=s;s.obj.userData.act={st,sp,ph:'flug',t:0,d:0,cv,len:cv.getLength(),nest:!!nest,dir}}
 /*NEU-START*/
 /* ---- Neue Tiere (15.12.): von Hand gebaut, gleicher Stil wie Maus/Eisbär (Surface Nets, Augen auf der Fläche) ---- */
+const hs=n=>{const q=Math.sin(n*127.1+311.7)*43758.5453;return q-Math.floor(q)};
 const NEU={
  /* gemeinsame Stücke */
  _tief(H,D){/* im Schlaf: Beine weg (kommen aus SCHLAF.beine), alles tiefer */
@@ -2674,6 +2750,179 @@ Object.assign(NEU,{
    zug([[s*0.28,0.74,0.0],[s*0.58,0.6,0.1],[s*0.6,0.05,-0.1]],[[0,0.08],[1,0.045]],c1,8,18);A('s',c1,s*0.6,0.04,-0.02,0.16,0.07,0.28);
    const w=A('s',0xb8e078,s*0.26,By+0.34,-0.55,0.2,0.1,1.35);w.rotation.set(0.08,0,s*-0.25)}
   linie(K,[[-0.1,By+0.06],[0,By+0.01],[0.1,By+0.06]],0.01,D);
+  if(zf)SCHLAF.tief=0},
+ _ringe(H,pts,r0,r1,cols,n){/* Schwanz aus Abschnitten, die abwechselnd andere Farben haben */
+  const cv=new R.CatmullRomCurve3(pts.map(p=>new R.Vector3(...p)));for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n+0.012,ps=[];for(let k=0;k<=4;k++)ps.push(cv.getPoint(Math.min(1,t0+(t1-t0)*k/4)).toArray());
+   H.zug(ps,[[0,r0+(r1-r0)*t0],[1,r0+(r1-r0)*Math.min(1,t1)]],cols[i%cols.length],10,8)}},
+ _sitz(H,P){const{A,ell,smin,kegel,netz,augen,backen,linie,ohren,zug,c1}=H,zf=!!SCHLAF,V3=R.Vector3,up=new V3(0,1,0),D=0x2a1a16,bear=P.stil==='baer';
+  /* sitzende Kleintiere (Manul, Tiger, Panda, Roter Panda, Binturong): Körper, Kopf, Beine in EINEM Netz, Zeichnung als Farbfelder */
+  const Hy=zf?0.78:P.Hy,Hz=zf?1.1:P.Hz,HR=P.HR,By=P.By;
+  const f=(x,y,z)=>{const ax=Math.abs(x);let d;
+   if(zf){d=ell(x,y-0.5,z-0.0,0.62,0.44,0.95);d=smin(d,ell(ax-0.5,y-0.4,z+0.4,0.34,0.36,0.5),0.18);d=smin(d,kegel(ax,y,z,[0.3,0.4,0.7],[0.3,0.16,1.35],0.17,0.14),0.1)}
+   else if(bear){d=ell(x,y-By,z,0.8,0.8,0.72);d=smin(d,ell(x,y-By-0.3,z-0.1,0.74,0.62,0.6),0.25);
+    d=smin(d,ell(ax-0.58,y-0.42,z-0.35,0.42,0.4,0.62),0.2);d=smin(d,kegel(ax,y,z,[0.56,0.4,0.55],[0.5,0.3,1.1],0.32,0.27),0.12);
+    d=smin(d,kegel(ax,y,z,[0.62,1.3,0.2],[0.58,0.85,0.78],0.26,0.2),0.12)}
+   else{d=ell(x,y-By,z+0.05,0.52,0.74,0.54);d=smin(d,ell(ax-0.46,y-0.46,z+0.12,0.36,0.42,0.62),0.2);d=smin(d,ell(x,y-By-0.3,z-0.15,0.46,0.46,0.4),0.2);
+    d=smin(d,kegel(ax,y,z,[0.28,1.05,0.28],[0.27,0.14,0.58],0.17,0.14),0.1);d=smin(d,ell(ax-0.27,y-0.1,z-0.66,0.17,0.1,0.22),0.06)}
+   d=smin(d,ell(x,y-Hy,z-Hz,HR[0],HR[1],HR[2]),0.24);
+   if(P.snz)d=smin(d,ell(x,y-Hy+P.snz[0],z-Hz-P.snz[1],P.snz[2],P.snz[3],P.snz[4]),0.14);
+   if(P.wan)d=smin(d,ell(ax-P.wan[0],y-Hy+P.wan[1],z-Hz-P.wan[2],P.wan[3],P.wan[4],P.wan[5]),0.16);
+   return d};
+  const ctx={Hy,Hz,HR,By,zf};
+  const K=netz(f,[-1.2,0,-1.0],[1.2,Hy+0.8,Hz+1.1],0.042,P.cols,(x,y,z)=>P.feld(x,y,z,ctx));
+  augen(K,P.ex,Hy+P.ey,P.es);if(P.bl)backen(K,P.bl[0],Hy+P.bl[1],P.bl[2]);
+  {const p=H.auf(K,0,Hy+P.ny,-0.01);A('s',P.nc,p[0],p[1],p[2]+0.012,P.nw,P.nh,P.nd);if(P.nglanz)A('s',hiM,p[0]-P.nw*0.2,p[1]+P.nh*0.25,p[2]+P.nd*0.5,P.nw*0.25,P.nh*0.2,P.nd*0.25)}
+  if(P.mund)linie(K,P.mund.map(([x,y])=>[x,Hy+y]),0.011,D);
+  if(P.ohr)ohren(0,P.ohr(Hy,Hz));
+  if(P.extra)P.extra(H,K,ctx);
+  if(P.schwanz)P.schwanz(H,zf);
+  if(zf)SCHLAF.tief=0},
+ 'Manul'(H){const c=H.c1,gr=0x9c9488,cr=0xe6dccb,dk=0x4e463f;
+  /* Neu (21.12., nach Steffis Bild): Pallaskatze, rundlich und flauschig, breites flaches Gesicht mit tief sitzenden kleinen Ohren, große gelbe Augen, Streifen an Wange und Stirn, dicker geringelter Schwanz */
+  NEU._sitz(H,{stil:'katze',Hy:1.72,Hz:0.3,By:0.84,HR:[0.7,0.52,0.52],wan:[0.42,0.06,0.0,0.3,0.26,0.3],snz:[0.2,0.38,0.2,0.16,0.18],cols:[gr,cr,dk],
+   feld:(x,y,z,c)=>{const ax=Math.abs(x),ge=Math.min(1-(ax/0.5)**2-((y-(c.Hy-0.14))/0.3)**2,(z-(c.Hz+0.05))*4),br=Math.min(0.3-ax,(z-0.28)*3,(c.Hy-0.4-y)*3,(y-0.5)*3),
+     st=Math.min(ax-0.36,Math.sin(y*17+z*2)-0.5,1.35-y,(0.1-z)*0-1+(y>0.3?1:-1)),wang=Math.min(ax-0.28,Math.sin((y-c.Hy)*26)-0.4,c.Hy+0.0-y+0.15,(y-(c.Hy-0.34)),(z-c.Hz)*1.5),stirn=Math.min(y-(c.Hy+0.2),Math.sin(x*28)-0.45,(z-c.Hz)*2);
+    return[Math.max(ge,br),Math.max(st*0.6,wang,stirn)]},
+   ex:0.27,ey:0.08,es:1.2,bl:[0.45,-0.12,0.8],ny:-0.14,nc:0xc98a7a,nw:0.12,nh:0.08,nd:0.09,nglanz:1,mund:[[-0.14,-0.22],[-0.07,-0.27],[0,-0.27],[0.07,-0.27],[0.14,-0.22]],
+   ohr:(Hy,Hz)=>({typ:'rund',b:[0.52,Hy+0.28,Hz-0.1],d:[1,0.6,-0.1],L:0.26,W:0.3,T:0.16,innen:0xd8b8b0,col:gr,dreh:0.3}),
+   schwanz:(H,zf)=>NEU._ringe(H,zf?[[0.3,0.3,-0.9],[0.8,0.25,-1.2],[1.2,0.25,-0.5],[1.0,0.22,0.3],[0.6,0.2,0.8]]:[[0.2,0.35,-0.6],[0.7,0.22,-0.95],[1.05,0.22,-0.3],[0.95,0.22,0.35],[0.6,0.2,0.7]],0.19,0.17,[gr,dk],8)})},
+ 'Tiger'(H){const o=0xe8862c,w=0xf6efe4,k=0x2a2020;
+  /* Neu (21.12., nach Steffis Bild): Tigerbaby, orange mit schwarzen Streifen, weiße Wangen und Brust, runde Ohren mit weißem Innenohr, geringelter Schwanz nach oben */
+  NEU._sitz(H,{stil:'katze',Hy:1.76,Hz:0.3,By:0.84,HR:[0.72,0.62,0.58],wan:[0.46,0.1,0.02,0.3,0.26,0.3],snz:[0.2,0.4,0.2,0.16,0.2],cols:[o,w,k],
+   feld:(x,y,z,c)=>{const ax=Math.abs(x),ge=Math.min(1-(ax/0.52)**2-((y-(c.Hy-0.22))/0.3)**2,(z-(c.Hz+0.05))*4),wang=Math.min(ax-0.36,(c.Hy+0.12-y),(y-(c.Hy-0.3)),(z-c.Hz+0.1)*3),br=Math.min(0.32-ax,(z-0.3)*3,(c.Hy-0.45-y)*3,(y-0.5)*3),
+     st=Math.min(ax-0.3,Math.sin(y*15+z*4)-0.45,1.4-y,y-0.2),stirn=Math.min(y-(c.Hy+0.18),Math.sin(x*24)-0.5,(z-c.Hz+0.1)*2),bk=Math.min(ax-0.38,Math.sin((y-c.Hy)*28)-0.45,(c.Hy+0.12-y),(y-(c.Hy-0.28)),(z-c.Hz+0.1)*3),
+     bein=Math.min(ax-0.18,Math.sin(y*20)-0.55,0.9-y,(z-0.2)*2);
+    return[Math.max(ge,br),Math.max(st,stirn,bk,bein)]},
+   ex:0.28,ey:0.06,es:1.0,bl:[0.46,-0.16,0.9],ny:-0.14,nc:0xe0907c,nw:0.14,nh:0.09,nd:0.1,nglanz:1,mund:[[-0.18,-0.22],[-0.09,-0.29],[0,-0.28],[0.09,-0.29],[0.18,-0.22]],
+   ohr:(Hy,Hz)=>({typ:'rund',b:[0.5,Hy+0.38,Hz-0.12],d:[0.75,1,-0.1],L:0.3,W:0.36,T:0.18,innen:0xf6e8dc,col:o,dreh:0.3}),
+   schwanz:(H,zf)=>NEU._ringe(H,zf?[[0.3,0.3,-0.9],[0.8,0.25,-1.2],[1.2,0.25,-0.5],[1.0,0.22,0.3]]:[[0.2,0.4,-0.6],[0.8,0.3,-1.0],[1.2,0.6,-0.8],[1.2,1.1,-0.55],[1.1,1.5,-0.45]],0.14,0.1,[o,k],9)})},
+ 'Roter Panda'(H){const r=0xb5461f,w=0xf4ece4,dk=0x3a1e18,hl=0xd6773a;
+  /* Neu (21.12., nach Steffis Bild): Roter Panda, rostrot, weiße Wangen und Augenbrauen, weiß umrandete Spitzohren, dunkle Beine und Bauch, großer geringelter Schwanz */
+  NEU._sitz(H,{stil:'katze',Hy:1.72,Hz:0.3,By:0.84,HR:[0.7,0.58,0.54],wan:[0.44,0.1,0.04,0.3,0.24,0.28],snz:[0.2,0.4,0.2,0.16,0.2],cols:[r,w,dk],
+   feld:(x,y,z,c)=>{const ax=Math.abs(x),ge=Math.min(1-(ax/0.52)**2-((y-(c.Hy-0.18))/0.34)**2,(z-(c.Hz+0.0))*4),brau=Math.min(1-((ax-0.27)/0.16)**2-((y-(c.Hy+0.2))/0.07)**2,(z-c.Hz)*3),
+     bein=Math.min(0.6-y,(z-0.18)*3)+0,bauch=Math.min(0.5-ax,(z-0.3)*3,(c.Hy-0.5-y)*3,(y-0.5)*3)*0-1,hint=Math.min(0.55-y,-(z-0.05)*2,ax-0.3);
+    return[Math.max(ge,brau),Math.max(bein,hint)]},
+   ex:0.26,ey:0.05,es:1.0,bl:[0.44,-0.14,0.8],ny:-0.14,nc:0x1a1216,nw:0.12,nh:0.08,nd:0.09,nglanz:1,mund:[[-0.15,-0.2],[-0.07,-0.26],[0,-0.27],[0.07,-0.26],[0.15,-0.2]],
+   ohr:(Hy,Hz)=>({typ:'spitz',b:[0.46,Hy+0.34,Hz-0.12],d:[0.7,1,-0.1],L:0.44,W:0.42,T:0.2,innen:0xf6e6e0,col:r,dreh:0.3}),
+   schwanz:(H,zf)=>NEU._ringe(H,zf?[[0.3,0.3,-0.9],[0.8,0.28,-1.3],[1.3,0.28,-0.7],[1.1,0.25,0.2]]:[[0.15,0.4,-0.6],[0.7,0.28,-1.1],[1.25,0.4,-0.9],[1.45,0.75,-0.4],[1.3,1.1,0.0]],0.3,0.22,[r,hl],9)})},
+ 'Binturong'(H){const k=0x2e2a2c,g=0x8a7e76,wi=0xe8e0d4;
+  /* Neu (21.12., nach Steffis Bild): Binturong, zotteliger schwarzer Pelz, graue Schnauze, runde Ohren mit hellen Büscheln, lange Schnurrhaare, dicker buschiger Greifschwanz */
+  NEU._sitz(H,{stil:'katze',Hy:1.66,Hz:0.4,By:0.86,HR:[0.7,0.56,0.54],wan:[0.44,0.1,0.04,0.3,0.24,0.28],snz:[0.2,0.4,0.2,0.18,0.2],cols:[k,g,wi],
+   feld:(x,y,z,c)=>{const ax=Math.abs(x),ge=Math.min(1-(ax/0.4)**2-((y-(c.Hy-0.2))/0.3)**2,(z-(c.Hz+0.12))*3),brau=Math.min(1-((ax-0.27)/0.14)**2-((y-(c.Hy+0.17))/0.05)**2,(z-c.Hz)*3);
+    return[Math.max(ge,0),brau]},
+   ex:0.26,ey:0.07,es:0.85,bl:[0.45,-0.16,0.7],ny:-0.1,nc:0x1a1216,nw:0.14,nh:0.1,nd:0.1,nglanz:1,mund:[[-0.14,-0.24],[-0.07,-0.29],[0,-0.3],[0.07,-0.29],[0.14,-0.24]],
+   ohr:(Hy,Hz)=>({typ:'rund',b:[0.5,Hy+0.34,Hz-0.12],d:[0.8,1,-0.1],L:0.28,W:0.34,T:0.18,innen:wi,col:k,dreh:0.3}),
+   extra:(H,K,c)=>{const{A,zug}=H,V3=R.Vector3,up=new V3(0,1,0);for(const s of[-1,1]){for(let i=0;i<3;i++){const m=A('k',wi,s*(0.45+i*0.04),c.Hy+0.54+i*0.03,c.Hz-0.1,0.07,0.3,0.07),dr=new V3(s*(0.5+i*0.2),1,0.1).normalize();m.quaternion.setFromUnitVectors(up,dr)}
+     for(let i=0;i<3;i++)zug([[s*0.22,c.Hy-0.2,c.Hz+0.5],[s*(0.55+i*0.08),c.Hy-0.15+(i-1)*0.1,c.Hz+0.55],[s*(0.9+i*0.1),c.Hy-0.1+(i-1)*0.2,c.Hz+0.4]],[[0,0.008],[1,0.004]],0xf4f0e8,6,14)}
+    for(let i=0;i<22;i++){const az=hs(i)*6.28,el=(5+hs(i+40)*60)*Math.PI/180,x=0.58*Math.cos(el)*Math.sin(az),y=0.72+0.6*Math.sin(el),z=0.0+0.52*Math.cos(el)*Math.cos(az),n=new V3(x/0.58**2,(y-0.72)/0.72**2,z/0.52**2).normalize(),dr=n.clone().add(new V3(0,-0.5,-0.1)).normalize(),m=A('k',k,x+dr.x*0.1,y+dr.y*0.1,z+dr.z*0.1,0.15,0.3,0.15);m.quaternion.setFromUnitVectors(up,dr)}},
+   schwanz:(H,zf)=>H.zug(zf?[[0.2,0.4,-0.85],[0.8,0.3,-1.2],[1.2,0.3,-0.5],[0.95,0.3,0.3]]:[[0,0.5,-0.55],[0.15,0.3,-1.1],[0.75,0.25,-1.3],[1.05,0.5,-0.95],[0.95,0.9,-0.7]],[[0,0.22],[0.6,0.2],[1,0.12]],k,14,40)})},
+ 'Panda'(H){const w=0xf8f6f2,b=0x26242a;
+  /* Neu (21.12., nach Steffis Bild): sitzender Großer Panda mit Bambus, weißer Körper, schwarze Arme, Beine und Ohren, schwarze Augenflecken, Mund offen */
+  NEU._sitz(H,{stil:'baer',Hy:1.95,Hz:0.3,By:0.85,HR:[0.78,0.68,0.64],wan:[0.5,0.1,0.02,0.3,0.26,0.3],snz:[0.22,0.45,0.22,0.17,0.2],cols:[w,b],
+   feld:(x,y,z,c)=>{const ax=Math.abs(x),arm=Math.min(ax-0.4,(1.55-y),(y-0.55),(z+0.0)+0.3),bein=Math.min(0.75-y,ax-0.2,(z-0.1)*2),aug=Math.max(...[-1,1].map(s=>Math.min(1-((x-s*0.31)/0.2)**2-((y-(c.Hy+0.0))/0.16)**2,(z-(c.Hz+0.1))*3)));
+    return[Math.max(arm,bein,aug)]},
+   ex:0.31,ey:0.0,es:0.8,bl:[0.5,-0.18,0.9],ny:-0.16,nc:0x1a1216,nw:0.16,nh:0.1,nd:0.1,nglanz:1,mund:[[-0.18,-0.25],[-0.09,-0.31],[0,-0.31],[0.09,-0.31],[0.18,-0.25]],
+   ohr:(Hy,Hz)=>({typ:'rund',b:[0.54,Hy+0.4,Hz-0.12],d:[0.8,1,-0.1],L:0.3,W:0.36,T:0.2,innen:b,col:b,dreh:0.3}),
+   extra:(H,K,c)=>{const{A,zug}=H;if(c.zf)return;zug([[0.15,0.75,0.95],[0.2,1.15,0.9],[0.25,1.6,0.8]],[[0,0.05],[1,0.045]],0x6fae3b,8,16);for(const y of[0.95,1.35])A('s',0x4f9b39,0.2+0.05*(y-0.95),y,0.9-0.05*(y-0.95),0.1,0.035,0.1);for(const[y,s]of[[1.62,1],[1.5,-1]])A('s',0x7fc04a,0.3+s*0.12,y,0.78,0.3,0.06,0.12).rotation.z=s*0.5;
+    A('s',0xd8607a,0,c.Hy-0.3,c.Hz+0.62,0.16,0.07,0.08)}})},
+ 'Schimpanse'(H){const{A,ell,smin,kegel,netz,augen,backen,linie,ohren,zug,c1}=H,zf=!!SCHLAF,D=0x2a1a16;
+  /* Neu (21.12., nach Steffis Bild): sitzender Schimpanse, dunkelbraunes Fell, großes pfirsichfarbenes Gesicht mit hellem Mund, große runde Ohren, Hände und Füße mit Fingern */
+  const hell=0xe2b392,Hy=zf?0.78:1.5,Hz=zf?0.95:0.34;
+  const ARM=zf?[[[0.42,0.5,0.45],[0.36,0.18,1.15],0.14,0.1]]:[[[0.54,1.08,0.05],[0.72,0.7,0.5],0.15,0.12],[[0.72,0.7,0.5],[0.6,0.44,0.82],0.12,0.1]];
+  const BEIN=zf?[[[0.36,0.4,-0.5],[0.5,0.22,-0.1],0.2,0.14],[[0.5,0.22,-0.1],[0.44,0.14,0.3],0.13,0.11]]:[[[0.38,0.55,-0.05],[0.55,0.45,0.62],0.23,0.15],[[0.55,0.45,0.62],[0.42,0.14,1.0],0.15,0.12]];
+  const f=(x,y,z)=>{const ax=Math.abs(x);let d=zf?ell(x,y-0.46,z+0.1,0.5,0.4,0.8):ell(x,y-0.8,z,0.56,0.68,0.5);
+   d=smin(d,ell(x,y-Hy,z-Hz,0.52,0.48,0.48),0.22);d=smin(d,ell(x,y-Hy+0.17,z-Hz-0.35,0.3,0.24,0.2),0.14);
+   for(const[a,b,ra,rb]of ARM.concat(BEIN))d=smin(d,kegel(ax,y,z,a,b,ra,rb),0.1);return d};
+  const K=netz(f,[-1.1,0,-1.2],[1.1,Hy+0.7,Hz+1.1],0.04,[c1,hell],(x,y,z)=>{
+   const ge=Math.max(Math.min(1-((x)/0.36)**2-((y-(Hy-0.06))/0.34)**2,(z-(Hz+0.12))*4),Math.min(1-((x)/0.3)**2-((y-(Hy-0.2))/0.26)**2,(z-(Hz+0.18))*4));return[ge]});
+  augen(K,0.18,Hy+0.08,0.7);backen(K,0.33,Hy-0.14,0.65);
+  {const p=H.auf(K,0,Hy-0.12,-0.01);for(const s of[-1,1])A('s',0x5a3a30,p[0]+s*0.04,p[1]+0.005,p[2]+0.012,0.05,0.035,0.03)}
+  linie(K,[[-0.2,Hy-0.28],[-0.12,Hy-0.34],[0,Hy-0.37],[0.12,Hy-0.34],[0.2,Hy-0.28]],0.013,0x8a5a4a);
+  ohren(0,{typ:'rund',b:[0.5,Hy+0.02,Hz-0.04],d:[1,0.1,-0.1],L:0.36,W:0.42,T:0.14,innen:0xeabaa0,col:hell,dreh:0.3});
+  const pf=(x,z,k)=>{A('s',hell,x,0.08,z,0.26*k,0.14,0.3*k);for(const dx of[-0.085,0,0.085])A('s',hell,x+dx*k,0.065,z+0.19*k,0.075*k,0.07,0.12*k)};
+  if(!zf)for(const s of[-1,1]){pf(s*0.62,0.9,0.9);pf(s*0.42,1.12,1.15)}else for(const s of[-1,1]){pf(s*0.35,1.2,0.9);pf(s*0.44,0.3,1)}
+  if(zf)SCHLAF.tief=0},
+ 'Indischer Riesenflughund'(H){const{A,ell,smin,kegel,netz,augen,backen,linie,ohren,zug,haut,c1}=H,zf=!!SCHLAF,D=0x2a1a16,V3=R.Vector3,up=new V3(0,1,0);
+  /* Neu (21.12., nach Steffis Bild): Flughund, braunes Fell, goldener Kragen und Brust, Fuchsgesicht mit großen Spitzohren, Flügel wie ein Umhang an den Seiten */
+  const gold=0xd8a050,sn=0x5a3a2c,flg=0x5a3a2a,Hy=zf?0.9:1.85,Hz=zf?1.0:0.14,By=zf?0.5:0.85;
+  const f=(x,y,z)=>{let d=zf?ell(x,y-0.5,z,0.55,0.42,0.9):ell(x,y-By,z,0.54,0.78,0.5);d=smin(d,ell(x,y-Hy,z-Hz,0.5,0.46,0.46),0.2);
+   d=smin(d,ell(x,y-Hy+0.14,z-Hz-0.42,0.2,0.17,0.24),0.12);
+   d=smin(d,ell(x,y-Hy-0.0,z-Hz-0.0,0.54,0.5,0.5),0.1);return d};
+  const K=netz(f,[-0.9,0,-1.0],[0.9,Hy+0.8,Hz+1.1],0.04,[c1,sn,gold],(x,y,z)=>{
+   const ax=Math.abs(x),nasen=Math.min((z-(Hz+0.34))*5,0.45-ax*2),ra=zf?-1:Math.max(Math.min(0.42-ax*0.9,(z-0.15)*3,(Hy-0.32-y)*3,(y-1.0)*3),Math.min(1-(ax/0.5)**2-((y-(Hy-0.1))/0.35)**2,(Hz+0.1-z)*0-1+(z>Hz-0.1?1:-1)*0.5)*0);
+   return[nasen,ra]});
+  augen(K,0.2,Hy+0.1,0.82);backen(K,0.34,Hy-0.1,0.75);
+  {const p=H.auf(K,0,Hy-0.1,-0.01);A('s',0x2a1a1a,p[0],p[1]+0.005,p[2]+0.014,0.12,0.09,0.09);A('s',hiM,p[0]-0.025,p[1]+0.03,p[2]+0.05,0.03,0.02,0.02)}
+  linie(K,[[-0.14,Hy-0.26],[-0.07,Hy-0.3],[0,Hy-0.3],[0.07,Hy-0.3],[0.14,Hy-0.26]],0.011,D);
+  for(const s of[-1,1])A('k',0xffffff,s*0.07,Hy-0.3,Hz+0.58,0.035,0.08,0.035).rotation.x=Math.PI;
+  ohren(0,{typ:'spitz',b:[0.34,Hy+0.36,Hz-0.12],d:[0.45,1,-0.1],L:0.62,W:0.4,T:0.16,innen:0xd09a8a,col:c1,dreh:0.25});
+  if(!zf){for(const s of[-1,1]){const S=[s*0.45,1.5,0.05],W=[s*0.95,1.0,0.55],F=[s*1.45,0.25,0.5],Hh=[s*0.42,0.2,-0.2],L=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t];
+    const fn=(u,v)=>{const t=L(S,W,v),bo=L(Hh,F,v),sc=0.09*Math.abs(Math.sin(v*Math.PI*3))*u,p=L(t,bo,u);return[p[0],p[1]-sc,p[2]+0.05*Math.sin(u*Math.PI)]};
+    haut(10,18,fn,[[flg,0,1]]);haut(10,18,(u,v)=>fn(u,1-v),[[flg,0,1]]);
+    zug([S,W,F],[[0,0.045],[1,0.02]],sn,8,16);zug([W,L(Hh,F,0.5)],[[0,0.03],[1,0.015]],sn,8,12);A('k',0xe8d8b8,W[0]+s*0.03,W[1]+0.05,W[2]+0.08,0.05,0.14,0.05)}
+   for(const s of[-1,1]){zug([[s*0.2,0.3,0.0],[s*0.2,0.07,0.15]],[[0,0.06],[1,0.05]],0x4a2a1c,8,8);A('s',0x4a2a1c,s*0.2,0.05,0.2,0.18,0.1,0.28);for(const dx of[-0.06,0,0.06])A('k',0xe8d8b8,s*0.2+dx,0.04,0.38,0.03,0.1,0.03).rotation.x=Math.PI/2}}
+  else for(const s of[-1,1])A('s',flg,s*0.5,0.35,0.2,0.1,0.55,0.9);
+  if(zf)SCHLAF.tief=0},
+ 'Schönlori'(H){const{A,ell,smin,kegel,netz,augen,backen,linie,zug,c1}=H,zf=!!SCHLAF,D=0x1a1216,V3=R.Vector3,up=new V3(0,1,0);
+  /* Neu (21.12., nach Steffis Bild): Schönlori, blauer Kopf, rote Brust mit gelbem Band, grüne Flügel und Schwanz, orangefarbener Schnabel */
+  const bl=0x3a58c8,ro=0xe8402a,ge=0xf5c830,Hy=zf?0.95:1.82,Hz=zf?0.5:0.2,By=zf?0.5:0.95;
+  const f=(x,y,z)=>{let d=ell(x,y-By,z,0.5,zf?0.42:0.64,0.5);d=smin(d,ell(x,y-Hy,z-Hz,0.45,0.43,0.43),0.2);
+   d=smin(d,kegel(x,y,z,[0,By-0.1,-0.35],[0,zf?0.3:0.1,-1.25],0.24,0.07),0.14);return d};
+  const K=netz(f,[-0.8,0,-1.5],[0.8,Hy+0.7,Hz+1.0],0.036,[c1,bl,ro,ge],(x,y,z)=>{
+   const ka=zf?Math.min((y-0.75)*4,(z-0.1)*3):Math.min((y-(Hy-0.3))*5,(z-(Hz-0.35))*3),br=zf?Math.min(0.2-Math.abs(x),(z-0.25)*3,(0.7-y)*2):Math.min((z-0.12)*5,(Hy-0.28-y)*4,(y-1.12)*4),ba=zf?-1:Math.min((z-0.1)*4,(1.15-y)*5,(y-0.88)*5);
+   return[ka,br,ba]});
+  augen(K,0.22,Hy+0.08,0.85);
+  {const b0=[0,Hy-0.05,Hz+0.4],b1=[0,Hy-0.18,Hz+0.66],b2=[0,Hy-0.4,Hz+0.62];zug([b0,b1,b2],[[0,0.17],[0.7,0.1],[1,0.02]],0xf08a30,10,16);A('s',0xf5a050,0,Hy-0.06,Hz+0.44,0.2,0.14,0.18)}
+  if(!zf){for(const s of[-1,1]){A('s',0x2f9a30,s*0.46,By+0.05,-0.05,0.12,0.62,0.55).rotation.x=0.2;A('s',0x1f7a2a,s*0.44,By-0.28,-0.15,0.1,0.35,0.4)}
+   for(const s of[-1,1]){zug([[s*0.17,By-0.5,0.0],[s*0.18,0.06,0.05]],[[0,0.05],[1,0.04]],0x8a8a94,8,10);for(const dz of[-0.08,0,0.08])A('s',0x8a8a94,s*0.18+dz*0.4,0.04,0.2+dz*0.2,0.05,0.04,0.2)}}
+  zug(zf?[[0,0.3,-1.2],[0.3,0.2,-1.6]]:[[0,0.25,-0.9],[0,0.1,-1.4]],[[0,0.13],[1,0.03]],0x2f9a30,8,10);
+  if(zf)SCHLAF.tief=0},
+ 'Sichuan-Takin'(H){const{A,ell,smin,kegel,netz,augen,backen,linie,ohren,zug,c1}=H,zf=!!SCHLAF,D=0x2a1a16,V3=R.Vector3,up=new V3(0,1,0);
+  /* Neu (21.12., nach Steffis Bild): Takin, goldgelbes zotteliges Fell, dunkle breite Schnauze, geschwungene dunkle Hörner, kräftiger Schulterbuckel */
+  const dk=0x5a4a40,horn=0x5e5650,Hy=zf?0.66:1.22,Hz=zf?1.2:1.1,By=zf?0.56:1.12,Bt=zf?0.5:0.66;
+  const LG=zf?[]:[[[0.36,1.0,0.62],[0.34,0.14,0.7],0.19,0.13],[[0.4,1.0,-0.62],[0.37,0.14,-0.7],0.2,0.135]];
+  const f=(x,y,z)=>{const ax=Math.abs(x);let d=ell(x,y-By,z,0.68,Bt,0.98);d=smin(d,ell(x,y-By-0.1,z-0.42,0.66,Bt+0.12,0.58),0.25);
+   d=smin(d,ell(x,y-Hy,z-Hz,0.46,0.44,0.5),0.26);d=smin(d,ell(x,y-Hy+0.14,z-Hz-0.5,0.3,0.28,0.4),0.16);
+   for(const[a,b,ra,rb]of LG)d=smin(d,kegel(ax,y,z,a,b,ra,rb),0.12);return d};
+  const K=netz(f,[-1,0,-1.3],[1,Hy+0.9,Hz+1.1],0.046,[c1,dk],(x,y,z)=>{const sn=Math.min((z-(Hz+0.4))*5,0.45-Math.abs(x)*1.0,0.5-Math.abs(y-(Hy-0.1))*1.3);return[sn]});
+  augen(K,0.26,Hy+0.12,0.75);backen(K,0.4,Hy-0.12,0.85);
+  {const p=[0,Hy-0.08,Hz+0.9];A('s',0x3a3030,0,p[1]-0.02,p[2],0.34,0.28,0.12);for(const s of[-1,1])A('s',D,s*0.08,p[1]-0.01,p[2]+0.05,0.07,0.09,0.05)}
+  linie(K,[[-0.2,Hy-0.28],[-0.1,Hy-0.33],[0,Hy-0.34],[0.1,Hy-0.33],[0.2,Hy-0.28]],0.011,D);
+  for(const s of[-1,1])zug([[s*0.24,Hy+0.38,Hz-0.15],[s*0.5,Hy+0.5,Hz-0.12],[s*0.72,Hy+0.78,Hz-0.1],[s*0.62,Hy+1.1,Hz-0.05]],[[0,0.1],[0.6,0.07],[1,0.015]],horn,10,22);
+  ohren(0,{typ:'blatt',b:[0.42,Hy+0.18,Hz-0.2],d:[1,0.2,-0.2],L:0.34,W:0.26,T:0.14,innen:0xe0b8a0,col:c1,dreh:0.2});
+  if(!zf)for(let i=0;i<12;i++){const az=hs(i)*6.28,el=(-45+hs(i+40)*40)*Math.PI/180,x=0.68*Math.cos(el)*Math.sin(az),y=By+Bt*Math.sin(el),z=0.0+0.98*Math.cos(el)*Math.cos(az)*(z0=>1)(0),n=new V3(x/0.68**2,(y-By)/Bt**2,z/0.98**2).normalize(),dr=n.clone().add(new V3(0,-0.7,-0.1)).normalize(),m=A('k',c1,x+dr.x*0.1,y+dr.y*0.1,z+dr.z*0.1,0.14,0.26,0.14);m.quaternion.setFromUnitVectors(up,dr)}
+  zug(zf?[[0,0.5,-0.95],[0.05,0.4,-1.1]]:[[0,0.98,-0.98],[0,0.8,-1.15]],[[0,0.07],[1,0.04]],c1,8,12);
+  if(zf)SCHLAF.tief=0},
+ 'Elefant'(H){const{A,ell,smin,kegel,netz,augen,backen,linie,zug,c1}=H,zf=!!SCHLAF,D=0x2a2a30,V3=R.Vector3,up=new V3(0,1,0);
+  /* Neu (21.12., nach Steffis Bild): Elefantenbaby, hellgrau, große weiche Ohren mit rosa Innenseite, gerollter Rüssel, kleine Stoßzähne, helle Zehennägel */
+  const Hy=zf?0.85:1.5,Hz=zf?1.35:1.1,By=zf?0.62:1.0;
+  const LG=zf?[]:[[[0.42,0.9,0.55],[0.4,0.13,0.62],0.27,0.25],[[0.44,0.9,-0.6],[0.42,0.13,-0.66],0.29,0.26]];
+  const TR=zf?[[0,0.7,Hz+0.5],[0,0.45,Hz+1.0],[0.2,0.2,Hz+1.2]]:[[0,Hy-0.2,Hz+0.35],[0,Hy-0.55,Hz+0.7],[0,0.5,Hz+0.78],[0,0.28,Hz+0.55],[0,0.38,Hz+0.3]];
+  const f=(x,y,z)=>{const ax=Math.abs(x);let d=ell(x,y-By,z,0.72,0.7,0.98);d=smin(d,ell(x,y-Hy,z-Hz,0.62,0.6,0.58),0.26);
+   for(let i=0;i<TR.length-1;i++)d=smin(d,kegel(x,y,z,TR[i],TR[i+1],0.27-0.04*i,0.23-0.04*i),0.12);
+   for(const[a,b,ra,rb]of LG)d=smin(d,kegel(ax,y,z,a,b,ra,rb),0.14);return d};
+  const K=netz(f,[-1.1,0,-1.4],[1.1,Hy+0.8,Hz+1.4],0.046,[c1],()=>[]);
+  augen(K,0.34,Hy+0.14,0.62);backen(K,0.5,Hy-0.08,0.8);
+  for(const s of[-1,1]){const e=A('s',c1,s*0.98,Hy+0.1,Hz-0.28,0.1,0.95,0.85);e.rotation.set(0,s*0.5,s*-0.12);const i=A('s',0xeab0b0,s*0.94,Hy+0.08,Hz-0.22,0.06,0.7,0.62);i.rotation.set(0,s*0.5,s*-0.12);
+   A('k',0xf6f0e4,s*0.26,Hy-0.45,Hz+0.62,0.1,0.34,0.1).quaternion.setFromUnitVectors(up,new V3(s*0.15,-0.5,0.8).normalize())}
+  if(!zf)for(const s of[-1,1]){for(const[z,d]of[[0.7,0],[-0.55,0]])for(const dx of[-0.12,0,0.12])A('s',0xe8e4de,s*0.42+dx*0.6*0+dx,0.06,z+0.2,0.1,0.07,0.1)}
+  zug(zf?[[0,0.5,-0.95],[0.1,0.3,-1.1]]:[[0,0.95,-0.95],[0,0.7,-1.12],[0,0.35,-1.12]],[[0,0.06],[1,0.045]],c1,8,12);A('s',0x6a6a70,0,zf?0.28:0.3,zf?-1.12:-1.14,0.1,0.14,0.1);
+  if(zf)SCHLAF.tief=0},
+ 'Nashorn'(H){const{A,ell,smin,kegel,netz,augen,backen,linie,ohren,zug,c1}=H,zf=!!SCHLAF,D=0x2a2a30,V3=R.Vector3,up=new V3(0,1,0);
+  /* Neu (21.12., nach Steffis Bild): Sumatra-Nashorn, graubraune Haut mit Falten, zwei helle Hörner, Spitzohren mit Haarbüscheln, kurze kräftige Beine */
+  const horn=0xe8dcc8,fa=0x7e766e,Hy=zf?0.62:1.0,Hz=zf?1.2:1.2,By=zf?0.56:0.92,Bt=zf?0.5:0.64;
+  const LG=zf?[]:[[[0.38,0.82,0.62],[0.36,0.13,0.7],0.2,0.16],[[0.42,0.85,-0.62],[0.4,0.13,-0.7],0.22,0.17]];
+  const f=(x,y,z)=>{const ax=Math.abs(x);let d=ell(x,y-By,z,0.7,Bt,1.0);d=smin(d,ell(x,y-By-0.08,z-0.38,0.68,Bt+0.1,0.6),0.25);
+   d=smin(d,ell(x,y-Hy,z-Hz,0.44,0.44,0.5),0.26);d=smin(d,ell(x,y-Hy+0.14,z-Hz-0.52,0.3,0.27,0.4),0.16);
+   for(const[a,b,ra,rb]of LG)d=smin(d,kegel(ax,y,z,a,b,ra,rb),0.12);return d};
+  const K=netz(f,[-1.1,0,-1.4],[1.1,Hy+0.9,Hz+1.2],0.046,[c1,fa],(x,y,z)=>[Math.max(...[0.42,-0.5,0.0].map(zc=>Math.min(0.045-Math.abs(z-zc-0.0*y),Math.abs(x)-0.22,y-0.45,1.55-y)))*10]);
+  augen(K,0.26,Hy+0.1,0.62);backen(K,0.38,Hy-0.12,0.8);
+  {const q1=new V3(0,1,0.7).normalize(),q2=new V3(0,1,0.3).normalize(),p1=[0,Hy-0.04,Hz+0.86],p2=[0,Hy+0.3,Hz+0.28];
+   A('k',horn,p1[0],p1[1]+0.2,p1[2]+0.14,0.16,0.5,0.16).quaternion.setFromUnitVectors(up,q1);A('k',horn,p2[0],p2[1]+0.12,p2[2]+0.04,0.12,0.3,0.12).quaternion.setFromUnitVectors(up,q2);
+   for(const s of[-1,1])A('s',D,s*0.1,Hy-0.12,Hz+0.98,0.06,0.07,0.05)}
+  linie(K,[[-0.2,Hy-0.3],[-0.1,Hy-0.35],[0,Hy-0.36],[0.1,Hy-0.35],[0.2,Hy-0.3]],0.011,D);
+  ohren(0,{typ:'spitz',b:[0.3,Hy+0.4,Hz-0.22],d:[0.5,1,0.1],L:0.4,W:0.34,T:0.18,innen:0xc8a8a0,col:c1,dreh:0.3});
+  zug(zf?[[0,0.45,-0.98],[0.1,0.3,-1.12]]:[[0,0.92,-0.98],[0,0.7,-1.12]],[[0,0.07],[1,0.03]],c1,8,12);
   if(zf)SCHLAF.tief=0},
  'Kugelfisch'(H){const{A,ell,netz,face,backen,linie,ftuft,FV,zug,c1,c2}=H,sp_=0xb88a3a;
   const f=(x,y,z)=>ell(x,y-1.05,z,0.98,0.92,0.98);
@@ -4590,7 +4839,7 @@ function uncarry(c){if(c.eggObj)c.av.body.remove(c.eggObj);c.eggObj=null;c.carry
 
 /* ---------- Wächter ---------- */
 /* Wächter-Tempo (ausgemessen): mit genau dem Speed vom Schild schafft man ein gewöhnliches Ei knapp aus dem Biom, seltene (schwerere) Eier brauchen deutlich mehr */
-const GF=[0.85,0.95,0.95,0.95,0.95,0.95,0.95,0.95,0.95,0.95,0.95];
+const GF=[0.85,0.95,0.95,0.95,0.95,0.95,0.95,0.95,0.95,0.95,0.95,0.95];
 function gSpeed(b){return moveSpeed(BIOMES[b].req)*GF[b]}
 class Guardian{constructor(b){const z0=-b*BL;this.b=b;this.home=new R.Vector3(0,0,z0-60);this.pos=this.home.clone();this.wp=this.home.clone();this.g=castAll(smooth(GUARD[BIOMES[b].gd]()));this.g.position.copy(this.pos);world.add(this.g);
   this.state='idle';this.t=rand(1,4);this.sleep=b===6||b===8;this.spd=gSpeed(b);this.watch=false;this.r=this.g.userData.r;this.h=this.g.userData.h;this.ph=rand(0,6);this.mv=0;this.yaw=Math.PI;

@@ -4,7 +4,7 @@
   python3 tools/ek.py tiere [typ|Namen]  Übersicht aller Tiere (oder ein Typ wie mam, sit, bird, blob, oder "Fuchs,Eule")
   python3 tools/ek.py tier "Fuchs"       ein Tier aus 4 Blickwinkeln
   python3 tools/ek.py schlaf [typ|Namen] Schlafposen aller Tiere
-  python3 tools/ek.py waechter yeti      ein Wächter aus 4 Blickwinkeln (bear frog scorp gorilla yeti golem octo trex dragon rainbow moor)
+  python3 tools/ek.py waechter yeti      ein Wächter aus 4 Blickwinkeln (bear frog scorp gorilla yeti golem octo trex dragon rainbow moor wolf)
   python3 tools/ek.py spiel 4            Wächter im Spiel testen (Biom 0-8)
 Einrichten: cd tools && npm i ; pip install playwright pillow ; playwright install chromium
 """
