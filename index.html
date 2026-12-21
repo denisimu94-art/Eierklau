@@ -5796,7 +5796,7 @@ function zauberbaum(g){const B=new R.Group();B.position.set(ZBM.x,0,ZBM.z);B.rot
  {const FG=new R.Group();B.add(FG);const rn=i=>{const v=Math.sin(i*43.17+7.1)*43758.5453;return v-Math.floor(v)};WEICH++;
   const frei=(x,z)=>!(x>2.5&&x<18&&Math.abs(z)<4.2)&&!(Math.abs(x)<2.0&&z>2.5&&z<12)&&Math.hypot(x,z)>5.6;
   const pts=[];for(let i=0;i<420&&pts.length<46;i++){const a=rn(i)*6.283,r=5.8+Math.sqrt(rn(i+500))*9.0,x=Math.cos(a)*r*1.1,z=Math.sin(a)*r;if(frei(x,z)&&x>-13.5&&!(x>1.5&&z>0.5&&rn(i+900)<0.7))pts.push([x,z,i])}
-  pts.forEach(([x,z,i],n)=>{const k=n%11;if(k<2)zbBlumen3(FG,x,z,i);else if(k<5)zbueschel(FG,x,z,k%2?0x5cb860:0x4a9a48,0.9+0.5*rn(i+2));else if(k<7)zfern(FG,x,z,0.8+0.5*rn(i+3));else if(k===7)zmush(FG,x,z,0.2+0.18*rn(i),[0xe0483a,0xffd23f,0xf08a3a][i%3]);else if(k===8)zfels(FG,0x8d9a8a,x,0.14,z,0.7+rn(i+4)*0.6,0.5+0.3*rn(i+5),0.7+rn(i+6)*0.5,rn(i)*6,0.14);else if(k===9)(n%22===9?zlaub(FG,x,0.45,z,0.9+0.5*rn(i+8),0x4c8a36,n,0):zbueschel(FG,x,z,0x4a9a48,1.1));else zbBlume(FG,x,z,[0xff8ac8,0xffffff,0xc79aff,0xffd23f][i%4],0.8)});
+  pts.forEach(([x,z,i],n)=>{{const[wx,wz]=zbLW(x,z);if(uvXfrei(wx,wz))return}const k=n%11;if(k<2)zbBlumen3(FG,x,z,i);else if(k<5)zbueschel(FG,x,z,k%2?0x5cb860:0x4a9a48,0.9+0.5*rn(i+2));else if(k<7)zfern(FG,x,z,0.8+0.5*rn(i+3));else if(k===7)zmush(FG,x,z,0.2+0.18*rn(i),[0xe0483a,0xffd23f,0xf08a3a][i%3]);else if(k===8)zfels(FG,0x8d9a8a,x,0.14,z,0.7+rn(i+4)*0.6,0.5+0.3*rn(i+5),0.7+rn(i+6)*0.5,rn(i)*6,0.14);else if(k===9)(n%22===9?zlaub(FG,x,0.45,z,0.9+0.5*rn(i+8),0x4c8a36,n,0):zbueschel(FG,x,z,0x4a9a48,1.1));else zbBlume(FG,x,z,[0xff8ac8,0xffffff,0xc79aff,0xffd23f][i%4],0.8)});
   /* Pilze und Steine an den Wurzeln, Moospolster */
   [[-5.8,2.4,1.0],[-7.2,0.8,1.3],[3.8,6.8,1.1],[-2.8,6.9,0.8],[6.6,-5.5,1.2],[-4.8,-6.2,1.0],[-8.5,-3.2,1.2]].forEach(([x,z,s],i)=>zfels(FG,0x8a988a,x,0.18*s,z,1.2*s,0.8*s,1.0*s,i*1.3,0.14));
   zbMagie(FG);
@@ -5946,7 +5946,7 @@ function zbMagie(g){
   [zbSternenfarn,[[-7.8,1.0,1.0],[-2.4,-8.8,1.0],[-11.4,-4.2,0.9],[1.2,10.8,0.9],[-5.6,-10.2,0.9],[6.0,-9.8,0.9]]],
   [zbMondkelch,[[-4.7,-5.0,1.0],[-9.0,6.8,1.0],[5.2,-7.6,0.95],[12.6,-5.8,0.9],[-3.2,11.2,0.9],[-0.2,-11.4,0.9]]],
   [zbPuste,[[-6.4,-7.0,1.0],[-8.9,4.0,1.0],[10.2,-7.4,1.0],[-12.4,1.6,0.9],[-3.4,-10.8,0.9],[4.6,-10.8,0.9]]]];
- let n=0;for(const[fn,list]of L)for(const[x,z,s]of list){if(frei(x,z)&&x>-13.4)fn(g,x,z,s*1.25,n);n++}}
+ let n=0;for(const[fn,list]of L)for(const[x,z,s]of list){if(frei(x,z)&&x>-13.4&&!uvXfrei(...zbLW(x,z)))fn(g,x,z,s*1.25,n);n++}}
 /* Flauschige Blütenbäume: weiche Kronen aus einer Form mit runden Beulen, kleine Blüten obendrauf, geschwungener Stamm */
 let BLM=null;
 function zbluete(g,x,z,h,r,c1,c2,seed){if(!BLM)BLM=new R.MeshStandardMaterial({vertexColors:true,roughness:0.85,metalness:0,side:2,emissive:0x2a0e1c});
@@ -6137,9 +6137,12 @@ function wasserNetz(){const P_=[],Z=[],A=[],Sc=[],I=[];return{
   for(let j=0;j<=M;j++){const q=1-Math.pow(1-j/M,eck);for(let i=0;i<=N;i++){const[ex,ez]=rand_(i%N/N*Math.PI*2),x=cx+(ex-cx)*q,z=cz+(ez-cz)*q,u=x-cx,v=z-cz,l=Math.hypot(ex-cx,ez-cz)||1;let d=(1-q)*Math.hypot(ex-cx,ez-cz);if(innen)d=Math.min(d,innen(x,z));
     P_.push(x,y,z);Z.push(0.3-v/l*0.22,u/l*0.22);A.push(clamp(Math.max(d*k,tief?tief(x,z):0),0.03,1.4)); /* sanfter Zug, nie null, sonst gibt es in der Mitte einen Stern */Sc.push(schaum?schaum(x,z):0)}}
   for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=n0+j*(N+1)+i,b=a+N+1;I.push(a,a+1,b,a+1,b+1,b)}},
+ /* Fläche über ein Raster: Zelle zählt, wenn eine Ecke innen liegt (Rand liegt unter dem Ufer, keine Zacken) */
+ raster(x0,z0,x1,z1,d,innen,y,tief){const nx=Math.ceil((x1-x0)/d),nz=Math.ceil((z1-z0)/d),ix=new Map(),ins=new Map(),vt=(i,j)=>{const k=j*(nx+1)+i;let v=ix.get(k);if(v===undefined){const x=x0+i*d,z=z0+j*d;v=P_.length/3;P_.push(x,y,z);Z.push(0.3,0.05);A.push(clamp(tief(x,z),0.03,1.4));Sc.push(0);ix.set(k,v)}return v},inn=(i,j)=>{const k=j*(nx+1)+i;let v=ins.get(k);if(v===undefined){v=innen(x0+i*d,z0+j*d);ins.set(k,v)}return v};
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(!(inn(i,j)||inn(i+1,j)||inn(i,j+1)||inn(i+1,j+1)))continue;const a=vt(i,j),b=vt(i+1,j),c=vt(i,j+1),e=vt(i+1,j+1);I.push(a,b,c,b,e,c)}},
  /* Bach entlang beliebiger Punkte [x,y,z], Strömung in Laufrichtung */
- band(pts,breite,{M=8,k=0.55,zug=0.9,klemme}={}){const n0=P_.length/3,N=pts.length-1;for(let i=0;i<=N;i++){const[x,y,z]=pts[i],a=pts[Math.max(0,i-1)],b=pts[Math.min(N,i+1)],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,br=typeof breite==='function'?breite(i/N):breite;for(let j=0;j<=M;j++){const w=j/M-0.5,px=x-dz/l*w*br,pz=z+dx/l*w*br;P_.push(px,y,klemme?klemme(px,pz):pz);Z.push(zug*dx/l,zug*dz/l);A.push(clamp((0.5-Math.abs(w))*br*k,0.03,1.4));Sc.push(0)}}
-  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=n0+i*(M+1)+j,b=a+M+1;I.push(a,a+1,b,a+1,b+1,b)}},
+ band(pts,breite,{M=8,k=0.55,zug=0.9,klemme,tief,skip,zw}={}){const n0=P_.length/3,N=pts.length-1;for(let i=0;i<=N;i++){const[x,y,z]=pts[i],a=pts[Math.max(0,i-1)],b=pts[Math.min(N,i+1)],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,br=typeof breite==='function'?breite(i/N):breite;for(let j=0;j<=M;j++){const w=j/M-0.5,px=x-dz/l*w*br,pz=z+dx/l*w*br;const wt=zw?zw(px,pz):1;P_.push(px,y,klemme?klemme(px,pz):pz);Z.push(zug*dx/l*wt+0.3*(1-wt),zug*dz/l*wt+0.05*(1-wt));A.push(clamp(wt*Math.max((0.5-Math.abs(w))*br*k,tief?tief(px,pz):0)+(1-wt)*(tief?tief(px,pz):0),0.03,1.4));Sc.push(0)}}
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=n0+i*(M+1)+j,b=a+M+1;if(skip&&[a,a+1,b,b+1].every(q=>skip(P_[q*3],P_[q*3+2])))continue;I.push(a,a+1,b,a+1,b+1,b)}},
  /* Fluss entlang x: mitte(x), breite(x) */
  fluss(x0,x1,mitte,breite,y,{N=200,M=14,k=0.55}={}){const n0=P_.length/3;
   for(let i=0;i<=N;i++){const x=lerp(x0,x1,i/N),m=mitte(x),b=breite(x),dz=mitte(x+0.5)-mitte(x-0.5),l=Math.hypot(1,dz);for(let j=0;j<=M;j++){const w=j/M-0.5;P_.push(x,y,m+w*b);Z.push(0.8/l,0.8*dz/l);A.push(clamp((0.5-Math.abs(w))*b*k,0.03,1.4));Sc.push(0)}}
@@ -6217,6 +6220,44 @@ void main(){float f=vU.x,s=vU.y;
  float e=min(f,1.0-f)+(nz(vec2(f*5.0,s*2.3-uT*5.5))-0.5)*0.16;
  col=mix(vec3(1.0),col,smoothstep(0.05,0.17,e));
  float a=smoothstep(0.0,0.07,e)*smoothstep(0.0,0.3,s)*0.96;
+ col*=1.0-0.3*uNacht;
+ gl_FragColor=vec4(col,a);
+ #include <colorspace_fragment>
+ #include <fog_fragment>
+}`;
+/* Wasserfall im Moor (Runde 4): feine, fließende Schlieren, weicher ausgefranster Rand, oben im Farbton des Bachs, unten Schaum */
+const FUSS_FS=`uniform float uT,uNacht;varying vec2 vU;
+void main(){vec2 p=(vU-0.5)*2.0;float r=length(p);
+ float n1=nz(p*4.0+vec2(0.0,-uT*0.9)),n2=nz(p*9.0+vec2(uT*0.5,1.0)),n3=nz(p*17.0-vec2(uT*0.6,0.0));
+ float edge=smoothstep(1.0,0.3,r+(n1-0.5)*0.5);
+ float fl=smoothstep(0.42,0.8,n2*0.7+n3*0.3+0.12)*edge;
+ float ring=smoothstep(0.6,0.95,sin(r*15.0-uT*4.5+n1*5.0))*smoothstep(0.95,0.35,r)*edge;
+ float fo=clamp(fl*0.85+ring*0.45,0.0,1.0);
+ vec3 col=mix(vec3(0.8,0.96,0.9),vec3(1.0),fo)*(1.0-0.3*uNacht);
+ gl_FragColor=vec4(col,fo*0.8*smoothstep(1.0,0.72,r));
+ #include <colorspace_fragment>
+ #include <fog_fragment>
+}`;
+const FUSS_VS=`varying vec2 vU;
+void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.0);vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
+ #include <fog_vertex>
+}`;
+const FALL2_VS=`attribute float aStufe,aEnde;uniform float uT;varying vec2 vU;varying float vSt,vEn;
+void main(){vU=uv;vSt=aStufe;vEn=aEnde;vec4 w=modelMatrix*vec4(position,1.0);w.y+=sin(uv.y*3.1-uT*7.0+uv.x*7.0)*0.012;
+ vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
+ #include <fog_vertex>
+}`;
+const FALL2_FS=`uniform float uT,uNacht;uniform vec3 uF0,uF1,uF2,uF3;varying vec2 vU;varying float vSt,vEn;
+void main(){float f=vU.x,s=vU.y;
+ float a1=nz(vec2(f*14.0,s*0.8-uT*3.6)),a2=nz(vec2(f*33.0+3.0,s*1.6-uT*6.4)),a3=nz(vec2(f*6.0+9.0,s*0.4-uT*2.2));
+ vec3 col=mix(uF1,uF2,smoothstep(0.25,0.75,a3+(a1-0.5)*0.4));
+ col=mix(col,uF3,smoothstep(0.55,0.9,a1)*0.5);
+ col=mix(col,vec3(1.0),smoothstep(0.72,0.92,a2)*0.38);
+ col=mix(col,uF0,(1.0-smoothstep(0.0,0.7,s))*0.85);
+ float sf=vSt*smoothstep(0.3,0.75,nz(vec2(f*11.0,s*3.0-uT*3.0))+vSt*0.35);col=mix(col,vec3(1.0),clamp(sf,0.0,1.0));
+ float e=min(f,1.0-f)*2.0+(a2-0.5)*0.12+(a1-0.5)*0.1;
+ col=mix(vec3(0.95,1.0,0.98),col,smoothstep(0.03,0.2,e));
+ float a=smoothstep(0.0,0.22,e)*smoothstep(0.0,0.25,s)*0.95*smoothstep(0.0,0.7,vEn+(a1-0.5)*0.5);
  col*=1.0-0.3*uNacht;
  gl_FragColor=vec4(col,a);
  #include <colorspace_fragment>
@@ -8118,7 +8159,7 @@ function fairyFx(dt){if(!FAIRY.length)return;for(const f of FAIRY)if(f.spk)for(c
  im.instanceMatrix.needsUpdate=true}
 const ZNAME={jungle:'Dschungel',nest:'Vogeldorf',wald:'Waldlichtung',oase:'Wüste',urzeit:'Urzeit-Spielplatz',einhorn:'Einhorn-Wiese',berg:'Bergsee',schnee:'Schneeland',kosmos:'Kosmos'},
  ZTOP={jungle:10.5,nest:16,wald:6,oase:6.4,urzeit:3.8,einhorn:9,teich:1,berg:15.6,schnee:7,kosmos:7},
- ZMETA={jungle:{names:['Äffchen','Faultier','Eichhörnchen','Waschbär','Chamäleon','Panther'],bio:[3]},nest:{},wald:{bio:[0]},oase:{bio:[2]},urzeit:{bio:[7]},einhorn:{},teich:{bio:[1,6]},berg:{},schnee:{bio:[4]},kosmos:{bio:[8]},moor:{}};
+ ZMETA={jungle:{names:['Äffchen','Faultier','Eichhörnchen','Waschbär','Chamäleon','Panther'],bio:[3]},nest:{},wald:{bio:[0]},oase:{bio:[2]},urzeit:{bio:[7]},einhorn:{},teich:{bio:[1,6]},berg:{},schnee:{bio:[4]},kosmos:{bio:[8]},moor:{names:['Capybara','Feuersalamander','Lavaschnecke','Glutkäfer','Glühgecko','Rußmännchen']}};
 /* ---- Sitzbank, groß genug für die Spielfigur ---- */
 const BANK_Y=1.02,SITZ=[];
 function zbank(g,natur){if(natur)return zbankNatur(g);const H=0xc98a4a,D=0xa86a36,E=0x4a4a58;
@@ -8403,22 +8444,90 @@ const UV={H1:3.0,WALK:6.2,
  V1:{x:-108.5,z:13.4,rb:10.6,h:14.5,rc:2.6,ph:0.4,np:15,cr:2.1,bo:1.1,nl:2.4,t0:0.38,ch:0.8},V2:{x:-97.2,z:9.8,rb:6.4,h:8.2,rc:1.3,ph:2.1,np:11,cr:1.6,bo:0.75,nl:2.0,t0:0.4,ch:0.6},
  HS:{x:-95.6,z:20.4,rx:4.3,rz:3.4,h:0.45},HS2:{x:-92.2,z:25.2,rx:2.0,rz:1.6,h:0.36},GF:{x:-85.4,z:11.2,rx:5.0,rz:4.4,h:0.14},
  GEY:[{x:-85.6,z:9.8,r:1.05,h:0.5,H:6.8,per:9},{x:-82.4,z:12.8,r:0.8,h:0.42,H:4.2,per:6.5},{x:-88.4,z:13.0,r:0.72,h:0.38,H:3.2,per:5}],
- FUM:[[-87.3,9.0],[-83.3,15.0],[-86.4,15.2],[-81.6,9.8],[-83.8,8.4]],TE:{x:-71,z:14,rx:8.6,rz:5.4,tief:0.5},
+ FUM:[[-87.3,9.0],[-83.3,15.0],[-86.4,15.2],[-81.6,9.8],[-83.8,8.4]],TE:{x:-67.5,z:20.4,rx:8.6,rz:5.2,tief:0.62},
  RP:{x:-88,z0:38,z1:28.5,br:3.1},
- BACH:[[-71.2,17.6],[-70.5,21.5],[-69.6,25.5],[-68.9,29],[-68.5,30.6]],
- MB:[[-68.5,33.2],[-68.9,35.6],[-69.8,38.2],[-70.6,40.6]],MB2:[[-79.6,41.6],[-81.2,40.2],[-82.4,39.2]],
- POOLS:[[-68.6,34.4,4.0,2.4],[-71.0,44.0,9.6,5.4],[-82.8,38.6,3.4,2.4],[-87.5,50.8,3.8,2.7]],
- MOOR:{x:-72.8,z:44,rx:22,rz:13.2},
+ BACH:[[-67.2,22.6],[-65.6,24.6],[-65.2,26.4],[-66.8,28.0],[-68.2,28.8],[-68.6,29.6]],
+ BACH2:[[-65.0,24.2],[-63.4,24.5],[-61.8,25.2],[-60.4,26.1],[-59.4,27.0],[-58.9,27.9]],
+  MOOR:{x:-72.8,z:44,rx:22,rz:13.2},
  LAVA:[{v:'V1',th:1.1,k:0},{v:'V1',th:1.8,k:1},{v:'V2',th:1.62,k:2}]};
 function uvSpline(P,per){const o=[],n=P.length,g=i=>P[Math.min(n-1,Math.max(0,i))];for(let i=0;i<n-1;i++)for(let k=0;k<per;k++){const t=k/per,t2=t*t,t3=t2*t,q=a=>0.5*((2*g(i)[a])+(-g(i-1)[a]+g(i+1)[a])*t+(2*g(i-1)[a]-5*g(i)[a]+4*g(i+1)[a]-g(i+2)[a])*t2+(-g(i-1)[a]+3*g(i)[a]-3*g(i+1)[a]+g(i+2)[a])*t3);o.push([q(0),q(1)])}o.push(P[n-1].slice());return o}
-UV.MB=uvSpline(UV.MB,4);UV.MB2=uvSpline(UV.MB2,4);UV.BACH=uvSpline(UV.BACH,3);
-UV.BW=uvSpline([[-89.0,37.6],[-83.9,42.0],[-79.0,46.2],[-73.3,48.9],[-67.7,48.7],[-62.8,45.8],[-58.9,42.2],[-56.0,39.2],[-53.8,38.6]],5);UV.LOG={x:-65.4,z:41.2,ry:0.2};
+UV.BACH=uvSpline(UV.BACH,6);UV.BACH2=uvSpline(UV.BACH2,6);
+UV.BW=uvSpline([[-51.0,31.6],[-54.4,36.2],[-57.4,41.4],[-60.2,46.4],[-63.2,50.6],[-67.0,52.2],[-71.0,53.0],[-73.2,55.4],[-73.8,58.6],[-73.6,61.4]],5);UV.LOG={x:-83.2,z:40.2,ry:0.9};UV.BAUM={x:-80.6,z:33.8};UV.BAUM2={x:-63.1,z:27.7,lean:0.58,sc:0.8,rs:0.72,kr:[3,0,2,4,5,7]};
 const uvS=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 const uvN=(x,z)=>Math.sin(x*0.37+Math.sin(z*0.29)*1.7)*Math.sin(z*0.41-Math.cos(x*0.23)*1.3);
 const uvR=(x,z,E)=>Math.hypot((x-E.x)/E.rx,(z-E.z)/E.rz);
 const uvEl=(x,z,cx,cz,A,B)=>{const dx=(x-cx)/A,dz=(z-cz)/B,r=Math.max(0.05,Math.hypot(dx,dz)),g=Math.hypot(dx/A,dz/B)/r;return(1-r)/g};
-function uvPl(x,z){return Math.max(uvEl(x,z,-92,12.5,39,15.5),uvEl(x,z,-70,18,17.5,12.5))+uvN(x*1.3,z*1.3)*0.7}
+const uvBox=(x,z,cx,cz,hx,hz,r)=>{const qx=Math.abs(x-cx)-(hx-r),qz=Math.abs(z-cz)-(hz-r);return r-(Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0))};
+/* Teichform (Runde 5): unrund, Auswüchse nach Südwesten (vorn) und Nordwesten, Bucht im Südosten. a = Winkel im Ellipsen-Raum */
+const uvBmp=(a,c,w,h)=>h*Math.exp((Math.cos(a-c)-1)/(w*w));
+const uvTF=a=>1+0.08*Math.sin(2*a+0.9)+0.05*Math.sin(3*a+2.3)+uvBmp(a,2.0,0.45,0.22)-uvBmp(a,2.95,0.28,0.12)+uvBmp(a,-2.4,0.5,0.14)-uvBmp(a,1.0,0.55,0.17)+uvBmp(a,-0.4,0.7,0.07);
+const uvTeichTief=(x,z)=>Math.max(Math.max(0,0.9-uvTR(x,z))*2.9,Math.max(0,0.3-uvBachD(x,z))*2.4); /* Abstand zum Ufer im Teich, damit Bach-Bänder dort keine Kanten zeigen */
+const uvTZ={x:-69.4,z:26.6,rx:3.0,rz:2.6}; /* Runde 6: Wasserecke links vom Hals */
+const uvTZ2={x:-63.0,z:23.7,rx:2.3,rz:1.2}; /* Runde 7: Wasser bis in den Bachanfang */
+function uvTR(x,z){const E=UV.TE,dx=(x-E.x)/E.rx,dz=(z-E.z)/E.rz,a=Math.hypot(dx,dz)/uvTF(Math.atan2(dz,dx)),Z=uvTZ,ex=(x-Z.x)/Z.rx,ez=(z-Z.z)/Z.rz,b=Math.hypot(ex,ez)*(1+0.07*Math.sin(Math.atan2(ez,ex)*3+1));
+ const Y=uvTZ2,fx=(x-Y.x)/Y.rx,fz=(z-Y.z)/Y.rz,c=Math.hypot(fx,fz)*(1+0.06*Math.sin(Math.atan2(fz,fx)*2+0.5));let m=Math.min(a,b);if(Math.abs(a-b)<=0.9){const k=0.16;m=-k*Math.log(Math.exp(-a/k)+Math.exp(-b/k))}
+ if(Math.abs(m-c)>0.9)return Math.min(m,c);const k2=0.2;return-k2*Math.log(Math.exp(-m/k2)+Math.exp(-c/k2))}
+/* Runde 4: Plateau neben dem Aufstieg nach vorn (Box West) und im Osten bis fast zum Wald (Box Ost) */
+function uvPl(x,z){return Math.max(uvEl(x,z,-92,12.5,39,15.5),uvEl(x,z,-70,18,17.5,12.5),uvBox(x,z,-108.2,27.6,15.2,7.8,3.5),uvBox(x,z,-91.6,30.6,3.4,4.8,2.8),uvBox(x,z,-54,12.5,12.2,9.2,4))+uvN(x*1.3,z*1.3)*0.7}
+/* Bach: Halbbreite je Stelle (breitere und schmalere Stücke), Abstand zur Wasserkante (negativ = im Wasser) */
+const uvBachHw=t=>{const h=0.78+0.28*Math.sin(t*10.5+0.6)+0.38*Math.max(0,Math.sin(t*5.0+2.2));return h+(1.15-h)*uvS(0.8,1,t)+0.35*(1-uvS(0,0.12,t))};
+function uvBachD(x,z){if(x<-75||x>-56||z>32||z<19)return 1e9;const P=UV.BACH,N=P.length-1;let m=1e9;for(let i=0;i<N;i++){const ax=P[i][0],az=P[i][1],bx=P[i+1][0],bz=P[i+1][1],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz||1,t=Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/l)),d=Math.hypot(x-ax-dx*t,z-az-dz*t)-uvBachHw((i+t)/N);if(d<m)m=d}return m}
+/* Wasserfall: Mittellinie und Halbbreite (Klippenkante bei z ca. 29.6, Fuß im See bei z ca. 33.4) */
+const uvBach2Hw=t=>0.03+0.07*Math.sin(t*8.5+0.4)+0.08*Math.max(0,Math.sin(t*4+2))+0.2*(1-uvS(0,0.14,t));
+function uvBach2D(x,z){if(x<-67||x>-55||z>30||z<22)return 1e9;const P=UV.BACH2,N=P.length-1;let m=1e9;for(let i=0;i<N;i++){const ax=P[i][0],az=P[i][1],bx=P[i+1][0],bz=P[i+1][1],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz||1,t=Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/l)),d=Math.hypot(x-ax-dx*t,z-az-dz*t)-uvBach2Hw((i+t)/N);if(d<m)m=d}return m}
+function uvBach2X(z){const P=UV.BACH2;for(let i=P.length-1;i>0;i--)if(P[i-1][1]<=z&&z<=P[i][1]){const t=(z-P[i-1][1])/((P[i][1]-P[i-1][1])||1);return P[i-1][0]+(P[i][0]-P[i-1][0])*t}return P[P.length-1][0]}
+const uvFall2X=z=>z<27.9?uvBach2X(z):UV.BACH2[UV.BACH2.length-1][0]+0.22*Math.sin((z-27.9)*0.9)+0.1*Math.sin((z-27.9)*2.3+1);
+const uvFall2Hw=z=>{const s=Math.min(1,Math.max(0,(z-27.9)/4.2));return 0.42-0.1*Math.sin(s*Math.PI)+0.4*uvS(0.5,1,s)};
+const uvFallX=z=>UV.BACH[UV.BACH.length-1][0]+0.3*Math.sin((z-29.6)*0.75)+0.12*Math.sin((z-29.6)*1.9+1);
+const uvFallHw=z=>{const s=Math.min(1,Math.max(0,(z-29.3)/5));return 1.45-0.22*Math.sin(s*Math.PI)+0.75*uvS(0.55,1,s)};
 function uvDist(P,x,z){let m=1e9;for(let i=0;i<P.length-1;i++){const ax=P[i][0],az=P[i][1],bx=P[i+1][0],bz=P[i+1][1],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz||1,t=Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/l)),d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<m)m=d}return m}
+/* ====== Moorsee, Schlammkuhle und neuer Bohlensteg (21.12., nach Steffis Skizze) ======
+   See = geschlossene Spline UV.SEE, Abstand zum Ufer als Raster (negativ = im Wasser). Schlammkuhle = Ellipse in der linken Ecke, über einen kurzen Kanal (UV.KAN) mit dem See verbunden. */
+UV.SEE=[[-72.0,33.4],[-69.0,32.7],[-65.0,33.6],[-61.0,33.0],[-58.0,31.2],[-55.5,29.0],[-53.6,28.8],[-52.4,31.4],[-50.4,34.8],[-49.0,39.5],[-49.3,44.5],[-50.5,49.5],[-53.0,53.5],[-57.0,56.3],[-62.0,57.6],[-67.5,58.3],[-72.5,58.0],[-76.7,57.4],[-78.4,58.2],[-80.4,58.2],[-83.8,56.8],[-86.2,53.8],[-86.8,50.4],[-85.8,47.6],[-84.2,46.5],[-83.0,45.4],[-81.8,43.9],[-80.4,42.5],[-78.8,41.2],[-77.4,40.0],[-77.0,38.0],[-75.5,35.3]];
+UV.SEEC={x:-66,z:45};UV.MUD={x:-82.2,z:51.4,rx:4.9,rz:4.3};UV.KAN=[[-77.8,51.0],[-75.4,50.9]];UV.FALLF=[-68.5,33.4];
+function uvClosed(P,per){const n=P.length,o=[],g=i=>P[(i%n+n)%n];for(let i=0;i<n;i++)for(let k=0;k<per;k++){const t=k/per,t2=t*t,t3=t2*t,q=a=>0.5*((2*g(i)[a])+(-g(i-1)[a]+g(i+1)[a])*t+(2*g(i-1)[a]-5*g(i)[a]+4*g(i+1)[a]-g(i+2)[a])*t2+(-g(i-1)[a]+3*g(i)[a]-3*g(i+1)[a]+g(i+2)[a])*t3);o.push([q(0),q(1)])}return o}
+UV.SEEL=uvClosed(UV.SEE,8);
+const SEEG={x0:-98,z0:22,d:0.25,nx:216,nz:172,v:null};
+function uvSeeBau(){const G=SEEG,L=UV.SEEL,n=L.length,v=new Float32Array((G.nx+1)*(G.nz+1));
+ for(let j=0;j<=G.nz;j++)for(let i=0;i<=G.nx;i++){const x=G.x0+i*G.d,z=G.z0+j*G.d;let m=1e9,ins=false;
+  for(let k=0,p=n-1;k<n;p=k++){const ax=L[p][0],az=L[p][1],bx=L[k][0],bz=L[k][1];if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)ins=!ins;
+   const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz||1,t=Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/l)),d=(x-ax-dx*t)*(x-ax-dx*t)+(z-az-dz*t)*(z-az-dz*t);if(d<m)m=d}
+  v[j*(G.nx+1)+i]=ins?-Math.sqrt(m):Math.sqrt(m)}G.v=v}
+function uvSee(x,z){if(!SEEG.v)uvSeeBau();const G=SEEG,u=(x-G.x0)/G.d,w=(z-G.z0)/G.d;if(u<0||w<0||u>=G.nx||w>=G.nz)return 12;const i=Math.floor(u),j=Math.floor(w),fu=u-i,fw=w-j,s=G.nx+1,v=G.v,a=v[j*s+i],b=v[j*s+i+1],c=v[(j+1)*s+i],e=v[(j+1)*s+i+1];return(a*(1-fu)+b*fu)*(1-fw)+(c*(1-fu)+e*fu)*fw}
+/* Uferpunkt für das Wasser-Netz: t = 0..2π läuft einmal um den See */
+function uvSeeRand(t){const L=UV.SEEL,n=L.length,u=((t/6.283185307)%1+1)%1*n,i=Math.floor(u)%n,f=u-Math.floor(u),a=L[i],b=L[(i+1)%n];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+const uvMudW=a=>1+0.07*Math.sin(a*3+1)+0.05*Math.sin(a*5+2);
+function uvMud(x,z){const M=UV.MUD,dx=(x-M.x)/M.rx,dz=(z-M.z)/M.rz;return(Math.hypot(dx,dz)-uvMudW(Math.atan2(dz,dx)))*Math.min(M.rx,M.rz)}
+const uvKan=(x,z)=>uvDist(UV.KAN,x,z)-0.95;
+/* Abstand zum Wasser (See, Kuhle, Kanal): negativ = im Wasser */
+/* Schlamm, Runde 3 (Steffi 21.12.): kürzere Bucht im Westen, das Wasser läuft weit hinein, weicher organischer Übergang ohne gerade Kanten, dazu eine kleine Schlammstelle woanders. UV.MV = Variante 'A' oder 'B' */
+UV.MV='A';
+UV.SCHLV={
+ A:{w:1.9,dt:0.42,B:[[-81.8,51.8,4.2],[-80.8,57.4,2.9],[-81.4,46.8,2.8],[-77.6,52.4,2.0],[-48.8,41.0,2.6]],
+  K:[[-82.4,49.0,1.8,0.9,0.3,0.34],[-79.6,54.6,1.6,0.95,-0.4,0.3],[-84.2,55.0,1.9,0.9,0.2,0.32],[-77.4,50.0,1.2,0.75,0.6,0.28],[-50.9,42.2,1.2,0.8,0.5,0.28]]},
+ B:{w:2.4,dt:0.6,B:[[-88.0,50.6,3.2],[-85.6,55.8,2.3],[-84.0,47.4,2.1],[-82.0,52.8,1.9],[-89.2,54.4,1.9],[-80.2,56.8,1.7],[-77.6,54.6,1.5],[-79.4,48.2,1.3],[-62.6,33.0,2.3]],
+  K:[[-86.4,49.2,1.5,0.8,0.3,0.3],[-84.0,55.4,1.4,0.8,-0.4,0.28],[-88.4,52.6,1.2,0.7,0.5,0.28],[-82.6,51.0,1.0,0.7,0.9,0.26],[-80.4,54.6,1.0,0.6,-0.2,0.26],[-86.8,57.0,1.3,0.7,0.1,0.28],[-83.4,47.4,1.1,0.65,0.7,0.26],[-62.4,34.4,1.1,0.7,0.2,0.26]]}};
+UV.BANK=UV.SCHLV[UV.MV].K;
+function uvSchl(x,z){if(x<-101||x>-44||z<26||z>66)return 0;const V=UV.SCHLV[UV.MV],wx=x+V.w*uvN(x*0.27+3,z*0.27),wz=z+V.w*uvN(x*0.27-5,z*0.27+9);let m=0;
+ for(const[cx,cz,r]of V.B){const d=Math.hypot(wx-cx,wz-cz);m=Math.max(m,Math.min(1,Math.max(0,1-(d-(r-1.4))/(7.2))))}
+ m+=(V.dt*uvN(x*0.9+1,z*0.95-4)+V.dt*0.9*uvN(x*0.42-6,z*0.4+2))*uvS(0.02,0.35,m)*(1-0.35*uvS(0.7,1,m));return uvS(0.1,0.95,m)}
+function uvBank(x,z){let m=0;for(const[cx,cz,rx,rz,a,h]of UV.BANK){const c=Math.cos(a),s=Math.sin(a),dx=x-cx,dz=z-cz,u=(dx*c+dz*s)/rx,v=(-dx*s+dz*c)/rz,q=Math.hypot(u,v);if(q<1.5)m=Math.max(m,h*(1-uvS(0.35,1.15,q)))}return m}
+/* Das Seewasser holt sich den Schlamm aus einer Textur (gleiches Feld wie der Boden), so passen Wasser und Ufer zusammen */
+const MTB={x0:-101,z0:26,w:57,h:40,r:0.15};
+function uvMudTex(){if(UV._mt)return UV._mt;const nx=Math.round(MTB.w/MTB.r),nz=Math.round(MTB.h/MTB.r),d=new Uint8Array(nx*nz);
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)d[j*nx+i]=Math.round(255*uvSchl(MTB.x0+(i+0.5)*MTB.r,MTB.z0+(j+0.5)*MTB.r));
+ const t=new R.DataTexture(d,nx,nz,R.RedFormat,R.UnsignedByteType);t.minFilter=t.magFilter=R.LinearFilter;t.wrapS=t.wrapT=R.ClampToEdgeWrapping;t.needsUpdate=true;return UV._mt=t}
+function uvSchlammWasser(m){const U=m.material.uniforms,F=UV.FALLF;
+ const fs=WASSER_FS.replace('uniform vec2 uFall;','uniform vec2 uFall;uniform sampler2D uMud;uniform vec4 uMB;')
+  .replace('vec2 d=vZ/max(length(vZ),0.001);','vec2 d=vZ/max(length(vZ),0.001);vec2 tc=(p-uMB.xy)/uMB.zw;float mw=texture2D(uMud,clamp(tc,0.001,0.999)).r*step(0.0,tc.x)*step(tc.x,1.0)*step(0.0,tc.y)*step(tc.y,1.0);')
+  .replace('vec3 col=mix(uFlach,uTief,','mw=clamp(mw+(n-0.5)*10.0*mw*(1.0-mw)+(nz(p*1.7+4.0)-0.5)*2.2*mw*(1.0-mw)+(nz(p*0.55+9.0)-0.5)*2.5*mw*(1.0-mw),0.0,1.0);vec3 col=mix(mix(uFlach,vec3(0.19,0.115,0.055)*(0.8+0.55*k),mw),mix(uTief,vec3(0.1,0.06,0.03)*(0.8+0.5*n),mw),')
+  .replace('float laut=1.0-uRuhe;','float fw=1.0-smoothstep(1.0,10.0,length(p-vec2('+F[0].toFixed(1)+','+F[1].toFixed(1)+')));col=mix(col,mix(uFlach,uHimmel,0.3),fw*0.5*(1.0-mw));float laut=1.0-uRuhe;')
+  .replace('smoothstep(0.55,0.68,n)*0.55*laut','smoothstep(0.55,0.68,n)*0.55*laut*(1.0-0.85*mw)')
+  .replace('smoothstep(0.68,0.8,n)*smoothstep(0.5,0.8,k)*0.55*laut','smoothstep(0.68,0.8,n)*smoothstep(0.5,0.8,k)*0.55*laut*(1.0-0.8*mw)')
+  .replace('col=mix(col,vec3(1.0),clamp(schaum,0.0,1.0));','col=mix(col,vec3(1.0),clamp(schaum,0.0,1.0)*(1.0-0.7*mw));')
+  .replace('smoothstep(0.63,0.76,g)*(0.75+0.25*uNacht);','smoothstep(0.63,0.76,g)*(0.75+0.25*uNacht)*(1.0-0.75*mw);');
+ const nm=wasserMat({uT:{value:0},uNacht:{value:0},uTief:{value:U.uTief.value.clone()},uFlach:{value:U.uFlach.value.clone()},uHimmel:{value:U.uHimmel.value.clone()},uFall:{value:new R.Vector2(1e4,1e4)},uRuhe:{value:0.6},uMud:{value:uvMudTex()},uMB:{value:new R.Vector4(MTB.x0,MTB.z0,MTB.w,MTB.h)}},WASSER_VS,fs);nm.uniforms.uT=WU.uT;nm.uniforms.uNacht=WU.uNacht;m.material=nm}
+const uvNass=(x,z)=>Math.min(uvSee(x,z),uvMud(x,z),uvKan(x,z));
 /* Lavarinnen: Mittellinien vom Kraterrand zum Fuß */
 let UVLAV=null;
 function uvLavaPfade(){if(UVLAV)return UVLAV;UVLAV=UV.LAVA.map(L=>{const V=UV[L.v],P=[],N=64;for(let i=0;i<=N;i++){const s=i/N,th=L.th+0.2*Math.sin(s*5+L.k*2.1)+0.1*Math.sin(s*11+L.k),d=V.rc*0.9+(uvRb(V,th)*0.97-V.rc*0.9)*s;P.push([V.x+Math.cos(th)*d,V.z+Math.sin(th)*d,s])}P.V=V;P.k=L.k;return P});return UVLAV}
@@ -8449,29 +8558,33 @@ function uvVolc0(V,x,z){const dx=x-V.x,dz=z-V.z,d=Math.hypot(dx,dz);if(d>=V.rb)r
 /* weichgezeichnet: aus den Stufen zwischen den Blöcken werden runde Kanten */
 function uvVolc(V,x,z){const dx=x-V.x,dz=z-V.z,m=V.rb+0.6;if(dx*dx+dz*dz>=m*m)return 0;const o=0.32;return 0.36*uvVolc0(V,x,z)+0.16*(uvVolc0(V,x+o,z)+uvVolc0(V,x-o,z)+uvVolc0(V,x,z+o)+uvVolc0(V,x,z-o))}
 function uvMoorR(x,z){const r=uvR(x,z,UV.MOOR),d=-0.633*(x+81)-0.774*(z-31.2);return Math.max(r,1+d/12)} /* oben links abgeschnitten (Rampe), Form nach Steffis rotem Kreis */
-function uvMoorM(x,z){return 1-uvS(0.75,1.2,uvMoorR(x,z))}
-const uvMD=(x,z)=>Math.min(uvDist(UV.MB,x,z),uvDist(UV.MB2,x,z));
-function uvPoolM(x,z){let q=0;for(const[px,pz,a,b]of UV.POOLS)q=Math.max(q,1-uvS(0.55,1.05,Math.hypot((x-px)/a,(z-pz)/b)));return q}
+function uvMoorM(x,z){return Math.max(1-uvS(0.75,1.2,uvMoorR(x,z)),1-uvS(0.5,3.2,uvNass(x,z)))}
 /* heiße Quelle: Sinterterrasse, Randwulst, Becken. [Terrasse, Wulst minus Becken] */
 function uvSpr(S,x,z){const r=uvR(x,z,S);if(r>1.3)return[0,0];const tr=uvS(1.28,0.92,r);return[S.h*tr,tr*(0.12*uvS(0.6,0.68,r)*uvS(0.88,0.76,r)-(S.h+0.3)*uvS(0.7,0.55,r))]}
 function uvH(x,z){const R_=UV,pl=uvPl(x,z);let h=R_.H1*uvS(-0.7,0.8,pl)+0.11*uvN(x*0.6+9,z*0.6)*uvS(0.8,1.6,pl);
- {const w=1-uvS(R_.RP.br,R_.RP.br+1.0,Math.abs(x-R_.RP.x-0.6*Math.sin(z*0.35)));if(w>0)h=h*(1-w)+R_.H1*uvS(R_.RP.z0,R_.RP.z1,z)*w}
+ {const dxs=x-R_.RP.x-0.6*Math.sin(z*0.35),w=1-uvS(R_.RP.br,R_.RP.br+(dxs<0?3.8:1.0),Math.abs(dxs));if(w>0)h=h*(1-w)+R_.H1*uvS(R_.RP.z0,R_.RP.z1,z)*w}
  const va=uvVolc(R_.V1,x,z),vb=uvVolc(R_.V2,x,z),v=Math.cbrt(va*va*va+vb*vb*vb)*uvS(0.95,1.5,uvR(x,z,R_.HS));h+=v;
  {const a=uvSpr(R_.HS,x,z),b=uvSpr(R_.HS2,x,z);h+=Math.max(a[0],b[0])+a[1]+b[1]}
  h+=R_.GF.h*uvS(1.25,0.85,uvR(x,z,R_.GF));
- h-=R_.TE.tief*uvS(1.0,0.4,uvR(x,z,R_.TE));
- if(z<31)h-=0.42*(1-uvS(1.5,2.6,uvDist(R_.BACH,x,z)))*uvS(-0.5,0.6,pl);
- const mo=uvMoorM(x,z);if(mo>0){let m=0.1+0.2*(0.5+0.5*uvN(x*0.9+3,z*0.9))+0.08*uvN(x*2.3,z*2.1);m*=(1-uvPoolM(x,z))*uvS(0.7,1.9,uvMD(x,z))*uvS(1.0,2.3,uvDist(R_.BW,x,z));h+=m*mo}
+ h-=R_.TE.tief*uvS(0.98,0.5,uvTR(x,z));
+ if(z<32){const bd=uvBachD(x,z);if(bd<1.3)h-=0.42*(1-uvS(0,1.2,bd))*uvS(-0.5,0.6,pl)}
+ {const b2=uvBach2D(x,z);if(b2<1.2)h-=0.55*(1-uvS(0,1.0,b2))*uvS(-0.5,0.6,pl)}
+ {const fz=z-29.3;if(fz>-2.0&&fz<5.8&&x>-76&&x<-61){const fd=Math.abs(x-uvFallX(z))-uvFallHw(z);if(fd<0.7&&fz<1.6){const w=(1-uvS(-0.3,0.7,fd))*uvS(-2.0,-1.0,fz)*(1-uvS(0.8,1.6,fz));h=h*(1-w)+Math.min(h,2.62)*w}if(fd<1.2)h-=0.26*(1-uvS(0,1.1,fd))*uvS(-0.4,0.6,fz)*(1-uvS(3.4,5.2,fz))*uvS(0.02,0.5,h)}}
+ {const fz=z-27.9;if(fz>-1.5&&fz<4.2&&x>-64&&x<-54){const fd=Math.abs(x-uvFall2X(z))-uvFall2Hw(z);if(fd<0.5&&fz<1.2){const w=(1-uvS(-0.3,0.5,fd))*uvS(-1.5,-0.7,fz)*(1-uvS(0.6,1.2,fz));h=h*(1-w)+Math.min(h,2.6)*w}if(fd<1.0)h-=0.22*(1-uvS(0,0.9,fd))*uvS(-0.4,0.6,fz)*(1-uvS(2.4,3.8,fz))*uvS(0.02,0.5,h)}}
+ const mo=uvMoorM(x,z),sw=uvNass(x,z),db=uvDist(R_.BW,x,z);if(mo>0){let m=0.1+0.2*(0.5+0.5*uvN(x*0.9+3,z*0.9))+0.08*uvN(x*2.3,z*2.1);m*=uvS(-0.9,1.3,sw)*uvS(1.0,2.3,db);h+=m*mo}
+ h+=0.17*uvS(-0.5,0.5,sw)*(1-uvS(1.1,3.4,sw))*uvS(0.9,2.0,db)-0.1*uvS(0.5,3,-sw);/* Ufer-Wulst und flache Mulde im See */
+ h+=uvBank(x,z);
  return h*uvS(0.9,2.0,Math.min(x+122,z-2.5))}
 /* Farbe der Oberfläche */
 const UVC={gras:new R.Color(0x84d055),gras2:new R.Color(0x76c34a),erde:new R.Color(0x8c6a44),erde2:new R.Color(0x6a4e34),fels:new R.Color(0x6d6266),fels2:new R.Color(0x3c363b),asche:new R.Color(0x4a4442),sand:new R.Color(0xdcc593),moor:new R.Color(0x73933d),moos:new R.Color(0x58792f),matsch:new R.Color(0x5a4a32),torf:new R.Color(0x3d3828),glut:new R.Color(0xc4501f),stein:new R.Color(0xb3a794),tuerk:new R.Color(0x58b9b0),bas1:new R.Color(0x4f464a),bas2:new R.Color(0x6a6063),bas3:new R.Color(0x3b3539),braun:new R.Color(0x6e5646),ashL:new R.Color(0x9d9698),rot:new R.Color(0x7a3a2a),glut2:new R.Color(0xff7a2a),vb1:new R.Color(0x5a4044),vb2:new R.Color(0x93705f),vb3:new R.Color(0x3a2a2f),vfuss:new R.Color(0x7d5e4a),vasche:new R.Color(0xa08c88),sinA:new R.Color(0xf0e6cc),sinB:new R.Color(0xe2bc82),sinC:new R.Color(0xd88c52),aqua:new R.Color(0x58c9bd),aqua2:new R.Color(0x2a9498),vb4:new R.Color(0x6e5248),vb5:new R.Color(0x4e3b3a),rost:new R.Color(0x8a5238),welk:new R.Color(0xa3a45a),trock:new R.Color(0x8a7a50),tot1:new R.Color(0x7a716a),tot2:new R.Color(0x5a524e),tot3:new R.Color(0x9a9087),lap:new R.Color(0x3a3436),sulf:new R.Color(0xe2c53c)};
-const uvTmp2=new R.Color();
+const uvTmp2=new R.Color();UVC.schlamm=new R.Color(0x6e4c30);
 const uvFr=a=>a-Math.floor(a);
 const uvTmp=new R.Color();
 /* toter Boden: Wiese stirbt rund um Vulkane, Quelle und Geysirfeld ab (0 = Wiese, 1 = Asche) */
 function uvTot(x,z){const R_=UV,n=uvN(x*1.1+2,z*1.1),n2=uvN(x*3.1,z*2.7),g=Math.min(Math.hypot(x-R_.V1.x,z-R_.V1.z)/(R_.V1.rb+6),Math.hypot(x-R_.V2.x,z-R_.V2.z)/(R_.V2.rb+5.5),uvR(x,z,R_.HS)/2.0,uvR(x,z,R_.GF)/1.7,uvR(x,z,R_.HS2)/2.4);return 1-uvS(0.78,1.12,g+0.16*n+0.07*n2)}
 function uvFarbe(x,z,h,sl,c){const R_=UV,n=uvN(x*2.1,z*2.1),n2=uvN(x*0.7+5,z*0.7-3),n3=uvN(x*5.3+1,z*4.7);c.copy(UVC.gras).lerp(UVC.gras2,0.5+0.5*n);
- const mo=uvMoorM(x,z);if(mo>0){c.lerp(UVC.moor,mo*0.8).lerp(UVC.moos,mo*(0.5+0.5*n2)*0.55);const pq=uvPoolM(x,z),ch=1-uvS(0.7,2.0,uvMD(x,z));c.lerp(UVC.matsch,Math.max(pq,ch)*mo*0.85).lerp(UVC.torf,Math.max(0,pq-0.6)*mo)}
+ const mo=uvMoorM(x,z);if(mo>0){c.lerp(UVC.moor,mo*0.8).lerp(UVC.moos,mo*(0.5+0.5*n2)*0.55);const sw=uvNass(x,z),md=uvMud(x,z),wet=1-uvS(0.05,1.0+1.6*(0.5+0.5*n2),sw),deep=uvS(-0.2,-1.6,sw),mm=1-uvS(-0.2,1.0,md);c.lerp(UVC.matsch,wet*0.85).lerp(UVC.torf,deep*0.8);if(mm>0)c.lerp(UVC.schlamm,mm*0.9);c.lerp(UVC.matsch,uvS(0.5,0.72,0.5+0.5*uvN(x*0.55+11,z*0.6-5))*(1-uvS(0.8,4.0,sw))*0.7)}
+ {const sc=uvSchl(x,z);if(sc>0.01){const nm=0.5+0.5*uvN(x*1.9+7,z*2.3-2),k=uvTmp2;k.copy(UVC.schlamm).lerp(UVC.erde2,nm*0.55).lerp(UVC.matsch,uvS(0.55,0.9,0.5+0.5*n3)*0.5);if(0.5+0.5*n2>0.7)k.lerp(UVC.erde,0.25);c.lerp(k,Math.min(1,sc*1.05))}}
  /* toter Aschegrund */
  {const tot=h>1.2?uvTot(x,z):0;if(tot>0.01){const k=uvTmp2;c.lerp(UVC.welk,uvS(0.02,0.3,tot)*0.8).lerp(UVC.trock,uvS(0.25,0.6,tot)*0.85);
   k.copy(UVC.tot1).lerp(UVC.tot2,0.5+0.5*n).lerp(UVC.tot3,uvS(0.3,0.8,0.5+0.5*n2)*0.55).lerp(UVC.lap,uvS(0.55,0.85,0.5+0.5*n3)*0.7).lerp(UVC.rost,uvS(0.6,0.9,0.5+0.5*uvN(x*1.7+4,z*1.9))*0.35);c.lerp(k,uvS(0.4,0.85,tot))}}
@@ -8488,7 +8601,7 @@ function uvFarbe(x,z,h,sl,c){const R_=UV,n=uvN(x*2.1,z*2.1),n2=uvN(x*0.7+5,z*0.7
   if(d<V.rc*1.25)k.lerp(UVC.rot,uvS(V.rc*1.25,V.rc*0.7,d)*0.7).multiplyScalar(1-0.35*uvS(V.rc*1.0,V.rc*0.3,d));
   c.lerp(k,uvS(0.04,0.4,v)).multiplyScalar(0.96+0.08*n)}
  /* Klippen der oberen Ebene: Erdschichten */
- const tq=h/R_.H1,klippe=uvS(0.35,0.9,sl)*uvS(0.05,0.24,tq)*(1-uvS(0.82,0.97,tq))*(1-uvS(0.05,0.6,v));
+ const tq=h/R_.H1,dxr=x-R_.RP.x,klippe=uvS(0.35,0.9,sl)*uvS(0.05,0.24,tq)*(1-uvS(0.82,0.97,tq))*(1-uvS(0.05,0.6,v))*(z<40&&dxr<0?1-uvS(-11,-5,dxr):1);
  if(klippe>0){const f=uvS(R_.H1,0,h)*0.85+0.15*n2,k=0.5+0.5*uvN(x*0.8,z*0.8+4);c.lerp(UVC.erde,klippe*0.92).lerp(UVC.erde2,klippe*f).lerp(UVC.fels,klippe*uvS(0.6,0.9,k)*0.55).multiplyScalar(1-klippe*0.18*(1-uvS(0,R_.H1,h)))}
  /* Rampe: Sandweg */
  {const w=1-uvS(1.7,3.0,Math.abs(x-R_.RP.x-0.6*Math.sin(z*0.35)));if(w>0&&z>R_.RP.z1-1.5&&z<R_.RP.z0+0.5)c.lerp(UVC.sand,w*0.7*uvS(R_.RP.z0+0.5,R_.RP.z0-1,z))}
@@ -8499,8 +8612,12 @@ function uvFarbe(x,z,h,sl,c){const R_=UV,n=uvN(x*2.1,z*2.1),n2=uvN(x*0.7+5,z*0.7
   let dm=9;for(const q of R_.GEY)dm=Math.min(dm,Math.hypot(x-q.x,z-q.z)/q.r);for(const q of R_.FUM)dm=Math.min(dm,Math.hypot(x-q[0],z-q[1])/0.45);
   if(dm<4.5){c.lerp(UVC.sinC,(1-uvS(1.6,3.8,dm))*0.5*(0.6+0.4*n3));c.lerp(UVC.sulf,(1-uvS(1.2,2.6,dm))*0.65*uvS(-0.3,0.4,n3+0.15))}}
  /* Teich: Sandrand, Grund */
- {const r=uvR(x,z,R_.TE);if(r<1.2){c.lerp(UVC.sand,uvS(1.22,0.9,r)*0.8);c.lerp(UVC.erde,uvS(0.8,0.45,r)*0.5)}}
- if(z<31){const dc=uvDist(R_.BACH,x,z);c.lerp(UVC.erde2,(1-uvS(1.5,2.8,dc))*0.7)}
+ /* Teich und Bach: nasse Erde am Wasser, Erde, Sandstreifen, dann Wiese (Runde 4, wie am Adlerberg-Teich) */
+ {const r=uvTR(x,z),e=0.5+0.5*n2;if(r<1.4){const k=uvTmp2;k.copy(UVC.erde2).lerp(UVC.erde,uvS(0.88,0.96,r));k.lerp(UVC.sand,uvS(0.94,1.03,r)*0.85*(0.7+0.3*e));c.lerp(k,uvS(1.1+0.05*e,0.93,r)*0.95)}}
+ if(z<32){const bd=uvBachD(x,z);if(bd<1.8){const e=0.5+0.5*n2,k=uvTmp2;k.copy(UVC.erde2).lerp(UVC.erde,uvS(0.3,0.8,bd));k.lerp(UVC.sand,uvS(0.65,1.05,bd)*0.7*(0.6+0.4*e));c.lerp(k,(1-uvS(0.9,1.5+0.3*e,bd))*0.95)}}
+ {const b2=uvBach2D(x,z);if(b2<1.5){const e=0.5+0.5*n2,k=uvTmp2;k.copy(UVC.erde2).lerp(UVC.erde,uvS(0.2,0.6,b2));k.lerp(UVC.sand,uvS(0.5,0.9,b2)*0.6*(0.6+0.4*e));c.lerp(k,(1-uvS(0.7,1.3+0.2*e,b2))*0.9)}}
+ {const fz=z-29.3;if(fz>-0.3&&fz<5.8&&x>-76&&x<-61){const fd=Math.abs(x-uvFallX(z))-uvFallHw(z);if(fd<1.8)c.lerp(UVC.erde2,(1-uvS(0.3,1.8,fd))*0.8*uvS(-0.3,0.8,fz)*uvS(0.05,0.6,h)).lerp(UVC.moos,(1-uvS(0.8,1.8,fd))*0.3*uvS(0.5,1.4,fz)*uvS(0.2,0.8,h))}}
+ {const fz=z-27.9;if(fz>-0.3&&fz<4.2&&x>-64&&x<-54){const fd=Math.abs(x-uvFall2X(z))-uvFall2Hw(z);if(fd<1.5)c.lerp(UVC.erde2,(1-uvS(0.3,1.5,fd))*0.8*uvS(-0.3,0.8,fz)*uvS(0.05,0.6,h))}}
  c.multiplyScalar(0.97+0.05*n2)}
 /* feine Gesteinsstruktur: Risse, Poren, Flecken (Dreifach-Projektion, nur im Vulkanbereich) */
 let UVDT=null,UVDM=null;
@@ -8525,11 +8642,11 @@ function uvGitter(X0,Z0,d,nx,nz,skip){const H=new Float32Array((nx+1)*(nz+1)),P_
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=idx[j*(nx+1)+i],b=idx[j*(nx+1)+i+1],e=idx[(j+1)*(nx+1)+i],f=idx[(j+1)*(nx+1)+i+1];if(a<0||b<0||e<0||f<0)continue;if(skip&&skip(X0+(i+0.5)*d,Z0+(j+0.5)*d))continue;I.push(a,e,b,b,e,f)}
  const ge=netzGe(P_,C,I);ge.computeVertexNormals();return ge}
 const UVFB={x0:-123.5,x1:-77.3,z0:2.0,z1:31.4};
-function uvTerrain(g){const A=uvGitter(-123.5,2.0,0.3,Math.round(80/0.3),Math.round(60/0.3),(x,z)=>x>UVFB.x0&&x<UVFB.x1&&z>UVFB.z0&&z<UVFB.z1),
+function uvTerrain(g){const A=uvGitter(-123.5,2.0,0.3,Math.round(84/0.3),Math.round(60/0.3),(x,z)=>x>UVFB.x0&&x<UVFB.x1&&z>UVFB.z0&&z<UVFB.z1),
   B=uvGitter(UVFB.x0,UVFB.z0,0.2,Math.round((UVFB.x1-UVFB.x0)/0.2),Math.round((UVFB.z1-UVFB.z0)/0.2),null);
  WEICH++;g.add(new R.Mesh(A,BM));g.add(new R.Mesh(B,uvDetailMat()));WEICH--;return A.attributes.position.count+B.attributes.position.count}
 /* Kollisionsraster: Gelände begehbar bis UV.WALK, darüber Wand (Vulkankegel) */
-function uvFuell(raster){const gx0=Math.floor((-123.5-GX0)/GZ),gx1=Math.ceil((-43.5-GX0)/GZ),gz0=Math.floor((1.5-GZ0)/GZ),gz1=Math.ceil((62-GZ0)/GZ);
+function uvFuell(raster){const gx0=Math.floor((-123.5-GX0)/GZ),gx1=Math.ceil((-39.5-GX0)/GZ),gz0=Math.floor((1.5-GZ0)/GZ),gz1=Math.ceil((62-GZ0)/GZ);
  for(let gz=gz0;gz<=gz1;gz++)for(let gx=gx0;gx<=gx1;gx++){const cx=GX0+gx*GZ+GZ/2,cz=GZ0+gz*GZ+GZ/2;let h=uvH(cx,cz);h=Math.max(h,uvH(cx-0.25,cz-0.25),uvH(cx+0.25,cz-0.25),uvH(cx-0.25,cz+0.25),uvH(cx+0.25,cz+0.25));
   if(cx<-121.5||cz<3.0){const j0=gz*GNX+gx;raster[j0]=255;continue}/* die Zäune selbst sind hier eine hohe Wand: wer von der Ebene herunterspringt, fliegt sonst über die niedrigen Zäune */
   const bw=uvDist(UV.BW,cx,cz)<1.2;if(h<0.14&&!bw)continue;const w=bw?Math.max(3,Math.round(h*10)):h>=UV.WALK||uvVolc(UV.V1,cx,cz)+uvVolc(UV.V2,cx,cz)>1.6||Math.min(cx+122,cz-2.5)<2.5?255:Math.round(h*10),j=gz*GNX+gx; /* in den letzten 2.5 m vor den Zäunen ist die Platte eine Wand: sonst steigt man auf der Ebene über die niedrigen Zäune */if(w>raster[j])raster[j]=w}}
@@ -8559,32 +8676,64 @@ function uvLavaTex(){if(UVLT)return UVLT;const mk=(w,h,f)=>{const c=document.cre
  UVLT.fluss.anisotropy=2;return UVLT}
 
 const imUV=(x,z)=>x<-50&&x>-124&&z<58&&z>1.5;
-const uvAuf=(g,x,z,fn,dy=0)=>{const q=new R.Group();q.position.y=uvH(x,z)+0.02+dy;g.add(q);fn(q);return q};
+/* Runde 4: Steffis Kreuz (Busch und Blume weg): dort wird nichts gesetzt (der Zufall läuft trotzdem weiter) */
+const uvXfrei=(x,z)=>x>-101&&x<-92&&z>49&&z<57.6||x>-72&&x<-65&&z>30.6&&z<35.6||x>-63&&x<-55&&z>28.6&&z<33.6||Math.hypot(x+63,z-27.6)<2.4;
+const uvAuf=(g,x,z,fn,dy=0)=>{const q=new R.Group();q.position.y=uvH(x,z)+0.02+dy;if(!uvXfrei(x,z))g.add(q);fn(q);return q};
 function uvFarn(g,x,z,s,col,y0){const y=y0===undefined?uvH(x,z)+0.02:y0,c=col||0x4a9a3e;for(let k=0;k<9;k++){const a=k/9*Math.PI*2+x,up=0.55+0.25*((k*5)%3);zfrond(g,c,x,y+0.5*s,z,Math.cos(a),up,Math.sin(a),1.7*s,0.5*s,0.8)}P(g,'sph',0x6a4a2a,x,y+0.3*s,z,0.34*s,0.5*s,0.34*s)}
 /* ---- Feinarbeit 1 (21.12.): Bohlenweg, hohler Stamm, Steintreppe zur Quelle, Matschmulde, tote Bäume ---- */
-function uvBohlen(W){const B=UV.BW,rn=laubZufall(777),tones=[0x9a6a3c,0x8a5c32,0xa87a48,0x7e5530],arc=[0];let L=0;
+/* ---- Bohlensteg (neu, 21.12.): Planken mit Nägeln, Randbalken, Querbalken, Pfosten im Wasser, Seilgeländer, Laternen, Moos und Ranken ---- */
+function uvBlattKarten(G,L,seed){const rn=(i,j)=>{const v=Math.sin(i*127.1+j*311.7+seed)*43758.5453;return v-Math.floor(v)},pal=[0x3f6a24,0x5a8c30,0x74a63c,0x90bd48,0xb0cf62].map(h=>new R.Color(h)),P_=[],C_=[],I=[],c=new R.Color();let id=0;
+ for(const[x,y,z,r,n,hang]of L)for(let k=0;k<n;k++){const i=id++,a=rn(i,1)*6.283,d=Math.sqrt(rn(i,2))*r,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d,py=y+(hang?-rn(i,3)*hang*(0.3+d/r*0.7):0.012*rn(i,4)),w=rn(i,5)*6.283,Ln=0.11+0.1*rn(i,6),Wd=Ln*0.45,tl=(rn(i,7)-0.5)*0.7,o=P_.length/3;
+  c.copy(pal[Math.floor(rn(i,8)*5)]).multiplyScalar(0.88+0.24*rn(i,9));const cw=Math.cos(w),sw=Math.sin(w);
+  for(const[u,v,h]of[[Ln,0,0.01],[0,Wd,0.045],[-Ln,0,0],[0,-Wd,0.045]]){P_.push(px+cw*u-sw*v,py+h+tl*u*0.5,pz+sw*u+cw*v);C_.push(c.r,c.g,c.b)}
+  I.push(o,o+1,o+2,o,o+2,o+3)}
+ const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('color',new R.Float32BufferAttribute(C_,3));ge.setIndex(I);ge.computeVertexNormals();const m=new R.Mesh(ge,BM);m.userData.weich=1;G.add(m);return m}
+let UVLG=null;
+function uvLaterne(G,x,yTop,z,hang,s){if(!UVLG)UVLG={kug:new R.SphereGeometry(0.5,12,9),glut:new R.MeshLambertMaterial({color:0xffd77a,emissive:0xffb240,emissiveIntensity:0.95})};
+ const cy=yTop-hang-0.75*s,D=0x3a2a1e;if(hang>0.01)P(G,'cyl',D,x,yTop-hang/2,z,0.035,hang,0.035);
+ const gl=new R.Mesh(UVLG.kug,UVLG.glut);gl.position.set(x,cy,z);gl.scale.set(0.4*s,0.56*s,0.4*s);gl.userData.weich=1;G.add(gl);
+ for(const[yy,sx]of[[0.3,0.38],[-0.3,0.34]])P(G,'cyl',D,x,cy+yy*s,z,sx*s,0.09*s,sx*s);P(G,'cone',D,x,cy+0.46*s,z,0.4*s,0.24*s,0.4*s);
+ P(G,'tor',D,x,cy+0.66*s,z,0.11*s,0.11*s,0.11*s,Math.PI/2,0,0);P(G,'sph',D,x,cy-0.4*s,z,0.12*s,0.12*s,0.12*s);
+ for(let k=0;k<4;k++){const a=k*1.5708+0.78;P(G,'cyl',D,x+Math.cos(a)*0.2*s,cy,z+Math.sin(a)*0.2*s,0.03*s,0.6*s,0.03*s)}}
+function uvBohlen(W){const B=UV.BW,rn=laubZufall(7771),tones=[0x9a6a3c,0x8a5c32,0xa87a48,0x7e5530,0xb08050],arc=[0];let L=0;
  for(let i=1;i<B.length;i++){L+=Math.hypot(B[i][0]-B[i-1][0],B[i][1]-B[i-1][1]);arc.push(L)}
- const at=s=>{let i=1;while(i<B.length-1&&arc[i]<s)i++;const t=Math.min(1,Math.max(0,(s-arc[i-1])/(arc[i]-arc[i-1]||1))),a=B[i-1],b=B[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return{x:a[0]+dx*t,z:a[1]+dz*t,tx:dx/l,tz:dz/l}},
+ const at=s=>{s=Math.min(L,Math.max(0,s));let i=1;while(i<B.length-1&&arc[i]<s)i++;const t=Math.min(1,Math.max(0,(s-arc[i-1])/(arc[i]-arc[i-1]||1))),a=B[i-1],b=B[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return{x:a[0]+dx*t,z:a[1]+dz*t,tx:dx/l,tz:dz/l}},
   seite=(s,o)=>{const q=at(s);return[q.x-q.tz*o,q.z+q.tx*o,q]};
- const G=new R.Group();W.add(G);WEICH++;
- const n=Math.floor(L/0.5);
- for(let i=0;i<=n;i++){const q=at(i*0.5),ry=Math.atan2(q.tx,q.tz)+rn(-0.05,0.05),wd=rn(2.24,2.4);
-  P(G,'box',tones[Math.floor(rn(0,4))%4],q.x+rn(-0.03,0.03),0.265+rn(-0.01,0.012),q.z+rn(-0.03,0.03),wd,0.07,0.42,0,ry,0);
-  if(rn(0,1)<0.22)P(G,'box',0x6f8f3e,q.x-q.tz*rn(-0.7,0.7),0.304,q.z+q.tx*rn(-0.7,0.7),rn(0.35,0.7),0.014,0.3,0,ry,0)}
- /* Längsbalken darunter, Pfosten mit Seil */
- for(const o of[-0.8,0.8]){const pts=[],rad=[],m=Math.ceil(L/1.4);for(let i=0;i<=m;i++){const[x,z]=seite(Math.min(L,i*L/m),o);pts.push([x,0.18,z]);rad.push(0.075)}zschlauch(G,pts,rad,0x5a3e22,Math.round(L*2),6)}
- const np=Math.floor(L/2.4);
- for(const o of[-1.14,1.14]){const rp=[],rr=[];
-  for(let i=0;i<=np;i++){const s=Math.min(L,i*L/np),[x,z]=seite(s,o);P(G,'cyl',0x6a4a2a,x,0.46,z,0.15,1.3,0.15);P(G,'sph',0x8a6238,x,1.12,z,0.2,0.17,0.2);
-   if(i%3===1)P(G,'sph',0xffd27a,x,1.32,z,0.16,0.2,0.16,0,0,0,0.9);
-   rp.push([x,1.02,z]);rr.push(0.032);if(i<np){const[mx,mz]=seite(Math.min(L,(i+0.5)*L/np),o);rp.push([mx,0.93,mz]);rr.push(0.03)}}
-  zschlauch(G,rp,rr,0xc9b58a,Math.round(L*2.5),5)}
- /* Pfosten im Wasser unter den Planken */
- for(let i=0;i<=np;i++){const s=Math.min(L,i*L/np);for(const o of[-0.8,0.8]){const[x,z]=seite(s,o);P(G,'cyl',0x4e3a24,x,-0.1,z,0.19,0.9,0.19)}}
- /* flache Trittsteine an beiden Enden */
- for(const s of[-0.7,L+0.7]){const q=at(Math.min(L,Math.max(0,s))),k=s<0?-1:1;zfels(G,0x9d9486,q.x+q.tx*k*0.75,0.06,q.z+q.tz*k*0.75,2.2,0.3,1.3,Math.atan2(q.tx,q.tz),0.05)}
- WEICH--}
-function uvStamm(W){const S=UV.LOG,Rr=0.95,Lh=3.0,yc=0.5,ri=0.56,G=new R.Group();G.position.set(S.x,0,S.z);G.rotation.y=S.ry;W.add(G);
+ const G=new R.Group();W.add(G);WEICH++;const moos=[],vine=[];
+ /* Planken: jede ein wenig anders, mit Nägeln und Maserung */
+ const n=Math.floor(L/0.46);
+ for(let i=0;i<=n;i++){const s=i*L/n,[x0,z0,q]=seite(s,0),ry=Math.atan2(q.tx,q.tz)+rn(-0.035,0.035),wd=rn(2.04,2.14),px=x0+rn(-0.02,0.02),pz=z0+rn(-0.02,0.02);
+  P(G,'box',tones[Math.floor(rn(0,5))%5],px,0.265+rn(-0.007,0.007),pz,wd,0.07,0.41,rn(-0.012,0.012),ry,rn(-0.012,0.012));
+  for(const o of[-1,1])for(const a of[-0.12,0.12])P(G,'oct',0x3d3a38,px+q.tx*a-q.tz*o*(wd/2-0.11),0.304,pz+q.tz*a+q.tx*o*(wd/2-0.11),0.05,0.026,0.05);
+  if(rn(0,1)<0.35)P(G,'box',0x5e3d20,px-q.tz*rn(-0.6,0.6),0.3025,pz+q.tx*rn(-0.6,0.6),rn(0.35,0.8),0.006,0.012,0,ry,0);
+  if(i%2===0)for(const o of[-1,1])if(rn(0,1)<0.8)moos.push([px-q.tz*o*(wd/2-0.04),0.3,pz+q.tx*o*(wd/2-0.04),0.3,5,0])}
+ /* Randbalken, Längsbalken, Querbalken und Pfosten im Wasser */
+ const m=Math.ceil(L/1.4);
+ for(const[o,y,r,col]of[[-1.07,0.27,0.075,0x6e4a2a],[1.07,0.27,0.075,0x6e4a2a],[-0.8,0.17,0.08,0x5a3e22],[0.8,0.17,0.08,0x5a3e22]]){const pts=[],rad=[];for(let i=0;i<=m;i++){const[x,z]=seite(i*L/m,o);pts.push([x,y,z]);rad.push(r)}zschlauch(G,pts,rad,col,Math.round(L*2),6)}
+ const np=Math.max(2,Math.floor(L/2.3)),pos=[];
+ for(let i=0;i<=np;i++){const s=i*L/np,[cx,cz,q]=seite(s,0),ry=Math.atan2(q.tx,q.tz);P(G,'box',0x5a3e22,cx,0.14,cz,2.34,0.1,0.15,0,ry,0);
+  for(const o of[-0.88,0.88]){const[x,z]=seite(s,o);P(G,'cyl',0x4e3a24,x,-0.1,z,0.2,0.62,0.2);moos.push([x,0.12,z,0.22,5,0.16])}}
+ /* Geländerpfosten (außen), Seile mit Durchhang, Knoten, Laternen an Haken */
+ const post=[[],[]];
+ for(let i=0;i<=np;i++){const s=i*L/np;[-1,1].forEach((o,w)=>{const[x,z,q]=seite(s,o*1.12);post[w].push([x,z,s]);const ry=Math.atan2(q.tx,q.tz);
+  P(G,'cyl',0x6a4a2a,x,0.58,z,0.15,1.1,0.15,0,ry,0);P(G,'sph',0x8a6238,x,1.16,z,0.2,0.17,0.2);P(G,'tor',0xb8a070,x,1.0,z,0.2,0.2,0.2,Math.PI/2,0,0);P(G,'sph',0xb8a070,x,1.04,z,0.09,0.09,0.09);
+  moos.push([x,0.3,z,0.26,6,0],[x,1.16,z,0.16,4,0.1])})}
+ post.forEach((pl,w)=>{const o=w?1.12:-1.12;for(const[ry,rr,col,N]of[[1.04,0.1,0xc9b58a,0.03],[0.62,0.06,0xc9b58a,0.022]]){const pts=[],rad=[];
+   for(let i=0;i<pl.length-1;i++)for(let k=0;k<4;k++){const t=k/4,[x,z]=seite(lerp(pl[i][2],pl[i+1][2],t),o);pts.push([x,ry-rr*Math.sin(t*Math.PI),z]);rad.push(N)}
+   pts.push([pl[pl.length-1][0],ry,pl[pl.length-1][1]]);rad.push(N);zschlauch(G,pts,rad,col,Math.round(L*3),5)}
+  /* Ranken hängen vom Seil, manche bis fast ins Wasser */
+  for(let i=0;i<pl.length-1;i++)if(rn(0,1)<0.85){const s=lerp(pl[i][2],pl[i+1][2],rn(0.3,0.7)),[x,z]=seite(s,o+(w?0.03:-0.03));vine.push([x,0.96,z,rn(0.45,0.95),rn(-0.3,0.3)])}})
+ /* Laternen: an gebogenen Eisenhaken über den Pfosten, abwechselnd links und rechts, an beiden Enden immer */
+ for(let i=0;i<=np;i++)if(i%2===1||i===0||i===np){const w=i%2,x=post[w][i][0],z=post[w][i][1],[ex,ez]=seite(post[w][i][2],0),dx=ex-x,dz=ez-z,dl=Math.hypot(dx,dz)||1,ux=dx/dl,uz=dz/dl;
+  zschlauch(G,[[x,1.2,z],[x+ux*0.04,1.5,z+uz*0.04],[x+ux*0.16,1.72,z+uz*0.16],[x+ux*0.34,1.74,z+uz*0.34],[x+ux*0.44,1.62,z+uz*0.44]],[0.032,0.03,0.028,0.026,0.02],0x3a2a1e,12,5);
+  uvLaterne(G,x+ux*0.44,1.62,z+uz*0.44,0.12,0.62)}
+ /* beide Enden: flache bemooste Stufen aus Stein */
+ for(const[s,k]of[[0,-1],[L,1]]){const q=at(s),ry=Math.atan2(q.tx,q.tz);
+  zfels(G,0x9a9a8c,q.x+q.tx*k*0.62,0.13,q.z+q.tz*k*0.62,2.3,0.28,0.95,ry,0.04);zfels(G,0x8c9480,q.x+q.tx*k*1.32,0.06,q.z+q.tz*k*1.32,2.1,0.16,0.95,ry+0.2,0.05);
+  for(let j=0;j<3;j++)moos.push([q.x+q.tx*k*(0.55+j*0.45),0.25-j*0.07,q.z+q.tz*k*(0.55+j*0.45),0.5,8,0])}
+ uvBlattKarten(G,moos,3);zbRanken(G,vine,5);
+ WEICH--;return G}
+function uvStamm(W){const S=UV.LOG,Rr=1.35,Lh=3.4,yc=0.85,ri=1.05,G=new R.Group();G.position.set(S.x,0,S.z);G.rotation.y=S.ry;W.add(G);
  const f=(x,y,z)=>{const r=Math.hypot(y-yc,z),an=Math.atan2(z,y-yc),R2=Rr*(1+0.035*Math.sin(x*2.1+an*3)+0.03*Math.sin(an*5+x*0.9)),qa=r-(R2-0.22),qb=Math.abs(x)-(Lh-0.22);
   let d=Math.hypot(Math.max(qa,0),Math.max(qb,0))+Math.min(Math.max(qa,qb),0)-0.22;
   d=Math.max(d,-Math.max(r-ri,x-(Lh-0.6))); /* innen hohl, am Ostende zu */
@@ -8597,16 +8746,16 @@ function uvStamm(W){const S=UV.LOG,Rr=0.95,Lh=3.0,yc=0.5,ri=0.56,G=new R.Group()
   if(X<-Lh+0.4&&r>ri-0.03)c.lerp(wh,0.75-0.25*Math.sin(r*40)); /* Schnittfläche am offenen Ende */
   if(X>Lh-0.7)c.lerp(mo,0.25*up);
   C.push(c.r,c.g,c.b)}
- ge.setAttribute('color',new R.Float32BufferAttribute(C,3));const m=new R.Mesh(ge,WM);m.castShadow=true;G.add(m);
+ ge.setAttribute('color',new R.Float32BufferAttribute(C,3));const m=new R.Mesh(ge,WM);m.castShadow=true;m.userData.weich=1;G.add(m);S.f=f;
  /* Wurzeln am geschlossenen Ende und ein Aststummel */
  for(const[a,h,w]of[[0.2,0.4,0.9],[-0.5,0.25,0.8],[0.9,0.5,0.7],[-1.1,0.18,0.9]]){zschlauch(G,[[Lh-0.3,yc+h*0.2,a*0.3],[Lh+0.35,yc+h*0.8,a*0.7],[Lh+0.8*w,Math.max(0.05,yc+h*1.2-0.35),a*1.2]],[0.2,0.13,0.04],0x5a3f27,10,7)}
- zschlauch(G,[[-1.2,yc+0.85,-0.3],[-1.6,yc+1.4,-0.55],[-1.9,yc+1.75,-0.55]],[0.15,0.1,0.04],0x6b4a2c,10,7);
+ WEICH++;zschlauch(G,[[-1.2,yc+1.0,-0.3],[-1.6,yc+1.55,-0.55],[-1.9,yc+1.9,-0.55]],[0.15,0.1,0.04],0x6b4a2c,10,7);WEICH--;
  /* Moos, Farn, Pilze und Porlinge auf dem Stamm */
  const qt=new R.Group();qt.position.y=yc+Rr*0.9;G.add(qt);
- for(const[x,z,s]of[[-1.7,0.05,1.1],[0.2,-0.28,0.9],[1.6,0.1,1.2],[-0.5,0.3,0.8]])zbueschel(qt,x,z,0x5f8f3e,s);
+ for(const[x,z,s]of[[-2.6,0.05,1.1],[-1.4,-0.3,0.9],[0.2,0.3,1.0],[1.6,-0.1,1.2],[2.6,0.2,0.9]])zbueschel(qt,x,z,0x5f8f3e,s);
  uvFarn(qt,-1.0,-0.2,0.7,0x4a9a3e,0);uvFarn(qt,1.0,0.25,0.6,0x3f8a38,0);
  for(const[x,z,s,co]of[[0.95,-0.1,0.3,0xffd23f],[1.12,0.05,0.2,0xffd23f],[-1.35,0.15,0.26,0xe0483a]])zmush(qt,x,z,s,co);
- for(const[x,y,z,s]of[[-0.2,yc-0.05,-0.9,0.5],[1.0,yc+0.15,0.86,0.42],[-1.8,yc-0.1,0.8,0.36]])P(G,'sph',0xe8d3a0,x,y,z,s,s*0.3,s*0.7,0,0,0.3);
+ for(const[x,y,z,s]of[[-0.2,yc-0.05,-Rr*0.96,0.5],[1.0,yc+0.15,Rr*0.9,0.42],[-1.8,yc-0.1,Rr*0.88,0.36],[2.2,yc+0.2,-Rr*0.9,0.4]])P(G,'sph',0xe8d3a0,x,y,z,s,s*0.3,s*0.7,0,0,0.3);
  return G}
 function uvSchild(txt,w,h){const cv=document.createElement('canvas');cv.width=256;cv.height=Math.round(256*h/w);const x=cv.getContext('2d');x.fillStyle='#b8834a';x.fillRect(0,0,cv.width,cv.height);
  for(let i=0;i<7;i++){x.fillStyle=i%2?'rgba(90,58,30,.18)':'rgba(255,230,180,.12)';x.fillRect(0,i*cv.height/7,cv.width,cv.height/7)}
@@ -8626,7 +8775,7 @@ function uvBrocken(W,L,seed){const rn=laubZufall(seed),P_=[],C=[],ico=new R.Icos
  WEICH++;const m=new R.Mesh(ge,new R.MeshLambertMaterial({vertexColors:true,flatShading:true}));W.add(m);WEICH--;return m}
 /* weiche, runde Steine wie im Wald und am Bergteich (knubbelige Formen, halb eingegraben); L wie bei uvBrocken */
 function uvStein(W,L,seed){const rn=laubZufall(seed);WEICH++;
- for(const r of L){const rr=Math.max(r.sx,r.sz)*0.6,y0=r.y!==undefined?r.y:(uvH(r.x,r.z)*2+uvH(r.x+rr,r.z)+uvH(r.x-rr,r.z)+uvH(r.x,r.z+rr)+uvH(r.x,r.z-rr))/6+r.sy*(r.sk!==undefined?r.sk:0.35)*0.7;
+ for(const r of L){if(uvXfrei(r.x,r.z)){rn(0,1);continue}const rr=Math.max(r.sx,r.sz)*0.6,y0=r.y!==undefined?r.y:(uvH(r.x,r.z)*2+uvH(r.x+rr,r.z)+uvH(r.x-rr,r.z)+uvH(r.x,r.z+rr)+uvH(r.x,r.z-rr))/6+r.sy*(r.sk!==undefined?r.sk:0.35)*0.7;
   const cs=Array.isArray(r.c)?r.c[Math.floor(rn(0,r.c.length))%r.c.length]:r.c,m=zfels(W,cs,r.x,y0,r.z,r.sx/0.52,r.sy/0.52,r.sz/0.52,r.ry!==undefined?r.ry:rn(0,6.28),r.amp||0.12);if(r.rx||r.rz){m.rotation.x=r.rx||0;m.rotation.z=r.rz||0}}
  WEICH--}
 /* Steingruppen am Becken: unregelmäßig verteilt mit Lücken, je ein großer, ein mittlerer und ein kleiner Stein */
@@ -8698,13 +8847,168 @@ function uvToter(W,x,z,h,seed){const rn=laubZufall(seed),G=new R.Group();G.posit
  for(let k=0;k<4;k++)P(G,'sph',0x6f8f3e,x+rn(-0.3,0.3),h*(0.15+0.18*k),z+rn(-0.3,0.3),0.4,0.25,0.4);
  for(let k=0;k<5;k++){const a=rn(0,6.28);zhalm(G,x+Math.cos(a)*0.7,z+Math.sin(a)*0.7,x+Math.cos(a)*0.8,z+Math.sin(a)*0.8,rn(0.7,1.3),false)}
  return G}
-function uvMatsch(W){const M=UV.POOLS[3],rn=laubZufall(515),G=new R.Group();G.position.y=0.02;W.add(G);
- /* Matschwall aus Klumpen */
- for(let k=0;k<22;k++){const a=k/22*Math.PI*2+rn(-0.1,0.1),x=M[0]+Math.cos(a)*M[2]*(1.15+rn(0,0.12)),z=M[1]+Math.sin(a)*M[3]*(1.15+rn(0,0.12)),s=0.35+rn(0,0.3);zfels(G,[0x5a4a32,0x6a5538,0x4a3b27][k%3],x,s*0.12,z,s*2.4,s*0.7,s*2.0,rn(0,6),0.2)}
- /* Spuren und Schilf */
- for(let k=0;k<9;k++){const a=rn(0,6.28),x=M[0]+Math.cos(a)*M[2]*1.6,z=M[1]+Math.sin(a)*M[3]*1.6;if(uvMoorM(x,z)<0.3)continue;zhalm(G,x,z,x+rn(-0.2,0.2),z+rn(-0.2,0.2),rn(1.0,1.8),k%2===0)}
- for(const[dx,dz,s]of[[2.9,1.8,0.7],[-3.2,1.2,0.55]]){const x=M[0]+dx,z=M[1]+dz;zfels(G,0x7d8a70,x,s*0.2,z,s*1.4,s*0.8,s*1.2,rn(0,6))}
- return G}
+/* ---- Schlammkuhle (21.12.): Lehmwulst, Trittsteine, Schild, Laternen, Schilf, Pilze; Schlammbad über SITZ (bad:'schlamm') ---- */
+function uvSchlamm(W){const M=UV.MUD,rn=laubZufall(515),G=new R.Group();W.add(G);WEICH++;const moos=[],n=UV.SEEL.length,
+ rim=(t,d)=>[M.x+Math.cos(t)*(M.rx*uvMudW(t)+d),M.z+Math.sin(t)*(M.rz*uvMudW(t)+d)],klump=[0x5a4630,0x6c5336,0x4c3b28,0x6a5a34,0x7a5e3c];
+ /* Schlammwülste aus weichen Lehmklumpen am Ufer des Schlammbereichs: unregelmäßig, mal einzeln, mal als Gruppe, mit Lücken */
+ for(let i=0;i<n;i++){const p=UV.SEEL[i];if(uvSchl(p[0],p[1])<0.6||rn(0,1)<0.5)continue;const gr=1+Math.floor(rn(0,3));
+  for(let j=0;j<gr;j++){const[x,z]=uvUfer(i,rn(-0.5,1.0)+j*0.35),y=uvH(x,z),s=0.22+rn(0,0.42);if(x>-73.3)continue;
+   zfels(G,klump[(i+j)%5],x+rn(-0.3,0.3),y+s*0.1,z+rn(-0.3,0.3),s*rn(1.6,2.6),s*rn(0.5,0.8),s*rn(1.3,2.0),rn(0,6),0.22);if(rn(0,1)<0.4)moos.push([x,y+s*0.4,z,0.4,6,0])}}
+ /* Schlammbänke im Wasser: Rohrkolben, Gras, Lehmklumpen am Rand, auf zweien ein Stück Treibholz */
+ UV.BANK.forEach(([bx,bz,rx,rz,a,h],bi)=>{const c=Math.cos(a),s=Math.sin(a),at=(u,v)=>[bx+u*c-v*s,bz+u*s+v*c];
+  for(let k=0;k<2;k++){const[x,z]=at(rn(-0.5,0.5)*rx,rn(-0.45,0.45)*rz);uvAuf(G,x,z,q=>{for(let m=0;m<5;m++)zhalm(q,x+rn(-0.25,0.25),z+rn(-0.25,0.25),x+rn(-0.45,0.45),z+rn(-0.45,0.45),rn(1.0,1.9),m%2===0)})}
+  {const[x,z]=at(rn(-0.35,0.35)*rx,rn(-0.3,0.3)*rz);uvAuf(G,x,z,q=>zbueschel(q,x,z,bi%2?0x5f8f3e:0x6f9a45,rn(0.9,1.3)))}
+  for(let k=0;k<4;k++){const t=rn(0,6.28),[x,z]=at(Math.cos(t)*rx*0.78,Math.sin(t)*rz*0.78),y=uvH(x,z),sz=0.2+rn(0,0.26);zfels(G,klump[(bi+k)%5],x,y+sz*0.05,z,sz*rn(1.5,2.4),sz*rn(0.5,0.75),sz*rn(1.2,1.8),rn(0,6),0.22);if(k%2===0)moos.push([x,y+sz*0.3,z,0.35,5,0])}
+  if(bi%3===1){const[x0,z0]=at(-rx*0.35,rz*0.1),[x1,z1]=at(rx*0.55,-rz*0.1),y=uvH(x0,z0)+0.1;zschlauch(G,[[x0,y,z0],[(x0+x1)/2,y+0.06,(z0+z1)/2],[x1,y+0.04,z1]],[0.12,0.11,0.07],0x6a5240,10,7);moos.push([(x0+x1)/2,y+0.12,(z0+z1)/2,0.4,5,0])}});
+ /* Trittsteine zum Einstieg (Nordseite, dort kommt man von der Rampe) und ein Schild */
+ const A0=-1.45;[[3.4,0],[2.55,0.35],[1.75,-0.3],[0.95,0.2]].forEach(([d,o],i)=>{const[x,z]=rim(A0,d);zfels(G,i%2?0x9a9a8c:0x8c9480,x+o,uvH(x+o,z)+0.04,z,0.95,0.16,0.8,rn(0,6),0.04);moos.push([x+o,uvH(x+o,z)+0.2,z,0.45,5,0])});
+ {const[x,z]=rim(A0-0.55,1.6),y=uvH(x,z),ry=-0.35;P(G,'cyl',0x5a4028,x,y+0.85,z,0.14,1.7,0.14);
+  const tx=uvSchild('Schlamm-|bad',1.4,0.7),b=new R.Mesh(new R.BoxGeometry(1.4,0.7,0.08),[mat(0x6a4a2a),mat(0x6a4a2a),mat(0x6a4a2a),mat(0x6a4a2a),new R.MeshLambertMaterial({map:tx}),mat(0x7a5632)]);b.position.set(x,y+1.5,z);b.rotation.y=ry;b.userData.weich=1;G.add(b);moos.push([x,y+0.08,z,0.4,6,0.1])}
+ /* zwei Laternen an Pfosten mit Haken */
+ for(const a of[A0+0.25,A0-1.9]){const[x,z]=rim(a,1.5),y=uvH(x,z),dx=M.x-x,dz=M.z-z,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl;P(G,'cyl',0x6a4a2a,x,y+0.7,z,0.15,1.4,0.15);P(G,'sph',0x8a6238,x,y+1.42,z,0.2,0.17,0.2);
+  zschlauch(G,[[x,y+1.46,z],[x+ux*0.04,y+1.75,z+uz*0.04],[x+ux*0.18,y+1.97,z+uz*0.18],[x+ux*0.36,y+1.98,z+uz*0.36],[x+ux*0.46,y+1.86,z+uz*0.46]],[0.032,0.03,0.028,0.026,0.02],0x3a2a1e,12,5);uvLaterne(G,x+ux*0.46,y+1.86,z+uz*0.46,0.12,0.62);moos.push([x,y+0.1,z,0.35,6,0.1])}
+ /* Schilf und Rohrkolben an Land rundherum, ein paar Leuchtpilze */
+ for(let k=0;k<16;k++){const a=rn(0,6.28);if(Math.abs(a-(A0+6.283))<0.5)continue;const[x,z]=rim(a,rn(0.9,2.8));if(uvMoorM(x,z)<0.3||uvSee(x,z)<0.4)continue;uvAuf(G,x,z,q=>{for(let m=0;m<4;m++)zhalm(q,x+rn(-0.2,0.2),z+rn(-0.2,0.2),x+rn(-0.3,0.3),z+rn(-0.3,0.3),rn(1.0,1.9),m%2===0)})}
+ for(const[a,d,s,i]of[[2.2,2.6,0.95,2],[3.7,2.4,0.85,5],[0.9,3.0,0.9,8],[5.4,2.7,0.8,11]]){const[x,z]=rim(a,d);if(uvH(x,z)<0.9&&uvSee(x,z)>0.8)uvAuf(G,x,z,q=>zbLeuchtpilz(q,x,z,s,i))}
+ for(const[a,d]of[[2.6,1.7],[4.5,1.4],[5.9,1.9]]){const[x,z]=rim(a,d);if(uvSee(x,z)>0.6)uvAuf(G,x,z,q=>zbueschel(q,x,z,0x5f8f3e,1.1))}
+ uvBlattKarten(G,moos,11);WEICH--;return G}
+/* Stamm-Raster: der hohle Moosstamm ist begehbar (Eingang im Westen), die Wände sind fest */
+function stammFuell(raster){const S=UV.LOG,f=S.f;if(!f)return;const c=Math.cos(S.ry),s=Math.sin(S.ry),Q=5.2;
+ const g0=Math.floor((S.x-Q-GX0)/GZ),g1=Math.floor((S.x+Q-GX0)/GZ),h0=Math.floor((S.z-Q-GZ0)/GZ),h1=Math.floor((S.z+Q-GZ0)/GZ);
+ for(let gz=Math.max(0,h0);gz<=Math.min(GNZ-1,h1);gz++)for(let gx=Math.max(0,g0);gx<=Math.min(GNX-1,g1);gx++){const dx=GX0+(gx+0.5)*GZ-S.x,dz=GZ0+(gz+0.5)*GZ-S.z,lx=dx*c-dz*s,lz=dx*s+dz*c;
+  if(Math.abs(lx)>4.2||Math.abs(lz)>1.9)continue;if(f(lx,0.9,lz)<0.05){const j=gz*GNX+gx;if(25>raster[j])raster[j]=25}}}
+/* Sumpfbaum mit Zauberbaum-Krone: breite Stützwurzeln, gedrehter Stamm, Weidenzweige, Ranken, Laternen */
+const UVKR=[[-0.5,8.8,0.0,3.2,0.8,0.9,0],[-3.4,7.2,0.3,2.7,0.8,1.0,1],[3.0,7.6,-0.1,2.7,0.8,1.0,2],[-5.0,6.0,0.6,2.3,0.78,1.2,0],[4.8,6.6,-0.2,2.3,0.78,1.2,1],[0.2,7.3,3.0,2.6,0.8,1.1,2],[-0.6,7.6,-3.0,2.6,0.8,1.1,0],[-2.6,9.0,-1.0,2.2,0.82,0.9,1],[1.8,9.3,1.0,2.2,0.82,0.9,2],[-6.2,4.8,0.8,1.8,0.76,1.3,1],[6.2,5.4,0.1,1.8,0.76,1.3,2]];
+const UVKF=[[0x35703a,0x5a9a46,0x93c364],[0x3f7a3a,0x6aa84c,0xa6cf6a],[0x2f6a38,0x4f8f48,0x84b85e]];
+function uvKroneBau(g,ox,oy,oz,sel,rs){rs=rs||1;const C=new R.Group();C.position.set(ox,oy,oz);g.add(C);WEICH++;
+ UVKR.forEach(([x,y,z,r,hk,hg,fv],i)=>{if(sel&&!sel.includes(i))return;r*=rs;hk=rs<1?hk*0.85:hk;const h=r*hk,E=[[x,y,z,r,h,r],[x+r*0.52,y-h*0.12,z+r*0.22,r*0.58,h*0.66,r*0.58],[x-r*0.5,y-h*0.1,z-r*0.26,r*0.6,h*0.68,r*0.6],[x+r*0.08,y+h*0.62,z-r*0.12,r*0.6,h*0.5,r*0.58]];
+  const ge=laubGe(E,Math.max(y-h-3.4,1.2),laubZufall(61+i*17),{s:0.44,dicht:0.5,hang:hg*1.8,blueten:30,farben:UVKF[fv]});wm(C,ge,0,0,0,1,1,1,0,BM)});WEICH--;return C}
+/* Runde 6: schiefer Sumpfbaum am Klippenrand, ragt nach vorn ueber den Sumpf */
+/* Runde 7: schiefer Sumpfbaum genau nach Steffis Zielbild (Bonsai-Weide): geschwungener Stamm, weit ausgreifende Wurzeln, fuenf flache Kronen, lange Weidenstraehnen. Lokal: x seitlich, y hoch, z = Neigung nach vorn (ueber den Sumpf) */
+const UVB2={stamm:[[0,-0.45,0],[0.05,0.42,0.12],[0.12,0.98,0.74],[0.15,1.8,1.39],[0.1,2.55,1.51],[0,3.2,1.23]],rad:[1.05,0.78,0.62,0.52,0.45,0.37],
+ lobes:[[0.8,4.15,-2.6,1.9,1.0,2.3,1],[-1.5,5.35,-0.2,1.7,1.3,2.0,0],[1.4,4.7,0.3,1.6,1.0,1.9,2],[-0.4,5.05,2.95,1.8,1.15,2.2,1],[0.8,2.25,4.0,1.5,1.05,1.8,2]],
+ aeste:[[2.85,[[0.05,2.95,0.5],[0.1,2.8,-0.8],[0.3,2.95,-2.0],[0.8,3.3,-3.0]],[0.4,0.34,0.26,0.17,0.08]],[3.1,[[0.5,3.7,1.1],[1.1,4.5,0.3]],[0.32,0.24,0.12,0.08]],[3.15,[[-0.5,4.0,0.5],[-1.3,5.0,-0.4]],[0.3,0.22,0.12,0.08]],[3.0,[[-0.2,3.6,2.3],[-0.4,4.6,2.9]],[0.3,0.22,0.12,0.08]],[2.0,[[0.3,2.2,2.5],[0.7,2.3,3.7]],[0.34,0.26,0.12,0.07]]]};
+function uvTp(y){const P=UVB2.stamm;for(let i=1;i<P.length;i++)if(y<=P[i][1]||i===P.length-1){const t=Math.min(1,Math.max(0,(y-P[i-1][1])/((P[i][1]-P[i-1][1])||1)));return[P[i-1][0]+(P[i][0]-P[i-1][0])*t,y,P[i-1][2]+(P[i][2]-P[i-1][2])*t]}}
+/* lange duenne Weidenstraehnen unter den Kronen */
+function uvWeide(B,lobes,seed){const rn=i=>{const v=Math.sin(i*91.7+seed*13.3)*43758.5453;return v-Math.floor(v)},P_=[],C_=[],I=[],c=new R.Color(),F=[0x8aa83f,0x9cb84c,0x7a9a38,0xa9c25a];
+ const quad=(a,b,cc,d)=>{const o=P_.length/3;for(const q of[a,b,cc,d]){P_.push(...q);C_.push(c.r,c.g,c.b)}I.push(o,o+1,o+2,o,o+2,o+3)};let n=0;
+ lobes.forEach(([v,y,f,rv,ry,rf])=>{const cnt=Math.round(rv*rf*29);for(let j=0;j<cnt;j++,n++){const a=rn(n*3+1)*6.283,rr=Math.sqrt(rn(n*3+2))*0.96,x=v+Math.cos(a)*rr*rv*0.9,z=f+Math.sin(a)*rr*rf*0.9,yy=y-ry*Math.sqrt(Math.max(0,1-rr*rr))*0.88,L=(0.7+1.9*Math.pow(rr,1.3))*(0.7+0.6*rn(n*3+3))*(0.55+0.45*Math.min(1,Math.hypot(x-0.1,z-1.3)/2.0)),N=Math.max(3,Math.round(L/0.4)),ph=rn(n)*6.28,pts=[];
+  for(let i=0;i<=N;i++){const t=i/N;pts.push([x+Math.sin(t*3+ph)*0.1*t,yy-L*t,z+Math.cos(t*2.4+ph)*0.08*t])}
+  c.setHex(0x5f7a2c);for(let i=0;i<N;i++){const w=0.022*(1-i/N*0.6);quad([pts[i][0]-w,pts[i][1],pts[i][2]],[pts[i][0]+w,pts[i][1],pts[i][2]],[pts[i+1][0]+w,pts[i+1][1],pts[i+1][2]],[pts[i+1][0]-w,pts[i+1][1],pts[i+1][2]])}
+  for(let i=1;i<=N;i++){const[bx,by,bz]=pts[i],sz=0.36*(0.8+0.4*rn(n*37+i)),a2=rn(n*53+i)*6.28,ca=Math.cos(a2),sa=Math.sin(a2);c.setHex(F[(n+i)%4]);c.multiplyScalar(0.88+0.26*rn(n*7+i));
+   for(const e of[1,-1])quad([bx,by,bz],[bx+ca*e*0.07+sa*0.045,by-sz*0.45,bz+sa*e*0.07-ca*0.045],[bx+ca*e*0.1,by-sz,bz+sa*e*0.1],[bx+ca*e*0.07-sa*0.045,by-sz*0.45,bz+sa*e*0.07+ca*0.045])}}});
+ const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('color',new R.Float32BufferAttribute(C_,3));ge.setIndex(I);ge.computeVertexNormals();const m=new R.Mesh(ge,BM);m.userData.weich=1;B.add(m);return m}
+const UVKB2=[[0x3f7a30,0x78b440,0xb2dc60],[0x477f32,0x86be46,0xbce068],[0x3a7430,0x74ae3e,0xa8d45a]];
+function uvKrone2(g,ox,oy,oz){const C=new R.Group();C.position.set(ox,oy,oz);g.add(C);WEICH++;
+ UVB2.lobes.forEach(([v,y,f,rv,ry,rf,fv],i)=>{const E=[[v,y,f,rv,ry,rf],[v+rv*0.5,y-ry*0.12,f+rf*0.35,rv*0.58,ry*0.68,rf*0.58],[v-rv*0.45,y-ry*0.1,f-rf*0.4,rv*0.6,ry*0.7,rf*0.6],[v+rv*0.05,y+ry*0.55,f-rf*0.1,rv*0.6,ry*0.5,rf*0.58]];
+  const ge=laubGe(E,y-ry-2.6,laubZufall(61+i*17),{s:0.44,dicht:0.5,hang:0.9,blueten:9,farben:UVKB2[fv]});wm(C,ge,0,0,0,1,1,1,0,BM)});
+ uvWeide(C,UVB2.lobes,5);WEICH--;return C}
+function uvSumpfSchief(W){const B=UV.BAUM2,y0=uvH(B.x,B.z),G=new R.Group(),rk=0x6a5240,rk2=0x5a4434;G.position.set(B.x,y0,B.z);W.add(G);WEICH++;
+ zschlauch(G,UVB2.stamm,UVB2.rad,rk,34,16);
+ for(const[ys,pts,rd]of UVB2.aeste)zschlauch(G,[uvTp(ys),...pts],rd,rk,16,9);
+ /* kleine Gabeln an den langen Aesten */
+ zschlauch(G,[[0.1,2.8,-0.8],[-0.2,3.5,-1.2],[-0.5,4.0,-1.4]],[0.15,0.1,0.05],rk,8,7);zschlauch(G,[[0.3,2.95,-2.0],[0.9,3.4,-1.8],[1.3,3.9,-1.9]],[0.13,0.09,0.04],rk,8,7);
+ /* Wurzeln: dicke Ansaetze, die sich auf dem Boden verzweigen und ueber die Klippe laufen */
+ for(let k=0;k<11;k++){const a=k/11*6.283+0.25+0.35*Math.sin(k*2.7),L=3.0+2.3*Math.abs(Math.sin(k*1.9+0.6)),pts=[],rd=[];
+  for(let i=0;i<=5;i++){const t=i/5,r=0.55+t*L,aa=a+0.12*Math.sin(t*4+k),x=Math.cos(aa)*r,z=Math.sin(aa)*r;pts.push([x,uvH(B.x+x,B.z+z)-y0+0.38*(1-t)*(1-t)-0.06*t,z]);rd.push(0.36*Math.pow(1-t,1.3)+0.04)}
+  zschlauch(G,pts,rd,rk2,14,8);
+  {const sa=a+(k%2===0?0.6:-0.6),p0=pts[3],q=[];for(let i=0;i<=3;i++){const t=i/3,r=Math.hypot(p0[0],p0[2])+t*L*0.5,x=Math.cos(sa+0.1*Math.sin(t*3))*r,z=Math.sin(sa+0.1*Math.sin(t*3))*r;q.push(i?[x,uvH(B.x+x,B.z+z)-y0-0.03,z]:p0)}zschlauch(G,q,[0.14,0.09,0.05,0.03],rk2,10,7)}}
+ /* Moospolster am Stamm */
+ for(let k=0;k<12;k++){const u=0.8+4.0*((k*0.37)%1)*0.85,[tx,ty,tz]=uvTp(Math.min(3.0,u)),a=k*2.4,r=0.55*(1-Math.min(0.5,ty/7));P(G,'sph',k%3?0x5f8f3e:0x7aa844,tx+Math.cos(a)*r,ty,tz+Math.sin(a)*r,0.3,0.2,0.28,0,a,0)}
+ for(const[x,y,z,len]of[[0.3,2.95,-1.6,1.3],[-0.35,3.65,2.35,1.1]]){zschlauch(G,[[x,y,z],[x,y-len*0.5,z],[x,y-len,z]],[0.03,0.03,0.03],0x3a2a1e,6,5);uvLaterne(G,x,y-len,z,0.1,0.7)}
+ WEICH--;return G}
+function uvSumpfbaum(W){const B=UV.BAUM,y0=uvH(B.x,B.z),G=new R.Group(),rn=laubZufall(7771);G.position.set(B.x,y0,B.z);W.add(G);WEICH++;const rk=0x6a5240,rk2=0x5a4434;
+ zschlauch(G,[[0,-0.4,0],[0.05,1.2,-0.05],[-0.2,2.6,0.1],[-0.55,4.0,0.3],[-0.7,5.4,0.25],[-0.5,6.7,0.05]],[1.3,0.98,0.8,0.68,0.56,0.46],rk,30,16);
+ for(let k=0;k<7;k++){const a=k/7*Math.PI*2+0.3,c=Math.cos(a),s=Math.sin(a),L=2.5+0.9*((k*5)%3)/2;zschlauch(G,[[c*0.4,1.5,s*0.4],[c*1.1,0.8,s*1.1],[c*L*0.7,0.15,s*L*0.7],[c*L,-0.35,s*L]],[0.44,0.4,0.28,0.1],rk2,14,8);
+  if(k%2===0)P(G,'sph',0x5f8f3e,c*L*0.45,0.5,s*L*0.45,0.7,0.34,0.62,0,a,0)}
+ for(let k=0;k<5;k++){const a=rn(0,6.28),d=rn(2.2,4.0),h=rn(0.35,0.8);P(G,'cone',0x7a6248,Math.cos(a)*d,h*0.5-0.1,Math.sin(a)*d,0.3,h,0.3)}
+ const BR=[[[-0.6,4.6,0.2],[-2.2,5.6,0.4],[-5.2,5.9,0.6]],[[-0.6,5.0,0.2],[1.4,6.0,-0.2],[5.0,6.5,-0.1]],[[-0.7,5.8,0.2],[-0.5,6.8,1.6],[0.2,7.3,3.0]],[[-0.6,5.9,0.2],[-1.0,6.9,-1.6],[-0.6,7.5,-3.0]],[[-0.5,6.6,0.05],[-1.7,8.0,-0.4],[-2.6,9.0,-1.0]],[[-0.5,6.5,0.05],[0.9,7.9,0.6],[1.8,9.2,1.0]]];
+ for(const p of BR)zschlauch(G,p,[0.36,0.25,0.1],rk,16,9);
+ for(let k=0;k<16;k++){const t=0.15+0.8*((k*0.37)%1),y=-0.3+6.9*t,a=rn(0,6.28),r=[1.3,0.98,0.8,0.68,0.56,0.46][Math.min(5,Math.floor(t*5.5))]*0.92;P(G,'sph',k%3?0x5f8f3e:0x7aa844,-0.7*t+Math.cos(a)*r,y,Math.sin(a)*r,0.34,0.22,0.3,0,a,0)}
+ zbRanken(G,[[-2.0,5.5,0.4,3.2,0],[-3.8,6.1,0.5,3.8,0.1],[-5.0,5.8,0.6,3.4,0],[1.2,6.0,-0.2,3.0,0.05],[3.4,6.6,-0.2,3.6,0],[4.9,6.4,-0.1,3.2,0.1],[-0.5,6.9,1.6,3.0,0],[0.1,7.2,3.0,3.4,0.1],[-0.8,7.4,-1.6,3.2,0],[-0.6,7.5,-3.0,3.0,0.05],[-0.7,4.8,0.5,2.2,0],[-1.5,5.4,-0.3,2.5,0.1]],9);
+ for(const[x,y,z,len]of[[-3.4,6.2,0.45,1.5],[3.6,6.7,-0.2,1.2],[0.0,7.3,2.6,1.6]]){zschlauch(G,[[x,y,z],[x,y-len*0.5,z],[x,y-len,z]],[0.03,0.03,0.03],0x3a2a1e,6,5);uvLaterne(G,x,y-len,z,0.1,0.7)}
+ WEICH--;return G}
+/* Uferdeko Teil 2: dichte Schilfgürtel, Seggen, Farne, Blumenflecken, Treibholz; im Schlamm nur Schilf und Treibholz */
+function uvUferExtra(W,zr){const n=UV.SEEL.length,ok=(x,z,r)=>uvDist(UV.BW,x,z)>(r||1.8)&&uvH(x,z)<0.5&&x>-120&&z>4,greens=[0x5f8f3e,0x6f9a45,0x4f8a3a,0x7aa44e];WEICH++;
+ for(let i=0;i<n;i+=2){const r=zr(0,1),mud=uvSchl(UV.SEEL[i][0],UV.SEEL[i][1])>0.5;
+  if(r<0.16){const[x,z]=uvUfer(i,zr(-0.4,0.5));if(!ok(x,z,2.0))continue;uvAuf(W,x,z,q=>{for(let m=0;m<7;m++)zhalm(q,x+zr(-0.5,0.5),z+zr(-0.5,0.5),x+zr(-0.7,0.7),z+zr(-0.7,0.7),zr(1.2,2.2),m%3!==0)})}
+  else if(r<0.34&&!mud){const[x,z]=uvUfer(i,zr(0.2,1.4));if(!ok(x,z,2.0))continue;uvAuf(W,x,z,q=>{for(let m=0;m<3;m++)zbueschel(q,x+zr(-0.5,0.5),z+zr(-0.5,0.5),greens[(i+m)%4],zr(0.9,1.6))})}
+  else if(r<0.46&&!mud){const[x,z]=uvUfer(i,zr(0.8,2.2));if(!ok(x,z,2.2))continue;uvFarn(W,x,z,zr(0.8,1.4),i%2?0x4a9a3e:0x3f8a38)}
+  else if(r<0.56&&!mud){const[x,z]=uvUfer(i,zr(1.0,2.4));if(!ok(x,z,2.2))continue;uvAuf(W,x,z,q=>zbBlumen3(q,x,z,i))}
+  else if(r<0.64){const[x,z]=uvUfer(i,zr(-0.1,0.7));if(!ok(x,z,2.0))continue;const a=zr(0,6.28),c=Math.cos(a),s=Math.sin(a),y=uvH(x,z)+0.12;if(Math.hypot(x+69.5,z-32.8)<8||Math.hypot(x+58.9,z-32.0)<6.5)continue;zschlauch(W,[[x,y,z],[x+0.8*c,y+0.05,z+0.8*s],[x+1.7*c,y+0.03,z+1.7*s]],[0.1,0.09,0.06],0x6a5240,10,7);zschlauch(W,[[x+0.7*c,y+0.05,z+0.7*s],[x+1.0*c-0.4*s,y+0.2,z+1.0*s+0.4*c],[x+1.3*c-0.7*s,y+0.3,z+1.3*s+0.7*c]],[0.045,0.035,0.02],0x6a5240,6,5)}}
+ WEICH--}
+/* Teich und Bach auf der oberen Ebene (Runde 4): Ufer wie am Teich auf dem Adlerberg. Steingruppen aus großem, mittlerem und kleinem Stein, Kiesel, Schilf, Blümchen, Farn, Seerosen */
+function uvTeichUfer(W,zr){const T=UV.TE,rim=(t,d)=>[T.x+Math.cos(t)*(T.rx*0.9*uvTF(t)+d),T.z+Math.sin(t)*(T.rz*0.9*uvTF(t)+d)],
+ ok=(x,z,r)=>uvPl(x,z)>1.8&&uvBachD(x,z)>(r||1.0)&&uvBach2D(x,z)>(r||1.0)*0.6&&uvTR(x,z)>0.9&&uvVolc(UV.V1,x,z)<0.01&&uvVolc(UV.V2,x,z)<0.01&&uvR(x,z,UV.HS)>1.5&&Math.abs(x-UV.RP.x)>3.5&&!(Math.abs(x-uvFallX(z))<uvFallHw(z)+1.2&&z>29),
+ cols=[0xa6a698,0xb4b4a8,0x92988a,0xa89c88,0x9ea88a],L=[];
+ const trio=(x0,z0,dx,dz,sc)=>{const sz=sc*zr(0.7,1),sg=zr(0,1)<0.5?1:-1;
+  L.push({x:x0,z:z0,sx:sz*1.25,sy:sz*0.62,sz:sz,ry:zr(0,6.28),c:cols,amp:0.14});
+  L.push({x:x0+dx*sz*0.95*sg,z:z0+dz*sz*0.95*sg+0.3,sx:sz*0.72,sy:sz*0.4,sz:sz*0.6,ry:zr(0,6.28),c:cols,amp:0.14});
+  L.push({x:x0-dx*sz*0.8*sg,z:z0-dz*sz*0.8*sg+0.45,sx:sz*0.44,sy:sz*0.26,sz:sz*0.38,ry:zr(0,6.28),c:cols,amp:0.12})};
+ /* um den Teich: etwa neun Gruppen mit Lücken (Osten bleibt für den Bach frei) */
+ [0.3,1.15,1.9,2.55,3.3,3.95,4.7,5.35,5.95].forEach((a,i)=>{const[x,z]=rim(a,zr(0.35,0.7));if(!ok(x,z,1.0))return;trio(x,z,-Math.sin(a),Math.cos(a),(i%3===1?0.98:0.62)+0.2*zr(0,1))});
+ /* am Bach: Steinpaare abwechselnd links und rechts */
+ {const P=UV.BACH,N=P.length-1;for(let i=3;i<N-1;i+=4){const j=Math.min(N-1,i),dx=P[j+1][0]-P[j][0],dz=P[j+1][1]-P[j][1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,sd=(i/4)%2?1:-1,hw=uvBachHw(i/N)+0.8,x=P[j][0]+nx*sd*hw,z=P[j][1]+nz*sd*hw;if(!ok(x,z,0.4)||uvTR(x,z)<1.1)continue;trio(x,z,nx,nz,0.42+0.12*zr(0,1))}}
+ /* Kiesel am Wasser */
+ for(let k=0;k<34;k++){const a=zr(0,6.28),[x,z]=rim(a,zr(0.1,1.0));if(!ok(x,z,0.9))continue;const q=0.11+0.13*zr(0,1);L.push({x,z,sx:q*1.3,sy:q*0.6,sz:q,ry:zr(0,6.28),c:cols,amp:0.1})}
+ for(let k=0;k<22;k++){const P=UV.BACH,i=Math.floor(zr(0,P.length-1)),sd=zr(0,1)<0.5?1:-1,dx=P[i+1][0]-P[i][0],dz=P[i+1][1]-P[i][1],l=Math.hypot(dx,dz)||1,hw=uvBachHw(i/(P.length-1))+zr(0.5,1.3),x=P[i][0]-dz/l*sd*hw,z=P[i][1]+dx/l*sd*hw;if(!ok(x,z,0.3)||uvTR(x,z)<1.1)continue;const q=0.09+0.1*zr(0,1);L.push({x,z,sx:q*1.3,sy:q*0.6,sz:q,ry:zr(0,6.28),c:cols,amp:0.1})}
+ {const Z=uvTZ;[[1.0,0.8],[1.9,0.7],[2.7,0.9],[3.5,0.75],[4.1,0.8]].forEach(([a,sc],i)=>{const x=Z.x+Math.cos(a)*(Z.rx*0.98+0.55),z=Z.z+Math.sin(a)*(Z.rz*0.98+0.55);if(!ok(x,z,1.0)||uvTR(x,z)<0.97)return;trio(x,z,-Math.sin(a),Math.cos(a),(i%2?0.62:0.9)*sc*zr(0.85,1.1))})}
+ uvStein(W,L,6464);
+ /* Schilf, Blümchen, Gras und Farn hinter den Steinen */
+ WEICH++;
+ for(let i=0;i<9;i++){const a=zr(0,6.28),[x,z]=rim(a,zr(-0.2,0.6));if(!ok(x,z,0.9)||Math.cos(a)>0.55&&Math.sin(a)>0.2)continue;uvAuf(W,x,z,q=>{for(let m=0,mm=4+Math.floor(zr(0,4));m<mm;m++){const dx=zr(-0.2,0.2),dz=zr(-0.2,0.2);zhalm(q,x+zr(-0.35,0.35),z+zr(-0.35,0.35),x+dx*1.5,z+dz*1.5,zr(1.1,2.0),m%2===0)}})}
+ for(let i=0;i<7;i++){const a=zr(0,6.28),[x,z]=rim(a,zr(1.1,2.1));if(!ok(x,z,1.4))continue;uvAuf(W,x,z,q=>zbBlumen3(q,x,z,i))}
+ for(let i=0;i<16;i++){const a=zr(0,6.28),[x,z]=rim(a,zr(0.9,2.6));if(!ok(x,z,1.2))continue;uvAuf(W,x,z,q=>zbueschel(q,x,z,i%2?0x5f8f3e:0x6f9a45,zr(0.9,1.4)))}
+ for(let i=0;i<5;i++){const a=zr(0,6.28),[x,z]=rim(a,zr(1.6,3.0));if(!ok(x,z,1.6))continue;uvFarn(W,x,z,zr(0.8,1.3),i%2?0x4a9a3e:0x3f8a38)}
+ /* am Bach: Schilf an den breiten Stellen, Blumen und Gras */
+ {const P=UV.BACH,N=P.length-1;for(let i=2;i<N-1;i+=2){const dx=P[i+1][0]-P[i-1][0],dz=P[i+1][1]-P[i-1][1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,hw=uvBachHw(i/N),r=zr(0,1);if(r<0.55){const sd=zr(0,1)<0.5?1:-1,x=P[i][0]+nx*sd*(hw+zr(0.2,0.7)),z=P[i][1]+nz*sd*(hw+zr(0.2,0.7));if(!ok(x,z,0.2))continue;uvAuf(W,x,z,q=>{for(let m=0;m<4;m++)zhalm(q,x+zr(-0.3,0.3),z+zr(-0.3,0.3),x+zr(-0.4,0.4),z+zr(-0.4,0.4),zr(1.0,1.8),m%2===0)})}
+   else if(r<0.8){const sd=zr(0,1)<0.5?1:-1,x=P[i][0]+nx*sd*(hw+zr(1.1,1.9)),z=P[i][1]+nz*sd*(hw+zr(1.1,1.9));if(!ok(x,z,0.8))continue;uvAuf(W,x,z,q=>zbBlumen3(q,x,z,i))}}}
+ WEICH--;
+ /* Seerosen im Teich und an den breiten Stellen des Bachs */
+ for(let k=0,t=0;k<9&&t<80;t++){const a=zr(0,6.28),d=zr(0.9,0.55)*(1),r=zr(0.25,0.72),x=T.x+Math.cos(a)*T.rx*r,z=T.z+Math.sin(a)*T.rz*r;if(Math.hypot(x-T.x,(z-T.z)*1.5)<2.2||uvBachD(x,z)<0.5)continue;k++;uvTR(x,z)<0.68&&zseerose(W,x,UV.H1-0.18,z,zr(0.4,0.65),zr(0,6),k%4===0?0xffb3d9:k%7===0?0xfff2a0:0)}}
+/* Schmaler Bach rechts vom Teich (Runde 5): Steine, Kiesel, Schilf, Blümchen, Gras */
+function uvBach2Ufer(W,zr){const P=UV.BACH2,N=P.length-1,cols=[0xa6a698,0xb4b4a8,0x92988a,0xa89c88,0x9ea88a],L=[],
+ ok=(x,z,r)=>uvPl(x,z)>1.8&&uvBach2D(x,z)>(r||0.4)&&uvBachD(x,z)>1.5&&uvTR(x,z)>1.05&&!uvXfrei(x,z),
+ at=(i,off)=>{const j=Math.min(N-1,i),dx=P[j+1][0]-P[j][0],dz=P[j+1][1]-P[j][1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,hw=uvBach2Hw(i/N)+0.55;return[P[j][0]+nx*off*(hw+0.35),P[j][1]+nz*off*(hw+0.35),nx,nz]};
+ for(let i=2;i<N-1;i+=3){const sd=(i/3)%2?1:-1,[x,z,nx,nz]=at(i,sd);if(!ok(x,z,0.3))continue;const q=0.3+0.16*zr(0,1);
+  L.push({x,z,sx:q*1.3,sy:q*0.62,sz:q,ry:zr(0,6.28),c:cols,amp:0.12});L.push({x:x+nz*q*0.9,z:z-nx*q*0.9,sx:q*0.7,sy:q*0.4,sz:q*0.6,ry:zr(0,6.28),c:cols,amp:0.12})}
+ for(let k=0;k<26;k++){const i=Math.floor(zr(1,N-1)),[x,z]=at(i,zr(0,1)<0.5?1:-1);const xx=x+zr(-0.35,0.35),zz=z+zr(-0.35,0.35);if(!ok(xx,zz,0.3))continue;const q=0.07+0.08*zr(0,1);L.push({x:xx,z:zz,sx:q*1.3,sy:q*0.6,sz:q,ry:zr(0,6.28),c:cols,amp:0.1})}
+ uvStein(W,L,6565);WEICH++;
+ for(let i=3;i<N-2;i+=3){const sd=zr(0,1)<0.5?1:-1,[x,z]=at(i,sd);if(!ok(x,z,0.3))continue;uvAuf(W,x,z,q=>{for(let m=0;m<4;m++)zhalm(q,x+zr(-0.25,0.25),z+zr(-0.25,0.25),x+zr(-0.35,0.35),z+zr(-0.35,0.35),zr(0.9,1.6),m%2===0)})}
+ for(let i=4;i<N-3;i+=5){const[x,z]=at(i,zr(0,1)<0.5?1:-1),x2=x+zr(-0.4,0.4),z2=z+zr(-0.4,0.4)+0.5;if(!ok(x2,z2,0.8))continue;uvAuf(W,x2,z2,q=>zbBlumen3(q,x2,z2,i))}
+ for(let i=3;i<N-2;i+=4){const[x,z]=at(i,zr(0,1)<0.5?1:-1),x2=x*1+zr(-0.3,0.3),z2=z+zr(0.5,1.1);if(!ok(x2,z2,0.8))continue;uvAuf(W,x2,z2,q=>zbueschel(q,x2,z2,i%2?0x5f8f3e:0x6f9a45,zr(0.9,1.3)))}
+ for(let i=6;i<N-5;i+=9){const[x,z]=at(i,zr(0,1)<0.5?1:-1);if(!ok(x+0.5,z+0.6,1.0))continue;uvFarn(W,x+0.5,z+0.6,zr(0.8,1.1),0x4a9a3e)}
+ WEICH--}
+/* Plateau-Erweiterungen (Runde 4): Farne, Steine, Blümchen, Palmen im Osten und vor dem Aufstieg im Westen. Eigener Zufall */
+function uvPlatDeko(W){const zr=laubZufall(7474),RP=UV.RP,ok=(x,z,r)=>uvPl(x,z)>(r||2.2)&&uvVolc(UV.V1,x,z)<0.01&&Math.abs(x-RP.x)>4.2&&uvTR(x,z)>1.25&&uvBachD(x,z)>2.2&&uvR(x,z,UV.HS2)>1.6&&x>-120.2&&z>4.4;
+ const ost=()=>[zr(-56,-43.5),zr(5.5,20)],west=()=>[zr(-120,-94),zr(29,34.5)];
+ for(const[gen,nf,nr,nb,nt]of[[ost,9,4,3,7],[west,6,3,2,5]]){
+  for(let i=0;i<nf;i++){const[x,z]=gen();if(ok(x,z,2.4))uvFarn(W,x,z,zr(0.8,1.5),i%3?0x4a9a3e:0x3f8a38)}
+  for(let i=0;i<nr;i++){const[x,z]=gen(),sc=zr(0.5,1.0);if(ok(x,z,2.2))uvAuf(W,x,z,q=>zfels(q,i%2?0x8f8478:0x7b7068,x,sc*0.22,z,sc*1.5,sc*0.9,sc*1.2,zr(0,6)))}
+  for(let i=0;i<nb;i++){const[x,z]=gen();if(ok(x,z,2.4))uvAuf(W,x,z,q=>zbBlumen3(q,x,z,i))}
+  for(let i=0;i<nt;i++){const[x,z]=gen();if(ok(x,z,2.2))uvAuf(W,x,z,q=>zbueschel(q,x,z,i%2?0x5f8f3e:0x6f9a45,zr(0.9,1.5)))}}
+}
+/* Punkt am Seeufer: i = Stelle auf der Uferlinie, d = Abstand nach außen (negativ = ins Wasser) */
+function uvUfer(i,d){const L=UV.SEEL,n=L.length,a=L[(i-1+n)%n],b=L[(i+1)%n],p=L[(i%n+n)%n],tx=b[0]-a[0],tz=b[1]-a[1],l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(uvSee(p[0]+nx*0.6,p[1]+nz*0.6)<0){nx=-nx;nz=-nz}return[p[0]+nx*d,p[1]+nz*d]}
+/* Uferdeko des Moorsees: Schilf, Seerosen, bemooste Steine, Zauberpflanzen, Büsche */
+function uvSeeDeko(W,zr){const R_=UV,n=R_.SEEL.length,ok=(x,z,r)=>uvDist(R_.BW,x,z)>(r||1.8)&&uvH(x,z)<0.5&&x>-120&&z>4;WEICH++;
+ /* Schilf und Rohrkolben am Rand, stellenweise dicht */
+ for(let i=0;i<n;i+=4){if(zr(0,1)<0.22)continue;const[x,z]=uvUfer(i,zr(-0.5,0.8));if(!ok(x,z,2.0))continue;
+  uvAuf(W,x,z,q=>{for(let m=0,mm=3+Math.floor(zr(0,4));m<mm;m++){const dx=zr(-0.2,0.2),dz=zr(-0.2,0.2);zhalm(q,x+zr(-0.3,0.3),z+zr(-0.3,0.3),x+dx*1.5,z+dz*1.5,zr(1.1,2.1),m%2===0)}})}
+ /* Seerosen */
+ for(let k=0,t=0;k<64&&t<400;t++){const x=zr(-82,-49),z=zr(29,58.5),sd=uvSee(x,z);if(sd>-1.0||sd<-7||uvDist(R_.BW,x,z)<1.7)continue;k++;zseerose(W,x,0.095,z,zr(0.4,0.7),zr(0,6),k%5===0?0xffb3d9:k%11===0?0xfff2a0:0)}
+ /* bemooste Steine in kleinen Gruppen am Ufer und im Flachwasser */
+ {const L=[],cols=[0x7d8a70,0x6f7f66,0x8a9078,0x9a9a88,0x857a68,0x6d6a5e,0x94907c];for(let i=1;i<n;i+=3){if(zr(0,1)<0.72)continue;const[x,z]=uvUfer(i,zr(-0.8,1.3));if(!ok(x,z,2.2)||uvSchl(x,z)>0.5)continue;const big=zr(0,1)<0.18,s=big?zr(0.9,1.5):zr(0.22,0.7);
+   L.push({x,z,sx:s*zr(1.0,1.7),sy:s*zr(0.5,0.95),sz:s*zr(0.8,1.3),ry:zr(0,6),c:cols,amp:0.12});
+   const m=big?2+Math.floor(zr(0,3)):Math.floor(zr(0,3));for(let j=0;j<m;j++){const a=zr(0,6.28),d=s*zr(0.9,1.8),s2=s*zr(0.2,0.5);L.push({x:x+Math.cos(a)*d,z:z+Math.sin(a)*d,sx:s2*zr(1.1,1.6),sy:s2*zr(0.5,0.9),sz:s2*zr(0.8,1.2),ry:zr(0,6),c:cols,amp:0.1})}}
+  uvStein(W,L,6161)}
+ /* Zauberpflanzen im Stil des Zauberbaums, locker ums Ufer verteilt (an Land) */
+ const mag=[[zbLeuchtpilz,0.95],[zbLaternenblume,1.0],[zbSternenfarn,1.0],[zbMondkelch,0.95],[zbPuste,1.0]];let c=0;
+ for(let i=1;i<n;i+=8){const[x,z]=uvUfer(i,zr(1.6,3.4));if(!ok(x,z,2.6)||uvMud(x,z)<2.5)continue;const[fn,s]=mag[c%5];uvAuf(W,x,z,q=>fn(q,x,z,s*zr(0.95,1.2),c));c++}
+ /* Blumen und Büschel dazwischen */
+ for(let i=5;i<n;i+=11){const[x,z]=uvUfer(i,zr(1.2,2.8));if(!ok(x,z,2.4)||uvMud(x,z)<2.5)continue;uvAuf(W,x,z,q=>zbBlumen3(q,x,z,i))}
+ for(let i=3;i<n;i+=7){const[x,z]=uvUfer(i,zr(0.9,2.4));if(!ok(x,z,2.2)||uvMud(x,z)<2.2)continue;uvAuf(W,x,z,q=>zbueschel(q,x,z,i%2?0x5f8f3e:0x6f9a45,zr(1.0,1.5)))}
+ WEICH--}
 function uvFx(dt){const F=UVFX;if(!F.an)return;dt=Math.min(dt,0.05);const t=T,nk=nightK;if(UVLT){UVLT.fluss.offset.y-=dt*0.2;UVLT.teich.offset.set(Math.sin(t*0.05)*0.1,t*0.015)}
  for(const s of F.steam){const f=(t*0.24+s.ph)%1,k=s.g?(s.g.st>=2?1:0.3):1,z=s.sz||1;s.m.position.set(s.x+Math.sin(t*0.6+s.ph*9)*0.25+f*0.5,s.y+f*(s.g?3.4:s.fum?1.8:2.6),s.z+f*0.25);s.m.scale.setScalar(z*(1.0+f*2.8));s.m.material.opacity=(s.g?0.4:0.5)*Math.sin(f*Math.PI)*(1-0.5*nk)*k}
  for(const q of F.smoke){const f=(t*0.055+q.ph)%1,V=q.V,y0=UV.H1+V.h*0.8,big=V.rb>8,sc=q.sz*(2.4+Math.pow(f,0.8)*(big?9.5:6.5));q.m.position.set(V.x+q.w*V.rc*0.45+f*(big?5:3.5)*q.sz+q.w*sc*0.35*f,y0+0.8+f*(big?12:8),V.z+q.w2*V.rc*0.3+q.w2*sc*0.3*f+f*1.2);q.m.scale.setScalar(sc);
@@ -8722,22 +9026,26 @@ function uvFx(dt){const F=UVFX;if(!F.an)return;dt=Math.min(dt,0.05);const t=T,nk
 ZB.moor=(g,H,st)=>{const W=new R.Group();W.position.set(-st.x,0,-st.z);g.add(W);const zr=laubZufall(4242),sol=(x,z,r)=>H.sol(x-st.x,z-st.z,r),R_=UV;
  uvTerrain(W);
  /* Moor: Schilf an den Becken und am Bachlauf, Seerosen, bemooste Steine, Sumpfbäume */
- for(const[px,pz,a,b]of R_.POOLS.slice(0,3)){for(let k=0,nk=Math.round(14+a*2.4);k<nk;k++){const t=zr(0,6.283),f=zr(1.0,1.3),x=px+Math.cos(t)*a*f,z=pz+Math.sin(t)*b*f;if(uvH(x,z)<0.08||uvDist(R_.BW,x,z)<1.7)continue;
-   uvAuf(W,x,z,q=>{for(let m=0;m<4;m++){const dx=zr(-0.2,0.2),dz=zr(-0.2,0.2),h=zr(1.1,2.0);zhalm(q,x+zr(-0.15,0.15),z+zr(-0.15,0.15),x+dx*1.5,z+dz*1.5,h,m%2===0)}})}
-  for(let k=0,nk=Math.round(5+a);k<nk;k++){const t=zr(0,6.283),f=zr(0.15,0.8),x=px+Math.cos(t)*a*f,z=pz+Math.sin(t)*b*f;if(uvDist(R_.BW,x,z)<1.7)continue;zseerose(W,x,0.095,z,zr(0.4,0.65),zr(0,6),k%4===0?0xffb3d9:0)}}
- for(const MBx of[R_.MB,R_.MB2])for(let i=0;i<MBx.length-1;i++){const[ax,az]=MBx[i],[bx,bz]=MBx[i+1];for(let k=0;k<7;k++){const t=zr(0,1),e=zr(0,1)<0.5?-1:1,x=ax+(bx-ax)*t+e*zr(1.5,2.4),z=az+(bz-az)*t+zr(-1,1);if(uvPoolM(x,z)>0.2||uvDist(R_.BW,x,z)<1.7)continue;uvAuf(W,x,z,q=>{for(let m=0;m<3;m++)zhalm(q,x+zr(-0.2,0.2),z+zr(-0.2,0.2),x+zr(-0.3,0.3),z+zr(-0.3,0.3),zr(0.9,1.7),m===0)})}}
- for(let k=0;k<18;k++){const x=zr(-95,-51),z=zr(31,58);if(uvMoorM(x,z)<0.4||uvPoolM(x,z)>0.05||uvMD(x,z)<2.2||uvDist(R_.BW,x,z)<1.8)continue;const s=zr(0.5,1.1);uvAuf(W,x,z,q=>zfels(q,[0x7d8a70,0x6f7f66,0x8a9078][k%3],x,s*0.2,z,s*1.3,s*0.8,s*1.1,zr(0,6)))}
- for(const[x,z,h,cr]of[[-91.5,44.5,3.4,2.0],[-83.5,54.5,3.0,1.8],[-75,55,3.2,1.9],[-65,54.5,2.8,1.6],[-57.5,51.5,3.4,2.0],[-60.5,35.2,3.6,2.1],[-78,35.8,3.0,1.8]]){uvAuf(W,x,z,q=>ztree(q,x,z,h,cr,0x5a8f45));sol(x,z,0.55)}
- for(let k=0;k<34;k++){const x=zr(-95,-51),z=zr(31,58);if(uvMoorM(x,z)<0.3||uvPoolM(x,z)>0.05||uvMD(x,z)<1.8||uvDist(R_.BW,x,z)<1.6)continue;uvAuf(W,x,z,q=>zbueschel(q,x,z,k%2?0x5f8f3e:0x6f9a45,zr(0.9,1.4)))}
+ uvSeeDeko(W,zr);uvUferExtra(W,laubZufall(6363));uvTeichUfer(W,laubZufall(7373));uvBach2Ufer(W,laubZufall(7575));uvPlatDeko(W);
+ for(let k=0;k<18;k++){const x=zr(-95,-46),z=zr(31,61.5);if(uvMoorM(x,z)<0.4||uvNass(x,z)<2.2||uvDist(R_.BW,x,z)<1.8||uvH(x,z)>0.5)continue;const s=zr(0.5,1.1);uvAuf(W,x,z,q=>zfels(q,[0x7d8a70,0x6f7f66,0x8a9078][k%3],x,s*0.2,z,s*1.3,s*0.8,s*1.1,zr(0,6)))}
+ for(const[x,z,h,cr]of[[-91.5,44.5,3.4,2.0],[-84.8,58.6,3.2,1.9],[-78.8,60.4,3.0,1.8],[-60,60.4,2.8,1.6],[-51.5,57.8,3.4,2.0],[-46.5,45.2,3.2,1.9]]){uvAuf(W,x,z,q=>ztree(q,x,z,h,cr,0x5a8f45));sol(x,z,0.55)}
+ for(let k=0;k<34;k++){const x=zr(-95,-46),z=zr(31,61.5);if(uvMoorM(x,z)<0.3||uvNass(x,z)<1.6||uvDist(R_.BW,x,z)<1.6||uvH(x,z)>0.5)continue;uvAuf(W,x,z,q=>zbueschel(q,x,z,k%2?0x5f8f3e:0x6f9a45,zr(0.9,1.4)))}
  /* obere Ebene: Baumfarne, Palmen, Felsen */
- for(let k=0;k<26;k++){const x=zr(-120,-54),z=zr(4,29);if(uvPl(x,z)<1.5||uvVolc(R_.V1,x,z)>0.01||uvVolc(R_.V2,x,z)>0.01||uvR(x,z,R_.TE)<1.25||uvR(x,z,R_.HS)<1.45||uvR(x,z,R_.HS2)<1.5||UV.GEY.some(q=>Math.hypot(x-q.x,z-q.z)<q.r*2.6)||uvDist(R_.BACH,x,z)<3.0||uvTot(x,z)>0.08||Math.abs(x-R_.RP.x)<3.5&&z>20)continue;uvFarn(W,x,z,zr(0.8,1.5),k%3?0x4a9a3e:0x3f8a38)}
- for(const[x,z,h,l]of[[-60,22,6.5,1.2],[-58,12,6.8,-0.8],[-66,24,5.8,-1.1]]){if(uvPl(x,z)<1.5)continue;uvAuf(W,x,z,q=>zpalm(q,x,z,h,l,0x3d9a45));sol(x,z,0.5)}
- for(let k=0;k<14;k++){const x=zr(-120,-54),z=zr(4,29);if(uvPl(x,z)<1||uvPl(x,z)>4.5||uvVolc(R_.V1,x,z)>0.01||uvDist(R_.BACH,x,z)<2.8||uvTot(x,z)>0.2||Math.abs(x-R_.RP.x)<3.5&&z>18)continue;const s=zr(0.5,1.05);uvAuf(W,x,z,q=>zfels(q,k%2?0x8f8478:0x7b7068,x,s*0.22,z,s*1.5,s*0.9,s*1.2,zr(0,6)));sol(x,z,s*0.7)}
- uvBohlen(W);uvStamm(W);uvQuelle(W);uvMatsch(W);for(const q of R_.GEY)sol(q.x,q.z,q.r*1.4);for(const f of R_.FUM)sol(f[0],f[1],0.4);
+ for(let k=0;k<26;k++){const x=zr(-120,-54),z=zr(4,29);if(uvPl(x,z)<1.5||uvVolc(R_.V1,x,z)>0.01||uvVolc(R_.V2,x,z)>0.01||uvTR(x,z)<1.25||uvR(x,z,R_.HS)<1.45||uvR(x,z,R_.HS2)<1.5||UV.GEY.some(q=>Math.hypot(x-q.x,z-q.z)<q.r*2.6)||Math.min(uvDist(R_.BACH,x,z),uvDist(R_.BACH2,x,z))<3.0||uvTot(x,z)>0.08||Math.abs(x-R_.RP.x)<3.5&&z>20)continue;uvFarn(W,x,z,zr(0.8,1.5),k%3?0x4a9a3e:0x3f8a38)}
+ for(const[x,z,h,l]of[[-53.0,16.0,6.5,1.2],[-58,12,6.8,-0.8],[-75.5,25.0,5.8,-1.1],[-47.5,8.5,6.2,0.9],[-44.8,16.2,5.4,-1.0]]){if(uvPl(x,z)<1.5)continue;uvAuf(W,x,z,q=>zpalm(q,x,z,h,l,0x3d9a45));sol(x,z,0.5)}
+ for(let k=0;k<14;k++){const x=zr(-120,-54),z=zr(4,29);if(uvPl(x,z)<1||uvPl(x,z)>4.5||uvVolc(R_.V1,x,z)>0.01||Math.min(uvDist(R_.BACH,x,z),uvDist(R_.BACH2,x,z))<2.8||uvTot(x,z)>0.2||Math.abs(x-R_.RP.x)<3.5&&z>18)continue;const s=zr(0.5,1.05);uvAuf(W,x,z,q=>zfels(q,k%2?0x8f8478:0x7b7068,x,s*0.22,z,s*1.5,s*0.9,s*1.2,zr(0,6)));sol(x,z,s*0.7)}
+ uvBohlen(W);uvStamm(W);uvQuelle(W);uvSchlamm(W);SITZ.push({x:R_.MUD.x,z:R_.MUD.z,yaw:0.9,y:0.85,vor:0,rx:R_.MUD.rx*0.7,rz:R_.MUD.rz*0.72,bad:'schlamm'});uvSumpfSchief(W);{const B=R_.BAUM2,y0=uvH(B.x,B.z);sol(B.x,B.z,1.0);(st.anim=st.anim||[]).push({art:'laub',key:'sumpfkrone2',merge:1,kugeln:UVB2.lobes.map(([v,y,f,rv,ry,rf])=>[B.x-st.x+v,y0+y,B.z-st.z+f,Math.max(rv,rf)*0.8]),bau:q=>{uvKrone2(q,B.x-st.x,y0,B.z-st.z)}})}
+ uvSumpfbaum(W);sol(R_.BAUM.x,R_.BAUM.z,1.3);(st.anim=st.anim||[]).push({art:'laub',key:'sumpfkrone',merge:1,kugeln:UVKR.map(([x,y,z,r])=>[R_.BAUM.x-st.x+x,uvH(R_.BAUM.x,R_.BAUM.z)+y,R_.BAUM.z-st.z+z,r*0.62]),bau:q=>uvKroneBau(q,R_.BAUM.x-st.x,uvH(R_.BAUM.x,R_.BAUM.z),R_.BAUM.z-st.z)});
+ /* Tierplätze: Schlafplätze im hohlen Moosstamm, zwei Sitzplätze oben drauf, drei auf den Schlammbänken */
+ {const S=R_.LOG,c=Math.cos(S.ry),sn=Math.sin(S.ry),Lw=(lx,lz)=>[S.x+lx*c+lz*sn,S.z-lx*sn+lz*c],yTop=0.85+1.35+0.05;
+  [[-1.9,0],[0,0],[1.6,0]].forEach(([lx,lz],i)=>{const[x,z]=Lw(lx,lz),[gx,gz]=Lw(-4.9,(i-1)*0.45),[hx,hz]=Lw(-7,0);H.sp(x-st.x,z-st.z,uvH(x,z)+0.04,gx-st.x,gz-st.z,{act:'sleep',lift:1,klein:1,em:'💤',hin:[hx,hz]})});
+  [[-1.2,0.1],[1.5,-0.1]].forEach(([lx,lz],i)=>{const[x,z]=Lw(lx,lz),[gx,gz]=Lw(lx,2.7);H.sp(x-st.x,z-st.z,yTop,gx-st.x,gz-st.z,{act:'sit',lift:3,klein:1})});
+  for(const k of[0,1,2]){const[bx,bz]=R_.BANK[k];H.sp(bx-st.x,bz-st.z,uvH(bx,bz)+0.03,bx-st.x+(k===1?2.4:0),bz-st.z+2.4,{act:'sit',lift:0})}}
+for(const q of R_.GEY)sol(q.x,q.z,q.r*1.4);for(const f of R_.FUM)sol(f[0],f[1],0.4);
  /* Vulkane: kantige Felsbrocken am Kraterrand, auf den Flanken, als Schutt am Fuß und verstreut im Aschegrund */
  {const vr=laubZufall(7117),BC=[0x6e5f5c,0x7d6c66,0x5b4f50,0x86736a,0x6f5a50,0x7c5646],L=[],big=[];
   const lavaOk=(V,th,d)=>uvLavD(V,V.x+Math.cos(th)*d,V.z+Math.sin(th)*d)>1.9;
-  const frei=(x,z)=>x>-120.2&&z>4.4&&uvLavD(R_.V1,x,z)>2.2&&uvLavD(R_.V2,x,z)>2.2&&uvR(x,z,R_.HS)>1.25&&uvR(x,z,R_.HS2)>1.3&&uvDist(R_.BACH,x,z)>3.0&&uvR(x,z,R_.TE)>1.2&&R_.GEY.every(q=>Math.hypot(x-q.x,z-q.z)>q.r*2.8)&&!(Math.abs(x-R_.RP.x)<3.6&&z>19)&&uvR(x,z,R_.GF)>0.78&&R_.FUM.every(f=>Math.hypot(x-f[0],z-f[1])>1.1);
+  const frei=(x,z)=>x>-120.2&&z>4.4&&uvLavD(R_.V1,x,z)>2.2&&uvLavD(R_.V2,x,z)>2.2&&uvR(x,z,R_.HS)>1.25&&uvR(x,z,R_.HS2)>1.3&&Math.min(uvDist(R_.BACH,x,z),uvDist(R_.BACH2,x,z))>3.0&&uvTR(x,z)>1.2&&R_.GEY.every(q=>Math.hypot(x-q.x,z-q.z)>q.r*2.8)&&!(Math.abs(x-R_.RP.x)<3.6&&z>19)&&uvR(x,z,R_.GF)>0.78&&R_.FUM.every(f=>Math.hypot(x-f[0],z-f[1])>1.1);
   const put=(x,z,s,k)=>{if(!frei(x,z)||uvH(x,z)<1.5||Math.hypot(uvH(x+0.5,z)-uvH(x-0.5,z),uvH(x,z+0.5)-uvH(x,z-0.5))>0.75)return;L.push({x,z,sx:s*0.8,sy:s*(0.5+0.25*vr(0,1)),sz:s*0.7,ry:vr(0,6.28),c:BC,sk:0.3,amp:0.14});if(k===1)big.push([x,z,s*0.7])};
   for(const[V,nr,nf,nb,ns]of[[R_.V1,0,14,14,14],[R_.V2,0,8,8,8]]){const sz=V.rb>8?1:0.75;
    for(let i=0;i<nr;i++){const th=i/nr*6.283+vr(-0.15,0.15),d=V.rc*vr(1.02,1.2);if(lavaOk(V,th,d))put(V.x+Math.cos(th)*d,V.z+Math.sin(th)*d,vr(0.3,0.6)*sz,2)}
@@ -8751,22 +9059,27 @@ ZB.moor=(g,H,st)=>{const W=new R.Group();W.position.set(-st.x,0,-st.z);g.add(W);
  /* tote Bäume und Stümpfe im Aschegrund */
  for(const[x,z,h,sd]of[[-118.3,22.4,4.6,31],[-114.2,25.0,3.4,32],[-102.4,24.2,3.9,33],[-91.0,17.6,4.2,34],[-80.6,5.8,3.8,35],[-92.4,5.6,3.2,36],[-79.5,22.4,3.6,37],[-119,6.6,3.0,38]]){if(uvPl(x,z)<1.4||uvVolc(R_.V1,x,z)>0.01||uvVolc(R_.V2,x,z)>0.01||x<-120.2||z<4.4)continue;uvTotbaum(W,x,z,h,sd);sol(x,z,0.6)}
  for(const[x,z,h,sd]of[[-105.5,25.0,3.2,41],[-88.6,16.6,2.6,42],[-95.2,5.6,2.8,43],[-114.0,24.2,3.0,45]]){if(uvPl(x,z)<1.4||uvVolc(R_.V1,x,z)>0.01||uvVolc(R_.V2,x,z)>0.01||x<-120.2||z<4.4)continue;uvStumpf(W,x,z,h,sd)}
- for(const[x,z,h,sd]of[[-86,47.5,4.2,11],[-60,50,3.6,12],[-73.5,53.2,3.9,13],[-63.8,36.8,3.4,14]])uvToter(W,x,z,h,sd);
+ for(const[x,z,h,sd]of[[-94.5,52.5,4.2,11],[-54.8,48.6,3.6,12],[-77.2,53.2,3.9,13]])uvToter(W,x,z,h,sd);
  return W};
 function stUV(){for(const o of UVFX.objs){world.remove(o);if(o.geometry)o.geometry.dispose()}UVFX.objs=[];UVFX.lava=[];const add=m=>{world.add(m);UVFX.objs.push(m);return m},R_=UV;
  /* Moor: Becken und Bachlauf */
- {const W=wasserNetz();R_.POOLS.slice(0,3).forEach(([px,pz,a,b],i)=>W.fleck(px,pz,t=>[px+Math.cos(t)*a*1.12*(1+0.05*Math.sin(t*5+i)),pz+Math.sin(t)*b*1.12*(1+0.05*Math.sin(t*4+i))],0.09,{N:48,M:7,k:1.4}));
-  W.band(R_.MB.map(([x,z])=>[x,0.09,z]),2.6,{M:6,k:1.3,zug:0.5});W.band(R_.MB2.map(([x,z])=>[x,0.09,z]),2.0,{M:6,k:1.3,zug:0.5});add(W.mesh([0x2c5a45,0x5f8f55,0xc4dca0],null,0.6))}
- /* obere Ebene: Teich, Bach, heiße Quelle */
- {const W=wasserNetz(),T=R_.TE;W.fleck(T.x,T.z,t=>[T.x+Math.cos(t)*T.rx*0.9*(1+0.04*Math.sin(t*5)),T.z+Math.sin(t)*T.rz*0.9*(1+0.04*Math.sin(t*3))],R_.H1-0.2,{N:56,M:8,k:0.5});
-  W.band(R_.BACH.map(([x,z])=>[x,R_.H1-0.22,z]),3.4,{M:8,k:0.6,zug:0.9});add(W.mesh([0x1a7f98,0x56c6b8,0xdcf5ea],null,0.5))}
+ {const W=wasserNetz(),C0={x:-76,z:52};W.fleck(C0.x,C0.z,uvSeeRand,0.09,{N:224,M:16,k:1.2,eck:1.5});const wm_=W.mesh([0x2c5a45,0x5f8f55,0xc4dca0],null,0.6);uvSchlammWasser(wm_);add(wm_)}
+ /* obere Ebene: Teich und Bach (Runde 4: Bach mit wechselnder Breite) */
+ {const W=wasserNetz(),T=R_.TE,wy=R_.H1-0.2;W.raster(-78,12,-48,34,0.2,(x,z)=>uvTR(x,z)<1.0,wy,uvTeichTief);
+  W.band(R_.BACH.map(([x,z])=>[x,wy,z]),t=>2*(uvBachHw(t)+0.75),{M:14,k:0.6,zug:0.9,tief:uvTeichTief,zw:(x,z)=>uvS(0.75,1.15,uvTR(x,z))});W.band(R_.BACH2.map(([x,z])=>[x,wy,z]),t=>2*(uvBach2Hw(t)+0.4),{M:10,k:0.6,zug:0.9,tief:uvTeichTief,zw:(x,z)=>uvS(0.75,1.15,uvTR(x,z))});add(W.mesh([0x2f7a5e,0x6fb48e,0xd0f0d4],null,0.5))}
  for(const S of[R_.HS,R_.HS2]){const W=wasserNetz(),y=R_.H1+S.h-0.23;W.fleck(S.x,S.z,t=>[S.x+Math.cos(t)*S.rx*0.62,S.z+Math.sin(t)*S.rz*0.62],y,{N:40,M:6,k:0.7});add(W.mesh([0x138c9c,0x4fd6c8,0xe6fff7],null,0.4))}
- /* Wasserfall über die Kante der oberen Ebene */
- {const x=R_.BACH[R_.BACH.length-1][0],P_=[],U=[],Sf=[],I=[],pts=[];for(let z=29.4;z<=34.4;z+=0.2)pts.push([x,Math.max(uvH(x,z)+0.09,0.09),z]);
-  let lang=0;const K=7,N=pts.length-1;for(let i=0;i<=N;i++){if(i)lang+=Math.hypot(pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]);const br=3.2+0.7*i/N,sch=clamp((i/N-0.6)/0.4,0,1);for(let k=0;k<K;k++){const f=k/(K-1),w=(f-0.5)*br;P_.push(pts[i][0]+w,pts[i][1]+0.07*Math.sin(f*Math.PI),pts[i][2]);U.push(f,lang);Sf.push(sch)}
+ /* Wasserfall (Runde 4): ein durchgehendes feines Band vom Bach über die Klippe bis in den See. Schmiegt sich an die Rinne in der Klippe, Breite und Mittellinie wechseln, Ränder sind ausgefranst */
+ {const mkFall=(zA,zB,xcF,hwF,K,zLip)=>{const N=Math.round((zB-zA)/0.09),P_=[],U=[],Sf=[],En=[],I=[],yT=R_.H1-0.2;let lang=0,py=yT,pz=zA;
+  for(let i=0;i<=N;i++){const z=zA+(zB-zA)*i/N,t=i/N,xc=xcF(z),hw=hwF(z);
+   const yc=Math.min(yT,uvH(xc,z)+0.12+0.1*uvS(2.4,2.6,uvH(xc,z)));if(i)lang+=Math.hypot(yc-py,z-pz);py=yc;pz=z;
+   const sch=0.45*(1-uvS(0,0.9,lang))*uvS(-0.1,0.3,lang)+0.95*uvS(0.78,1.0,t);
+   for(let k=0;k<K;k++){const f=k/(K-1),x=xc+(f-0.5)*2*hw*(1+0.4*uvS(0.7,1,t)+(zLip?0.3*(1-uvS(0.1,0.38,t)):0)),hT=Math.max(uvH(x,z),uvH(x-0.17,z),uvH(x+0.17,z),uvH(x,z-0.17),uvH(x,z+0.17)),off=0.08+0.12*(1-Math.pow(2*f-1,2))+0.14*(1-uvS(0.08,0.38,t)),y=Math.min(yT,hT+off+0.1*uvS(2.4,2.6,hT));P_.push(x,z<zLip?yT+0.012:Math.max(y,0.1),z);U.push(f,lang);Sf.push(sch);En.push(1-0.98*uvS(0.6,1.0,t))}
    if(i)for(let k=0;k<K-1;k++){const a=(i-1)*K+k,b=i*K+k;I.push(a,b,a+1,a+1,b,b+1)}}
-  const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('uv',new R.Float32BufferAttribute(U,2));ge.setAttribute('aStufe',new R.Float32BufferAttribute(Sf,1));ge.setIndex(I);
-  const uni={uT:WU.uT,uNacht:WU.uNacht};[0x8fe8dc,0x62d0e0,0x46b4d8,0x62d0e0,0x46b4d8,0x8fe8dc].forEach((c,i)=>uni['uF'+i]={value:new R.Color(c)});const m=new R.Mesh(ge,wasserMat(uni,FALL_VS,FALL_FS));m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;m.renderOrder=2;add(m)}
+  const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('uv',new R.Float32BufferAttribute(U,2));ge.setAttribute('aStufe',new R.Float32BufferAttribute(Sf,1));ge.setAttribute('aEnde',new R.Float32BufferAttribute(En,1));ge.setIndex(I);
+  const uni={uT:WU.uT,uNacht:WU.uNacht};[0x6fb48e,0xa4e6c8,0x7fd0b4,0xe8fff4].forEach((c,i)=>uni['uF'+i]={value:new R.Color(c)});const m=new R.Mesh(ge,wasserMat(uni,FALL2_VS,FALL2_FS));m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;m.material.polygonOffset=true;m.material.polygonOffsetFactor=-2;m.material.polygonOffsetUnits=-4;m.renderOrder=2;add(m)};
+  const L0=R_.BACH[R_.BACH.length-1],L2=R_.BACH2[R_.BACH2.length-1];mkFall(L0[1]-1.4,34.2,uvFallX,z=>uvFallHw(z)+0.42,17,L0[1]-0.1);mkFall(L2[1]-1.5,32.6,uvFall2X,z=>uvFall2Hw(z)+0.2,11);
+  const fuss=(xc,zc,w,d)=>{const ge=new R.PlaneGeometry(w,d,1,1);ge.rotateX(-Math.PI/2);const m=new R.Mesh(ge,wasserMat({uT:WU.uT,uNacht:WU.uNacht},FUSS_VS,FUSS_FS));m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;m.position.set(xc,0.125,zc);m.renderOrder=3;add(m)};
+  fuss(uvFallX(34.2),34.1,2*(uvFallHw(34.2)+0.42)*1.4+2.8,3.4);fuss(uvFall2X(32.6),32.5,2*(uvFall2Hw(32.6)+0.2)*1.4+1.7,2.0)}
 
  /* Lava: Bänder mit laufender Textur, See im Krater, Becken am Fuß */
  {const LT=uvLavaTex(),P_=[],U=[],I=[],pm={map:LT.fluss,side:2,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3};
@@ -8784,13 +9097,13 @@ function stUV(){for(const o of UVFX.objs){world.remove(o);if(o.geometry)o.geomet
   for(const P of uvLavaPfade()){const e=P[P.length-1],r=[1.7,1.35,1.05][P.k]||1.2,dx=e[0]-P.V.x,dz=e[1]-P.V.z,l=Math.hypot(dx,dz)||1,cx=e[0]+dx/l*r*0.55,cz=e[1]+dz/l*r*0.55;disc(cx,cz,r,uvH(cx,cz)+0.06,24,false)}
   const g2=new R.BufferGeometry();g2.setAttribute('position',new R.Float32BufferAttribute(Q,3));g2.setAttribute('uv',new R.Float32BufferAttribute(QU,2));g2.setAttribute('color',new R.Float32BufferAttribute(QC,3));g2.setIndex(QI);
   const m2=new R.Mesh(g2,new R.MeshBasicMaterial({map:LT.teich,vertexColors:true,side:2,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));m2.frustumCulled=false;add(m2)}
- /* Matschmulde: braunes, ruhiges Wasser */
- {const W=wasserNetz(),M=R_.POOLS[3];W.fleck(M[0],M[1],t=>[M[0]+Math.cos(t)*M[2]*1.02*(1+0.05*Math.sin(t*4)),M[1]+Math.sin(t)*M[3]*1.02*(1+0.05*Math.sin(t*3+1))],0.1,{N:40,M:6,k:1.0});add(W.mesh([0x3a2a1a,0x5e4630,0x8f7a52],null,0.9))}
  /* Dampf, Asche-Fünkchen und Glühwürmchen */
  {const F=UVFX,gr=new R.Group();world.add(gr);UVFX.objs.push(gr);F.steam=[];F.ash=[];F.gw=[];F.blub=[];F.smoke=[];
   const dm=punktTex(),pf=uvPuffTex(),rn=laubZufall(8123),mkS=(tex,col,ord)=>{const sp=new R.Sprite(new R.SpriteMaterial({map:tex,color:col,transparent:true,depthWrite:false,opacity:0}));sp.renderOrder=ord||5;gr.add(sp);return sp};
   /* Dampf über den Quellen */
   for(const[S,n]of[[R_.HS,11],[R_.HS2,5]]){const y0=R_.H1+S.h-0.1;for(let i=0;i<n;i++){const a=rn(0,6.28),r=rn(0,S.rx*0.4);F.steam.push({m:mkS(pf,0xffffff),x:S.x+Math.cos(a)*r,y:y0,z:S.z+Math.sin(a)*r*0.8,ph:i/n,sz:S===R_.HS?1:0.6})}}
+  for(let i=0;i<7;i++)F.steam.push({m:mkS(pf,0xffffff),x:R_.FALLF[0]-1.6+i*0.55,y:0.3,z:R_.FALLF[1]-0.5+0.25*Math.sin(i*2.3),ph:i/7,sz:0.5,fum:1});
+  for(let i=0;i<4;i++)F.steam.push({m:mkS(pf,0xffffff),x:uvFall2X(31.8)-0.8+i*0.5,y:0.3,z:31.8+0.2*Math.sin(i*2.3),ph:i/4,sz:0.36,fum:1});
   for(const f of R_.FUM)for(let i=0;i<2;i++)F.steam.push({m:mkS(pf,0xffffff),x:f[0],y:uvH(f[0],f[1])+0.45,z:f[1],ph:i/2+(f[0]*0.31%1+1)%1,sz:0.45,fum:1});
   /* Geysire: Tropfen und Dampfwolken */
   F.gey=R_.GEY.map((G,i)=>{const y=uvH(G.x,G.z)+G.h*1.6*0.58,P=[];for(let k=0;k<110;k++)P.push({m:mkS(dm,0xdff6ff,6),life:0,max:1,x:0,y:0,z:0,vx:0,vy:0,vz:0,s0:0.5});
@@ -8803,9 +9116,9 @@ function stUV(){for(const o of UVFX.objs){world.remove(o);if(o.geometry)o.geomet
   const pend=uvLavaPfade().map(P=>{const e=P[P.length-1];return[e[0],e[1],uvH(e[0],e[1])+0.1]});
   for(let i=0;i<78;i++){const sp=new R.Sprite(i%3?am:am2);sp.renderOrder=6;gr.add(sp);const k=i<44?'V1':i<58?'V2':'P';F.ash.push({m:sp,v:k,p:k==='P'?pend[i%pend.length]:null,age:rn(0,8),life:6+rn(0,4),x:0,y:0,z:0,vx:0,vy:0,vz:0,neu:1})}
   const kern=new R.MeshBasicMaterial({color:0xf2ffb0});
-  for(let i=0;i<34;i++){const x=rn(-95,-51),z=rn(31,58);if(uvMoorM(x,z)<0.25)continue;const m=new R.Mesh(G.sph,i%4===0?new R.MeshBasicMaterial({color:0xaaffe6}):kern);m.scale.setScalar(0.11);const sp=new R.Sprite(glintMat(i%4===0?0x9cffd8:0xe8ff9a));sp.scale.setScalar(3.4);m.add(sp);gr.add(m);F.gw.push({m,p:[x,0.5+rn(0,1.7),z],ph:rn(0,6.28),sp:0.55+rn(0,0.6),a:[0.7+rn(0,1),0.35+rn(0,0.5),0.7+rn(0,1)]})}
-  const M=R_.POOLS[3],bm=new R.MeshLambertMaterial({color:0x7a6240,flatShading:true});
-  for(let i=0;i<5;i++){const m=new R.Mesh(G.sph,bm);gr.add(m);const a=rn(0,6.28),r=rn(0.2,0.8);F.blub.push({m,x:M[0]+Math.cos(a)*M[2]*r*0.8,z:M[1]+Math.sin(a)*M[3]*r*0.8,ph:i*0.37})}
+  for(let i=0;i<34;i++){const x=rn(-95,-46),z=rn(30,60);if(uvMoorM(x,z)<0.25)continue;const m=new R.Mesh(G.sph,i%4===0?new R.MeshBasicMaterial({color:0xaaffe6}):kern);m.scale.setScalar(0.11);const sp=new R.Sprite(glintMat(i%4===0?0x9cffd8:0xe8ff9a));sp.scale.setScalar(3.4);m.add(sp);gr.add(m);F.gw.push({m,p:[x,0.5+rn(0,1.7),z],ph:rn(0,6.28),sp:0.55+rn(0,0.6),a:[0.7+rn(0,1),0.35+rn(0,0.5),0.7+rn(0,1)]})}
+  const bm=new R.MeshLambertMaterial({color:0x7a6240,flatShading:true});
+  for(let i=0,t=0;i<12&&t<300;t++){const x=rn(-87,-75),z=rn(45.5,58.5);if(uvSee(x,z)>-0.6||uvSchl(x,z)<0.6||uvBank(x,z)>0.01)continue;const m=new R.Mesh(G.sph,bm);gr.add(m);F.blub.push({m,x,z,ph:i*0.37});i++}
   F.an=true}
 }
 
@@ -8879,7 +9192,7 @@ function stBuild(){
   for(let it=0;it<3;it++)for(const q of PSOL){if(aqs&&q.w)continue;const dx=sp.gx-q.x,dz=sp.gz-q.z,dd=Math.hypot(dx,dz),m=q.r+1.2;if(dd<m){const k=dd>0.001?m/dd:1;sp.gx=q.x+(dd>0.001?dx*k:m);sp.gz=q.z+(dd>0.001?dz*k:0)}}
   sp.gx=clamp(sp.gx,b0+3,b1-3);sp.gz=clamp(sp.gz,penZ0(sp.gx)+3.5,PEN_Z1-2.8);
   if(!sp.lift&&!sp.orbit)for(const q of PSOL){if(aqs&&q.w)continue;const dx=sp.x-q.x,dz=sp.z-q.z,dd=Math.hypot(dx,dz),m=q.r+0.6;if(dd<m){const k=dd>0.001?m/dd:1;sp.x=q.x+(dd>0.001?dx*k:m);sp.z=q.z+(dd>0.001?dz*k:0)}}}
- {const L_=festGruppe(g);L_.push(bergFuell,stegFuell,zbFuell,uvFuell);DYN.set('gebiete',L_)}festBauen();einstiege();
+ {const L_=festGruppe(g);L_.push(bergFuell,stegFuell,zbFuell,stammFuell,uvFuell);DYN.set('gebiete',L_)}festBauen();einstiege();
  castAll(g);mergeGroup(g);world.add(g);
  // Glühwürmchen
  const fm=new R.MeshBasicMaterial({color:0xeaff6a}),hm=new R.MeshBasicMaterial({color:0xcaff4a,transparent:true,opacity:0.3,depthWrite:false});
