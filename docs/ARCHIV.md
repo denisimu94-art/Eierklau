@@ -912,3 +912,9 @@ Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " doc
 - `geistWaechter()` komplett ersetzt: Netze kommen aus `geistNetze()` (Dreieckslisten, Koordinaten = Bild-Pixel des Zielbilds), Materialien aus `geistMats()`. Kantiger Kristall-Look, auch der Bart (weiche Bart-Variante wurde probiert und verworfen). Ohne Boden. Ca. 17.500 Dreiecke.
 - Bewegt sich nur der linke Arm (`vl`). `u.r` 3.4, `u.h` 17.2 wie vorher.
 - Getestet: Syntax, Aufbau aller 13 Wächter mit Ersatz-`THREE` (nur fehlende Bezeichner), Bild aus eigenem WebGL-Testrenderer. **`ek.py pruefen` und `ek.py spiel 12` nicht gelaufen** (three.js fehlte in der Umgebung).
+
+## Moorbär neu nach Zielbild, sitzt und läuft (21.12. spät, Steffis Claude, auf Steffis Wunsch, von Steffi abgenommen, Handy-Test offen)
+- `moorWaechter()` komplett ersetzt: Netze aus `moorNetze()` (Dreieckslisten), Materialien aus `moorMats()`. Rund und weich, Geweih und Blätter kantig, ohne Boden. Ca. 45.000 Dreiecke (Sitzen) plus die Laufhaltung.
+- Zwei Haltungen: ruht er, sitzt er (wie im Bild). Läuft er, steht er auf allen vieren, Umhang als Decke über dem Rücken. Steffis Vorgabe: nicht sitzend über den Boden rutschen.
+- Umschalten über `userData.gang(mv,ph,dt)`, neu in `Guardian.update` aufgerufen. Setzt sich erst nach 0.7 s Stehen wieder hin, sonst zappelt er.
+- Getestet: Syntax, Aufbau aller 13 Wächter und `gang` mit Ersatz-`THREE`, Bilder und Lauf-GIF aus eigenem WebGL-Testrenderer. **`ek.py` nicht gelaufen** (three.js fehlte in der Umgebung).
