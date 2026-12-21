@@ -4399,7 +4399,7 @@ function stLayout(cx,b0,b1,tx){const xa=b0+3.5,xb=b1-3.5,za=PEN_Z0+4,zb=PEN_Z1-1
  Object.assign(zones.find(v=>v.id==='kosmos'),{x:cx+37,z:PEN_Z1-31,dw:20,dh:30,s:1.4,w:28,frei:1});
  zones.push({id:'einhorn',x:cx,z:PEN_Z1-20,w:2*hc,h:22,dw:28,dh:14,s:1.55});
  /* weg: Gebiet ist entfernt (20.12.), bleibt nur als Umriss in der Liste, damit die Wiesendeko gleich gewürfelt wird */
- for(const id of['teich','lava','iglu','berg','kosmos','oase'])zones.find(q=>q.id===id).weg=1;
+ for(const id of['teich','lava','iglu','berg','kosmos','oase','urzeit'])zones.find(q=>q.id===id).weg=1;
  return{xa,xb,za,zb,W,D,C:7,cw,rh,mid:3,Cl:3,R:R2,hc,zones,X,Zc,zf:Zc(0),
   /* neue Gebiete rechts: nicht in zones, damit die Wiese gleich gewürfelt wird */
   neu:[{id:'oase',x:WWZ.x,z:WWZ.z,w:30,h:28,dw:WWZ.dw,dh:WWZ.dh,s:WWZ.s},{id:'teich',x:BS.x,z:BS.z,w:2*BS.a,h:2*BS.b,dw:2*BS.a,dh:2*BS.b,s:1},{id:'berg',x:BS.bx,z:BS.bz,w:2*BS.br,h:2*BS.br,dw:2*BS.br,dh:2*BS.br,s:1},{id:'schnee',x:SN.x,z:SN.z,w:2*SN.hw,h:2*SN.hh,dw:2*SN.hw,dh:2*SN.hh,s:1}]}}
@@ -5535,10 +5535,6 @@ const seeForm=bk=>t=>{const d=((t*180/Math.PI+180)%360+360)%360,i=d|0;return 1+0
 /* die Bucht zum Adlerberg ist kürzer als früher; mit der alten Form (ALT) wird weiter die Wiese gewürfelt */
 const SEEFORM=seeForm(0.62),SEEFORM_ALT=seeForm(1);
 
-function zschlamm(g,cx,cz,rx,rz){const N=40,P_=[],C=[],I=[],c=new R.Color(),R_=[[0.001,0.24,0x5a3a20],[0.5,0.24,0x6a4628],[0.86,0.24,0x7a5432],[1.0,0.26,0x9a7248],[1.06,0.38,0x8a6844],[1.22,0.3,0xa8885a],[1.4,0.02,0x8a8a50]];
- R_.forEach(([q,y,col],i)=>{for(let j=0;j<=N;j++){const a=j/N*Math.PI*2,w=1+(i>2?0.07*Math.sin(a*5+1)+0.04*Math.sin(a*9):0);P_.push(cx+Math.cos(a)*rx*q*w,y,cz+Math.sin(a)*rz*q*w);c.setHex(col);C.push(c.r,c.g,c.b)}});
- for(let i=0;i<R_.length-1;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j,b=a+N+1;I.push(a,a+1,b,a+1,b+1,b)}g.add(new R.Mesh(glatt(netzGe(P_,C,I)),WM));
- for(const[a,sz]of[[0.9,0.6],[2.5,0.8],[3.6,0.55],[5.3,0.7]])zfels(g,0x8a7a5a,cx+Math.cos(a)*rx*1.28,0.25,cz+Math.sin(a)*rz*1.3,sz,sz*0.6,sz*0.8,a,0.15)}
 /* beidseitige Variante, je Farbe nur einmal */
 const MDS={},matDS=c=>MDS[c]||(MDS[c]=Object.assign(mat(c).clone(),{side:2}));
 /* ---- Glatte Röhre für Deko: Punkte mit je eigener Dicke, runde Enden ---- */
@@ -5551,30 +5547,6 @@ function zschlauch(g,pts,rad,col,N=28,M=16){const cv=new R.CatmullRomCurve3(pts.
 /* ---- Langhals mit Rutsche auf dem Rücken (lokale Maße im Urzeit-Gebiet) ---- */
 const RUT={weg:[[-0.6,4.34,-5.2],[0.3,4.36,-5.2],[1.2,4.28,-5.2],[2.0,4.14,-5.19],[2.8,3.82,-5.15],[3.6,3.38,-5.1],[4.4,2.77,-5.04],[5.2,1.94,-4.97],[6.0,1.34,-4.91],[6.8,0.98,-4.83],[7.6,0.72,-4.63]],fuss:[-0.9,-2.1],T:[1.7,0.5,1.7,0.45,2.5]};
 RUT.dauer=RUT.T.reduce((a,b)=>a+b);
-function zlanghals(g){const haut=0x7fca8c,hell=0xdcf2b8,dunkel=0x58a86c,z=-5.2;
- for(const x of[-1.55,1.55])for(const dz of[-1.05,1.05]){zschlauch(g,[[x,2.1,z+dz*0.8],[x,1.0,z+dz],[x,0.32,z+dz]],[0.72,0.62,0.66],haut,8,16);for(const e of[-0.32,0,0.32])P(g,'sph',0xfff2d8,x+e,0.2,z+dz+0.6-Math.abs(e)*0.3,0.26,0.24,0.22)}
- P(g,'sph',haut,0,2.55,z,5.4,3.3,3.5);P(g,'sph',hell,-0.2,2.12,z+0.36,4.4,2.3,3.0);
- zschlauch(g,[[-1.7,2.7,z],[-3.3,3.5,-5.0],[-4.25,5.3,-4.85],[-4.55,6.9,-4.6]],[1.25,0.92,0.7,0.66],haut,30,18);
- zschlauch(g,[[1.9,2.75,z],[3.6,2.15,-5.1],[5.4,0.95,-4.95],[7.0,0.42,-4.8],[8.0,0.3,-4.5]],[1.15,0.8,0.48,0.3,0.1],haut,30,16);
- /* Kopf: große Augen, runde Schnute, Lächeln unter der Nase */
- const kx=-4.6,ky=7.45,kz=-4.35;P(g,'sph',haut,kx,ky,kz,2.6,2.25,2.3);P(g,'sph',hell,kx,ky-0.5,kz+0.72,1.9,1.1,1.5);
- for(const e of[-1,1]){P(g,'sph',0x1c1420,kx+e*0.58,ky+0.26,kz+1.0,0.5,0.64,0.3);P(g,'sph',0xffffff,kx+e*0.58+0.09,ky+0.4,kz+1.15,0.17,0.2,0.08,0,0,0,0.4);P(g,'sph',0xffffff,kx+e*0.58-0.08,ky+0.14,kz+1.15,0.08,0.08,0.05,0,0,0,0.4);
-  P(g,'sph',0xff9ab0,kx+e*0.98,ky-0.22,kz+0.86,0.4,0.24,0.16,0,e*0.6,0);P(g,'sph',0x3a6a46,kx+e*0.24,ky-0.28,kz+1.44,0.11,0.09,0.06);P(g,'sph',dunkel,kx+e*0.5,ky+1.05,kz-0.1,0.42,0.5,0.42,0,0,-e*0.4)}
- zschlauch(g,[[kx-0.42,ky-0.55,kz+1.42],[kx,ky-0.72,kz+1.49],[kx+0.42,ky-0.55,kz+1.42]],[0.045,0.055,0.045],0x2a4a32,12,8);
- for(const[x,y,dz,r]of[[-1.5,2.9,1.55,0.55],[0.3,2.5,1.75,0.4],[1.3,3.0,1.45,0.45]])P(g,'sph',dunkel,x,y,z+dz,r,r*0.8,0.18);
- /* Rutsche: gelbe Bahn mit orangen Rändern, vom Rücken den Schwanz hinunter */
- const cv=new R.CatmullRomCurve3(RUT.weg.map(q=>new R.Vector3(...q))),N=36,Q=[[-0.72,0.2],[-0.5,0.02],[0,-0.03],[0.5,0.02],[0.72,0.2],[0.66,-0.12],[-0.66,-0.12],[-0.72,0.2]],P_=[],I=[];
- for(let i=0;i<=N;i++){const c=cv.getPoint(i/N);for(const[dz,dy]of Q)P_.push(c.x,c.y+dy-0.04,c.z+dz)}
- for(let i=0;i<N;i++)for(let j=0;j<Q.length-1;j++){const a=i*Q.length+j,b=a+Q.length;I.push(a,a+1,b,a+1,b+1,b)}
- let ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setIndex(I);ge=ge.toNonIndexed();ge.computeVertexNormals();ge.setIndex([...Array(ge.attributes.position.count).keys()]);g.add(new R.Mesh(ge,matDS(0xffd23f)));
- for(const e of[-0.72,0.72])zschlauch(g,RUT.weg.map(([x,y,z_])=>[x,y+0.12,z_+e]),RUT.weg.map(()=>0.1),0xff8a4a,48,8);
- /* Podest auf dem Rücken: rote Satteldecke, Brett, Stützen. Leiter, Podest und Rutsche hängen so zusammen */
- {const N=10,M=20,P2=[],I2=[],ran=[[],[]];for(let i=0;i<=N;i++){const x=-1.75+1.6*i/N,k=Math.sqrt(1-(x/2.7)**2);for(let j=0;j<=M;j++){const th=(j/M*2-1)*1.05,q=[x,2.55+1.65*1.035*k*Math.cos(th),z+1.75*1.035*k*Math.sin(th)];P2.push(...q);if(i===0)ran[0].push(q);if(i===N)ran[1].push(q)}}
-  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,c=a+M+1;I2.push(a,a+1,c,a+1,c+1,c)}const ge2=new R.BufferGeometry();ge2.setAttribute('position',new R.Float32BufferAttribute(P2,3));ge2.setIndex(I2);ge2.computeVertexNormals();g.add(new R.Mesh(ge2,matDS(0xe8556a)));
-  for(const r_ of ran)zschlauch(g,r_,r_.map(()=>0.08),0xffd23f,32,8)}
- const DY=4.2;P(g,'box',0xc89a5a,-0.95,DY,-4.95,1.6,0.18,2.0);for(const x of[-1.65,-0.25]){zbeam(g,0x8a5a32,x,x<-1?3.25:3.72,-4.1,x,DY,-4.06,0.16);zbeam(g,0x8a5a32,x,DY,-5.86,x,DY+0.85,-5.86,0.14)}zbeam(g,0xc89a5a,-1.7,DY+0.82,-5.86,-0.2,DY+0.82,-5.86,0.14);
- /* Leiter vorne, endet an der Podestkante, die Holme schauen oben als Haltegriffe raus */
- const[fx,fz]=RUT.fuss,OY=DY+0.09,OZ=-3.97;for(const e of[-0.5,0.5])zbeam(g,0xa06a3a,fx+e,0,fz+0.05,fx+e,OY*1.12,fz+0.05+(OZ-fz-0.05)*1.12,0.17);for(let k=1;k<=8;k++){const t=k/8;zbeam(g,0xc89a5a,fx-0.5,OY*t,fz+0.05+(OZ-fz-0.05)*t,fx+0.5,OY*t,fz+0.05+(OZ-fz-0.05)*t,0.14)}}
 /* Wo ist man auf der Rutsche nach t Sekunden? Liefert Weltposition, Blickrichtung und Haltung */
 function rutschOrt(st,t){if(st.id==='jungle')return jungleOrt(st,t);const s=st.s,W=(x,y,z)=>({x:st.x+x*s,y:y*s,z:st.z+z*s}),[fx,fz]=RUT.fuss,[T0,T1,T2,T3,T4]=RUT.T,cv=RUT.cv||(RUT.cv=new R.CatmullRomCurve3(RUT.weg.map(q=>new R.Vector3(...q))));
  const ende=RUT.weg[RUT.weg.length-1],land=[ende[0]+0.5,ende[2]+0.9];
@@ -5583,39 +5555,6 @@ function rutschOrt(st,t){if(st.id==='jungle')return jungleOrt(st,t);const s=st.s
  t-=T1;if(t<T2){const k=t/T2,p=k*0.35+k*k*0.65,c=cv.getPoint(p),d=cv.getTangent(p);return{...W(c.x,c.y,c.z),yaw:Math.atan2(d.x,d.z),art:'rutschen',neig:Math.atan2(-d.y,Math.hypot(d.x,d.z))*0.7,k}}
  t-=T2;if(t<T3){const k=t/T3;return{...W(lerp(ende[0],land[0],k),ende[1]*(1-k)+Math.sin(k*Math.PI)*1.1+0.05,lerp(ende[2],land[1],k)),yaw:lerp(Math.PI/2,0,k),art:'hopp',k}}
  t-=T3;const k=Math.min(1,t/T4),mx=lerp(land[0],fx,k),mz=lerp(land[1],fz,k)+Math.sin(k*Math.PI)*1.7,vx=fx-land[0],vz=fz-land[1]+Math.cos(k*Math.PI)*Math.PI*1.7;return{...W(mx,0.05+Math.abs(Math.sin(k*14))*0.25*(1-Math.max(0,k-0.9)*10),mz),yaw:Math.atan2(vx,vz),art:'laufen',k}}
-/* ---- Dino-Eier: wackeln, Deckel auf, Baby guckt raus ---- */
-const DINO={objs:[],ei:[],t:0},DNEST=[3.6,3.4];
-function stDino(){for(const o of DINO.objs){world.remove(o);o.traverse(m=>{if(m.isMesh&&m.userData.merged)m.geometry.dispose()})}DINO.objs=[];DINO.ei=[];
- const st=ST.find(q=>q.id==='urzeit');if(!st)return;const s=st.s;
- const schale=(oben,col)=>{const N=24,M=9,P_=[],I=[],rx=0.66,ry=0.82;for(let i=0;i<=M;i++)for(let j=0;j<=N;j++){const ph=j/N*Math.PI*2,cut=Math.PI*0.43+(j%2?0.14:-0.1),th=oben?cut*i/M:cut+(Math.PI-cut)*i/M;P_.push(rx*Math.sin(th)*Math.sin(ph),ry*Math.cos(th),rx*Math.sin(th)*Math.cos(ph))}
-  for(let i=0;i<M;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j,b=a+N+1;I.push(a,b,a+1,a+1,b,b+1)}const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setIndex(I);ge.computeVertexNormals();return new R.Mesh(ge,matDS(col))};
- const punkte=(g,col,liste)=>{for(const[th,ph,r]of liste)P(g,'sph',col,0.65*Math.sin(th)*Math.sin(ph),0.81*Math.cos(th),0.65*Math.sin(th)*Math.cos(ph),r,r,r*0.5,0,ph,0)};
- [[-1.02,-0.1,0xfff3d8,0x8ac86a,0x8ed49a,0],[0.98,-0.5,0xf6e2f8,0xb48ae0,0xc79ae8,3.1],[0.1,1.0,0xdcefff,0x6ab0e8,0x8acdf0,6.2]].forEach(([dx,dz,ei,fleck,baby,start])=>{const g=new R.Group();g.position.set(st.x+(DNEST[0]+dx)*s,1.0*s,st.z+(DNEST[1]+dz)*s);g.scale.setScalar(s);
-  const unten=new R.Group(),deckel=new R.Group(),kind=new R.Group();unten.add(schale(false,ei));punkte(unten,fleck,[[1.9,0.3,0.26],[2.2,-0.9,0.2],[1.8,1.5,0.18],[2.1,2.8,0.22]]);deckel.add(schale(true,ei));punkte(deckel,fleck,[[0.7,0.5,0.24],[0.9,-1.2,0.18],[0.5,2.6,0.16]]);
-  P(kind,'sph',baby,0,0,0,1.0,0.94,0.94);P(kind,'sph',baby,0,-0.4,0,0.66,0.6,0.66);P(kind,'sph',0xf4ffe8,0,-0.16,0.36,0.6,0.34,0.34);
-  for(const e of[-1,1]){P(kind,'sph',0x1c1420,e*0.21,0.08,0.42,0.2,0.26,0.13);P(kind,'sph',0xffffff,e*0.21+0.035,0.13,0.485,0.07,0.085,0.035,0,0,0,0.4);P(kind,'sph',0xff9ab0,e*0.37,-0.09,0.36,0.16,0.1,0.08,0,e*0.7,0);P(kind,'sph',0x3a5a46,e*0.07,-0.13,0.535,0.04,0.032,0.02);P(kind,'sph',fleck,e*0.2,0.45,-0.06,0.16,0.22,0.16,0,0,-e*0.4)}
-  zschlauch(kind,[[-0.11,-0.23,0.515],[0,-0.27,0.528],[0.11,-0.23,0.515]],[0.016,0.02,0.016],0x2a3a32,8,6);
-  g.add(unten,deckel,kind);g.updateMatrixWorld(true);for(const q of[unten,deckel,kind])mergeGroup(q);castAll(g);world.add(g);DINO.objs.push(g);DINO.ei.push({g,unten,deckel,kind,t:start})})}
-function dinoFx(dt){for(const e of DINO.ei){e.t=(e.t+dt)%10;const t=e.t,weich=v=>{v=clamp(v,0,1);return v*v*(3-2*v)},auf=weich((t-4.6)/0.5)*(1-weich((t-8.6)/0.5)),wack=t>3.4&&t<4.6?Math.sin(t*22)*0.13*Math.sin((t-3.4)/1.2*Math.PI):0;
-  e.unten.rotation.z=wack;e.kind.position.y=lerp(0.05,0.78,auf);e.kind.visible=auf>0.01;e.kind.rotation.y=auf>0.9?Math.sin((t-5.1)*2.1)*0.6:0;e.kind.rotation.z=auf>0.9?Math.sin(t*3)*0.08:0;
-  e.deckel.position.y=Math.max(0,e.kind.position.y+0.12)*auf;e.deckel.rotation.z=wack+auf*0.22;e.deckel.rotation.x=-auf*0.2}}
-ZB.urzeit=(g,H,st)=>{
- zdisc(g,0,0,8.6,8.4,0x8f8f4c,0.03);zdisc(g,0,0.5,7.0,6.4,0xa0a05a,0.04);zschlamm(g,6.1,-0.3,2.3,1.6);
- zlanghals(g);
- /* Gerippe und Schädel an der linken Seite */
- const rb=[3.0,3.8,4.2,3.6];rb.forEach((r,i)=>{P(g,'tor',0xf4eedc,-5.8,0,-0.6+i*1.2,r*0.8,r*0.95,1.0,0,0,0)});for(let i=0;i<3;i++)zbeam(g,0xe8e0c8,-5.8,rb[i]*0.46,-0.6+i*1.2,-5.8,rb[i+1]*0.46,0.6+i*1.2,0.34);
- P(g,'sph',0xf4eedc,-5.0,1.0,4.6,3.0,2.0,2.4,0,0.3,0);P(g,'sph',0xe8e0c8,-4.4,0.7,5.6,1.9,1.2,1.6,0,0.3,0);for(const e of[-1,1])P(g,'sph',0x2a2420,-4.75+e*0.55,1.4,5.6-e*0.16,0.55,0.55,0.4);for(let k=0;k<5;k++)P(g,'cone',0xffffff,-4.9+k*0.28,0.3,6.35-k*0.09,0.24,0.55,0.24,Math.PI,0,0);
- /* Nest (die Eier mit den Babys kommen aus stDino) */
- {const[nx,nz]=DNEST;P(g,'tor',0x8a6a3a,nx,0.3,nz,4.2,4.2,2.0,Math.PI/2,0,0);P(g,'tor',0xa8854a,nx,0.62,nz,3.7,3.7,1.4,Math.PI/2,0,0);zdisc(g,nx,nz,1.8,1.8,0x6a5230,0.07)}
- for(const[x,z,h]of[[-7.4,-3.2,2.4],[-6.8,6.2,2.0],[2.0,-7.2,3.0]]){P(g,'cyl',0x6a5a3a,x,h/2,z,0.7,h,0.7);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;zfrond(g,0x3d9a45,x,h,z,Math.cos(a),0.5,Math.sin(a),2.6,0.8)}}
- for(const[x,z]of[[3.6,-6.9],[-2.0,6.6],[7.2,-2.6],[-3.0,-7.0],[0.2,-7.4],[-7.6,1.8],[5.4,6.0]])zfern(g,x,z,1.15,0x5a9a3a);
- for(const[x,z,s]of[[-6.8,-5.0,1.6],[7.0,4.6,1.2],[-7.4,4.0,1.2]])zrock(g,x,z,s,0x7a7a6a);
- for(const[x,z]of[[-1.0,4.6],[0.0,5.4],[1.0,6.2]]){P(g,'cyl',0x5a5a2a,x,0.06,z,0.55,0.03,0.8);for(const e of[-0.2,0,0.2])P(g,'cone',0x5a5a2a,x+e,0.07,z-0.5,0.1,0.3,0.1,Math.PI/2,0,0)}
- H.sol(0,-5.2,2.3);H.sol(3.4,-5.1,1.0);H.sol(5.6,-4.9,0.7);H.sol(-3.0,-5.0,1.0);H.sol(-5.0,4.8,1.5);H.sol(-5.8,0.4,1.3);H.sol(6.1,-0.3,1.7,{w:1});H.sol(DNEST[0],DNEST[1],2.1);
- for(const i of[0,1])H.sp(RUT.fuss[0],RUT.fuss[1],0,RUT.fuss[0],RUT.fuss[1]+0.9,{act:'rutsch',nr:i,spiel:1,em:'🎉'});
- H.orb(0,1.4,1.6,0.8,0,0,5.6,{act:'play',em:'🦴'});H.orb(0,1.4,2.6,0.8,2,0,5.6,{act:'play',em:'🦴'});H.sp(-2.6,3.0,0,-2.0,3.6,{act:'sleep'});H.sp(1.0,6.4,0,1.0,7.4,{act:'sleep'});
- for(const[dx,dz]of[[-1.2,-0.3],[0.2,0.6],[1.3,-0.4]])H.sp(6.1+dx,-0.3+dz,0,6.1+dx*2.3,-0.3+dz*3.2+0.8,{act:'swim',wy:0.24*st.s,spiel:1,em:'😄'});
- SITZ.push({x:st.x+6.1*st.s,z:st.z-0.3*st.s,yaw:0,y:0.24*st.s,vor:0,bad:'schlamm',rx:2.3*st.s,rz:1.6*st.s});st.blubb=[[6.1,0.26,-0.3,1.8,1.2,0x8a6440]]};
 /* ---------- Weltraum-Land: weiter Mondboden, die Sachen stehen locker verteilt. -z = zum Tor ---------- */
 const KRM={},zm2=c=>KRM[c]||(KRM[c]=new R.MeshLambertMaterial({color:c,side:R.DoubleSide}));
 /* Drehkörper aus einem Profil [[Radius,Höhe],...] */
@@ -7826,9 +7765,9 @@ const GEBIETSWASSER=[];
 function stWasser(){for(const m of GEBIETSWASSER){world.remove(m);if(m.userData.gruppe)m.traverse(o=>{if(o.isMesh&&o.userData.merged)o.geometry.dispose()});else{m.geometry.dispose();m.material.dispose()}}GEBIETSWASSER.length=0;
  for(const st of ST)for(const w of st.wasser||[]){const W3=([x,z])=>[st.x+x*st.s*st.r,st.z+z*st.s*st.r],c=W3(w.c),W=wasserNetz();W.fleck(c[0],c[1],t=>W3(w.rand(t)),w.y*st.s,w.o);const m=W.mesh(w.f,null,w.ruhe);world.add(m);GEBIETSWASSER.push(m)}}
 /* so viele Würfe (sr) haben die Bauten der entfernten Gebiete verbraucht; ohne sie würde die ganze Wiese anders gewürfelt */
-const SRSKIP={teich:1425,lava:400,berg:6,kosmos:28,oase:0};
+const SRSKIP={teich:1425,lava:400,berg:6,kosmos:28,oase:0,urzeit:3};
 /* Bäume und Felsen der entfernten Gebiete, die beim Würfeln der Wiesenbäume (treeFree) noch im Weg waren */
-const GEISTSOL=[{x:-106.04,z:98.64,r:1.61}/* alter Platz der Fliegenfalle (bis 21.12.) */,{x:30.39,z:44.699999999999996,r:0.6},{x:29.580000000000002,z:84.24,r:4.199999999999999},{x:26.08,z:89,r:0.42},{x:60.52,z:27.439999999999998,r:1.56},{x:63.400000000000006,z:29.36,r:1.2},{x:65.92,z:28.04,r:2.88},/* alte Oase (Wüste hinten, 20.12. entfernt) */{x:-114.055,z:39.5,r:4.725},{x:-108.5425,z:39.5,r:2.1},{x:-118.08,z:43.525,r:1.4},{x:-118.08,z:35.475,r:1.4},{x:-110.03,z:43.525,r:1.4},{x:-110.03,z:35.475,r:1.4},{x:-77.1157,z:72.5591,r:0.308},{x:-83.6558,z:73.4265,r:0.308},{x:-85.7333,z:67.1648,r:0.308},{x:-79.9718,z:63.9508,r:0.308},{x:-75.7351,z:69.0079,r:0.308},{x:-117.59,z:14.44,r:2.618},{x:-114.23,z:9.26,r:3.388},{x:-109.61,z:8.42,r:2.926},{x:-104.71,z:7.86,r:3.08},{x:-99.53,z:8.42,r:2.926},{x:-94.91,z:9.26,r:3.234},{x:-90.71,z:12.9,r:2.618},{x:-118.71,z:19.62,r:1.848},{x:-89.03,z:17.38,r:1.694},{x:-111.99,z:24.66,r:2.926},{x:-93.23,z:24.66,r:2.926},{x:-117.03,z:25.5,r:2.464},{x:-88.47,z:24.94,r:2.156},{x:-102.19,z:19.9,r:3.36},{x:-102.19,z:14.86,r:3.64},{x:-102.19,z:10.38,r:3.08},{x:-105.83,z:18.78,r:1.96},{x:-98.55,z:18.78,r:1.96},{x:-105.83,z:12.9,r:2.24},{x:-98.55,z:12.9,r:2.24},{x:-107.37,z:47.34,r:1.4},{x:-92.11,z:49.58,r:1.4},{x:-89.31,z:32.78,r:0.63},{x:-117.87,z:31.38,r:0.63},{x:-89.87,z:46.78,r:0.63},{x:-118.71,z:50.14,r:0.63},{x:-110.31,z:53.22,r:0.63},{x:-101.07,z:54.62,r:0.63},{x:-97.01,z:39.5,r:3.36},{x:-93.37,z:39.5,r:3.36}];
+const GEISTSOL=[{x:-106.04,z:98.64,r:1.61}/* alter Platz der Fliegenfalle (bis 21.12.) */,/* alter Urzeit-Spielplatz (21.12. entfernt) */{x:-71.25,z:29.979999999999997,r:3.2199999999999998},{x:-66.49,z:30.119999999999997,r:1.4},{x:-63.410000000000004,z:30.4,r:0.9799999999999999},{x:-75.45,z:30.259999999999998,r:1.4},{x:-78.25,z:43.98,r:2.0999999999999996},{x:-79.37,z:37.82,r:1.8199999999999998},{x:-62.71,z:36.839999999999996,r:2.38},{x:-66.21,z:42.019999999999996,r:2.94},{x:30.39,z:44.699999999999996,r:0.6},{x:29.580000000000002,z:84.24,r:4.199999999999999},{x:26.08,z:89,r:0.42},{x:60.52,z:27.439999999999998,r:1.56},{x:63.400000000000006,z:29.36,r:1.2},{x:65.92,z:28.04,r:2.88},/* alte Oase (Wüste hinten, 20.12. entfernt) */{x:-114.055,z:39.5,r:4.725},{x:-108.5425,z:39.5,r:2.1},{x:-118.08,z:43.525,r:1.4},{x:-118.08,z:35.475,r:1.4},{x:-110.03,z:43.525,r:1.4},{x:-110.03,z:35.475,r:1.4},{x:-77.1157,z:72.5591,r:0.308},{x:-83.6558,z:73.4265,r:0.308},{x:-85.7333,z:67.1648,r:0.308},{x:-79.9718,z:63.9508,r:0.308},{x:-75.7351,z:69.0079,r:0.308},{x:-117.59,z:14.44,r:2.618},{x:-114.23,z:9.26,r:3.388},{x:-109.61,z:8.42,r:2.926},{x:-104.71,z:7.86,r:3.08},{x:-99.53,z:8.42,r:2.926},{x:-94.91,z:9.26,r:3.234},{x:-90.71,z:12.9,r:2.618},{x:-118.71,z:19.62,r:1.848},{x:-89.03,z:17.38,r:1.694},{x:-111.99,z:24.66,r:2.926},{x:-93.23,z:24.66,r:2.926},{x:-117.03,z:25.5,r:2.464},{x:-88.47,z:24.94,r:2.156},{x:-102.19,z:19.9,r:3.36},{x:-102.19,z:14.86,r:3.64},{x:-102.19,z:10.38,r:3.08},{x:-105.83,z:18.78,r:1.96},{x:-98.55,z:18.78,r:1.96},{x:-105.83,z:12.9,r:2.24},{x:-98.55,z:12.9,r:2.24},{x:-107.37,z:47.34,r:1.4},{x:-92.11,z:49.58,r:1.4},{x:-89.31,z:32.78,r:0.63},{x:-117.87,z:31.38,r:0.63},{x:-89.87,z:46.78,r:0.63},{x:-118.71,z:50.14,r:0.63},{x:-110.31,z:53.22,r:0.63},{x:-101.07,z:54.62,r:0.63},{x:-97.01,z:39.5,r:3.36},{x:-93.37,z:39.5,r:3.36}];
 function stBuild(){
  KL.an=false;KL.leiter=null;
  if(stG){world.remove(stG);stG.traverse(o=>{if(o.isMesh&&o.userData.merged)o.geometry.dispose()});stG=null}
@@ -7903,7 +7842,7 @@ function stBuild(){
  // Glühwürmchen
  const fm=new R.MeshBasicMaterial({color:0xeaff6a}),hm=new R.MeshBasicMaterial({color:0xcaff4a,transparent:true,opacity:0.3,depthWrite:false});
  for(const f of FFL){const m=new R.Mesh(G.sph,fm);const h=new R.Mesh(G.sph,hm);h.scale.setScalar(3.2);m.add(h);m.scale.setScalar(0.18);world.add(m);f.m=m}
- stWasser();stFountain(L,cx,zf);stFairies(L);stRiver(L);stSpiel();stWald();stDino();stFackel();stSchnee()}
+ stWasser();stFountain(L,cx,zf);stFairies(L);stRiver(L);stSpiel();stWald();stFackel();stSchnee()}
 /* ---- Fließender Regenbogen-Fluss mit Wasserfall: animiert, deshalb nicht Teil der verschmolzenen Szene ---- */
 const RIV={objs:[],tex:null,tex2:null,gl:[],mist:[],rip:[],mats:[]};
 function stRiver(L){for(const o of RIV.objs){world.remove(o);if(o.geometry&&o.geometry.dispose&&!o.isSprite)o.geometry.dispose()}RIV.objs=[];RIV.gl=[];RIV.mist=[];RIV.pools=[];RIV.an=false;
@@ -8036,7 +7975,13 @@ function seeFx(dt){const d=SEE.d;if(!d||!SEE.im)return;SEE.t+=dt;const o=SEE.dm;
  for(let i=0;i<SEE.tr.length;i++){const p=SEE.tr[i];if(p.l<=0)continue;p.vy-=14*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<0.1){p.l=0;o.scale.setScalar(0)}else{o.position.set(p.x,p.y,p.z);o.scale.setScalar(p.s)}o.updateMatrix();SEE.im.setMatrixAt(i,o.matrix)}
  SEE.im.instanceMatrix.needsUpdate=true;
  for(const r of SEE.rg){if(!r.visible)continue;const u=r.userData;u.t+=dt*0.8;if(u.t>=1){r.visible=false;continue}const k=0.4+u.t*u.gr;r.scale.set(k*2,k*2,1);r.material.opacity=0.7*(1-u.t)}}
-const pickSee=()=>{for(let k=0;k<30;k++){const x=SEE.d.x+rand(-SEE.d.a,SEE.d.a)*1.25,z=SEE.d.z+rand(-SEE.d.b*2.3,SEE.d.b*1.2);if(seeIn(x,z,0.86))return[x,z]}return[SEE.d.x+8,SEE.d.z]};
+/* Zielwahl im See: Zufallsziele über den ganzen See drängen alle in die Mitte (jeder Weg zwischen zwei Zufallspunkten führt durch die Mitte). Darum geht jedes Tier immer nur ein Stück weiter (6 bis 17 m, Zufallsgang), und von zehn Kandidaten gewinnt der mit dem größten Abstand zu allen anderen Schwimmern und ihren Zielen (21.12.) */
+const pickSee=(self)=>{const D=SEE.d,C=[],Q=self&&self.obj&&self.obj.position,hier=!!Q&&seeIn(Q.x,Q.z,0.98);
+ for(let k=0;k<80&&C.length<10;k++){let x,z;if(hier){const a=rand(0,6.283),r=rand(6,17);x=Q.x+Math.cos(a)*r;z=Q.z+Math.sin(a)*r}else{x=D.x+rand(-D.a,D.a)*1.25;z=D.z+rand(-D.b*2.3,D.b*1.2)}if(seeIn(x,z,0.9))C.push([x,z])}
+ if(!C.length){for(let k=0;k<30;k++){const x=D.x+rand(-D.a,D.a)*1.25,z=D.z+rand(-D.b*2.3,D.b*1.2);if(seeIn(x,z,0.86))return[x,z]}return[D.x+8,D.z]}
+ const O=[];for(const q of pBase.slots){const u=q.obj&&q.obj.userData;if(!u||q===self||!u.aq||!q.c||q.c.k!=='pet')continue;if(seeIn(q.obj.position.x,q.obj.position.z,0.98))O.push([q.obj.position.x,q.obj.position.z]);if(u.tx!==undefined&&seeIn(u.tx,u.tz,0.98))O.push([u.tx,u.tz])}
+ let best=C[0],bs=-1;for(const c of C){let m=1e9;for(const o of O){const d=Math.hypot(c[0]-o[0],c[1]-o[1]);if(d<m)m=d}const sc=Math.min(m,18)+rand(0,2.5);if(sc>bs){bs=sc;best=c}}
+ return best};
 function tropfen(x,y,z,n,kraft,breit=0.3){if(!SEE.tr.length)return;for(let i=0;i<n;i++){const p=SEE.tr[SEE.ti=(SEE.ti+1)%SEE.tr.length],a=rand(0,6.283),v=rand(0.3,1)*kraft*0.45;p.x=x+Math.cos(a)*breit*Math.random();p.z=z+Math.sin(a)*breit*Math.random();p.y=y;p.vx=Math.cos(a)*v;p.vz=Math.sin(a)*v;p.vy=rand(0.55,1)*kraft;p.l=1;p.s=rand(0.14,0.3)*(kraft>7?1.5:1)}}
 function welle(x,z,gr){if(!SEE.rg.length)return;const r=SEE.rg[SEE.ri=(SEE.ri+1)%SEE.rg.length];r.position.set(x,0.19,z);r.userData.t=0;r.userData.gr=gr;r.visible=true}
 function platsch(x,z,gr=1){tropfen(x,0.2,z,Math.round(14+gr*14),4+gr*3.4,0.5*gr);welle(x,z,2.2+gr*2.4);welle(x,z,1.2+gr*1.2)}
@@ -8474,7 +8419,7 @@ function vogAct(px,pz){if(!VOG.st||VOG.futter)return null;if(VOG.pfiff)return{t:
  const K=VOG.heim.korb;if(Math.hypot(px-K.x,pz-K.z)<5.2)return{t:'rundflug',l:'Rundflug'};
  const N=VOG.nest;if(Math.hypot(px-N.x,pz-N.z)<6.4)return{t:'wurm',l:'Wurm füttern'};
  return inDorf(px,pz)?{t:'pfeifen',l:'Pfeifen'}:null}
-function stFx(dt){fackelFx(dt);dinoFx(dt);waldFx(dt);riverFx(dt);bsFx(dt);snFx(dt);seeFx(dt);spielFx(dt);fountainFx(dt);fairyFx(dt);
+function stFx(dt){fackelFx(dt);waldFx(dt);riverFx(dt);bsFx(dt);snFx(dt);seeFx(dt);spielFx(dt);fountainFx(dt);fairyFx(dt);
  for(const f of FFL){f.p+=dt*f.v;const m=f.m;m.position.set(f.cx+Math.sin(f.p*1.3)*f.rx,f.y+Math.sin(f.p*2.1)*0.35,f.cz+Math.cos(f.p*0.9)*f.rz);const k=0.5+0.5*Math.sin(f.p*3.7);m.scale.setScalar((0.28+0.32*nightK)*f.sc*(0.45+0.55*k))}}
 const spotFree=sp=>!sp.o||!sp.o.obj||!sp.o.obj.userData.act||sp.o.obj.userData.act.sp!==sp;
 const WATERN=['Schwan','Ente','Frosch','Biber','Otter','Schildkröte','Axolotl','Flamingo','Seeschlange','Lavakröte','Astro-Axolotl'],BERGV=['Eule','Schneeeule','Geier','Phönix','Flugsaurier','Greif'],NESTV=['Tukan','Papagei','Pfau'];
@@ -8586,7 +8531,7 @@ const petN=p=>p.name||spOf(p).n;
 function petLabel(s){const p=s.c.p;drawLabel(s.lab,[[petN(p)+(p.mut?' · '+p.mut:''),p.mut?MUT[p.mut].c:RAR[p.r].c,30],[cash(petInc(p)*idxBonus())+'/s','#7dffa6',36]])}
 function petsUpdate(base,dt){const[bx0,bx1]=base.bounds(),x0=bx0+2.5,x1=bx1-2.5,z0=PEN_Z0+2.5,z1=PEN_Z1-2,ps=[],eggs=[];for(const s of base.slots)if(s.c&&s.obj){if(s.c.k==='pet')ps.push(s);else eggs.push(s)}
  for(const s of ps){const o=s.obj,u=o.userData,Q=o.position,qx=Q.x,qz=Q.z;if(u.aq===undefined){const q=base===pBase?stOf(s.c.p):null;u.aq=q&&q.id==='teich'?1:0;u.heim=q||null;if(u.frisch){u.frisch=0;if(q&&!s.c.p.folgt){const[hx,hz]=u.aq&&SEE.d?pickSee():pickPt(q.x-q.hw*0.6,q.x+q.hw*0.6,q.z-q.hh*0.6,q.z+q.hh*0.6,0);u.heimweg={x:hx,z:hz,t:-1.6,w:null}}}else if(u.aq&&SEE.d&&!s.c.p.folgt){const[px,pz]=pickSee();Q.x=px;Q.z=pz;u.wait=rand(0,2)}}const hl=!!HOL&&HOL.o===o,fo=!hl&&!(petA&&petA.schmus&&petA.o===o)&&base===pBase&&!!s.c.p.folgt&&!(u.act&&(u.act.sp.ger||u.act.besuch)),busy=!hl&&!fo&&base===pBase&&u.act?actStep(s,dt):false,hold=busy&&(u.act.ph==='up'||u.act.ph==='down'||u.act.ph==='flug'),yKeep=Q.y;
-  if(hl)holLauf(u,Q,dt);else if(fo)folge(u,Q,dt);else if(u.heimweg&&!u.act)heimweg(s,dt);else if(u.treff&&!u.act)spassLauf(s,dt);else if(!busy){if(u.wait>0){u.wait-=dt;u.mv=0;if(u.wait<=0){if(!(base===pBase&&Math.random()<(u.fw?0.85:0.5)&&actPlan(s))){const t=u.aq&&SEE.d&&Math.random()<0.85?pickSee():u.heim&&Math.random()<0.92?pickPt(Math.max(x0,u.heim.x-u.heim.hw),Math.min(x1,u.heim.x+u.heim.hw),Math.max(penZ0(u.heim.x)+2.5,u.heim.z-u.heim.hh),Math.min(z1,u.heim.z+u.heim.hh),u.aq):pickPt(x0,x1,z0,z1,u.aq);u.tx=t[0];u.tz=t[1]}}}
+  if(hl)holLauf(u,Q,dt);else if(fo)folge(u,Q,dt);else if(u.heimweg&&!u.act)heimweg(s,dt);else if(u.treff&&!u.act)spassLauf(s,dt);else if(!busy){if(u.wait>0){u.wait-=dt;u.mv=0;if(u.wait<=0){if(!(base===pBase&&Math.random()<(u.fw?0.85:0.5)&&actPlan(s))){const t=u.aq&&SEE.d&&Math.random()<0.85?pickSee(s):u.heim&&Math.random()<0.92?pickPt(Math.max(x0,u.heim.x-u.heim.hw),Math.min(x1,u.heim.x+u.heim.hw),Math.max(penZ0(u.heim.x)+2.5,u.heim.z-u.heim.hh),Math.min(z1,u.heim.z+u.heim.hh),u.aq):pickPt(x0,x1,z0,z1,u.aq);u.tx=t[0];u.tz=t[1]}}}
   else{const dx=u.tx-Q.x,dz=u.tz-Q.z,d=Math.hypot(dx,dz);if(d<0.5||(u.mt=(u.mt||0)+dt)>9){u.mt=0;u.wait=rand(1.5,5);u.mv=0}else{const st=Math.min(d,u.spd*(u.act&&u.act.besuch?2:1)*dt);let ux=dx/d,uz=dz/d;if(base===pBase&&!(u.act&&u.act.weg)){const w=petSteer(Q,dx,dz,u.aq,u,dt);ux=w[0];uz=w[1]}Q.x+=ux*st;Q.z+=uz*st;u.yaw=angLerp(u.yaw,Math.atan2(ux,uz),Math.min(1,dt*5));u.mv=1}}
   const nah=petA&&petA.schmus&&petA.o===o;for(const q of ps)if(!nah&&q!==s&&!q.obj.userData.fliegt){const ox=Q.x-q.obj.position.x,oz=Q.z-q.obj.position.z,d=Math.hypot(ox,oz);if(d<2.6&&d>0.001){const k=(2.6-d)*dt*2/d;Q.x+=ox*k;Q.z+=oz*k}}
   for(const e of eggs){const ox=Q.x-e.obj.position.x,oz=Q.z-e.obj.position.z,d=Math.hypot(ox,oz);if(d<2.2&&d>0.001){const k=(2.2-d)*dt*3/d;Q.x+=ox*k;Q.z+=oz*k}}
