@@ -9996,7 +9996,7 @@ ZB.moor=(g,H,st)=>{const W=new R.Group();W.position.set(-st.x,0,-st.z);g.add(W);
   [[-1.9,0],[0,0],[1.6,0]].forEach(([lx,lz],i)=>{const[x,z]=Lw(lx,lz),[gx,gz]=Lw(-4.9,(i-1)*0.45),[hx,hz]=Lw(-7,0);H.sp(x-st.x,z-st.z,uvH(x,z)+0.04,gx-st.x,gz-st.z,{act:'sleep',lift:1,klein:1,em:'💤',hin:[hx,hz]})});
   [[-1.2,0.1],[1.5,-0.1]].forEach(([lx,lz],i)=>{const[x,z]=Lw(lx,lz),[gx,gz]=Lw(lx,2.7);H.sp(x-st.x,z-st.z,yTop,gx-st.x,gz-st.z,{act:'sit',lift:3,klein:1})});
   for(const k of[0,1,2]){const[bx,bz]=R_.BANK[k];H.sp(bx-st.x,bz-st.z,uvH(bx,bz)+0.03,bx-st.x+(k===1?2.4:0),bz-st.z+2.4,{act:'sit',lift:0})}}
- for(const[x,z,h,sd]of[[-94.5,52.5,4.2,11],[-54.8,48.6,3.6,12],[-77.2,53.2,3.9,13]])uvToter(W,x,z,h,sd);
+ for(const[x,z,h,sd]of[[-54.8,48.6,3.6,12],[-77.2,53.2,3.9,13]])uvToter(W,x,z,h,sd);
  return W};
 function stUV(){for(const o of UVFX.objs){world.remove(o);if(o.geometry)o.geometry.dispose()}UVFX.objs=[];UVFX.lava=[];const add=m=>{world.add(m);UVFX.objs.push(m);return m},R_=UV;
  /* Moor: Becken und Bachlauf */
@@ -10053,7 +10053,7 @@ function stBuild(){
   WEIDE={x:b1-9.5,z:PEN_Z1-7.5},KB={x:b0+17,z:68},beiWeide=(x,z,m)=>Math.hypot(x-WEIDE.x,z-WEIDE.z)<m||Math.hypot((x-KB.x+3)*0.8,z-KB.z)<m;
  // Haine in den Lücken zwischen den Gebieten, Weg mit Laternen und Bänken vom Tor zur Haustür
  /* diese zwei Wiesenbäume standen im Weg: vor dem Dschungel und zwischen See und Urzeit */
- const WEGBAUM=[[-81.3,79],[48.1,52.7]],imWeg=(x,z)=>WEGBAUM.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.5),baum=(x,z,h,r,c,ziel=g)=>{if(!imWeg(x,z))ztree(ziel,x,z,h,r,c)};
+ const WEGBAUM=[[-81.3,79],[48.1,52.7],[-72.09,62.70]],imWeg=(x,z)=>WEGBAUM.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.5),baum=(x,z,h,r,c,ziel=g)=>{if(!imWeg(x,z))ztree(ziel,x,z,h,r,c)};
  const treeFree=(x,z)=>![...PSOL.filter(q=>!q.nest&&!q.neu),...GEIST].some(q=>Math.hypot(q.x-x,q.z-z)<q.r+3.0);
  const grove=(x,z,rad,n)=>{for(let k=0;k<n;k++){const a=srr(0,6.28),r=Math.sqrt(sr())*rad,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r*0.85;if(px<L.xa||px>L.xb||pz<L.za||pz>L.zb||(Math.abs(px-cx)<8&&pz>PEN_ZH-4.5)||imSee(px,pz,3.5)||beiWeide(px,pz,9)||inE(px,pz))continue;const q=sr(),dorf=imNest(px,pz),ziel0=dorf||imBerg(px,pz)||imSchnee(px,pz)||imWald(px,pz)||inBeule(px,pz)||imWiese(px,pz)?new R.Group():g,neuW=ziel0===g&&imBS(px,pz) /* Bergsee: nur würfeln */,ziel=neuW?new R.Group():ziel0;
   if(q<0.28&&treeFree(px,pz)){baum(px,pz,srr(2.6,4.4),srr(1.5,2.4),sr()<0.5?0x3d9a45:0x4aa84a,ziel);if(ziel===g)PSOL.push({x:px,z:pz,r:0.5});else if(dorf||imBerg(px,pz)||neuW)GEIST.push({x:px,z:pz,r:0.5})}else if(q<0.58)zbush(ziel,px,pz,srr(0.9,1.6),0x3d9a45,sr()<0.35?0xe0483a:0);else if(q<0.72)zmush(ziel,px,pz,srr(0.5,0.9),sr()<0.5?0xe0483a:0xffd23f);else zflw(ziel,px,pz,[0xff8ac8,0xffffff,0xc79aff,0xffd23f][k%4],srr(1,1.4))}};
