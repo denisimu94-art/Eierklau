@@ -925,3 +925,11 @@ Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " doc
 - **Bambus** (`asBambus`) und **Ranken** (`efeuWerk`, auch `bergRanken` am Adlerberg) neu.
 - **Pflanzen** (`gaPflanzen`): Blauregen, zwei rote Ahorne, Azaleen, Hortensien, Schwertlilien, Lotus, Blütenpolster; alle Kirschbäume in Asien größer.
 - Getestet: `ek.py pruefen` ohne Fehler, Brücke/Steg/Treppe ablaufen, Koi füttern, Wunschfenster. Nicht getestet: Handy. Dreiecke gesamt ca. 8,7 auf 9,7 Mio.
+
+## Vulkangebiet auf dem Moor-Plateau (21.12. spät, Nisis Claude, nach Nisis Zielbild, von Nisi nach Bildern freigegeben, Handy-Test offen)
+- **Code:** Block „Vulkangebiet“ direkt vor `ZB.moor`. `VU` hält alle Lagen (2 Vulkane `V`, Quelle `Q`/`Q2`, Lavaseen `SEEN`, warme Steine `STEIN`, Geysire `G`, Höhle `E`, Plattform `P`, Leiter `L`). `vuBau` (Boden, Berge, Deko), `vuFuell` (Kollision), `vuFxBau`/`vuFx` (Lava, Rauch, Dampf, Geysire, Funken).
+- **Bauweise:** Berge als weiche SDF-Körper mit Felsnasen (`vuNasen`, keine regelmäßigen Schichten, die lasen sich als Scheibenstapel), Quell- und Lavasee-Ränder je eine zusammenhängende Form (`vuRingGe`, keine Kugelketten), Boden als Plattentextur mit glühenden Adern (`vuTex`, `vuBodenNetz`).
+- **Spielen:** Baden in der Quelle (SITZ `bad:'quelle'`, Tiere kommen mit), Leiter auf die Plattform (`st.klettern`, Bodenhöhe `st.kl0`), Station `lava` mit Plätzen an Steinen, Quelle, Höhle und Geysiren. Die Vulkan-Tiere sind aus der Moor-Station hierher umgezogen, im Moor bleibt das Capybara. Zwei Dauerschläfer (Lavakröte, Feuersalamander) auf den warmen Steinen.
+- **Verworfen:** Murmel-Steine, pfannkuchenflache Stufen, schwebende Kugeln am Höhleneingang, klobige Felsen an der Vorderkante, Perlenreihen aus kleinen Steinen, glatte Lehmwand. Geysire standen zuerst zu dicht an der Leiter.
+- **Getestet:** `ek.py pruefen` ohne Fehler, Laufen/Springen gegen Berge, Zäune, Leiter hoch und runter, Deckkanten, Baden, Lauf aller Tierarten bei Tag und Nacht ohne NaN. Nicht getestet: Handy. Laden im Software-Renderer nicht messbar langsamer.
+- Ein noch älterer Entwurf vom selben Abend wurde komplett verworfen (sah aus wie gestapelte Klötze).

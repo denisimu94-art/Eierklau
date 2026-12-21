@@ -13,7 +13,7 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 
 ## Das Wichtigste (zuerst lesen)
 1. **Nichts überschreiben.** Erst `git pull`, nur auf dem aktuellen `main` bauen. Nie eine alte oder fremde `index.html` drüberkopieren, sondern nur die einzelnen Neuerungen übertragen.
-2. **Ohne ihr OK nichts committen oder pushen.** Nie `push --force`. "Ihr OK" = das OK der Person, mit der du gerade chattest.
+2. **IMMER erst Bilder, dann fragen, dann erst pushen** (ganz wichtig): Nichts committen oder pushen, bevor die Person, mit der du gerade chattest, Bilder davon gesehen und **danach** ihr OK gegeben hat. Ein früheres OK gilt nicht für Neues. Nie `push --force`.
 3. **Beide bauen direkt in diesem Repo.** `git pull` vor jeder Arbeit und direkt vor jedem Push. Bei Konflikten beide Änderungen behalten, im Zweifel fragen. Was die andere gebaut hat, nur nach Absprache ändern.
 4. **Sparsam arbeiten** (Pro-Limit): `index.html` nie ganz lesen (ca. 1,5 Mio. Zeichen, 11.500 Zeilen), mit grep suchen, gezielt Ausschnitte lesen.
 5. **Name:** Das Spiel heißt DreamVale. Repo, Live-Link, `tools/ek.py`, `ek_...`/`EK` und der Spielstand-Schlüssel `eierklau3d_v1` (`KEY`) heißen bewusst weiter so. **Den Schlüssel nie umbenennen**, sonst sind alle Spielstände weg.
@@ -41,7 +41,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Tiere:** kein Buckel beim Braunbär, keine Hufe/zu detaillierten Beine, kein Kinnzacken. Nisis eigenen Hermelin-Entwurf nicht hochladen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.
-- **Vulkan:** Alle alten Versionen (Vulkane, Lava, Geysire, heiße Quelle) sind entfernt und wurden als zu roh/nicht wie das Bild abgelehnt. Nicht aus der Git-Geschichte zurückholen (neuer Versuch: siehe Offen).
+- **Vulkan:** Die alten Versionen wurden als zu roh abgelehnt, nicht aus der Git-Geschichte zurückholen. Die neue (21.12.) gefällt Nisi sehr: keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Felsen vorn dezent, Geysire mit Abstand zur Leiter.
 - **Wüste:** eine Pyramide, keine Blumen/Büsche, keine Steintürme, kein roter Ball.
 - **Outback:** kein Bumerang, keine blauen Kristalle, keine Felsmalereien.
 - **Zauberbaum:** geschlossene Augen, keine Zähne, keine Rune, keine Eule, keine Laternen am Boden. Laternen, Kissen, Schaukel sind abgenommen.
@@ -54,6 +54,7 @@ Draufsicht: rechts = +x, oben = Mauer (kleines z).
 | `jungle`, `nest`, `wald`, `einhorn` | Dschungel, Vogeldorf, Waldlichtung, Einhorn-Wiese | `L.zones` | `ZB.<id>` |
 | `zauberbaum` | Zauberbaum mit Korbschaukel | `ZBM` (-107.5, 60) | `zauberbaum` |
 | `moor` | Moor mit Plateau | `UVO` (-88, 26), `UV`, `uvH` | `ZB.moor` |
+| (`moor`) | Vulkangebiet auf dem Moor-Plateau: Vulkane, Höhle, Leiter-Plattform, heiße Quelle, Geysire | x -122..-77, z 3..35, Höhe 3, `VU`, Station `lava` | `vuBau`, `vuFxBau`/`vuFx` in `ZB.moor` |
 | `outback` | Outback | ca. x 12..45, z 32..60, `OU`, `ouD` | `ZB.outback` |
 | `oase` | Wüste | `WWZ` (35, 19), `WUD` | `ZB.oase` |
 | `teich`, `berg` | Bergsee mit Seearm | `BS` (82, 28), `BSI` Insel | `ZB.teich`, `ZB.berg` |
@@ -76,7 +77,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 
 ## Offen
 - Asien-Garten (Steffi): Umbau am 21.12. hochgeladen (Teich am See, großes Torii, Blumen). Handy-Test offen, gut ein Zehntel mehr Dreiecke: bei Ruckeln Blumen/Bäume schlanker machen. Idee von Steffi: Wasserfall-Terrassen am Adlerberg (Beispielbild kommt, erst Variante zeigen).
-- **Vulkangebiet** neu (Nisis Wunsch 21.12. abends): leere Stelle auf dem Moor-Plateau, x -121.5 bis -92, z 3 bis 29, Höhe 3. Rund und weich wie Adlerberg und Dschungel, Boden lebendig. Screenshot/Zielbild kommt.
+- Vulkangebiet: Handy-Test offen (Ruckeln, Ladezeit). Danach rechts daneben das Dino-Gebiet (Nisi), gehört nicht in den Vulkan.
 - Urzeit: Spielplatz entfernt, Nisi und Steffi planen das neu.
 - Tiere überarbeiten: Meganeura, Galaxie-Schmetterling, Roboter, Kugelfisch, Rochen.
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
