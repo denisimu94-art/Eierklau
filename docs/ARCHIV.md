@@ -899,3 +899,11 @@ Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " doc
 - **Knochiger Baum vor der Zauberbaum-Schaukel** (`uvToter`-Aufruf bei (-94.5|52.5) in `ZB.moor`) ist weg. Die anderen zwei knochigen Bäume (-54.8|48.6 und -77.2|53.2, Sumpf/Brücke) bleiben ausdrücklich stehen (Nisi: "sonst KEINEN knochigen Baum"), `uvToter` bleibt also als Funktion. Nicht wieder einbauen.
 - **Normaler Baum am Brückeneingang** (Wiesenbaum aus der globalen Würfelfolge bei (-72.09|62.70), kommt vom Moor-Gebiet aus gesehen kurz vor dem Bohlenweg-Anfang bei (-73.6|61.4)): in `WEGBAUM` eingetragen. Das ist der bestehende Mechanismus (Würfelstand bleibt gleich, der Baum wird nur nicht gepflanzt, sein Feststoff-Kreis wird in der Zeile nach den Gebieten entfernt).
 - Geprüft: Syntax, Seite lädt, 60 Bilder ohne Fehler, Vorher/Nachher-Bilder von beiden Stellen. Handy nicht getestet.
+
+## Asien-Berg und Japan-Garten (21.12. abends, Steffis Claude, auf Steffis Wunsch nach ihrem Zielbild, Handy-Test offen)
+- **Asien-Berg** östlich am Adlerberg (`ASD.A`, Variante A von Steffi gewählt, `asBau`): Nestfelsen, Tempelhügel mit Pagode, Deck, zweiläufige begehbare Holztreppe zum roten Torii, Kirschbäume, Bambus, Steinlaternen. Von der Terrasse Himmelslaternen über den See (`asAct`).
+- **Japan-Garten** davor (`GA`, `gaBau`): Koi-Teich (füttern), rote Mondbrücke (begehbar), Trittsteine, Kirschblütenallee, goldener Wunschbaum (`S.wuensche`, max. 12).
+- **Sakura** (`asKirsche`, `asSakuraNetz`, `asSakuraMat`): Büschel aus Einzelblüten an feinen Zweigen.
+- `ASD.A.box` muss den ganzen Fels umfassen, sonst ist er an der Kante offen (Netz wird dort nicht geschlossen).
+- Verworfen (Steffi): Picknickdecken, Teepavillon am Brückenende.
+- Getestet: `ek.py pruefen` ohne Fehler, Treppe und Brücke ablaufen, Zaun, Wunschfenster, Koi-Füttern. Nicht getestet: Handy.
