@@ -4525,7 +4525,7 @@ function jtWasser(st){const s=st.s,r=st.r||1,W3=(x,y,z)=>[st.x+x*s*r,y*s,st.z+z*
   const uni={uT:{value:0},uNacht:{value:0}};[0x8fe8dc,0x62d0e0,0x46b4d8,0x62d0e0,0x46b4d8,0x8fe8dc].forEach((c,i)=>uni['uF'+i]={value:new R.Color(c)});const m=new R.Mesh(ge,wasserMat(uni,FALL_VS,FALL_FS));m.renderOrder=2;out.push(m)}
  return out}
 /* ---- Fleischfressende Pflanze: freche Fliegenfalle, schnappt Fliegen und lässt sich füttern ---- */
-const FR={x:13.6,z:-4.6,yaw:-0.5,g:null,fliegen:[],ziel:null,kau:0,warte:4,offen:0.55,t:0,f:null};
+const FR={x:21.43,z:-6.43,yaw:-0.75,g:null,fliegen:[],ziel:null,kau:0,warte:4,offen:0.55,t:0,f:null};
 /* fester Teil: Blätterrosette, zwei Babyfallen, Ranken, Moosboden */
 function zfresserFuss(g){const x=FR.x,z=FR.z;WEICH++;
  for(let k=0;k<8;k++){const a=k*0.785+0.3;riesenblatt(g,x+Math.cos(a)*0.95,0.1+(k%3)*0.04,z+Math.sin(a)*0.95,a,1.8,0.52,k%2?0x3f9a3a:0x54b044,0.45)}
@@ -4618,10 +4618,9 @@ function fresserFx(dt){if(!FR.g||!FR.g.parent)return;const fern=Math.hypot(Pl.po
  frBiegen(FR.hals,_fw.set(Math.sin(FR.ky)*Math.cos(FR.kx),-Math.sin(FR.kx),Math.cos(FR.ky)*Math.cos(FR.kx)))}
 /* Füttern: die Figur wirft von unten, die Pflanze schnappt den Snack */
 function fressStart(){if(!FR.g||FR.f||Pl.carrying)return;aufstehen();
- /* seitlich zur Kamera hinstellen, damit man beide sieht */
- const cx=camera.position.x-FR.x_,cz=camera.position.z-FR.z_,L=Math.hypot(cx,cz)||1;let rx=cz/L,rz=-cx/L;if((Pl.pos.x-FR.x_)*rx+(Pl.pos.z-FR.z_)*rz<0){rx=-rx;rz=-rz}
- let best=null;for(const w of[0,0.5,-0.5,1,-1,1.6,-1.6,2.4,-2.4,3.14]){const a=Math.atan2(rx,rz)+w,x=FR.x_+Math.sin(a)*6.4,z=FR.z_+Math.cos(a)*6.4;if(!solidAt(x,z,0,0.7)){best=[x,z];break}}
- if(!best)best=[Pl.pos.x,Pl.pos.z];
+ /* Figur bleibt stehen, wo sie ist (die Kamera schwenkt nicht mehr): nur wenn sie zu nah steht, tritt sie ein Stück zurück */
+ const dx=Pl.pos.x-FR.x_,dz=Pl.pos.z-FR.z_,d=Math.hypot(dx,dz)||1;let best=[Pl.pos.x,Pl.pos.z];
+ if(d<5.2){best=null;for(const w of[0,0.5,-0.5,1,-1,1.6,-1.6,2.4,-2.4,3.14]){const a=Math.atan2(dx,dz)+w,x=FR.x_+Math.sin(a)*5.2,z=FR.z_+Math.cos(a)*5.2;if(!solidAt(x,z,0,0.7)){best=[x,z];break}}if(!best)best=[Pl.pos.x,Pl.pos.z]}
  const a=Math.atan2(FR.x_-best[0],FR.z_-best[1]),it=snack(['🍎','🧀','🐟'][Math.floor(Math.random()*3)]);it.visible=false;world.add(it);
  _fv.set((best[0]-FR.x_),0,(best[1]-FR.z_)).normalize().multiplyScalar(2.6*FR.g.scale.x).add(_fw.set(FR.x_,3.5,FR.z_));
  const F={t:0,at:1.55,ende:3.2,stand:best,yaw:a,it,F:_fv.clone(),fang:null,ab:null};FR.g.updateMatrixWorld(true);F.fang=FR.g.worldToLocal(_fv.clone());FR.ziel=null;FR.kau=0;FR.f=F}
@@ -4701,8 +4700,8 @@ function trommelUpdate(dt){if(!TRO.M)return;const O=TRO.on,T_=TRO.t+=dt,M=TRO.M,
  /* die Affen halten den Takt durch, auch während die Figur trommelt. Schläge werden etwas im Voraus geplant, damit die Hände ausholen können */
  const da=new Set(pBase.slots.map(trSpieltSelbst).filter(n=>n>0));
  if(!(TRO.naechst>T_-0.3&&TRO.naechst<T_+1))TRO.naechst=T_+TRS;
- while(TRO.naechst-T_<0.24){const k=TRO.schritt++,spielt=O?O.t>1:(k%64)<24&&fern<30;if(spielt)for(const n of da){const art=TRG[n][k%16];if(art>=0)trHit(n,Math.max(0,TRO.naechst-T_),art)}TRO.naechst+=TRS}
- if(!O)return;O.t+=dt;
+ while(TRO.naechst-T_<0.24){const k=TRO.schritt++,spielt=O?O.t>1:(k%64)<(TRO.autoBis>T_?44:24)&&fern<30;if(spielt)for(const n of da){const art=TRG[n][k%16];if(art>=0)trHit(n,Math.max(0,TRO.naechst-T_),art)}TRO.naechst+=TRS}
+ if(!O){trAuto(dt);return}O.t+=dt;
  if(Pl.rag>0||Pl.carrying||rideOn()||Math.hypot(joy.x,joy.y)>0.25||keys.w||keys.a||keys.s||keys.d||Pl.vy>1){trommelEnde();return}
  /* die Figur steht hinter ihrer Trommel und schlägt mit beiden Händen (Arme nur gedreht) */
  const a=Pl.av,asc=a.sc||1,d=TRO.drums[0];d.g.scale.setScalar(asc);d.H=TRD[0].H;const[ux,uz]=trOrt(0,1.05+0.79*asc),dx=ux-Pl.pos.x,dz=uz-Pl.pos.z,q=Math.min(1,dt*7);Pl.pos.x+=dx*q;Pl.pos.z+=dz*q;
@@ -4710,6 +4709,17 @@ function trommelUpdate(dt){if(!TRO.M)return;const O=TRO.on,T_=TRO.t+=dt,M=TRO.M,
  const w=sanft((O.t-0.1)/0.45);let nick=0;
  for(const links of[false,true]){const h=links?1:0,y=trHoch(d,h),phi=1.08+y*0.82;const hp=armDreh(sv(links?0.36:-0.36,-Math.cos(phi),Math.sin(phi)),w,links);(TRO.hp||(TRO.hp=[]))[h]=hp;nick+=Math.max(0,0.4-y)}
  a.body.rotation.x=0.05*w+0.09*nick*w;a.head.rotation.set((0.1+0.22*nick)*w,0,Math.sin(T_*4.2)*0.07*w)}
+/* Ab und zu trommeln die Tiere ganz von selbst: zwei Äffchen (sonst andere kleine Dschungeltiere) kommen zu den Djemben, spielen eine halbe Minute und gehen wieder. Eins tanzt manchmal dazu. Nur tagsüber, wenn die Figur in der Nähe ist */
+function trAuto(dt){const A=TRO.auto||(TRO.auto={w:rand(20,45)});if((A.w-=dt)>0)return;
+ const M=TRO.M,fern=Math.hypot(Pl.pos.x-M.x,Pl.pos.z-M.z);if(isNight||fern>60||TRO.on){A.w=10;return}
+ if(pBase.slots.some(s=>s.obj&&s.obj.userData.act&&(s.obj.userData.act.sp.act==='trommel'||s.obj.userData.act.sp.act==='tanz'))){A.w=rand(25,50);return}
+ const d=s=>Math.hypot(s.obj.position.x-M.x,s.obj.position.z-M.z),w=s=>spOf(s.c.p).n==='Äffchen'?0:stOf(s.c.p)===TRO.st?1:2;
+ const nah=pBase.slots.filter(s=>besuchFrei(s)&&!s.obj.userData.act&&!s.c.p.folgt&&!s.obj.userData.fw&&petSize(s.c.p)<=1.35&&d(s)<70&&(w(s)<2||d(s)<35)).sort((a,b)=>w(a)-w(b)||d(a)-d(b));
+ if(nah.length<2){A.w=rand(15,30);return}
+ const dauer=rand(28,42),schicken=(s,sp)=>{const u=s.obj.userData;if(u.act&&u.act.sp.o===s)u.act.sp.o=null;u.act=null;u.treff=null;actGeh(s,TRO.st,sp);u.act.dur=dauer};
+ {const s1=nah.shift(),s2=nah.shift();schicken(s1,trPlatz(1,s1));schicken(s2,trPlatz(2,s2))}
+ if(nah.length&&Math.random()<0.6){const s=nah.shift();schicken(s,trTanzPlatz(Math.random()<0.5?1.25:-1.3,s))}
+ TRO.autoBis=TRO.t+dauer;A.w=rand(80,150)}
 /* Haltung eines trommelnden oder tanzenden Tiers */
 function trPose(o){const u=o.userData,a=u.act,sp=a.sp,Q=o.position,sc=u.sc,d=TRO.drums[sp.nr];
  u.yaw=angLerp(u.yaw,Math.atan2(sp.hin[0]-Q.x,sp.hin[1]-Q.z),0.14);u.schaukelt=1;o.rotation.order='YXZ';
@@ -4809,8 +4819,9 @@ ZB.jungle=(g,H,st)=>{
   fl([[-5.2,4.8],[-3.2,7.6],[0,10.4],[6,12.8],[13,14],[19,13.4],[22.8,9.5],[23.4,5],[21,1.4],[16,-0.4],[11,-3.2],[7,-2],[3,3]],0x2c8034,0.035);
   fl([[-2,6],[1,9],[7,11.4],[14,12.6],[19.6,11.4],[21.8,7],[20,2.8],[15,0.8],[10.5,-1.4],[8,2],[3,5]],0x38943f,0.046)}
   /* Ecke hinten neben dem Baumhaus: Boden für die fleischfressende Pflanze */
- zflaeche(g,[[9.0,-1.8],[10.8,0.2],[13.8,-0.6],[16.6,-3.0],[16.8,-6.4],[14.0,-8.2],[10.4,-6.8]],0x2c8034,0.042,[13.0,-3.8]);zflaeche(g,[[10.4,-2.2],[12.4,-1.4],[15,-2.4],[16,-4.6],[14.8,-6.6],[12,-6.6],[10.6,-4.6]],0x38943f,0.052,[13.3,-4.2]);
- zjteich(g);zfresserFuss(g);H.sol(FR.x,FR.z,1.15);ztrommelErde(g);zgruen(g,-4.2,-1.2,4.2,-1.8);
+ /* Ecke: ganz hinten links am Zaun (Welt ca. -117|101), Steffi wollte sie in die Ecke */
+ zflaeche(g,[[16.83,-3.63],[18.63,-1.63],[21.63,-2.43],[24.43,-4.83],[24.63,-8.23],[21.83,-10.03],[18.23,-8.63]],0x2c8034,0.042,[20.83,-5.63]);zflaeche(g,[[18.23,-4.03],[20.23,-3.23],[22.83,-4.23],[23.83,-6.43],[22.63,-8.43],[19.83,-8.43],[18.43,-6.43]],0x38943f,0.052,[21.13,-6.03]);
+ zjteich(g);zfresserFuss(g);H.sol(FR.x,FR.z,1.15,{neu:1});ztrommelErde(g);zgruen(g,-4.2,-1.2,4.2,-1.8);
  {const c=Math.cos,w=(i,r)=>[TRO.x+Math.sin(TRD[i].w)*r,TRO.z+c(TRD[i].w)*r];for(let i=0;i<3;i++){const[x,z]=w(i,0.75);H.sol(x,z,0.34)}}
  st.anim.push({art:'jteich'},{art:'fresser'},{art:'trommeln'});
  const bx=-4.2,bz=-1.2,tx=4.2,tz=-1.8,NX=15.6,NZ=5.6;
@@ -4990,13 +5001,15 @@ function vTreppe(g,licht){const{P:PL,H,tz,rc}=VD,pol=(a,r,y)=>[Math.sin(a)*r,y,t
  const W=[],WR=[];for(let i=0;i<=12;i++){const t=i/12,r=i?lerp(0.42,0.3,t):0.16;WR.push(r);W.push(pol(aw(t),rc+0.62,yy(t)-r-0.15))}
  vAst(g,W,WR,80);
  /* Geländer außen: Pfosten mit Seil */
- let vor=null;for(let i=0;i<=8;i++){const t=0.03+i/8*0.9,a=aw(t),y=yy(t),[px,,pz]=pol(a,rc+0.82,y);zbeam(g,0x8a5a32,px,y-0.35,pz,px,y+1.05,pz,0.17);zfels(g,0xd0a064,px,y+1.11,pz,0.27,0.22,0.27,0,0);
+ let vor=null;for(let i=0;i<=8;i++){const t=0.03+i/8*0.825,a=aw(t),y=yy(t),[px,,pz]=pol(a,rc+0.82,y);zbeam(g,0x8a5a32,px,y-0.35,pz,px,y+1.05,pz,0.17);zfels(g,0xd0a064,px,y+1.11,pz,0.27,0.22,0.27,0,0);
   if(vor)vSeil(g,vor,[px,y+0.94,pz],0.2,0.05,0xe2c488);vor=[px,y+0.94,pz];if(i===0||i===4)vLaterne(g,px+Math.sin(a)*0.34,y+1.08,pz+Math.cos(a)*0.34,0.14,licht);if(i===0||i===4)zbeam(g,0x8a5a32,px,y+1.02,pz,px+Math.sin(a)*0.36,y+1.1,pz+Math.cos(a)*0.36,0.1)}
- /* oben: Geländer am Treppenende bis zum Nestkranz, damit die Treppe nicht ins Leere läuft. Maße in Steg-Koordinaten (u = zum Nest, v = seitlich) */
+ /* oben: Geländer an der Innenseite des Treppenendes bis zum Nestkranz. Alle Pfosten stehen auf Holz (letzte Stufe, Deck), das Seil ist am Stamm festgeknotet und läuft schräg zum Kranzende der Terrasse (kein Pfosten mitten auf dem Steg). Das äußere Geländer (oben) endet kurz vor dem Kranz (t 0.855) und ragt nicht aufs Deck (u = zum Nest, v = seitlich) */
  {const o=vTr(1),dx=PL[0]-o[0],dz=PL[1]-o[2],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,nx=uz,nz=-ux,pt=(u,v)=>[o[0]+ux*u+nx*v,o[2]+uz*u+nz*v],
-   pf=[...[[-1.5,0.24],[-0.55,0.24],[0.1,0.78]].map(([u,v])=>pt(u,v)),[-1.62,0.62]];let vo=null;
+   a1=aw(1),pl=(r,d)=>[Math.sin(a1)*r+Math.cos(a1)*d,tz+Math.cos(a1)*r-Math.sin(a1)*d],auf=Math.atan2(o[0]-PL[0],o[2]-PL[1]),pf=[pl(1.95,0.1),pl(2.9,0.1),[PL[0]+Math.sin(auf-0.55)*2.3,PL[1]+Math.cos(auf-0.55)*2.3]];let vo=null;
   for(const[px,pz]of pf){zbeam(g,0x8a5a32,px,H-0.2,pz,px,H+1.05,pz,0.17);zfels(g,0xd0a064,px,H+1.11,pz,0.27,0.22,0.27,0,0);
-   if(vo)vSeil(g,vo,[px,H+0.94,pz],0.12,0.05,0xe2c488);vo=[px,H+0.94,pz]}}
+   if(vo)vSeil(g,vo,[px,H+0.94,pz],0.12,0.05,0xe2c488);vo=[px,H+0.94,pz]}
+  {const[mx,mz]=vStammM(H),R_=vStammR(H),qx=pf[0][0]-mx,qz=pf[0][1]-mz,d=Math.hypot(qx,qz),kx=mx+qx/d*(R_-0.03),kz=mz+qz/d*(R_-0.03);
+   zfels(g,0x6a4a2a,kx,H+0.94,kz,0.22,0.2,0.22,0,0);vSeil(g,[kx,H+0.94,kz],[pf[0][0],H+0.94,pf[0][1]],0.1,0.05,0xe2c488)}}
  /* kurzer Steg zum Aussichtsnest */
  const o=vTr(1);P(g,'box',0xc99659,(o[0]+PL[0])/2,H-0.09,(o[2]+PL[1])/2,Math.hypot(PL[0]-o[0],PL[1]-o[2]),0.15,1.7,0,Math.atan2(-(PL[1]-o[2]),PL[0]-o[0]),0)}
 /* Aussichtsnest: Plattform auf dickem Ast, rundherum ein geflochtener Kranz (offen zur Treppe) */
@@ -5134,7 +5147,8 @@ ZB.nest=(g,H,st)=>{const licht=st.licht=[],{tz,H:HA,P:PL}=VD;
  const vTw=t=>{const q=vTr(t),a=(VD.w0+(VD.w1-VD.w0)*t)*Math.PI/180;return[Math.sin(a)*3.0,q[1],VD.tz+Math.cos(a)*3.0]};
  st.klettern=[{t:'s',a:[VD.EIN[0],0,VD.EIN[1]],b:vTw(0),br:1.6,leiter:1,treppe:1}];
  for(let i=0;i<10;i++)st.klettern.push({t:'s',a:vTw(i/10),b:vTw((i+1)/10),br:1.45});
- st.klettern.push({t:'s',a:vTw(1),b:[PL[0],HA,PL[1]],br:2.2},{t:'k',x:PL[0],z:PL[1],r:2.25,y:HA});
+ {const o=vTr(1),dx=PL[0]-o[0],dz=PL[1]-o[2],L=Math.hypot(dx,dz);/* Steg-Streifen genau so breit wie der Steg (1.7) und erst ab der letzten Stufe: nichts Begehbares ohne Holz darunter */
+  st.klettern.push({t:'s',a:[o[0]+dx/L*0.25,HA,o[2]+dz/L*0.25],b:[PL[0],HA,PL[1]],br:1.7},{t:'k',x:PL[0],z:PL[1],r:2.25,y:HA})}
  /* durchsichtig, wenn verdeckend; dazu die lebenden Sachen (Küken, Riesenvogel, Singvögel) */
  st.anim=[{art:'vdorf'}];
  st.anim.push({art:'laub',key:'vstamm',kugeln:[1.2,3.4,5.6,7.8,10.0].map(y=>[vStammM(y)[0],y,vStammM(y)[1],vStammR(y)+0.25]),bau:vStammTeil});
@@ -5247,10 +5261,12 @@ ZB.wald=(g,H,st)=>{
    const herz=k=>{const t=k/48*6.2832;return[Math.sin(t)**3*0.72,(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16*0.66+0.06]};
    {const P_=[],I=[];for(let j=0;j<=8;j++)for(let k=0;k<=48;k++){const[u,w]=herz(k),f=j/8;P_.push(...pt(u*f,0.06+(w-0.06)*f,0.02))}for(let j=0;j<8;j++)for(let k=0;k<48;k++){const p=j*49+k,q=p+49;I.push(p,q,p+1,p+1,q,q+1)}netz(P_,I,0xd8ac70)}
    const hp=[];for(let k=0;k<=48;k++){const[u,w]=herz(k);hp.push(pt(u,w,0.03))}zschlauch(g,hp,hp.map(()=>0.045),0x5a3218,96,6);
-   const li=(u1,w1,u2,w2)=>zbeam(g,0x5a3218,...pt(u1,w1,0.06),...pt(u2,w2,0.06),0.065);
-   li(-0.46,-0.08,-0.46,0.26);li(-0.46,0.26,-0.2,-0.08);li(-0.2,-0.08,-0.2,0.26);
-   li(0.44,0.26,0.22,0.24);li(0.22,0.24,0.22,0.11);li(0.22,0.11,0.44,0.07);li(0.44,0.07,0.44,-0.07);li(0.44,-0.07,0.21,-0.08);
-   P(g,'sph',0x5a3218,...pt(0,0.08,0.04),0.1,0.1,0.07);
+   /* Initialen D & S: Buchstaben als weiche, gerundete Kerben (Röhren) auf dem hellen Herz, in der Mitte ein kleines & */
+   const bu=(L,r=0.042,kappe=true)=>{const q=L.map(([u,w])=>pt(u,w,0.055));zschlauch(g,q,q.map(()=>r),0x5a3218,L.length*8,6);if(kappe)for(const e of[q[0],q[q.length-1]])P(g,'sph',0x5a3218,e[0],e[1],e[2],r*2,r*2,r*2)};
+   bu([[-0.46,-0.08],[-0.46,0.09],[-0.46,0.26]]);
+   bu([[-0.46,0.26],[-0.36,0.255],[-0.275,0.21],[-0.235,0.09],[-0.275,-0.03],[-0.36,-0.075],[-0.46,-0.08]],0.042,false);
+   bu([[0.45,0.215],[0.395,0.265],[0.31,0.265],[0.235,0.215],[0.235,0.14],[0.3,0.105],[0.385,0.065],[0.445,0.005],[0.425,-0.06],[0.34,-0.095],[0.25,-0.075],[0.205,-0.03]]);
+   {const am=[[0.92,0.0],[0.62,0.34],[0.3,0.68],[0.26,0.9],[0.46,1.0],[0.68,0.9],[0.66,0.72],[0.38,0.5],[0.12,0.28],[0.14,0.06],[0.36,0.0],[0.6,0.1],[0.84,0.36],[0.96,0.44]].map(([a,b])=>[(a-0.5)*0.22,-0.08+b*0.25]);bu(am,0.03)}
    /* Vögelchen: kuscheln auf dem Ast, gucken nach vorn */
    H.sol(x,z,1.7);WEICH--};
   /* kleinere Eiche vorne: auf der Astgabel ein geflochtenes Nest, in dem die Flugvögel schlafen */
@@ -6269,7 +6285,26 @@ const ZGLPUNKT=new R.MeshLambertMaterial({color:0xfffaf2,emissive:0xfff0b0,emiss
 const zkm=c=>ZKM[c]||(ZKM[c]=new R.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:0.45,flatShading:true}));
 /* Pilz-Melodie: nur die Spielfigur, immer in der Tonart der Musik (vier Töne, die zu jedem Akkord passen) */
 let PILZT=[],PILZ_LETZT=-1;
-function pilzTon(i){try{if(!sfxOn())return;const t=ac.currentTime,tr=melNr?0:[0,2,-3][(mstep>>8)%3],f=440*2**(([72,76,79,81][i]+tr-69)/12);tone(f,t,1.0,0.34,'sine');tone(f*2,t,0.42,0.09,'sine');tone(f*3,t,0.16,0.04,'triangle')}catch(e){}}
+function pilzTon(i,v=1){try{if(!sfxOn())return;const t=ac.currentTime,f=440*2**(([72,76,79,81][i]-69)/12);tone(f,t,1.0,0.34*v,'sine');tone(f*2,t,0.42,0.09*v,'sine');tone(f*3,t,0.16,0.04*v,'triangle')}catch(e){}}
+/* Tiere auf den Pilzen: derselbe Klang, nur leiser und je nach Abstand zur Figur */
+function pilzTier(i,Q){const d=Math.hypot(Pl.pos.x-Q.x,Pl.pos.z-Q.z),v=clamp(1-(d-8)/38,0,1)*0.6;if(v>0.03)pilzTon(i,v)}
+/* kleine Hüpfmelodien: Pilz 0 ist der tiefste (C), dann E, G, A. Jedes Stück endet wieder auf dem ersten Pilz */
+const PILZ_MOT=[[1,2,3,2,1,0],[2,1,3,2,1,0],[1,0,1,2,3,3,2,0],[1,2,1,3,2,0],[2,3,2,1,2,1,0],[1,2,3,3,2,1,0],[3,2,1,2,3,2,0]];
+function pilzLauf(o){const u=o.userData,a=u.act,sp=a.sp,Q=o.position,sc=u.sc,t=a.t;if(PILZT.length<4)return;
+ const P=i=>i===0?[sp.x,sp.y,sp.z]:[PILZT[i].x,PILZT[i].top,PILZT[i].z];
+ if(!a.pm)a.pm={seq:pick(PILZ_MOT),hd:rand(0.42,0.56),t0:rand(0.8,1.6),land:-1,tl:-9,fertig:false};
+ let m=a.pm;const rest=0.1,n=m.seq.length,tt=t-m.t0,schritt=m.hd+rest,s_=Math.floor(tt/schritt);
+ if(tt>=0&&s_>=n&&!m.fertig){m.fertig=true;m.bis=t+rand(3,7)}
+ if(m.fertig&&t>=m.bis&&t<a.dur-5){m=a.pm={seq:pick(PILZ_MOT),hd:rand(0.42,0.56),t0:t+0.3,land:-1,tl:m.tl,fertig:false};return pilzLauf(o)}
+ a.lauf=tt>=0&&!m.fertig;let f=0,A=P(0),B=A,flug=false;
+ if(tt>=0&&!m.fertig){const von=s_?m.seq[s_-1]:0,nach=m.seq[s_];A=P(von);B=P(nach);f=(tt-s_*schritt)/m.hd;if(f<1)flug=true;f=Math.min(1,f);
+  if(!flug&&m.land!==s_){m.land=s_;m.tl=t;pilzTier(nach,Q)}}
+ else if(m.fertig){A=B=P(0)}
+ const e=flug||f>=1?sanft(f):0,arc=flug?Math.sin(Math.PI*f)*(0.9+0.22*Math.abs(B[1]-A[1])):0;
+ Q.set(lerp(A[0],B[0],e),lerp(A[1],B[1],e)+arc+0.05,lerp(A[2],B[2],e));
+ if(flug&&Math.hypot(B[0]-A[0],B[2]-A[2])>0.3)u.yaw=angLerp(u.yaw,Math.atan2(B[0]-A[0],B[2]-A[2]),0.3);
+ const q=Math.max(0,1-(t-m.tl)*6.5),st_=flug?Math.sin(Math.PI*f)*0.07:0;o.scale.set(sc*(1+0.12*q-st_),sc*(1-0.18*q+st_*1.6),sc*(1+0.12*q-st_));o.rotation.set(0,u.yaw,flug?Math.sin(Math.PI*f)*0.1:0)}
+
 /* Hüpfhilfe: Stick Richtung Nachbarpilz = sie fliegt im Bogen sicher drauf */
 const pilzUnter=c=>PILZT.findIndex(p=>Math.hypot(c.pos.x-p.x,c.pos.z-p.z)<p.r&&c.pos.y>=p.top-0.3);
 function pilzStart(c,p){const y0=c.pos.y,hoch=Math.max(y0,p.top)+1.8,vy=Math.sqrt(84*(hoch-y0));c.flug={t:0,dur:vy/42+Math.sqrt((hoch-p.top)/21),x0:c.pos.x,z0:c.pos.z,y0,vy,p,lx:c.pos.x,lz:c.pos.z};c.boing=0;c.hopT=0;c.vy=vy}
@@ -6358,7 +6393,8 @@ ZB.einhorn=(g,H,st)=>{const sd0=_sd;st.hw=13.6*st.s;st.hh=10*st.s;
  /* Schlafhöhe = knapp unter der Kissenkuppe, lift:2 = reinhüpfen */
  H.sp(-6.8,-3.2,0.89,-4.9,-5.0,{act:'sleep',em:'💤',lift:2});H.sp(3.9,-10.0,0.77,2.0,-9.0,{act:'sleep',em:'💤',lift:2});H.sp(4.6,4.3,0.85,2.4,3.6,{act:'sleep',em:'💤',lift:2});
  H.sp(-9.4,-10.0,0.05,-7.6,-10.6,{act:'sit',em:'💖'});H.sp(9.8,5.8,0.05,9.2,4.3,{act:'sit',em:'💖'});
- {const[x,z,h]=PILZE[0];H.sp(x,z,h,x+2.4,z+0.4,{act:'bounce',lift:1,em:'⭐'})} /* ein Tier hüpft auf dem vordersten Pilz */
+ {const[x,z,h]=PILZE[0];H.sp(x,z,h,x+2.4,z+0.4,{act:'bounce',lift:1,em:'⭐'}); /* ein Tier hüpft auf dem vordersten Pilz, jede Landung ist ein Ton */
+  H.sp(x,z,h,x+2.4,z+0.4,{act:'pilzlauf',lift:1,em:'🎵'})} /* oder es hüpft eine kleine Melodie die Pilze hinauf und wieder hinunter */
  H.orb(tx,tz,4.9,0.68,0,3.2,-9.0,{act:'play',em:'💧'});
  for(let k=0;k<16;k++)H.ff(srr(-14,12),srr(0.6,2.4),srr(-10,8),srr(0.8,1.8),srr(0.8,1.6));
  /* die Zufallszahlen für alles andere auf der Wiese bleiben wie vorher */
@@ -7792,7 +7828,7 @@ function stWasser(){for(const m of GEBIETSWASSER){world.remove(m);if(m.userData.
 /* so viele Würfe (sr) haben die Bauten der entfernten Gebiete verbraucht; ohne sie würde die ganze Wiese anders gewürfelt */
 const SRSKIP={teich:1425,lava:400,berg:6,kosmos:28,oase:0};
 /* Bäume und Felsen der entfernten Gebiete, die beim Würfeln der Wiesenbäume (treeFree) noch im Weg waren */
-const GEISTSOL=[{x:30.39,z:44.699999999999996,r:0.6},{x:29.580000000000002,z:84.24,r:4.199999999999999},{x:26.08,z:89,r:0.42},{x:60.52,z:27.439999999999998,r:1.56},{x:63.400000000000006,z:29.36,r:1.2},{x:65.92,z:28.04,r:2.88},/* alte Oase (Wüste hinten, 20.12. entfernt) */{x:-114.055,z:39.5,r:4.725},{x:-108.5425,z:39.5,r:2.1},{x:-118.08,z:43.525,r:1.4},{x:-118.08,z:35.475,r:1.4},{x:-110.03,z:43.525,r:1.4},{x:-110.03,z:35.475,r:1.4},{x:-77.1157,z:72.5591,r:0.308},{x:-83.6558,z:73.4265,r:0.308},{x:-85.7333,z:67.1648,r:0.308},{x:-79.9718,z:63.9508,r:0.308},{x:-75.7351,z:69.0079,r:0.308},{x:-117.59,z:14.44,r:2.618},{x:-114.23,z:9.26,r:3.388},{x:-109.61,z:8.42,r:2.926},{x:-104.71,z:7.86,r:3.08},{x:-99.53,z:8.42,r:2.926},{x:-94.91,z:9.26,r:3.234},{x:-90.71,z:12.9,r:2.618},{x:-118.71,z:19.62,r:1.848},{x:-89.03,z:17.38,r:1.694},{x:-111.99,z:24.66,r:2.926},{x:-93.23,z:24.66,r:2.926},{x:-117.03,z:25.5,r:2.464},{x:-88.47,z:24.94,r:2.156},{x:-102.19,z:19.9,r:3.36},{x:-102.19,z:14.86,r:3.64},{x:-102.19,z:10.38,r:3.08},{x:-105.83,z:18.78,r:1.96},{x:-98.55,z:18.78,r:1.96},{x:-105.83,z:12.9,r:2.24},{x:-98.55,z:12.9,r:2.24},{x:-107.37,z:47.34,r:1.4},{x:-92.11,z:49.58,r:1.4},{x:-89.31,z:32.78,r:0.63},{x:-117.87,z:31.38,r:0.63},{x:-89.87,z:46.78,r:0.63},{x:-118.71,z:50.14,r:0.63},{x:-110.31,z:53.22,r:0.63},{x:-101.07,z:54.62,r:0.63},{x:-97.01,z:39.5,r:3.36},{x:-93.37,z:39.5,r:3.36}];
+const GEISTSOL=[{x:-106.04,z:98.64,r:1.61}/* alter Platz der Fliegenfalle (bis 21.12.) */,{x:30.39,z:44.699999999999996,r:0.6},{x:29.580000000000002,z:84.24,r:4.199999999999999},{x:26.08,z:89,r:0.42},{x:60.52,z:27.439999999999998,r:1.56},{x:63.400000000000006,z:29.36,r:1.2},{x:65.92,z:28.04,r:2.88},/* alte Oase (Wüste hinten, 20.12. entfernt) */{x:-114.055,z:39.5,r:4.725},{x:-108.5425,z:39.5,r:2.1},{x:-118.08,z:43.525,r:1.4},{x:-118.08,z:35.475,r:1.4},{x:-110.03,z:43.525,r:1.4},{x:-110.03,z:35.475,r:1.4},{x:-77.1157,z:72.5591,r:0.308},{x:-83.6558,z:73.4265,r:0.308},{x:-85.7333,z:67.1648,r:0.308},{x:-79.9718,z:63.9508,r:0.308},{x:-75.7351,z:69.0079,r:0.308},{x:-117.59,z:14.44,r:2.618},{x:-114.23,z:9.26,r:3.388},{x:-109.61,z:8.42,r:2.926},{x:-104.71,z:7.86,r:3.08},{x:-99.53,z:8.42,r:2.926},{x:-94.91,z:9.26,r:3.234},{x:-90.71,z:12.9,r:2.618},{x:-118.71,z:19.62,r:1.848},{x:-89.03,z:17.38,r:1.694},{x:-111.99,z:24.66,r:2.926},{x:-93.23,z:24.66,r:2.926},{x:-117.03,z:25.5,r:2.464},{x:-88.47,z:24.94,r:2.156},{x:-102.19,z:19.9,r:3.36},{x:-102.19,z:14.86,r:3.64},{x:-102.19,z:10.38,r:3.08},{x:-105.83,z:18.78,r:1.96},{x:-98.55,z:18.78,r:1.96},{x:-105.83,z:12.9,r:2.24},{x:-98.55,z:12.9,r:2.24},{x:-107.37,z:47.34,r:1.4},{x:-92.11,z:49.58,r:1.4},{x:-89.31,z:32.78,r:0.63},{x:-117.87,z:31.38,r:0.63},{x:-89.87,z:46.78,r:0.63},{x:-118.71,z:50.14,r:0.63},{x:-110.31,z:53.22,r:0.63},{x:-101.07,z:54.62,r:0.63},{x:-97.01,z:39.5,r:3.36},{x:-93.37,z:39.5,r:3.36}];
 function stBuild(){
  KL.an=false;KL.leiter=null;
  if(stG){world.remove(stG);stG.traverse(o=>{if(o.isMesh&&o.userData.merged)o.geometry.dispose()});stG=null}
@@ -8482,9 +8518,9 @@ function actStep(s,dt){const o=s.obj,u=o.userData,a=u.act,sp=a.sp,Q=o.position,l
  if(a.ph==='flug'){a.t+=dt;a.d+=dt*11*clamp(Math.min(a.t/1.6,(a.len-a.d)/9),0.22,1);const k=Math.min(1,a.d/a.len),v=a.cv.getPointAt(k),x=v.x,z=v.z,y=v.y+Math.sin(a.t*2.1)*0.45*Math.min(1,a.t,(a.len-a.d)/6);
   if(Math.hypot(x-Q.x,z-Q.z)>0.02)u.yaw=angLerp(u.yaw,Math.atan2(x-Q.x,z-Q.z),Math.min(1,dt*6));Q.set(x,y,z);u.mv=1;
   if(k>=1){if(a.nest){a.ph='stay';a.t=0;a.dur=sp.vogel?rand(40,70):rand(6,12);a.fx=a.ux=sp.gx;a.fz=a.uz=sp.gz}else a.ph='leave'}return true}
- if(a.ph==='up'||a.ph==='down'){a.t+=dt;const tr=sp.act==='bounce',V=!!u.fw,T=V?3.2:tr?1.0:lf===3?2.3:lf===2?1.6:2.4,k=Math.min(1,a.t/T),kw=V?k*k*(3-2*k):k,e=a.ph==='up'?kw:1-kw,hop=V?Math.sin(k*Math.PI)*3:tr?10*k*(1-k):lf===3?Math.sin(k*Math.PI)*2.4:lf===2?Math.sin(k*Math.PI)*1.5:0;Q.x=lerp(a.fx,sp.x,e);Q.z=lerp(a.fz,sp.z,e);Q.y=0.05+sp.y*e+hop;u.mv=1;u.yaw=angLerp(u.yaw,Math.atan2(sp.x-a.fx,sp.z-a.fz)+(a.ph==='down'?Math.PI:0),Math.min(1,dt*6));
+ if(a.ph==='up'||a.ph==='down'){a.t+=dt;const tr=sp.act==='bounce'||sp.act==='pilzlauf',V=!!u.fw,T=V?3.2:tr?1.0:lf===3?2.3:lf===2?1.6:2.4,k=Math.min(1,a.t/T),kw=V?k*k*(3-2*k):k,e=a.ph==='up'?kw:1-kw,hop=V?Math.sin(k*Math.PI)*3:tr?10*k*(1-k):lf===3?Math.sin(k*Math.PI)*2.4:lf===2?Math.sin(k*Math.PI)*1.5:0;Q.x=lerp(a.fx,sp.x,e);Q.z=lerp(a.fz,sp.z,e);Q.y=0.05+sp.y*e+hop;u.mv=1;u.yaw=angLerp(u.yaw,Math.atan2(sp.x-a.fx,sp.z-a.fz)+(a.ph==='down'?Math.PI:0),Math.min(1,dt*6));
   if(k>=1){if(a.ph==='up'){a.ph='stay';a.t=0}else{a.ph='leave'}}return true}
- if(a.ph==='stay'){a.t+=dt;if(a.t>a.dur&&(sp.act!=='bounce'||Math.abs(Math.sin(a.t*3.3))<0.3)){a.ph=lf?'down':'leave';a.t=0;if(lf){a.fx=a.ux;a.fz=a.uz}}
+ if(a.ph==='stay'){a.t+=dt;if(a.t>a.dur&&(sp.act!=='bounce'||Math.abs(Math.sin(a.t*3.3))<0.3)&&!(sp.act==='pilzlauf'&&a.lauf)){a.ph=lf?'down':'leave';a.t=0;if(lf){a.fx=a.ux;a.fz=a.uz}}
   u.mv=0;
   if(sp.orbit){a.ang+=dt*(sp.dir||1)*(sp.act==='swim'?1.5:2.2)/Math.max(1.2,sp.rad);const tx=sp.cx+Math.cos(a.ang)*sp.rad,tz=sp.cz+Math.sin(a.ang)*sp.rad*sp.rzr;u.yaw=angLerp(u.yaw,Math.atan2(tx-Q.x,tz-Q.z),Math.min(1,dt*5));const k=Math.min(1,dt*3);Q.x=lerp(Q.x,tx,k);Q.z=lerp(Q.z,tz,k);u.mv=1}
   else{Q.x=lerp(Q.x,sp.x,Math.min(1,dt*3));Q.z=lerp(Q.z,sp.z,Math.min(1,dt*3));if(sp.raus)u.yaw=angLerp(u.yaw,Math.atan2(sp.gx-sp.x,sp.gz-sp.z),Math.min(1,dt*3));if(!lf&&sp.act!=='bounce')u.yaw=angLerp(u.yaw,Math.atan2(sp.x-a.st.x,sp.z-a.st.z)+Math.PI,Math.min(1,dt*2))}
@@ -8502,6 +8538,7 @@ function actPose(o){const u=o.userData,a=u.act;if(!a||a.ph!=='stay')return;const
  if(sp.ger){spielPose(o);return}
  if(sp.act==='angeln'){angelPose(o);return}
  if(sp.act==='trommel'||sp.act==='tanz'){trPose(o);return}
+ if(sp.act==='pilzlauf'){pilzLauf(o);return}
  if(sp.bahn){bahnPose(o);return}
  if(sp.act==='rutsch'){const D=RUT.dauer;if(!a.rn){a.rn=1;a.warte=(D-(SPIEL.t+sp.nr*D/2)%D)%D;a.dur=a.warte+D*(2+Math.floor(Math.random()*2))-0.05}/* zwei Tiere: immer eine halbe Runde Abstand */
   const wx=a.st.x+(RUT.fuss[0]-1.9-sp.nr*1.6)*a.st.s,wz=a.st.z+(RUT.fuss[1]+0.8)*a.st.s;if(t<a.warte){Q.x=lerp(Q.x,wx,0.12);Q.z=lerp(Q.z,wz,0.12);Q.y=0.05;return}const q=rutschOrt(a.st,(t-a.warte)%D),b=q.art==='laufen'||q.art==='klettern'?Math.abs(Math.sin(t*9)):0;Q.set(q.x,q.y+(q.art==='klettern'?b*0.12:0),q.z);u.yaw=q.yaw;o.rotation.order='YXZ';o.rotation.set(q.neig||0,q.yaw,q.art==='klettern'?Math.sin(t*9)*0.1:0);u.schaukelt=1;o.scale.set(sc*(1-0.03*b),sc*(1+0.05*b),sc*(1-0.03*b));return}
@@ -8511,7 +8548,7 @@ function actPose(o){const u=o.userData,a=u.act;if(!a||a.ph!=='stay')return;const
  if(sp.act==='kuschel'){const b=Math.sin(t*2);Q.y=0.05;if(sp.sitz){Q.y=0.05+(sp.y||0)-(u.tief||0)*sc;o.rotation.z=0;o.scale.set(sc*(1+0.012*b),sc*(1+0.028*b),sc*(1+0.012*b));return}o.scale.set(sc*(1+0.02*b),sc*(0.97+0.025*b),sc*(1+0.02*b));o.rotation.z=Math.sin(t*1.3+Q.x)*0.07;return}
  if(sp.act==='sleep'){const b=Math.sin(t*1.8);Q.y=0.05+(sp.y||0)-(u.tief||0)*sc;o.scale.set(sc*(1+0.012*b),sc*(1+0.028*b),sc*(1+0.012*b));o.rotation.z=u.tief?0:0.07}
  else if(sp.act==='swim'){Q.y=(sp.wy||0)-0.32*sc+Math.sin(t*2.2)*0.08;o.rotation.z=Math.sin(t*1.6)*0.06}
- else if(sp.act==='bounce'){Q.y=sp.y+0.1+Math.abs(Math.sin(t*3.3))*3.4;o.rotation.z=Math.sin(t*3.3)*0.2}
+ else if(sp.act==='bounce'){Q.y=sp.y+0.1+Math.abs(Math.sin(t*3.3))*3.4;o.rotation.z=Math.sin(t*3.3)*0.2;const bk=Math.floor(t*3.3/Math.PI);if(a.bk!==undefined&&a.bk!==bk)pilzTier([0,2,1,3,2,0][(a.bn=(a.bn||0)+1)%6],Q);a.bk=bk}
  else if(sp.act==='nest'){Q.y=sp.y+0.05+Math.sin(t*5)*0.05;o.scale.set(sc*(1+0.04*Math.sin(t*3)),sc,sc)}
  else if(sp.act==='schweb'){const f=sp.x*1.7+sp.z;Q.y=sp.y+Math.sin(t*0.9+f)*0.6;Q.x=sp.x+Math.sin(t*0.5+f)*0.5;Q.z=sp.z+Math.cos(t*0.45+f)*0.5;u.schaukelt=1;o.rotation.order='YXZ';o.rotation.set(Math.sin(t*0.6+f)*0.35,u.yaw+Math.sin(t*0.3+f),Math.sin(t*0.75+f)*0.45)}
  else if(sp.act==='trink'){const k=Math.pow(Math.max(0,Math.sin(t*2.6+Q.x)),2);Q.y=sp.y+0.05;u.schaukelt=1;o.rotation.order='YXZ';o.rotation.set(k*0.55,u.yaw,0)}
@@ -9011,21 +9048,7 @@ function featuresLoad(){rebuildDecos();pBase.buildFence()}
 /* ---------- Hauptschleife ---------- */
 let isNight=false,gateT=-9,T=0,resetT=RESET_T,cyc=0,nightK=0,wasNight=false,warned=false,lastB=-2,hudT=0,saveT=0,lbT=0,labT=0,zoneT=0;
 const skyC=new R.Color(),nightC=new R.Color(0x0b1230),tmpC=new R.Color(),safeSky=new R.Color(0x9fd8ff);
-const CHO=[[60,64,67],[57,60,64],[53,57,60],[55,59,62],[52,55,59],[50,53,57]],MUS_A=[76,0,79,0,84,0,79,0,76,0,81,0,84,81,0,0,77,0,81,0,84,0,81,0,79,0,83,0,86,83,79,0,76,79,84,0,88,0,84,0,81,0,84,0,88,84,81,0,77,81,84,0,81,0,77,0,79,0,74,0,72,0,0,0],
-MUS_B=[81,0,0,84,81,0,77,0,79,0,0,83,79,0,74,0,76,0,79,0,83,0,79,0,81,0,0,0,76,0,0,0,81,0,84,0,89,0,84,0,86,0,83,0,79,0,83,0,84,0,0,79,76,0,79,0,72,0,0,0,0,0,0,0],
-MUS_C=[88,0,84,81,0,0,84,0,89,0,84,81,0,0,84,0,88,0,84,79,0,0,84,0,86,0,83,79,0,0,0,0,81,84,86,0,81,0,77,0,81,0,84,0,88,0,84,0,81,0,77,0,81,84,89,0,86,0,83,0,79,0,0,0],
-MUS_P=[{m:MUS_A,c:[0,1,2,3,0,1,2,3]},{m:MUS_B,c:[2,3,4,1,2,3,0,0]},{m:MUS_A,c:[0,4,2,3,0,4,5,3],hi:1},{m:MUS_C,c:[1,2,0,3,5,1,2,3]}];
 let ac,mg,mstep=0,mt=0,mOn=true;try{mOn=localStorage.getItem('ek_musik')!=='0'}catch(e){}
-function note(n,t,d,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+0.05)}
-/* Fünf Melodien zum Aussuchen (Knopf 🎵). Alle neuen stehen in C, damit die Pilz-Töne dazu passen */
-const MELODIEN=['Zuckerglück','Spieluhr-Walzer','Mondlied','Dschungelhüpfer','Sternenzauber','Zuckerglück ✨','Spieluhr-Walzer ✨','Mondlied ✨','Dschungelhüpfer ✨','Sternenzauber ✨'];
-let melNr=0;try{melNr=clamp(+localStorage.getItem('ek_melodie')||0,0,MELODIEN.length-1)}catch(e){}
-const zahlen=t=>t.trim().split(/\s+/).map(Number),
- WALZER=zahlen('76 0 79 0 84 0  83 0 0 0 79 0  81 0 84 0 88 0  86 0 83 0 79 0  81 0 0 84 81 0  79 0 0 0 76 0  77 0 81 0 86 0  83 0 0 0 0 0  84 0 83 0 84 0  86 0 0 0 79 0  88 0 86 0 84 0  83 0 0 0 79 0  81 0 84 0 89 0  88 0 86 0 83 0  84 0 0 0 0 0  79 0 76 0 72 0'),
- MOND=zahlen('76 0 0 0 79 0 76 0  72 0 0 0 0 0 76 0  77 0 0 0 81 0 77 0  74 0 0 0 0 0 0 0  76 0 0 0 79 0 84 0  81 0 0 0 0 0 79 0  77 0 81 0 79 0 77 0  76 0 0 0 72 0 0 0'),
- HUEPF=zahlen('72 0 76 79 0 76 81 0  81 0 0 77 81 0 84 0  79 0 83 86 0 83 79 0  84 0 0 0 79 0 76 0  81 81 0 84 0 81 76 0  77 0 81 0 84 81 0 77  79 0 74 79 0 83 0 86  84 0 79 0 72 0 0 0'),
- STERN=zahlen('88 0 84 0  89 0 0 0  88 0 91 0  86 0 0 0  84 0 81 0  83 0 86 0  88 0 83 0  81 0 0 0');
-/* Fünf weitere Melodien (Steffis Wunsch, ✨ im Menü), mit eigenen Klängen und etwas Hall. Alle in C. Ein Schritt = eine Achtel. */
 const nmHz=n=>440*2**((n-69)/12);
 const NM_NOTE=s=>{const m=/^([A-G])(\d)$/.exec(s);return({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[m[1]]+12*(+m[2]+1)};
 const NM_AKK={C:[48,52,55],Dm:[50,53,57],Em:[52,55,59],F:[53,57,60],G:[55,59,62],Am:[45,48,52],Fj:[53,57,64],G7:[55,59,65]};
@@ -9034,51 +9057,79 @@ function nmLesen(mel,akk,bar){const M=mel.split('|').map(t=>t.trim().split(/\s+/
  if(M.length!==A.length)throw Error('Takte '+M.length+'/'+A.length);
  return M.map((t,i)=>{let p=0;const noten=t.map(x=>{const[n,l]=x.split(':'),o={p,l:+l,n:n==='-'?0:NM_NOTE(n)};p+=+l;return o});if(p!==bar)throw Error('Takt '+(i+1)+' hat '+p+' statt '+bar);
   const a=A[i].split(' ');return{noten,akk:k=>NM_AKK[a[a.length>1&&k>=bar/2?1:0]]}})}
-function nmLied(o){const takte=nmLesen(o.mel,o.akk,o.bar),E=[];takte.forEach((t,ti)=>{for(let k=0;k<o.bar;k++){const ev=[];for(const x of t.noten)if(x.p===k&&x.n)o.stimme(ev,x.n,x.l*o.dt,ti,k);o.begleit(ev,t.akk(k),k,ti,o.dt);E.push(ev)}});return{dt:o.dt,E,swing:o.swing||0}}
+function nmLied(o){const takte=nmLesen(o.mel,o.akk,o.bar),E=[];takte.forEach((t,ti)=>{for(let k=0;k<o.bar;k++){const ev=[];for(const x of t.noten)if(x.p===k&&x.n)o.stimme(ev,x.n,x.l*o.dt,ti,k);o.begleit(ev,t.akk(k),k,ti,o.dt);E.push(ev)}});return{dt:o.dt,E,swing:o.swing||0,lau:o.lau||1}}
+/* Acht Märchenmelodien (Knopf 🎵). Alle in C-Dur oder a-Moll, damit die Pilz-Töne (C E G A) immer dazu passen. Jede hat ihren eigenen Namen und Klang. */
 const NM_LIEDER=[
- ['Zuckerglück',()=>nmLied({bar:8,dt:0.27,swing:0.07,
-  mel:`E5:1 G5:1 C6:2 B5:1 G5:1 E5:2 | A5:1 C6:1 A5:2 E5:4 | F5:1 A5:1 C6:2 A5:1 F5:1 A5:2 | G5:3 A5:1 G5:2 D5:2 |
-       E5:1 G5:1 C6:2 B5:1 G5:1 E5:2 | A5:1 B5:1 C6:2 E6:4 | D6:1 C6:1 A5:2 B5:2 D6:2 | C6:4 -:4 |
-       A5:3 G5:1 F5:2 C5:2 | G5:3 F5:1 E5:4 | F5:2 A5:2 D6:3 C6:1 | B5:4 G5:4 |
-       A5:3 B5:1 C6:2 A5:2 | B5:3 A5:1 G5:4 | F5:2 A5:2 G5:2 B5:2 | C6:6 -:2`,
-  akk:`C|Am|F|G|C|Am|F G|C|F|C|Dm|G|F|Em|Dm G|C`,
-  stimme:(ev,n,d,ti)=>{ev.push(['glocke',n,Math.max(0.7,d*1.6),0.34]);if(ti>=8)ev.push(['floete',n-12,d,0.09])},
-  begleit:(ev,a,k,ti,dt)=>{if(k===0)ev.push(['bass',a[0]-12,dt*3.6,0.34]);if(k===4)ev.push(['bass',a[2]-24,dt*3,0.22]);const f=[0,1,2,1][k/2|0];if(k%2===0)ev.push(['harfe',a[f]+12,0.8,0.13]);else ev.push(['harfe',a[(f+1)%3]+12,0.5,0.06]);
-   if(k%2===1)ev.push(['rassel',0,0.06,0.028]);if(ti%8===7&&k===4)[0,1,2].forEach(j=>ev.push(['glocke',a[j]+36,0.9,0.07,j*0.07]))}})],
- ['Spieluhr-Walzer',()=>nmLied({bar:6,dt:0.235,
-  mel:`G5:2 C6:2 E6:2 | D6:4 B5:2 | C6:2 B5:2 A5:2 | G5:4 E5:2 | A5:2 C6:2 F6:2 | E6:4 C6:2 | D6:2 F6:2 B5:2 | C6:6 |
-       E6:2 D6:1 C6:1 B5:1 C6:1 | A5:4 C6:2 | G5:2 E5:2 G5:2 | D6:6 | E6:2 D6:1 C6:1 B5:1 C6:1 | F6:4 E6:2 | D6:2 B5:2 G5:2 | C6:4 -:2`,
-  akk:`C|G|Am|Em|F|C|Dm G|C|Am|F|C|G|Am|F|G|C`,
-  stimme:(ev,n,d)=>{ev.push(['spieluhr',n,Math.max(0.8,d*1.5),0.33])},
-  begleit:(ev,a,k,ti,dt)=>{if(k===0)ev.push(['bass',a[0]-12,dt*3,0.3]);if(k===2||k===4){ev.push(['harfe',a[1]+12,0.55,0.08]);ev.push(['harfe',a[2]+12,0.55,0.08,0.012])}
-   if(k===0&&ti%2===0)ev.push(['weich',a[0]+12,dt*12,0.035]),ev.push(['weich',a[1]+12,dt*12,0.03])}})],
- ['Mondlied',()=>nmLied({bar:6,dt:0.39,
-  mel:`E5:4 G5:2 | A5:4 F5:2 | G5:4 E5:2 | D5:6 | C5:2 E5:2 A5:2 | A5:4 G5:1 F5:1 | E5:2 D5:4 | C5:6 |
-       A5:4 C6:2 | G5:4 E5:2 | F5:2 A5:2 C6:2 | B5:4 -:2 | C6:4 B5:2 | A5:4 F5:2 | G5:2 F5:2 D5:2 | C5:6`,
-  akk:`C|F|C|G|Am|F|G|C|F|C|F|G|Am|F|G|C`,
-  stimme:(ev,n,d,ti)=>{ev.push(['floete',n,d*1.05,0.27]);if(ti>=8)ev.push(['spieluhr',n+12,1.4,0.05])},
-  begleit:(ev,a,k,ti,dt)=>{if(k===0){ev.push(['bass',a[0]-12,dt*5.5,0.2]);for(const n of a)ev.push(['weich',n+12,dt*6.3,0.05])}
-   const f=[0,2,1,2,0,2][k];ev.push(['harfe',a[f]+(k===2?24:12),1.3,k===0?0.09:0.06])}})],
- ['Dschungelhüpfer',()=>nmLied({bar:8,dt:0.205,swing:0.14,
-  mel:`C5:1 E5:1 G5:2 E5:1 G5:1 A5:2 | -:1 A5:1 C6:2 A5:1 F5:1 A5:2 | B5:1 D6:1 -:1 B5:1 G5:2 A5:1 B5:1 | C6:2 G5:1 E5:1 C5:2 -:2 |
-       A5:1 -:1 A5:1 C6:1 E6:2 C6:2 | A5:1 -:1 F5:1 A5:1 C6:2 A5:2 | G5:1 B5:1 D6:2 F6:1 D6:1 B5:2 | C6:2 E6:1 G6:1 C6:2 -:2 |
-       F5:3 A5:3 C6:2 | E6:3 C6:3 G5:2 | F5:1 G5:1 A5:1 C6:1 -:1 A5:1 C6:2 | D6:2 B5:2 G5:2 -:2 |
-       A5:1 A5:1 -:1 C6:1 -:1 A5:1 F5:2 | G5:1 G5:1 -:1 B5:1 -:1 G5:1 E5:2 | D5:1 F5:1 A5:2 G5:1 B5:1 D6:2 | C6:2 -:2 C5:1 G5:1 C6:2`,
-  akk:`C|F|G|C|Am|F|G|G C|F|C|F|G|F|Em|Dm G|C`,
-  stimme:(ev,n,d,ti)=>{ev.push(['holz',n,0.5,0.46]);if(ti>=8)ev.push(['floete',n,d*0.9,0.07])},
-  begleit:(ev,a,k,ti,dt)=>{if(k===0||k===3)ev.push(['bass',a[0]-12,dt*1.8,0.33]);if(k===6)ev.push(['bass',a[2]-24,dt*1.6,0.28]);if(k===2||k===5){ev.push(['holz',a[1]+12,0.25,0.09]);ev.push(['holz',a[2]+12,0.25,0.09])}
-   ev.push(['rassel',0,0.05,k%2?0.05:0.018]);if(k===0||k===5)ev.push(['trommel',43,0.25,0.3])}})],
- ['Sternenzauber',()=>nmLied({bar:8,dt:0.3,
-  mel:`A5:4 E6:4 | D6:6 B5:2 | G5:4 B5:4 | C6:6 -:2 | A5:2 C6:2 E6:4 | D6:4 G6:4 | E6:8 | -:4 G5:2 C6:2 |
-       E6:4 C6:2 A5:2 | B5:6 G5:2 | A5:2 C6:2 F6:4 | E6:6 -:2 | F6:4 D6:4 | E6:4 B5:4 | C6:4 A5:4 | B5:4 D6:4`,
-  akk:`Fj|G|Em|Am|Fj|G|C|C|Am|Em|F|C|Dm|Em|F|G`,
-  stimme:(ev,n,d)=>{ev.push(['glocke',n,Math.max(1.4,d*1.2),0.25]);ev.push(['floete',n-12,d,0.08])},
-  begleit:(ev,a,k,ti,dt)=>{const t=[a[0]+12,a[2]+12,a[0]+24,a[1]+24,a[2]+24,a[1]+24,a[0]+24,a[2]+12];ev.push(['harfe',t[k],1.2,k===0?0.11:0.07]);
-   if(k===0){ev.push(['bass',a[0]-12,dt*7.5,0.2]);for(const n of a)ev.push(['weich',n+12,dt*8.4,0.045])}
-   if(k===6&&ti%4===3)[0,1,2,3].forEach(j=>ev.push(['spieluhr',a[j%3]+36+(j>2?12:0),1,0.035,j*0.09]))}})]];
+ ['Feenstaub',()=>nmLied({bar:8,dt:0.24,swing:0.05,
+  mel:`E5:1 G5:1 C6:2 G5:1 E5:1 G5:2 | A5:1 C6:1 E6:2 C6:1 A5:1 C6:2 | A5:1 C6:1 F6:2 E6:1 C6:1 A5:2 | B5:2 D6:2 G6:2 D6:2 |
+       E5:1 G5:1 C6:2 G5:1 E5:1 G5:2 | A5:1 C6:1 E6:2 D6:1 C6:1 B5:2 | D6:2 C6:1 A5:1 B5:2 G5:2 | C6:6 -:2 |
+       C6:2 A5:2 F5:2 A5:2 | G5:2 E5:2 G5:2 C6:2 | D6:2 F6:2 A5:2 D6:2 | B5:3 A5:1 G5:4 |
+       A5:2 C6:2 F6:4 | E6:3 D6:1 B5:2 G5:2 | D6:2 F6:2 B5:2 D6:2 | G5:2 E6:2 C6:4`,
+  akk:`C|Am|F|G|C|Am|Dm G|C|F|C|Dm|G|F|Em|Dm G|C`,
+  stimme:(ev,n,d,ti)=>{ev.push(['glocke',n,Math.max(0.8,d*1.5),0.3]);ev.push(['spieluhr',n+12,0.7,0.05]);if(ti>=8)ev.push(['floete',n-12,d,0.06])},
+  begleit:(ev,a,k,ti,dt)=>{const f=[0,1,2,1,2,1,0,1][k];ev.push(['harfe',a[f]+12+(k>=4?12:0),0.7,k%4===0?0.12:0.06]);if(k===0)ev.push(['bass',a[0]-12,dt*3.6,0.3]);if(k===4)ev.push(['bass',a[2]-24,dt*3,0.2]);
+   if(ti%4===3&&k===6)[0,1,2,3].forEach(j=>ev.push(['glocke',a[j%3]+36+(j>2?12:0),0.8,0.05,j*0.06]))}})],
+ ['Mondscheinwiege',()=>nmLied({bar:6,dt:0.36,
+  mel:`G5:3 E5:2 G5:1 | A5:3 F5:2 A5:1 | G5:2 E5:1 C5:3 | D5:3 G5:3 |
+       G5:3 E5:2 G5:1 | A5:3 C6:2 A5:1 | F5:2 A5:1 B5:2 D6:1 | E6:3 C6:3 |
+       E5:3 A5:2 C6:1 | B5:3 G5:2 E5:1 | A5:3 C6:2 F6:1 | E6:3 C6:3 |
+       C6:2 B5:1 A5:2 E5:1 | F5:3 A5:2 D6:1 | B5:2 A5:1 G5:3 | G5:2 E5:1 C5:3`,
+  akk:`C|F|C|G|C|Am|F G|C|Am|Em|F|C|Am|Dm|G|C`,
+  stimme:(ev,n,d,ti)=>{ev.push(['klavier',n,Math.max(1.2,d*1.4),0.24]);if(ti>=8)ev.push(['floete',n,d,0.07])},
+  begleit:(ev,a,k,ti,dt)=>{if(k===0)ev.push(['bass',a[0]-12,dt*2.8,0.26]);if(k===3)ev.push(['bass',a[2]-12,dt*2.8,0.15]);const q=[-1,1,2,-1,1,2][k];if(q>=0)ev.push(['klavier',a[q]+12,0.9,0.055]);
+   if(k===0&&ti%2===0)ev.push(['weich',a[0]+12,dt*6,0.03])}})],
+ ['Zauberwald',()=>nmLied({bar:8,dt:0.3,lau:0.7,
+  mel:`A5:4 C6:2 B5:2 | A5:3 E5:1 A5:4 | F5:2 A5:2 C6:4 | B5:3 A5:1 G5:4 |
+       A5:2 C6:2 E6:4 | D6:3 C6:1 A5:2 F5:2 | E5:2 G5:2 B5:2 G5:2 | A5:6 -:2 |
+       C6:2 A5:2 F5:2 A5:2 | B5:2 D6:2 G6:4 | E6:3 D6:1 B5:2 G5:2 | C6:2 B5:2 A5:4 |
+       D6:2 A5:2 F5:2 D5:2 | G5:2 B5:2 D6:2 B5:2 | F5:2 A5:2 G5:2 B5:2 | C6:2 A5:4 -:2`,
+  akk:`Am|Am|F|G|Am|Dm|Em|Am|F|G|Em|Am|Dm|G|F Em|Am`,
+  stimme:(ev,n,d,ti)=>{ev.push(['floete',n,d*1.05,0.26]);if(ti>=8)ev.push(['glocke',n+12,0.9,0.04])},
+  begleit:(ev,a,k,ti,dt)=>{if(k%2===0)ev.push(['harfe',a[[0,1,2,1][k/2]]+12,1.1,k===0?0.12:0.07]);
+   if(k===0){ev.push(['bass',a[0]-12,dt*7,0.2]);if(ti%2===0){ev.push(['weich',a[0]+12,dt*8,0.035]);ev.push(['weich',a[2]+12,dt*8,0.03])}}
+   if(ti%4===3&&k===6)ev.push(['glocke',a[0]+36,1.0,0.04])}})],
+ ['Schlossgarten',()=>nmLied({bar:6,dt:0.2,
+  mel:`E5:2 G5:2 C6:2 | B5:3 D6:1 B5:2 | C6:2 A5:2 E5:2 | G5:3 B5:1 G5:2 | A5:2 C6:2 F6:2 | E6:3 C6:1 G5:2 | F5:2 A5:1 B5:2 D6:1 | C6:4 -:2 |
+       A5:2 C6:2 E6:2 | F6:3 E6:1 C6:2 | D6:2 F6:2 A5:2 | G5:2 B5:2 D6:2 | E6:3 D6:1 C6:2 | A5:2 C6:2 F5:2 | D6:2 C6:1 B5:2 G5:1 | C6:4 -:2`,
+  akk:`C|G|Am|Em|F|C|Dm G|C|Am|F|Dm|G|Am|F|Dm G|C`,
+  stimme:(ev,n,d,ti)=>{ev.push(['klavier',n,Math.max(0.9,d*1.3),0.26]);if(ti>=8)ev.push(['spieluhr',n+12,0.8,0.05])},
+  begleit:(ev,a,k,ti,dt)=>{if(k===0)ev.push(['klavier',a[0]-12,0.9,0.3]);if(k===2||k===4){ev.push(['klavier',a[1]+12,0.5,0.075]);ev.push(['klavier',a[2]+12,0.5,0.075,0.012])}}})],
+ ['Sternschnuppe',()=>nmLied({bar:8,dt:0.27,
+  mel:`G6:1 E6:1 C6:1 G5:1 -:4 | E6:2 G6:2 E6:2 C6:2 | C6:2 E6:2 A5:2 C6:2 | A5:2 C6:2 F6:4 |
+       G6:1 F6:1 D6:2 B5:2 G5:2 | E6:2 G6:2 B5:4 | D6:2 F6:2 A5:2 D6:2 | B5:6 -:2 |
+       E6:3 D6:1 C6:2 G5:2 | C6:2 E6:2 D6:2 C6:2 | A5:2 F6:2 E6:2 C6:2 | D6:2 C6:2 G5:4 |
+       F6:3 E6:1 D6:2 A5:2 | G5:2 B5:2 D6:2 G6:2 | C6:2 A5:2 F5:2 A5:2 | C6:6 -:2`,
+  akk:`C|C|Am|F|G|Em|Dm|G|C|Am|F|C|Dm|G|Am F|C`,
+  stimme:(ev,n,d)=>{ev.push(['spieluhr',n,Math.max(1.2,d*1.6),0.3]);ev.push(['spieluhr',n,0.9,0.08,0.54])},
+  begleit:(ev,a,k,ti,dt)=>{if(k===0){ev.push(['harfe',a[0]+24,1.6,0.08]);ev.push(['bass',a[0]-12,dt*7.5,0.18]);for(const n of a)ev.push(['weich',n+12,dt*8.4,0.04])}if(k===4)ev.push(['harfe',a[2]+24,1.6,0.06]);
+   if(ti%8===7&&k===6)[96,91,88,84,79].forEach((n,j)=>ev.push(['glocke',n,1.0,0.05,j*0.08]))}})],
+ ['Kristallquelle',()=>nmLied({bar:8,dt:0.2,
+  mel:`C6:4 A5:2 F5:2 | E5:4 G5:2 C6:2 | D6:4 B5:2 G5:2 | C6:4 E6:2 A5:2 | A5:2 C6:2 F6:4 | E6:4 G6:2 E6:2 | F6:2 D6:2 A5:4 | G5:4 B5:2 D6:2 |
+       E6:4 C6:2 A5:2 | G5:2 B5:2 E6:4 | C6:2 A5:2 F5:4 | G5:2 C6:2 E6:4 | D6:2 F6:2 E6:2 D6:2 | C6:2 E6:2 A5:4 | A5:2 F5:2 G5:2 B5:2 | C6:6 -:2`,
+  akk:`F|C|G|Am|F|C|Dm|G|Am|Em|F|C|Dm|Am|F G|C`,
+  stimme:(ev,n,d,ti)=>{ev.push(['klavier',n,Math.max(1.2,d*1.5),0.24]);if(ti>=8)ev.push(['glocke',n+12,0.9,0.045])},
+  begleit:(ev,a,k,ti,dt)=>{const t=[a[0]+12,a[1]+12,a[2]+12,a[0]+24,a[2]+12,a[1]+12,a[0]+24,a[1]+24][k];ev.push(['harfe',t,0.9,k%4===0?0.1:0.06]);if(k===0)ev.push(['bass',a[0]-12,dt*7,0.2])}})],
+ ['Kleiner Drache',()=>nmLied({bar:8,dt:0.19,swing:0.12,
+  mel:`C5:1 E5:1 G5:2 E5:1 G5:1 C6:2 | B5:1 A5:1 G5:2 E5:2 C5:2 | F5:1 A5:1 C6:2 A5:1 C6:1 F6:2 | E6:1 D6:1 B5:2 G5:2 -:2 |
+       A5:1 C6:1 E6:2 C6:1 A5:1 E5:2 | F5:1 A5:1 C6:2 F6:2 E6:1 D6:1 | D6:2 B5:1 G5:1 B5:2 D6:2 | C6:2 G5:1 E5:1 C5:2 -:2 |
+       D5:1 F5:1 A5:2 F5:1 A5:1 D6:2 | C6:1 E6:1 A5:2 C6:1 E6:1 A5:2 | F5:1 A5:1 C6:1 -:1 A5:1 C6:1 F6:2 | G5:1 B5:1 D6:1 -:1 B5:1 D6:1 G6:2 |
+       E6:2 C6:1 G5:1 E6:2 C6:2 | A5:2 C6:2 E6:2 A5:2 | F6:2 A5:2 B5:2 D6:2 | C6:2 G5:1 E5:1 C5:4`,
+  akk:`C|C|F|G|Am|F|G|C|Dm|Am|F|G|C|Am|F G|C`,
+  stimme:(ev,n,d,ti)=>{ev.push(['klavier',n,0.55,0.26]);if(ti>=8)ev.push(['holz',n+12,0.2,0.05])},
+  begleit:(ev,a,k,ti,dt)=>{if(k===0)ev.push(['bass',a[0]-12,dt*1.8,0.3]);if(k===4)ev.push(['bass',a[2]-24,dt*1.6,0.24]);if(k===2||k===6){ev.push(['klavier',a[1]+12,0.3,0.07]);ev.push(['klavier',a[2]+12,0.3,0.07,0.01])}
+   if(k%2)ev.push(['rassel',0,0.05,0.022]);if(k===0&&ti%2===0)ev.push(['trommel',43,0.25,0.14])}})],
+ ['Gute-Nacht-Märchen',()=>nmLied({bar:8,dt:0.36,
+  mel:`E5:4 G5:2 E5:2 | G5:4 B5:2 G5:2 | A5:4 C6:2 A5:2 | G5:6 -:2 | A5:4 C6:2 E6:2 | D6:4 A5:2 F5:2 | G5:2 B5:2 D6:4 | C6:6 -:2 |
+       C6:4 A5:2 F5:2 | E5:2 G5:2 C6:4 | F5:2 A5:2 D6:4 | C6:2 E6:2 D6:2 B5:2 | A5:4 F5:2 A5:2 | B5:4 G5:2 E5:2 | D6:2 A5:2 B5:2 D6:2 | G5:2 E5:2 C5:4`,
+  akk:`C|Em|F|C|Am|Dm|G|C|F|C|Dm|Am G|F|Em|Dm G|C`,
+  stimme:(ev,n,d,ti)=>{ev.push(['klavier',n,Math.max(1.4,d*1.6),0.24]);if(ti>=8)ev.push(['floete',n,d,0.07])},
+  begleit:(ev,a,k,ti,dt)=>{if(k===0){ev.push(['bass',a[0]-12,dt*7.5,0.22]);ev.push(['klavier',a[0],1.4,0.08])}if(k===2||k===6)ev.push(['klavier',a[1]+12,1.2,0.055]);if(k===4)ev.push(['klavier',a[2]+12,1.2,0.065]);
+   if(ti%8===7&&k===4)[0,1,2].forEach(j=>ev.push(['spieluhr',a[j]+36,1.2,0.04,j*0.1]))}})]];
+const MELODIEN=NM_LIEDER.map(l=>l[0]);
+let melNr=0;try{melNr=clamp(+localStorage.getItem('ek_melodie')||0,0,MELODIEN.length-1)}catch(e){}
 /* Klänge: [Teiltöne [Vielfaches, Lautstärke, Abklingen-Anteil], Anschlag] */
 const NM_KLANG={glocke:[[[1,1,1],[2,0.28,0.6],[3.01,0.1,0.3],[5.4,0.04,0.12]],0.006],spieluhr:[[[1,1,1],[2,0.12,0.5],[4.2,0.14,0.16],[6.8,0.04,0.08]],0.004],
- harfe:[[[1,1,1],[2,0.3,0.55],[3,0.12,0.3]],0.008],holz:[[[1,1,0.75],[3.93,0.22,0.12],[9.2,0.04,0.05]],0.004],bass:[[[1,1,1],[2,0.18,0.6]],0.025]};
+ harfe:[[[1,1,1],[2,0.3,0.55],[3,0.12,0.3]],0.008],klavier:[[[1,1,1],[2.003,0.5,0.7],[3.01,0.26,0.5],[4.02,0.13,0.32],[5.04,0.07,0.2],[6.07,0.035,0.14]],0.004],holz:[[[1,1,0.75],[3.93,0.22,0.12],[9.2,0.04,0.05]],0.004],bass:[[[1,1,1],[2,0.18,0.6]],0.025]};
 let NM_RAUSCH=null;
 function nmTon(ac,ziel,[art,n,d,v,spaet=0],t){t+=spaet;const g=ac.createGain();g.connect(ziel);
  if(art==='rassel'){if(!NM_RAUSCH){NM_RAUSCH=ac.createBuffer(1,ac.sampleRate*0.3,ac.sampleRate);const D=NM_RAUSCH.getChannelData(0);let s=7;for(let i=0;i<D.length;i++){s=(s*16807)%2147483647;D[i]=s/1073741823.5-1}}
@@ -9094,17 +9145,10 @@ function nmHall(ac,aus){const rein=ac.createGain(),trocken=ac.createGain(),nass=
  for(let k=0;k<2;k++){const D=b.getChannelData(k);let lp=0;for(let i=0;i<n;i++){s=(s*16807)%2147483647;lp+=((s/1073741823.5-1)-lp)*0.45;D[i]=lp*Math.pow(1-i/n,3.2)}}
  c.buffer=b;trocken.gain.value=0.85;nass.gain.value=0.3;rein.connect(trocken);trocken.connect(aus);rein.connect(c);c.connect(nass);nass.connect(aus);return rein}
 let NM_EIN=null;const NM_FERTIG={};
-function nmSchritt(){const nr=melNr-5,L=NM_FERTIG[nr]||(NM_FERTIG[nr]=NM_LIEDER[nr][1]());if(!NM_EIN)NM_EIN=nmHall(ac,mg);
- const i=mstep%L.E.length,t=mt+(i%2?L.swing*L.dt:0);/* Mondlied etwas leiser, damit alle gleich laut sind */const f=nr===2?0.65:1;for(const[art,n,d,v,spaet]of L.E[i])nmTon(ac,NM_EIN,[art,n,d,v*f,spaet],t);mt+=L.dt}
+function nmSchritt(){const L=NM_FERTIG[melNr]||(NM_FERTIG[melNr]=NM_LIEDER[melNr][1]());if(!NM_EIN)NM_EIN=nmHall(ac,mg);
+ const i=mstep%L.E.length,t=mt+(i%2?L.swing*L.dt:0);for(const[art,n,d,v,spaet]of L.E[i])nmTon(ac,NM_EIN,[art,n,d,v*L.lau,spaet],t);mt+=L.dt}
 /* ein Schritt: Töne anlegen, Zeit weiterstellen */
-function musSchritt(){
- if(melNr>=5)nmSchritt();
- else if(melNr===1){const i=mstep%96,bar=i/6|0,k=i%6,c=CHO[[0,3,1,4,2,0,5,3,0,3,1,4,2,3,0,0][bar]],n=WALZER[i];if(n){note(n,mt,0.85,0.36,'sine');note(n+12,mt,0.4,0.09,'sine');note(n+19,mt,0.14,0.035,'sine')}if(k===0)note(c[0]-12,mt,0.9,0.34,'triangle');if(k===2||k===4){note(c[1],mt,0.34,0.08,'sine');note(c[2],mt,0.34,0.08,'sine')}mt+=0.23}
- else if(melNr===2){const i=mstep%64,c=CHO[[0,1,2,3,0,1,2,0][i/8|0]],n=MOND[i];if(n){note(n,mt,2.0,0.38,'sine');note(n-12,mt,1.4,0.07,'triangle')}if(i%2===0)note(c[[0,1,2,1][i/2%4]],mt,1.1,0.09,'sine');if(i%8===0){note(c[0]-12,mt,3.2,0.22,'sine');note(c[2]-12,mt,3.0,0.09,'sine')}mt+=0.42}
- else if(melNr===3){const i=mstep%64,k=i%8,c=CHO[[0,2,3,0,1,2,3,0][i/8|0]],n=HUEPF[i];if(n){note(n,mt,0.3,0.46,'sine');note(n+24,mt,0.07,0.06,'sine');note(n-12,mt,0.18,0.08,'triangle')}if(k===0||k===6)note(c[0]-12,mt,0.36,0.36,'triangle');if(k===3)note(c[2]-12,mt,0.3,0.3,'triangle');if(k===2||k===4){note(c[1],mt,0.16,0.07,'triangle');note(c[2],mt,0.16,0.07,'triangle')}if(i%2)note(103,mt,0.035,0.018,'triangle');mt+=0.19}
- else if(melNr===4){const i=mstep%128,c=CHO[[1,2,0,3,2,3,4,1][i/16|0]],a=[c[0],c[1],c[2],c[0]+12,c[1]+12,c[2]+12],n=i%4===0?STERN[i/4]:0;note(a[[0,1,2,3,4,5,4,3,2,1][i%10]]+12,mt,0.55,0.085,'sine');if(n){note(n,mt,1.7,0.3,'sine');note(n+0.08,mt,1.5,0.14,'sine')}if(i%16===0){note(c[0]-12,mt,3.4,0.24,'sine');for(const x of c)note(x,mt,3.2,0.045,'triangle')}mt+=0.2}
- else{const i=mstep%64,P=MUS_P[(mstep>>6)%4],tr=[0,2,-3][(mstep>>8)%3],n=P.m[i],c=CHO[P.c[i>>3]].map(x=>x+tr);if(n){note(n+tr,mt,0.9,0.42,'sine');note(n+tr+12,mt,0.3,P.hi?0.12:0.05,'triangle')}if(i%4===0)note(c[i%8?2:0]-12,mt,1.1,0.33,'triangle');if(P.hi)note(c[[0,1,2,1][i%4]]+12,mt,0.3,0.06,'sine');else if(i%2)note(c[(i>>1)%3]+12,mt,0.45,0.09,'sine');if(i%32===30)for(let k=0;k<4;k++)note(c[k%3]+24+(k>2?12:0),mt+k*0.08,0.5,0.06,'sine');mt+=0.3}
- mstep++}
+function musSchritt(){nmSchritt();mstep++}
 function tick(){if(!mOn||!ac||ac.state!=='running')return;if(mt<ac.currentTime)mt=ac.currentTime+0.05;while(mt<ac.currentTime+0.4)musSchritt()}
 /* kleine Geräusche (Eier klauen, Ausbrüten, Hufe), laufen auch ohne Musik */
 let sg=null;function sfxOn(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;if(!ac){ac=new A();mg=ac.createGain();mg.gain.value=0.12;mg.connect(ac.destination);setInterval(tick,100)}if(ac.state!=='running')ac.resume();if(!sg){sg=ac.createGain();sg.gain.value=0.16;sg.connect(ac.destination)}return ac.state==='running'}
