@@ -562,7 +562,7 @@ class Base{constructor(cx,col,title,ohneHaus){this.cx=cx;this.slots=[];this.col=
   const fence=(a0,a1,z0,z1,rope)=>{const len=Math.hypot(a1-a0,z1-z0),mx=(a0+a1)/2,mz=(z0+z1)/2,hz=z0===z1;if(rope){m.add('box',0xe8c860,mx,1.2,mz,hz?len:0.12,0.12,hz?0.12:len)}else{m.add('box',0xc89a5a,mx,1.1,mz,hz?len:0.35,0.3,hz?0.35:len);m.add('box',0xc89a5a,mx,0.5,mz,hz?len:0.35,0.3,hz?0.35:len)}for(let t=0;t<=1.001;t+=4/len)m.add(rope?'cyl':'box',rope?0x9a6a3a:0x9a6a3a,lerp(a0,a1,t),0.8,lerp(z0,z1,t),rope?0.3:0.5,1.6,rope?0.3:0.5)};
   for(const[a0,a1,z0,z1]of[[x0,x0,penZ0(x0),PEN_Z1],...(x0<WUZ.x?[[x0,WUZ.x,WUZ.z,WUZ.z],[WUZ.x,WUZ.x,WUZ.z,PEN_Z0]]:[]),[x1,x1,penZ0(x1),PEN_Z1],...(x1>WUZR.x?[[WUZR.x,x1,WUZR.z,WUZR.z],[WUZR.x,WUZR.x,WUZR.z,PEN_Z0]]:[]),...(this.ohneHaus?[[x0,x1,PEN_Z1,PEN_Z1]]:[[x0,cx-5.8,PEN_Z1,PEN_Z1],[cx+5.8,x1,PEN_Z1,PEN_Z1],[cx-5.8,cx-5.8,PEN_Z1-4,PEN_Z1],[cx+5.8,cx+5.8,PEN_Z1-4,PEN_Z1]]),[Math.max(x0,WUZ.x),cx-7.45,PEN_Z0,PEN_Z0],[cx+7.45,Math.min(x1,WUZR.x),PEN_Z0,PEN_Z0]])fence(a0,a1,z0,z1);
   const flower=(x,z,c)=>{m.add('cyl',0x3d9a45,x,0.45,z,0.12,0.9,0.12);for(let k=0;k<5;k++)m.add('sph',c,x+Math.cos(k*1.257)*0.27,1,z+Math.sin(k*1.257)*0.27,0.38,0.24,0.38);m.add('sph',0xffe066,x,1.08,z,0.28,0.24,0.28);m.add('sph',0x4faf4a,x+0.45,0.15,z+0.2,0.9,0.3,0.6)},FC=[0xff8ac8,0xffffff,0xc79aff,0xff6a6a,0x8ad0ff];
- for(let i=0,z=penZ0(x0)+3;z<=PEN_Z1-2.5;z+=3.4,i++){flower(x0+1.1,z,FC[i%5]);flower(x1-1.1,z+1.2,FC[(i+2)%5])}
+ for(let i=0,z=penZ0(x0)+3;z<=PEN_Z1-2.5;z+=3.4,i++){if(!(x0<-118&&z<38))flower(x0+1.1,z,FC[i%5]);flower(x1-1.1,z+1.2,FC[(i+2)%5])}
  for(let i=0,x=x0+2;x<x1-1;x+=2.8,i++){if(this.ohneHaus||Math.abs(x-cx)>7.5)flower(x,PEN_Z1-1.2,FC[i%5]);if(Math.abs(x-cx)>8.5)flower(x,penZ0(x)-1.2,FC[(i+3)%5])}
  /* Märchenbogen am Eingang; die Stämme sind fest */
  for(const e of[-1,1])m.add('cyl',0x6a4226,cx+e*7.4,0.8,PEN_Z0,0.8,1.6,0.8);
@@ -10248,7 +10248,7 @@ function schaukelUpdate(dt){if(!schauk)return;const d=SPIEL.dev[schauk.k],a=Pl.a
  const r=d.len+a.unten,v=-Math.sin(d.ang||0)*r;Pl.yaw=d.yaw;Pl.pos.set(d.x,0,d.z);Pl.g.rotation.order='YXZ';Pl.g.rotation.set(d.ang||0,d.yaw,0);
  const k=Math.min(1,schauk.t*3);Pl.g.position.set(d.x+Math.sin(d.yaw)*v,d.y-Math.cos(d.ang||0)*r+(1-k)*0.6,d.z+Math.cos(d.yaw)*v);
  a.body.rotation.x=-0.05+(d.ang||0)*0.18;a.armL.rotation.x=a.armR.rotation.x=-0.55;const az=S.skin.figur==="chibi"?0.75:0.36;a.armL.rotation.z=-az;a.armR.rotation.z=az;Pl.sh.scale.setScalar(0.01)}
-function hinsetzen(q){Pl.sitz=q;sitzZ={t:0};Pl.pos.y=q.boden||0;if(q.decke||q.rost)kuscheln(q);if(q.bad){mitbaden(q);float(q.bad==='quelle'?'Ahhh, warm ♨️':'Matschen! 🟤','#ffffff',q.x,6,q.z)}}
+function hinsetzen(q){q.halt=0;Pl.platschIn=0;Pl.sitz=q;sitzZ={t:0};Pl.pos.y=q.boden||0;if(q.decke||q.rost)kuscheln(q);if(q.bad){mitbaden(q);float(q.bad==='quelle'?'Ahhh, warm ♨️':'Matschen! 🟤','#ffffff',q.x,6,q.z)}}
 /* Ein paar Tiere kommen mit ins Wasser bzw. in den Schlamm: rundherum um die Spielfigur */
 function mitbaden(q){const k=Math.cos(q.yaw)<0?-1:1;
  const platz=([ex,ez])=>s=>{const x=q.x+ex*q.rx*k,z=q.z+ez*q.rz*k,gr=s.obj.userData.sc||1,Q=s.obj.position,w=Math.atan2(Q.x-q.x,Q.z-q.z);
@@ -10286,6 +10286,15 @@ function rutschUpdate(dt){const r=Pl.rut;if(!r)return;const a=Pl.av,[T0,T1,T2,T3
  if(sitzt){for(const[l,e]of[[a.legL,-1],[a.legR,1]]){l.rotation.z=e*0.2;l.rotation.x=-1.45}a.body.rotation.x=-0.1}
  if(q.art==='klettern'){const b=Math.sin(r.t*11);a.legL.rotation.x=-0.6*Math.max(0,b);a.legR.rotation.x=-0.6*Math.max(0,-b);a.armL.rotation.x=-1.9+0.5*b;a.armR.rotation.x=-1.9-0.5*b}
  else if(q.art!=='sitzen'){a.armL.rotation.x=a.armR.rotation.x=-2.7;a.armL.rotation.z=-0.35;a.armR.rotation.z=0.35}}
+/* heisse Quelle: in der Luft ueber dem Wasser -> Platsch und baden; raus geht es mit einem Huepfer ueber den Rand */
+function vuSprung(dt){const Q=VU.Q,Y=VU.Y;
+ if(Pl.platschIn>0){Pl.platschIn-=dt;if(Pl.platschIn<=0&&Pl.sitz&&Pl.sitz.bad==='quelle'){const q=Pl.sitz;if(SEE.tr.length){tropfen(q.x,Y+0.95,q.z,48,8,1.4);for(const g of[1.4,2.4,3.4]){welle(q.x,q.z,g);if(SEE.rg.length)SEE.rg[SEE.ri].position.y=Y+0.92}}float('Platsch! 💦','#9ae8ff',q.x,8,q.z)}}
+ if(Pl.badRaus>0){Pl.badRaus-=dt;return}
+ if(Pl.sitz||schauk||Pl.carrying||Pl.rag>0||Pl.trapped>0||Pl.flug||rideOn()||Pl.pos.y<Y+0.25||Pl.pos.y>Y+5||Math.hypot((Pl.pos.x-Q.x)/(Q.rx-0.35),(Pl.pos.z-Q.z)/(Q.rz-0.35))>=1)return;
+ const q=SITZ.find(e=>e.bad==='quelle');if(!q)return;const y=Pl.pos.y;hinsetzen(q);q.halt=1;Pl.pos.y=y;Pl.vy=Math.min(Pl.vy,-2);Pl.hopT=0;Pl.platschIn=0.24}
+function badRaus(dx,dz){const q=Pl.sitz,Q=VU.Q;aufstehen();const a=Math.hypot(dx||0,dz||0)>0.05?Math.atan2(dx,dz):0; /* ohne Richtung: vorne zu den Stufen */
+ Pl.pos.set(q.x,q.boden,q.z);Pl.vy=15;Pl.yaw=a;Pl.badRaus=0.9;Pl.platschIn=0;
+ if(Math.hypot(dx||0,dz||0)<=0.05){Pl.hopT=0.6;Pl.hopX=Math.sin(a)*(Q.rx+1.5)/0.6;Pl.hopZ=Math.cos(a)*(Q.rz+1.5)/0.6} /* mit Stick traegt sie ihr eigenes Tempo raus */}
 function sitzUpdate(dt){const q=Pl.sitz;if(!q)return;const a=Pl.av;if(Pl.rag>0||Pl.trapped>0||Pl.carrying||(q.decke&&!S.deco.some(e=>e.id==='picknick'&&e.x===q.x&&e.z===q.z))){aufstehen();return}
  sitzZ.t+=dt;sitzen(a,true);const nass=q.bad?0.75*(Pl.g.scale.y||1)+Math.sin(sitzZ.t*2)*0.06:0;for(const[l,s_]of[[a.legL,-1],[a.legR,1]]){l.rotation.z=s_*(q.decke||q.rost?0.34:0.12);l.rotation.x=q.decke||q.rost?-1.5:-1.4}if(a.unten===undefined)a.unten=unten(a);if(!q.decke&&!q.rost&&!q.bad)sitzBeine(a);
  const k=Math.min(1,sitzZ.t*4),x=q.x+Math.sin(q.yaw)*q.vor,z=q.z+Math.cos(q.yaw)*q.vor;Pl.g.position.set(lerp(Pl.pos.x,x,k),lerp(Pl.pos.y,q.y-a.unten-nass,k)+Math.sin(k*Math.PI)*0.7,lerp(Pl.pos.z,z,k));Pl.yaw=angLerp(Pl.yaw,q.yaw,Math.min(1,dt*10));Pl.g.rotation.y=Pl.yaw;
@@ -10391,7 +10400,7 @@ const uvNass=(x,z)=>Math.min(uvSee(x,z),uvMud(x,z),uvKan(x,z));
 function uvMoorR(x,z){const r=uvR(x,z,UV.MOOR),d=-0.633*(x+81)-0.774*(z-31.2);return Math.max(r,1+d/12)} /* oben links abgeschnitten (Rampe), Form nach Steffis rotem Kreis */
 function uvMoorM(x,z){return Math.max(1-uvS(0.75,1.2,uvMoorR(x,z)),1-uvS(0.5,3.2,uvNass(x,z)))}
 function uvH(x,z){const R_=UV,pl=uvPl(x,z);let h=R_.H1*uvS(-0.7,0.8,pl)+0.11*uvN(x*0.6+9,z*0.6)*uvS(0.8,1.6,pl);
- {const dxs=x-R_.RP.x-0.6*Math.sin(z*0.35),w=1-uvS(R_.RP.br,R_.RP.br+(dxs<0?3.8:1.0),Math.abs(dxs));if(w>0)h=h*(1-w)+R_.H1*uvS(R_.RP.z0,R_.RP.z1,z)*w}
+ {const dxs=x-R_.RP.x-0.6*Math.sin(z*0.35);if(dxs<0&&x>-97&&z>29&&z<39){const k=uvS(-97,-95.4,x);h=h*(1-k)+R_.H1*uvS(35.4,33.9,z)*k} const w=1-uvS(R_.RP.br,R_.RP.br+(dxs<0?1.2:1.0),Math.abs(dxs));if(w>0)h=h*(1-w)+R_.H1*uvS(R_.RP.z0,R_.RP.z1,z)*w}
  h-=R_.TE.tief*uvS(0.98,0.5,uvTR(x,z));
  if(z<32){const bd=uvBachD(x,z);if(bd<1.3)h-=0.42*(1-uvS(0,1.2,bd))*uvS(-0.5,0.6,pl)}
  {const b2=uvBach2D(x,z);if(b2<1.2)h-=0.55*(1-uvS(0,1.0,b2))*uvS(-0.5,0.6,pl)}
@@ -10907,7 +10916,8 @@ const VU={Y:3.0,
 /* wie stark ein Punkt zum Vulkanboden gehört (0 = Moorwiese) */
 function vuM(x,z){if(x>-75.5||x<-122.4||z>39.5||z<1.5)return 0;const n=uvN(x*1.7+3,z*1.9)*0.8+uvN(x*4.1,z*3.7+2)*0.3;
  let m=uvS(-76.2,-78.6,x+n)*uvS(1.02,1.3,uvTR(x,z));if(m<=0)return 0;
- const h=uvH(x,z),zaun=(x<-119.2&&z<36.5)||(z<5.2);return m*(zaun?1:uvS(0.02,0.35,h))}
+ const h=uvH(x,z),zaun=(x<-119.2&&z<36.5)||(z<5.2);if(x>(z>34.2?-92.4:-95.5)&&x<-80&&z>28)return m*uvS(0,0.1,h)*uvS(37.8,36.8,z);
+ return m*(zaun?1:uvS(0.02,0.35,h))}
 const VUC={};for(const[k,v]of Object.entries({a:0x584a4c,hell:0x716061,dunkel:0x403338,rost:0x6e443a,schwefel:0x9c7c48,warm:0x7c3a26,weg:0x8a746b}))VUC[k]=new R.Color(v);
 function vuFarbe(x,z,c){const n1=uvN(x*1.15+2,z*1.3),n2=uvN(x*0.45+7,z*0.52+2),n3=uvN(x*2.6-4,z*2.4+9);c.copy(VUC.a);
  if(n1>0)c.lerp(VUC.hell,n1*0.8);else c.lerp(VUC.dunkel,-n1*0.85);
@@ -10919,8 +10929,8 @@ function vuFarbe(x,z,c){const n1=uvN(x*1.15+2,z*1.3),n2=uvN(x*0.45+7,z*0.52+2),n
 /* Boden: feine Textur mit Schieferplatten, Rissen und glühenden Adern (nur oben auf dem Plateau, der Rand bleibt Eckenfarbe) */
 const VUB={x0:-124,z0:2,w:48,h:36,S:24};
 const VUVE=new Map();
-function vuEcke(x,z){const k=Math.round(x/0.15)*4096+Math.round(z/0.15);let v=VUVE.get(k);if(v===undefined){v=vuM(x,z)>0.999&&(uvH(x,z)>2.6||Math.hypot(uvH(x+0.2,z)-uvH(x-0.2,z),uvH(x,z+0.2)-uvH(x,z-0.2))/0.4<0.75);VUVE.set(k,v)}return v}
-function vuVoll(cx,cz){const d=0.15;return cx<-78&&cz<37&&vuEcke(cx-d,cz-d)&&vuEcke(cx+d,cz-d)&&vuEcke(cx-d,cz+d)&&vuEcke(cx+d,cz+d)}
+function vuEcke(x,z){const k=Math.round(x/0.15)*4096+Math.round(z/0.15);let v=VUVE.get(k);if(v===undefined){v=vuM(x,z)>0.999&&(x>(z>34.2?-92.4:-95.5)&&x<-80&&z>28||uvH(x,z)>2.6||Math.hypot(uvH(x+0.2,z)-uvH(x-0.2,z),uvH(x,z+0.2)-uvH(x,z-0.2))/0.4<0.75);VUVE.set(k,v)}return v}
+function vuVoll(cx,cz){const d=0.15;return cx<-78&&cz<37.5&&vuEcke(cx-d,cz-d)&&vuEcke(cx+d,cz-d)&&vuEcke(cx-d,cz+d)&&vuEcke(cx+d,cz+d)}
 let VUTEX=null;
 function vuTex(){if(VUTEX)return VUTEX;const{x0,z0,w,h,S}=VUB,W=w*S,Ht=h*S,mk=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=Ht;return cv},cv=mk(),g=cv.getContext('2d'),em=mk(),e=em.getContext('2d'),rn=laubZufall(2121),col=new R.Color();
  /* Grundfarbe grob rechnen und weich hochziehen */
@@ -11007,7 +11017,8 @@ function vuHoehlenBerg(){const Y=VU.Y,P_=VU.P,T=[[-88.0,2.0,9.6,5.5,5.6,5.2,1],[
  nasen=vuNasen(f,-86.8,9.6,44,977,0.3,7.6,[0.75,1.5],(x,yy,z)=>z>3.6&&x<-78.4&&!(z>12&&Math.hypot((x-VU.E.x)/3.2,(yy-1.1)/4)<1.15)&&!(z>10.6&&x>P_.x0-0.7&&x<P_.x1+1&&yy>P_.h-1.2));
  return f}
 let VUF=null;
-function vuFormen(){return VUF||(VUF=[{f:vuKegel(VU.V[0]),mn:[-121.6,2.2,2.6],mx:[-99.4,17.6,23.4],h:0.3,v:VU.V[0]},{f:vuKegel(VU.V[1]),mn:[-107.4,2.2,2.6],mx:[-90.6,13.6,17.8],h:0.27,v:VU.V[1]},{f:vuHoehlenBerg(),mn:[-96.4,2.2,2.6],mx:[-77.6,13.2,17.6],h:0.27}])}
+const vuWest=f=>(x,y,z)=>-zSmin(-f(x,y,z),x+120.15,0.7);
+function vuFormen(){return VUF||(VUF=[{f:vuWest(vuKegel(VU.V[0])),mn:[-121.6,2.2,2.6],mx:[-99.4,17.6,23.4],h:0.3,v:VU.V[0]},{f:vuKegel(VU.V[1]),mn:[-107.4,2.2,2.6],mx:[-90.6,13.6,17.8],h:0.27,v:VU.V[1]},{f:vuHoehlenBerg(),mn:[-96.4,2.2,2.6],mx:[-77.6,13.2,17.6],h:0.27}])}
 let VUMAT=null;
 function vuMat(){if(VUMAT)return VUMAT;const m=new R.MeshLambertMaterial({vertexColors:true});
  m.onBeforeCompile=s=>{s.vertexShader='attribute float aGlut;varying float vGlut;varying vec3 vWp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGlut=aGlut;vWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
@@ -11130,7 +11141,7 @@ function vuBrockenGe(v,hell){const key=v+'_'+hell;if(VUBR[key])return VUBR[key];
  ge.setAttribute('color',new R.BufferAttribute(C,3));return VUBR[key]=ge}
 /* wie zfels: sx/sy/sz sind ungefähr Breite, Höhe, Tiefe */
 function vuFels(g,x,y,z,sx,sy,sz,ry,v=0,hell=0){return wm(g,vuBrockenGe(((v%4)+4)%4,hell),x,y,z,sx*0.5,sy*0.6,sz*0.5,ry,vuMat())}
-function vuStein(g,x,z,sx,sy,sz,i=0,dy=0){return vuFels(g,x,uvH(x,z)+sy*0.2+dy,z,sx,sy,sz,x*2+z,i)}
+function vuStein(g,x,z,sx,sy,sz,i=0,dy=0){{const h=uvH(x,z),r=Math.max(sx,sz)*0.48;if(h>1.5&&Math.min(uvH(x-r,z),uvH(x+r,z),uvH(x,z-r),uvH(x,z+r))<h-0.35)return null}return vuFels(g,x,uvH(x,z)+sy*0.2+dy,z,sx,sy,sz,x*2+z,i)}
 /* Steinring um ein Becken: EINE zusammenhängende Form aus unterschiedlich großen Blöcken (keine Kugelkette), auf Wunsch mit Stufen */
 function vuRingGe(o){const{cx,cz,rand_,n,pal}=o,Y=o.y0,rn=laubZufall(o.seed),B=Array.from({length:n},()=>({h:rn(0.8,1.18),w:rn(0.82,1.22),o:rn(-0.1,0.12),c:Math.floor(rn(0,pal.length))%pal.length}));
  const T=(x,z)=>Math.atan2((x-cx)/o.rx,(z-cz)/o.rz),blk=t=>{const q=((t/6.2832+1)%1)*n+0.24*Math.sin(t*5+o.seed),i=Math.floor(q);return{i:((i%n)+n)%n,f:q-i}};
@@ -11160,28 +11171,53 @@ function vuRinge(){if(VURG.g)return VURG.g;const Y=VU.Y,Q=VU.Q,Q2=VU.Q2,[fx,fz]=
  g.push(vuRingGe({cx:Q.x,cz:Q.z,rx:Q.rx,rz:Q.rz,rand_:vuQuellRand,y0:Y,hoch:1.16,breit:0.62,kopf:0.46,n:21,fuge:0.11,res:0.13,seed:4,pal:warm,hell:0xc4b2a0,tief:0x41333a,innen:0x2f7a78,innenH:0.82,glut:0,kerbe:-1.02,wasser:0.74,
    stufen:[[fx,0.74,fz+0.95,1.5,0.6,0.04],[fx+0.15,0.37,fz+1.95,1.75,0.62,-0.07]]}));
  g.push(vuRingGe({cx:Q2.x,cz:Q2.z,rx:Q2.r,rz:Q2.r,rand_:(t,d)=>{const r=Q2.r*(1+0.08*Math.sin(t*3))+d;return[Q2.x+Math.sin(t)*r,Q2.z+Math.cos(t)*r]},y0:Y,hoch:0.55,breit:0.42,kopf:0.3,n:11,fuge:0.08,res:0.12,seed:9,pal:warm,hell:0xc4b2a0,tief:0x41333a,innen:0x2f7a78,innenH:0.34,glut:0,luecke:[2.15,0.34]}));
+ VU.G.forEach((G_,i)=>{const{x,z,s}=G_,stein=[0xab9480,0x96827a,0xb8a288,0x897870];
+  g.push(vuRingGe({cx:x,cz:z,rx:1.75*s,rz:1.75*s,rand_:vuGeysirForm(G_,1.75,0.13,i),y0:Y,hoch:0.52*s,breit:0.4*s,kopf:0.28*s,n:Math.round(12*s),fuge:0.08,res:0.11,seed:31+i,pal:stein,hell:0xcdb99e,tief:0x41333a,innen:0x2f7a78,innenH:0.34,glut:0}));
+  g.push(vuRingGe({cx:x,cz:z,rx:0.46*s,rz:0.46*s,rand_:vuGeysirForm(G_,0.46,0.05,i+4),y0:Y,hoch:0.9*s,breit:0.34*s,kopf:0.24*s,n:6,fuge:0.06,res:0.085,seed:41+i,pal:stein,hell:0xead6b0,tief:0x41333a,innen:0x24484a,innenH:0.66,glut:0}))});
  const quelle=[[VU.V[0],1],[VU.V[0],0],[VU.V[1],0]];
  [VU.SEEN[0],VU.SEEN[1],VU.SEEN[2]].forEach((S,i)=>{const[v,li]=[quelle[0],quelle[1],quelle[2]][i],a=v.rinnen[li].a,sx=v.cx+Math.sin(a)*v.rb,sz=v.cz+Math.cos(a)*v.rb,auf=Math.atan2((sx-S.x)/S.rx,(sz-S.z)/S.rz);
   g.push(vuRingGe({cx:S.x,cz:S.z,rx:S.rx,rz:S.rz,rand_:(t,d)=>{const[x,z]=vuSeeRand(S,t),l=Math.hypot(x-S.x,z-S.z);return[x+(x-S.x)/l*(d+0.12),z+(z-S.z)/l*(d+0.12)]},y0:Y,hoch:S.rx>2?0.55:0.4,breit:S.rx>2?0.46:0.34,kopf:S.rx>2?0.3:0.24,n:Math.round((S.rx+S.rz)*2.6),fuge:0.13,res:S.rx>2?0.15:0.12,seed:12+i,pal:VUPAL[0],hell:0x8a7672,tief:0x1e151a,innen:0xc8471a,innenH:0.5,glut:0.8,luecke:[auf,S.rx>2?0.62:0.9]}))});
  return VURG.g=g}
 /* Felskante vorn: weich verwachsene, leicht facettierte Felsen wie an den Bergen (keine Mauerblöcke, keine Kugeln) */
+/* Felskante vorn und links: eine durchgehende Wand mit weichen Rundungen, liegt am Hang an und schliesst oben buendig ab (keine losen Steine) */
 let VUKA=null;
-function vuKanteGe(){if(VUKA)return VUKA;const rn=laubZufall(640),x0=-119.4,x1=-95.4,roh=x=>{let z=24;while(z<41&&uvH(x,z)>1.5)z+=0.05;return z},ZK=[];for(let i=0;i<=100;i++){const x=x0-2+(x1-x0+4)*i/100;ZK.push(roh(x))}
- const zk=x=>{const q=clamp((x-x0+2)/(x1-x0+4),0,1)*100,i=Math.min(99,Math.floor(q));return lerp(ZK[i],ZK[i+1],q-i)},B=[];
- const reihe=(vor,yu,yo,rmin,rmax,start,abst)=>{for(let x=x0+start;x<x1;){const r=rn(rmin,rmax),rand_=uvS(x0,x0+2.2,x)*uvS(x1,x1-2.2,x),k=0.55+0.45*rand_,a=rn(-1,1),b=rn(0.25,0.9),c=rn(-0.3,1),l=Math.hypot(a,b,c),dreh=rn(-0.6,0.6),roll=rn(-0.35,0.35);
-   B.push({x,y:rn(yu,yo)*k,z:zk(x)+vor+rn(-0.14,0.14),rx:r*rn(1.05,1.5),ry:r*rn(0.85,1.25)*k,rz:r*rn(0.55,0.72),co:Math.cos(dreh),sn:Math.sin(dreh),ro:roll,n:[a/l,b/l,c/l],ab:r*rn(0.5,0.72),o:rn(0.55,0.8)*r,f:Math.floor(rn(0,5))});x+=r*abst}};
- reihe(-0.55,1.95,2.3,0.45,0.72,0,1.12);reihe(-0.05,1.1,1.5,0.45,0.78,0.45,1.15);reihe(0.4,0.25,0.65,0.45,0.78,0.15,1.15);
- const brocken=(E,x,y,z)=>{const dx=x-E.x,dz=z-E.z,u=dx*E.co+dz*E.sn,q=-dx*E.sn+dz*E.co,v=y-E.y+u*E.ro;return Math.max(vuEll(u,v,q,E.rx,E.ry,E.rz),u*E.n[0]+v*E.n[1]+q*E.n[2]-E.ab,-u*E.n[0]*0.8+v*0.3+q*0.55-E.ab*1.02,v*0.97-u*0.2+q*0.1-E.o,-q*0.2+Math.abs(u)*0.96-E.rx*0.78)};
- const f=(x,y,z)=>{let d=1e9;for(const E of B){if(Math.abs(x-E.x)>E.rx+0.7||Math.abs(z-E.z)>E.rz+1.4)continue;const e=brocken(E,x,y,z);d=d>1e8?e:zSmin(d,e,0.035)}
-  return d>1?d:d+0.035*Math.sin(x*3.3+y*2.1)*Math.sin(y*3.9-z*2.8)*Math.sin(z*3.6+x*1.4)+0.012*Math.sin(x*8+z*7)*Math.sin(y*8)};
- let za=1e9,zb=-1e9;for(const E of B){za=Math.min(za,E.z-E.rz);zb=Math.max(zb,E.z+E.rz)}
- const ge=hairMesh(f,[x0-1.3,-0.3,za-0.5],[x1+1.3,3.8,zb+0.5],0.11),P_=ge.attributes.position,N=ge.attributes.normal,C=new Float32Array(P_.count*3),G_=new Float32Array(P_.count),
-  ton=[0x5a484c,0x665254,0x4f4046,0x6e5856,0x624c4a].map(h=>new R.Color(h)),oben=new R.Color(0x8c7672),tief=new R.Color(0x271b21),c=new R.Color();
- for(let i=0;i<P_.count;i++){const x=P_.getX(i),y=P_.getY(i),z=P_.getZ(i),nx=N.getX(i),ny=N.getY(i),nz_=N.getZ(i);let best=1e9,E=B[0];for(const E_ of B){if(Math.abs(x-E_.x)>E_.rx+0.4)continue;const d=brocken(E_,x,y,z);if(d<best){best=d;E=E_}}
-  c.copy(ton[E.f]).multiplyScalar(0.93+0.14*uvN(x*3.1+y,z*3.3-y*2));c.lerp(oben,uvS(0.4,0.92,ny)*0.7);
-  const frei=clamp(f(x+nx*0.4,y+ny*0.4,z+nz_*0.4)/0.3,0,1);c.lerp(tief,(1-frei)*0.82);c.lerp(tief,uvS(0.6,0.0,y)*0.4);
-  C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b;G_[i]=0}
- ge.setAttribute('color',new R.BufferAttribute(C,3));ge.setAttribute('aGlut',new R.BufferAttribute(G_,1));return VUKA=ge}
+function vuKanteGe(){if(VUKA)return VUKA;
+ const WZ0=4.6,CX=-118.6,CZ=33.0,X1=-94.2,RA=2.0,L1=CZ-WZ0,L2=RA*Math.PI/2,L3=X1-CX,L4=2.6,L5=CZ-30.0,L=L1+L2+L3+L4+L5,N=Math.ceil(L/0.16),J=24,P_=[],C=[],G_=[],I=[],
+  ton=[0x5a484c,0x665254,0x4f4046,0x6e5856,0x624c4a].map(h=>new R.Color(h)),oben=new R.Color(0x8c7672),tief=new R.Color(0x2c1f25),glut=new R.Color(0xd9531c),boden=new R.Color(),c=new R.Color();
+ /* Weg entlang der Oberkante: Startpunkt auf dem Plateau und Richtung nach aussen */
+ const weg=s=>{if(s<L1)return[CX,WZ0+s,-1,0];if(s<L1+L2){const a=(s-L1)/L2*Math.PI/2;return[CX,CZ,-Math.cos(a),Math.sin(a)]}const t=s-L1-L2;if(t<L3)return[CX+t,CZ,0,1];if(t<L3+L4){const a=(t-L3)/L4*Math.PI/2;return[X1,CZ,Math.sin(a),Math.cos(a)]}const z=CZ-(t-L3-L4);return[X1+0.6*(Math.sin(z*0.35)-Math.sin(CZ*0.35)),z,1,0]}; /* um die Ecke und an der Rampe hinauf */
+ const hz=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
+ /* Fusshoehe entlang des Wegs glaetten (nie hoeher als der Boden dort), damit die Ecke zur Rampe nicht ausfranst */
+ /* je Spalte ein Hoehenprofil nach aussen; von aussen her monoton gemacht, damit keine Schlitze entstehen */
+ const W=10,PROF=[],roh=[];for(let i=0;i<=N;i++){const[px,pz,nx,nz]=weg(L*i/N),m=[];for(let k=0;k<=55;k++)m.push(uvH(px+nx*k*0.1,pz+nz*k*0.1));roh.push(Math.max(0,m[46]));for(let k=54;k>=0;k--)m[k]=Math.max(m[k],m[k+1]);PROF.push(m)}
+ const min_=roh.map((v,i)=>Math.min(...roh.slice(Math.max(0,i-W),i+W+1))),glatt=min_.map((v,i)=>{const a=min_.slice(Math.max(0,i-W),i+W+1);return a.reduce((x,y)=>x+y,0)/a.length});
+ for(let i=0;i<=N;i++){const s=L*i/N,[px,pz,nx,nz]=weg(s),lokal=roh[i],foot=glatt[i],m=PROF[i],top=Math.min(m[0],uvH(px,pz)+0.15),hoehe=Math.max(0,top-foot),ende=uvS(0,1.8,s)*uvS(L,L-1.2,s)*uvS(0.2,1.1,hoehe);
+  const bei=h=>{let k=55;while(k>0&&m[k]<=h)k--;return k>=55?5.5:(k+clamp((m[k]-h)/Math.max(1e-4,m[k]-m[k+1]),0,1))*0.1};
+  const dOben=bei(Math.max(top-0.12,lokal+0.03));
+  /* zwei Lagen Rundfelsen, gegeneinander versetzt, Breiten unregelmaessig */
+  const lage=(br,ph)=>{const u=s/br+ph+0.33*Math.sin(s*1.7+ph*9)+0.17*Math.sin(s*4.1+ph*3),k=Math.floor(u),f=u-k;return{k,b:Math.pow(Math.max(0,1-Math.pow(Math.abs(2*f-1),2.4)),0.5),h:hz(k+ph*31)}};
+  const A=lage(1.55,0.1),B=lage(1.1,0.55),grenze=foot+hoehe*(0.52+0.17*(A.h-0.5)+0.06*Math.sin(s*2.3));
+  for(let j=0;j<=J;j++){const t=j/J,y=j===0?0:top-(hoehe+0.04)*t;let x,z,yy,off=0,fuge=0,F=A;
+   if(j===0){const d=Math.max(0,dOben-0.55);x=px+nx*d;z=pz+nz*d;yy=uvH(x,z)+0.02}
+   else{const d=bei(Math.max(lokal+0.02,y)),obenTeil=y>grenze;F=obenTeil?A:B;
+    const h0=obenTeil?grenze:foot,h1=obenTeil?top:grenze,q=clamp((y-h0)/Math.max(0.05,h1-h0),0,1),rund=Math.pow(Math.max(0,1-Math.pow(Math.abs(2*q-1),2.6)),0.5);
+    const form=F.b*(obenTeil?rund*0.9+0.1*(1-q):rund*0.85+0.25*(1-q));
+    const rille=1-uvS(0.02,0.2,Math.abs(y-grenze)); /* Ritze zwischen den zwei Lagen */
+    off=0.035+(0.06+form*(1-0.6*rille)*(obenTeil?0.3+0.12*F.h:0.4+0.16*F.h))*ende*uvS(0,0.2,t)+(1-ende)*0.11*uvS(0,0.2,t); /* an den Enden laeuft die Wand flach im Hang aus */
+    fuge=Math.max(1-Math.min(1,form*1.5),rille*0.9);
+    x=px+nx*(d+off);z=pz+nz*(d+off);yy=j===1?top-0.02:y}
+   P_.push(x,yy,z);
+   c.copy(ton[Math.floor(F.h*5)%5]).multiplyScalar(0.93+0.14*uvN(x*2.9+yy,z*3.1-yy*2));
+   if(j<=2){vuFarbe(x,z,boden);c.lerp(boden,j===0?1:j===1?0.7:0.25);if(j===2)c.lerp(oben,0.45)}
+   else{c.lerp(oben,Math.max(0,off-0.3)*1.1);c.lerp(tief,fuge*0.7);c.lerp(tief,uvS(foot+1.0,foot,yy)*0.35*uvS(0.2,1.5,hoehe))}
+   if(j>2&&ende<1){vuFarbe(x,z,boden);c.lerp(boden,(1-ende)*0.85)}
+   let gl=0;if(j>6&&j<J&&fuge>0.72&&ende>0.9&&hz(F.k+77)>0.72){const k=uvS(0.72,0.95,fuge)*uvS(foot+2.4,foot+0.9,yy);c.lerp(glut,k*0.85);gl=k*0.6}
+   C.push(c.r,c.g,c.b);G_.push(gl)}}
+ for(let i=0;i<N;i++)for(let j=0;j<J;j++){const a=i*(J+1)+j,b=a+J+1;I.push(a,a+1,b,b,a+1,b+1)}
+ const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('color',new R.Float32BufferAttribute(C,3));ge.setAttribute('aGlut',new R.Float32BufferAttribute(G_,1));ge.setIndex(I);ge.computeVertexNormals();
+ /* Flaechen nach aussen drehen, falls noetig (Probe an der Westseite) */
+ {const k=Math.floor(N*0.2)*(J+1)+Math.floor(J/2);if(ge.attributes.normal.getX(k)>0){for(let i=0;i<I.length;i+=3){const t=I[i+1];I[i+1]=I[i+2];I[i+2]=t}ge.setIndex(I);ge.computeVertexNormals()}}
+ return VUKA=ge}
 /* warmer Stein: flacher Fels, unten glüht es aus den Ritzen */
 const VUWG=[];
 function vuWarmGe(i){if(VUWG[i])return VUWG[i];const r=VU.STEIN[i].r,
@@ -11229,7 +11265,7 @@ function vuQuelle(W){const Q=VU.Q,Y=VU.Y;
   P(G_,'cyl',0xf6efe4,0,0,0,0.56,1.25,0.56,0,0,Math.PI/2);for(const d of[-0.34,0,0.34])P(G_,'cyl',0xe9786a,d,0,0,0.575,0.13,0.575,0,0,Math.PI/2);
   for(const e of[-1,1]){P(G_,'tor',0xd9cbbb,e*0.63,0,0,0.17,0.17,0.12,0,Math.PI/2,0);P(G_,'sph',0xd9cbbb,e*0.63,0,0,0.08,0.1,0.1)}}
  /* Holzschild mit Quellen-Zeichen */
- {const x=Q.x-Q.rx-1.15,z=Q.z+2.35,y=uvH(x,z),ry=0.35,G_=new R.Group();G_.userData.keep=1;W.add(G_);
+ {const x=Q.x-2.75,z=Q.z+Q.rz+2.2,y=uvH(x,z),ry=0.15,G_=new R.Group();G_.userData.keep=1;W.add(G_);
   P(W,'cyl',0x6a4a2a,x,y+0.8,z,0.19,1.65,0.19);P(W,'box',0x7a5632,x,y+1.75,z,1.62,1.22,0.12,0,ry,0);
   if(!VUTAF)VUTAF={g:new R.PlaneGeometry(1.46,1.06),m:new R.MeshLambertMaterial({map:vuTafel()})};const t=new R.Mesh(VUTAF.g,VUTAF.m);t.position.set(x+Math.sin(ry)*0.068,y+1.75,z+Math.cos(ry)*0.068);t.rotation.y=ry;t.userData.weich=1;G_.add(t);
   vuStein(W,x+0.35,z+0.15,0.7,0.5,0.6,2);vuStein(W,x-0.3,z-0.1,0.55,0.4,0.5,4)}
@@ -11263,16 +11299,11 @@ function vuPlattform(W){const P_=VU.P,Y=VU.Y,h=Y+P_.h,rn=laubZufall(31),holz=[0x
   P(W,'box',0xa87a48,x+1.15,h+0.34,z-0.15,0.68,0.68,0.68,0,0.4,0);P(W,'box',D,x+1.15,h+0.34,z-0.15,0.72,0.1,0.72,0,0.4,0)}
  /* unter der Plattform: Vorräte, damit man versteht, warum man da nicht durchläuft */
  {const x=-83.7,z=14.2,y=uvH(x,z);P(W,'cyl',0x8a5c32,x,y+0.6,z,1.0,1.2,1.0);for(const d of[0.25,0.95])P(W,'cyl',0x3a2a1e,x,y+d,z,1.06,0.1,1.06);P(W,'box',0x9a6a3c,-80.4,uvH(-80.4,14.3)+0.45,14.3,0.9,0.9,0.9,0,-0.5,0);vuStein(W,-82.9,13.6,1.4,1.1,1.2,2);vuStein(W,-81.0,13.4,1.6,1.3,1.3,0)}}
-/* ---- Geysir: Sinterbecken in Stufen wie bunte Teller, Kristallzähne um den Schlot ---- */
-function vuGeysirBau(W,G_,i){const{x,z,s}=G_,Y=uvH(x,z),rn=laubZufall(400+i);
- const rand_=(r0,ph,am)=>(t,d)=>{const r=(r0+am*Math.sin(t*5+ph)+am*0.6*Math.sin(t*9+ph*2))*s+d*s;return[x+Math.sin(t)*r,z+Math.cos(t)*r]};
- zwall(W,rand_(2.25,i,0.16),[[0.42,Y-0.04,0x6e5450],[0.14,Y+0.17,0xd9995a],[0,Y+0.25,0xf0d9b4],[-0.14,Y+0.19,0xe8c25a],[-0.34,Y+0.11,0x57b8a8],[-0.95,Y+0.1,0x2f9aa0]],90);
- zwall(W,rand_(1.3,i+2,0.11),[[0.24,Y+0.1,0xd98a4a],[0.06,Y+0.34,0xf4e0be],[-0.08,Y+0.44,0xfff0d2],[-0.2,Y+0.36,0xeac96a],[-0.38,Y+0.27,0x62c6b4],[-0.62,Y+0.27,0x3aa8a8]],72);
- zwall(W,rand_(0.66,i+4,0.05),[[0.14,Y+0.27,0xc9743e],[0.03,Y+0.55,0xe8b25c],[-0.08,Y+0.72,0xfff2d8],[-0.2,Y+0.66,0xf0d090],[-0.32,Y+0.46,0x2a6468],[-0.62,Y+0.3,0x123038]],40);
- for(let k=0;k<9;k++){const a=k/9*6.283+rn(-0.2,0.2),r=0.72*s;vuKristall(W,x+Math.sin(a)*r,Y+0.35,z+Math.cos(a)*r,rn(0.5,0.95)*s,rn(0.22,0.34)*s,Math.cos(a)*0.42,-Math.sin(a)*0.42,k%3?0xffd9a0:0x9af0dc)}
- /* Tropfsteinränder: kleine Sinterkugelkanten in den Becken */
- for(let k=0;k<7;k++){const a=rn(0,6.28),r=rn(1.55,2.0)*s;zfels(W,k%2?0xf0d9b4:0xe0b878,x+Math.sin(a)*r,Y+0.11,z+Math.cos(a)*r,rn(0.5,0.8)*s,0.14*s,rn(0.3,0.45)*s,a+1.57,0.2)}
- for(let k=0;k<8;k++){const a=rn(0,6.28),r=rn(2.7,3.1)*s;if(x+Math.sin(a)*r>-77.2)continue;vuStein(W,x+Math.sin(a)*r,z+Math.cos(a)*r,rn(0.5,0.95)*s,rn(0.35,0.6)*s,rn(0.5,0.85)*s,k)}}
+/* ---- Geysir: Becken und Schlot aus demselben Stein wie die heisse Quelle, tuerkises Wasser ---- */
+const vuGeysirForm=(G_,r0,am,i)=>(t,d=0)=>{const{x,z,s}=G_,r=(r0+am*Math.sin(t*3+i*2.1)+am*0.6*Math.sin(t*5+i))*s+d;return[x+Math.sin(t)*r,z+Math.cos(t)*r]};
+function vuGeysirBau(W,G_,i){const{x,z,s}=G_,rn=laubZufall(400+i);
+ for(let k=0;k<6;k++){const a=rn(0,6.28),r=rn(2.3,2.8)*s;if(x+Math.sin(a)*r>-77.2)continue;vuStein(W,x+Math.sin(a)*r,z+Math.cos(a)*r,rn(0.45,0.85)*s,rn(0.3,0.5)*s,rn(0.45,0.75)*s,k)}
+ vuKristalle(W,x-2.0*s,uvH(x-2.0*s,z+1.3*s),z+1.3*s,0.55*s,51+i)}
 /* ---- warme Steine ---- */
 function vuWarm(W,K,S,i){const Y=uvH(S.x,S.z),r=S.r,rn=laubZufall(60+i),m=new R.Mesh(vuWarmGe(i),vuMat());m.position.set(S.x,Y+0.14,S.z);m.rotation.y=i*1.3;m.receiveShadow=true;m.userData.weich=1;K.add(m);
  for(let k=0;k<6;k++){const a=k/6*6.283+rn(-0.35,0.35),s=rn(0.5,0.95);vuStein(W,S.x+Math.sin(a)*r*1.14,S.z+Math.cos(a)*r*1.02,s,s*0.55,s*0.8,k+i,-0.06)}}
@@ -11296,10 +11327,10 @@ function vuBau(W,st,H){const Y=VU.Y,rn=laubZufall(5151),sol=(x,z,r)=>H.sol(x-st.
  /* Felsen rund um den Rand des Gebiets */
  [[-119.6,33.6,2.2],[-117.4,34.6,1.5],[-120.0,30.6,1.6],[-115.3,34.3,1.1],[-110.6,34.5,1.9],[-108.6,35.0,1.1],[-104.0,34.4,1.4],[-101.6,34.9,2.0],[-99.6,34.6,1.0],[-92.6,33.8,1.7],[-91.8,35.0,1.1],
   [-120.0,24.6,1.3],[-120.1,17.0,1.7],[-119.9,6.0,2.0],[-93.2,4.6,2.2],[-104.6,4.4,1.8],[-78.3,6.5,2.3],[-77.6,9.4,1.4],[-77.3,20.8,0.9],[-77.5,26.9,1.2],[-80.8,27.4,0.9],[-83.2,27.9,0.9],[-97.2,13.8,1.0],[-96.4,18.4,0.9],[-119.6,13.4,1.1]].forEach(([x,z,s0],i)=>{const vorn=z>26.5,s=vorn?s0*0.52:s0; /* vorn an der Gebietsgrenze nur kleine, flache Steine */
-   vuStein(W,x,z,s*1.25,vorn?s*0.7:s,s*1.1,i);if(!vorn||i%2)vuStein(W,x+s*0.62,z+(i%2?0.35:-0.35),s*0.62,s*0.55,s*0.6,i+2);if(!vorn&&i%3===0)vuStein(W,x-s*0.55,z+0.3,s*0.45,s*0.36,s*0.45,i+1);if(s>1.3)sol(x,z,s*0.55)});
+   const da=vuStein(W,x,z,s*1.25,vorn?s*0.7:s,s*1.1,i);if(!vorn||i%2)vuStein(W,x+s*0.62,z+(i%2?0.35:-0.35),s*0.62,s*0.55,s*0.6,i+2);if(!vorn&&i%3===0)vuStein(W,x-s*0.55,z+0.3,s*0.45,s*0.36,s*0.45,i+1);if(da&&s>1.3)sol(x,z,s*0.55)});
  {const m=new R.Mesh(vuKanteGe(),vuMat());m.castShadow=m.receiveShadow=true;m.userData.weich=1;K.add(m)}
  /* tote Bäume */
- vuTot(W,-78.8,15.0,5.2,91);sol(-78.8,15.0,0.55);vuStumpf(W,-91.2,32.0,1.05);sol(-91.2,32.0,0.6);vuTot(W,-118.6,31.4,3.4,93);sol(-118.6,31.4,0.45);
+ vuTot(W,-78.8,15.0,5.2,91);sol(-78.8,15.0,0.55);vuStumpf(W,-116.4,32.8,1.05);sol(-116.4,32.8,0.6);vuTot(W,-118.6,31.4,3.4,93);sol(-118.6,31.4,0.45);
  /* Steinplatten die Rampe hinauf */
  for(let i=0;i<9;i++){const z=36.4-i*1.15,x=UV.RP.x-0.6*-Math.sin(z*0.35)+(i%2?0.45:-0.4);const m=vuFels(W,x,uvH(x,z)+0.0,z,2.5-(i%3)*0.3,0.3,1.15,i%2?0.18:-0.14,i,2);m.rotation.x=z>28.5&&z<38?0.3:0}
  WEICH--;
@@ -11328,9 +11359,9 @@ function vuFuell(raster){const Y=VU.Y,F=vuFormen(),Q=VU.Q,gx0=Math.floor((-122-G
  for(let gz=gz0;gz<=gz1;gz++)for(let gx=gx0;gx<=gx1;gx++){const x=GX0+gx*GZ+GZ/2,z=GZ0+gz*GZ+GZ/2,j=gz*GNX+gx;let v=0;
   for(const M of F)if(x>=M.mn[0]&&x<=M.mx[0]&&z>=M.mn[2]&&z<=M.mx[2]){if(M.f(x,Y+1.0,z)<0.15||M.f(x,Y+1.8,z)<0.15||M.f(x,Y+2.7,z)<0.15||M.f(x,Y+3.6,z)<0.1)v=255;else if(M.f(x,Y+0.45,z)<0)v=Math.max(v,Math.round((Y+0.7)*10))}
   for(const S of VU.SEEN)if(Math.hypot((x-S.x)/S.rx,(z-S.z)/S.rz)<1.08)v=255;
-  if(Math.hypot((x-Q.x)/(Q.rx+0.35),(z-Q.z)/(Q.rz+0.35))<1)v=255;
+  if(Math.hypot((x-Q.x)/(Q.rx+0.35),(z-Q.z)/(Q.rz+0.35))<1){if(Math.hypot((x-Q.x)/(Q.rx-0.45),(z-Q.z)/(Q.rz-0.45))>=1)v=Math.max(v,Math.round((Y+1.2)*10))}
   else if(Math.abs(x-Q.x)<1.6&&z>Q.z){const d=z-(Q.z+Q.rz);if(d<1.5)v=Math.max(v,Math.round((Y+0.7)*10));else if(d<2.6)v=Math.max(v,Math.round((Y+0.35)*10))}
-  if(Math.hypot(x-VU.Q2.x,z-VU.Q2.z)<VU.Q2.r+0.3)v=255;
+  {const d=Math.hypot(x-VU.Q2.x,z-VU.Q2.z);if(d<VU.Q2.r+0.3&&d>VU.Q2.r-0.6)v=Math.max(v,Math.round((Y+0.7)*10))}
   for(const S of VU.STEIN)if(Math.hypot(x-S.x,z-S.z)<S.r)v=Math.max(v,Math.round((Y+0.55)*10));
   for(const G_ of VU.G){const d=Math.hypot(x-G_.x,z-G_.z);if(d<0.85*G_.s)v=255;else if(d<2.3*G_.s)v=Math.max(v,Math.round((uvH(x,z)+0.25)*10))}
   if(x>VU.P.x0+0.2&&x<VU.P.x1-0.2&&z>VU.P.z0&&z<VU.P.z1+0.6)v=255;
@@ -11351,7 +11382,7 @@ function vuFxBau(add){const Y=VU.Y,F=VUFX;F.glut=[];F.geys=[];F.an=true;
  add(vuRauch(26,[VU.Q.x,Y+0.9,VU.Q.z],{h:3.6,w:[0.35,0],s0:0.55,s1:1.7,v:0.11,sp:[VU.Q.rx*1.7,VU.Q.rz*1.6],dreh:0.9,c1:[196,214,222],c2:[255,255,255],gl:0,op:0.46,hoch:1.3},51));
  add(vuRauch(8,[VU.Q2.x,Y+0.4,VU.Q2.z],{h:2.2,s0:0.35,s1:1.0,v:0.14,sp:[1.8,1.8],dreh:0.6,c1:[196,214,222],c2:[255,255,255],gl:0,op:0.4},52));
  /* Quellwasser wie am Bergsee */
- {const Wn=wasserNetz(),Q=VU.Q,Q2=VU.Q2;Wn.fleck(Q.x,Q.z,t=>vuQuellRand(t,-0.32),Y+0.82,{N:72,M:10,k:0.55});Wn.fleck(Q2.x,Q2.z,t=>[Q2.x+Math.sin(t)*(Q2.r-0.16),Q2.z+Math.cos(t)*(Q2.r-0.16)],Y+0.32,{N:40,M:6,k:0.6});add(Wn.mesh(WFARBE.quelle,null,0.35))}
+ {const Wn=wasserNetz(),Q=VU.Q,Q2=VU.Q2;Wn.fleck(Q.x,Q.z,t=>vuQuellRand(t,-0.32),Y+0.82,{N:72,M:10,k:0.55});Wn.fleck(Q2.x,Q2.z,t=>[Q2.x+Math.sin(t)*(Q2.r-0.16),Q2.z+Math.cos(t)*(Q2.r-0.16)],Y+0.32,{N:40,M:6,k:0.6});VU.G.forEach((g,i)=>{const f=vuGeysirForm(g,1.75,0.13,i);Wn.fleck(g.x,g.z,t=>f(t,-0.14*g.s),uvH(g.x,g.z)+0.25*g.s,{N:48,M:7,k:0.6})});add(Wn.mesh(WFARBE.quelle,null,0.35))}
  /* kleiner Wasserfall ins untere Becken */
  {const Q=VU.Q,[ax,az]=vuQuellRand(-1.02,-0.45),[bx,bz]=vuQuellRand(-1.02,0.55),ex=VU.Q2.x+0.75,ez=VU.Q2.z-0.6,pts=[[ax,Y+0.86,az],[lerp(ax,bx,0.55),Y+0.9,lerp(az,bz,0.55)],[bx,Y+0.84,bz],[lerp(bx,ex,0.3),Y+0.7,lerp(bz,ez,0.3)],[lerp(bx,ex,0.7),Y+0.42,lerp(bz,ez,0.7)],[ex,Y+0.34,ez]],cv=new R.CatmullRomCurve3(pts.map(p=>new R.Vector3(...p))),N=30,K=7,P_=[],U=[],Sf=[],En=[],I=[];let lang=0,vor=null;
   for(let i=0;i<=N;i++){const t=i/N,p=cv.getPoint(t),T=cv.getTangent(t),qx=-T.z,qz=T.x,l=Math.hypot(qx,qz)||1,br=0.3+0.28*t;if(vor)lang+=p.distanceTo(vor);vor=p;
@@ -11360,7 +11391,7 @@ function vuFxBau(add){const Y=VU.Y,F=VUFX;F.glut=[];F.geys=[];F.an=true;
   const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('uv',new R.Float32BufferAttribute(U,2));ge.setAttribute('aStufe',new R.Float32BufferAttribute(Sf,1));ge.setAttribute('aEnde',new R.Float32BufferAttribute(En,1));ge.setIndex(I);
   const uni={uT:WU.uT,uNacht:WU.uNacht};[0x57b8c4,0x9ee8e0,0x74d0d0,0xf0fffc].forEach((c,i)=>uni['uF'+i]={value:new R.Color(c)});const m=new R.Mesh(ge,wasserMat(uni,FALL2_VS,FALL2_FS));m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;m.renderOrder=2;add(m)}
  /* Geysire: Wasserstrahl aus Gischtschwaden und fliegende Tropfen */
- VU.G.forEach((g,i)=>{const y=uvH(g.x,g.z)+0.55,strahl=add(vuRauch(34,[g.x,y,g.z],{h:6*g.s,w:[0.06,0],s0:0.28*g.s,s1:1.0*g.s,v:0.85,sp:[0.2,0.2],dreh:0.25,c1:[130,205,220],c2:[255,255,255],gl:0,op:0.95,hoch:1.9},70+i)),
+ VU.G.forEach((g,i)=>{const y=uvH(g.x,g.z)+0.72*g.s,strahl=add(vuRauch(34,[g.x,y,g.z],{h:6*g.s,w:[0.06,0],s0:0.28*g.s,s1:1.0*g.s,v:0.85,sp:[0.2,0.2],dreh:0.25,c1:[130,205,220],c2:[255,255,255],gl:0,op:0.95,hoch:1.9},70+i)),
    gischt=add(vuRauch(18,[g.x,y+3.5*g.s,g.z],{h:3.2,w:[0.55,0.1],s0:0.5,s1:1.7,v:0.3,sp:[0.6,0.6],dreh:1,c1:[180,208,216],c2:[255,255,255],gl:0,op:0.7},80+i)),
    leise=add(vuRauch(7,[g.x,y-0.1,g.z],{h:2.4,s0:0.15,s1:0.8,v:0.2,sp:[0.3,0.3],dreh:0.6,c1:[190,214,222],c2:[255,255,255],gl:0,op:0.55},90+i));
   const n=110,pos=new Float32Array(n*3),ge=new R.BufferGeometry();ge.setAttribute('position',new R.BufferAttribute(pos,3));
@@ -12500,7 +12531,7 @@ touch.addEventListener('wheel',e=>{camDistT=clamp(camDistT*(1+e.deltaY*0.0012),7
 const btn=(id,down,up)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(started)down()});if(up){b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)}b.addEventListener('contextmenu',e=>e.preventDefault())};
 btn('zIn',()=>{camDistT=clamp(camDistT/1.25,7,34)});btn('zOut',()=>{camDistT=clamp(camDistT*1.25,7,34)});btn('bAct',()=>{actHeld=true;doAction()},()=>{actHeld=false});btn('bJump',jump);btn('bDrop',dropOwn);btn('bPack',umstellen);btn('bRot',()=>{if(placing)placing.ry+=Math.PI/4});btn('bCancel',cancelPlace);
 function dropOwn(){if(!Pl.carrying||Pl.rag>0||Pl.pos.z>=0)return;dropEgg(Pl);float('Ei fallen gelassen','#ffd23f',Pl.pos.x,6,Pl.pos.z);save()}
-let hintT=-9;function jump(){if(Pl.boot||Pl.rut||VOG.flug)return;if(Pl.sitz){aufstehen();return}if(Pl.tread){Pl.tread=false;Pl.offT=1.2;Pl.vy=15;Pl.hopT=0.7;Pl.hopX=0;Pl.hopZ=-10;Pl.yaw=Math.PI;return}if(Pl.rag>0||Pl.trapped>0||Pl.flug||pilzSprung())return;const f=KL.an?KL.h:floorAt(Pl.pos.x,Pl.pos.z,Pl.pos.y);if(aufTramp(Pl.pos.x,Pl.pos.z,Pl.pos.y)){Pl.boing=0.7;if(Pl.pos.y<=f+0.1)Pl.vy=23}else if(Pl.pos.y<=f+0.01)Pl.vy=15}
+let hintT=-9;function jump(){if(Pl.boot||Pl.rut||VOG.flug)return;if(Pl.sitz){if(Pl.sitz.bad==='quelle'){const d=Math.hypot(joy.x,joy.y)>0.25||keys.w||keys.a||keys.s||keys.d;badRaus(d?Pl.lx:0,d?Pl.lz:0)}else aufstehen();return}if(Pl.tread){Pl.tread=false;Pl.offT=1.2;Pl.vy=15;Pl.hopT=0.7;Pl.hopX=0;Pl.hopZ=-10;Pl.yaw=Math.PI;return}if(Pl.rag>0||Pl.trapped>0||Pl.flug||pilzSprung())return;const f=KL.an?KL.h:floorAt(Pl.pos.x,Pl.pos.z,Pl.pos.y);if(aufTramp(Pl.pos.x,Pl.pos.z,Pl.pos.y)){Pl.boing=0.7;if(Pl.pos.y<=f+0.1)Pl.vy=23}else if(Pl.pos.y<=f+0.01)Pl.vy=15}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen()){closeModal();return}if(e.key==='Escape'&&placing){cancelPlace();return}if(placing&&(e.key==='r'||e.key==='R')){placing.ry+=Math.PI/4;return}if(!started||modalOpen())return;const k=e.key.toLowerCase();keys[k]=true;if(e.repeat)return;if(k==='e'){actHeld=true;doAction()}if(k===' '){jump();e.preventDefault()}if(k==='q')dropOwn();if(k==='r')rideToggle();if(k==='+'||k==='=')camDistT=clamp(camDistT/1.25,7,34);if(k==='-')camDistT=clamp(camDistT*1.25,7,34)});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='e')actHeld=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;actHeld=false});
@@ -12854,7 +12885,9 @@ function update(dt){T+=dt;WU.uT.value=T%3600;WU.uNacht.value=nightK;if(festNeu){
  if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
  for(const b of bots)botUpdate(b,dt);
  for(const c of chars){if(c.rag>0){c.rag-=dt;if(c.rag<=0&&c.respawn){c.respawn=false;c.pos.set(...c.spawnAt());c.vy=0;c.fling.set(0,0,0);if(c.isBot){c.state='train';c.trainT=rand(2,5)}}}if(c.trapped>0)c.trapped-=dt;c.batCd-=dt;if(c.swingT>0)c.swingT-=dt;animChar(c,dt,T)}
- rideUpdate(dt);rutschUpdate(dt);holUpdate(dt);if((Pl.sitz||schauk)&&(Math.hypot(joy.x,joy.y)>0.25||keys.w||keys.a||keys.s||keys.d||Pl.vy>1))aufstehen();sitzUpdate(dt);schaukelUpdate(dt);spassUpdate(dt);bootFx(dt);
+ rideUpdate(dt);rutschUpdate(dt);holUpdate(dt);if(Pl.sitz&&Pl.sitz.bad==='quelle'){const q=Pl.sitz,druck=Math.hypot(joy.x,joy.y)>0.25||keys.w||keys.a||keys.s||keys.d;if(!druck)q.halt=0;else if(!q.halt)badRaus(Pl.lx,Pl.lz);
+  if(Pl.sitz){const k=Math.min(1,dt*10);Pl.pos.x+=(q.x-Pl.pos.x)*k;Pl.pos.z+=(q.z-Pl.pos.z)*k}}
+ else if((Pl.sitz||schauk)&&(Math.hypot(joy.x,joy.y)>0.25||keys.w||keys.a||keys.s||keys.d||Pl.vy>1))aufstehen();vuSprung(dt);sitzUpdate(dt);schaukelUpdate(dt);spassUpdate(dt);bootFx(dt);
  for(const g of guardians)g.update(dt,T);
  // liegende Eier
  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t-=dt;d.o.rotation.y+=dt*1.5;d.o.position.y=0.2+Math.abs(Math.sin(T*3+i))*0.3;}

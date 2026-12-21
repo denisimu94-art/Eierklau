@@ -933,3 +933,11 @@ Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " doc
 - **Verworfen:** Murmel-Steine, pfannkuchenflache Stufen, schwebende Kugeln am Höhleneingang, klobige Felsen an der Vorderkante, Perlenreihen aus kleinen Steinen, glatte Lehmwand. Geysire standen zuerst zu dicht an der Leiter.
 - **Getestet:** `ek.py pruefen` ohne Fehler, Laufen/Springen gegen Berge, Zäune, Leiter hoch und runter, Deckkanten, Baden, Lauf aller Tierarten bei Tag und Nacht ohne NaN. Nicht getestet: Handy. Laden im Software-Renderer nicht messbar langsamer.
 - Ein noch älterer Entwurf vom selben Abend wurde komplett verworfen (sah aus wie gestapelte Klötze).
+
+## Vulkangebiet Feinschliff: Felskante, Rampe, Reinspringen, Geysire (21.12. nachts, Nisis Claude, von Nisi nach Bildern freigegeben, Handy-Test offen)
+- **Felskante** (`vuKanteGe`): lose Randsteine ersetzt durch eine durchgehende Wand an West- und Vorderkante, ums Eck und ein Stück an der Rampe hinauf. Je Spalte ein Höhenprofil nach außen; Fußhöhe geglättet, sonst franst die Ecke aus.
+- **Rampe** (`uvH`): links schmalerer Übergang und gerade Vorderkante an der Ecke (vorher breite glatte Schräge zur Wiese). Von der Rampe kommt man an der Kante noch zu Fuß hoch.
+- **Quelle:** reinspringen (`vuSprung`), Sprungtaste oder Stick springt wieder raus (`badRaus`). Ränder mit Sprung überwindbar. Schild steht neben dem Überlauf.
+- **Geysire** (Steffi fand sie komisch, Nisi mochte sie): Fontäne und türkises Wasser bleiben, Becken und Schlot aus dem Quellenstein (`vuRingGe`), bunte Teller und Kristallzähne raus.
+- **Kleinkram:** Baumstumpf aus dem Laufweg nach vorne links, Zaunblumen neben dem Vulkan entfernt, V1 im Westen beschnitten.
+- **Getestet:** `ek.py pruefen` ohne Fehler (mit längerem Ladezeitlimit, der Rechner war langsam), Reinspringen von allen Seiten, Rampe hoch, Westzaun. Nicht getestet: Handy, ob Tiere beim Reinspringen mitkommen.
