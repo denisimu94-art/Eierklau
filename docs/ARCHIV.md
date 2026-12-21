@@ -962,3 +962,9 @@ Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " doc
 - **Blauregen** jetzt ganz lila. **Laternenplatz** auf der Terrasse (`asLaternenplatz`).
 - **Wasserspiel** oben am Wunschbaum ohne Steine, Trauerweide vor der Brücke entfernt.
 - **Getestet:** `ek.py pruefen` ohne Fehler, Brücke/Steg/Treppe/Wege ablaufen, Seil und Sprung, Zaun unverändert. Nicht getestet: Handy.
+
+## See-Insel und Kletterbaum (22.12., Steffis Claude, von Steffi nach Bildern freigegeben, Handy-Test offen)
+- **Insel** nach hinten (`BSI`), Uferrand aus flachen Steinen, wenige Blütenkissen, Baum ganz grün, fünf Liegeplätze für die Seebewohner.
+- **Fehler behoben:** Plätze ohne `lift` schiebt die Spot-Nacharbeit aus Hindernissen heraus, auf der Insel also an den Rand ins Wasser. Die Liegeplätze haben jetzt `lift:2`, die Tiere hüpfen hoch.
+- **Kletterbaum** (`kbBau`, `KB` bei 79/55): Äste zum Dösen, Lianenschaukeln, Schattenplätze. Steg bleibt frei, Weg am Schneegebiet frei.
+- **Getestet:** `ek.py pruefen` ohne Fehler, Steg/Brücke/Wege ablaufen, Tiere laufen vom Asien-Bereich zum Baum. Nicht getestet: Handy.

@@ -7657,7 +7657,7 @@ const bsAt=(g,x,y,z,ry=0)=>{const q=new R.Group();q.position.set(x,y,z);q.rotati
 function bsWeide(g,H,ox,oz,wx,wz,h,br,dick=1.5){const sd=_sd;_sd=9100+Math.round(wx*3+wz);
  zfeinweide(g,wx-ox,wz-oz,h,br,(x,z,k)=>0.5+0.3*Math.abs(Math.sin(k*1.7)),WEIDE_FEIN,520,dick);H.sol(wx-ox,wz-oz,0.95);_sd=sd}
 /* ===== Insel (Steffi 20.12.): klein, Felsrand und Wiesenkuppe im Stil vom Berg, schiefe Weide, Schaukel am Ast; Tiere liegen unter dem Baum ===== */
-const BSI={x:73.56,z:30.09,rx:4.6,rz:4.0,rot:0.35,top:0.58,lean:0.2,ax:0.9}; /* ax: Baum, Schlafplätze und Schaukel liegen relativ zum alten Mittelpunkt, 0.9 weiter östlich */
+const BSI={x:82.6,z:21.6,rx:4.6,rz:4.0,rot:0.35,top:0.58,lean:0.2,ax:0.9}; /* ax: Baum, Schlafplätze und Schaukel liegen relativ zum alten Mittelpunkt, 0.9 weiter östlich */
 const bsInselFn=(cx,cz,rx,rz,rot)=>{const R0=Math.min(rx,rz),cs=Math.cos(rot),sn=Math.sin(rot);
  return(t,d)=>{const f=1+0.08*Math.sin(2*t+cx)+0.06*Math.sin(3*t+cz)+0.035*Math.sin(5*t),sc=Math.max(0,1-d/R0),ex=Math.cos(t)*rx*f*sc,ez=Math.sin(t)*rz*f*sc;return[cx+cs*ex-sn*ez,cz+sn*ex+cs*ez]}};
 const BSIF=bsInselFn(BSI.x,BSI.z,BSI.rx,BSI.rz,BSI.rot);
@@ -7678,12 +7678,29 @@ function bsBaum(q,sd){
   [[[-1.45,3.3,0.65],[-1.9,3.9,1.5],[-2.1,4.4,2.2]],0.08,0.04]].forEach(([p,r0,r1])=>ast(p,r0,r1,c));
  [[1.3,5.0,0.3,1.3],[-2.3,5.2,-0.8,1.6],[0.5,5.2,2.5,1.5],[0,5.3,-2.5,1.5],[-2.0,5.1,2.0,1.3],[-0.3,5.7,0.0,1.9]].forEach(([x,y,z,r],i)=>kl(x,y,z,r,G[i%3],i,0,0.42));
  kl(-2.8,3.95,1.05,0.95,G[1],7,0,0.5);kl(-2.15,4.6,2.25,0.55,G[2],8,0,0.6)}
+/* wenige Blütenkissen, Schwertlilien und Seerosen mit Lotus. Die Wiese bleibt frei zum Liegen, der Baum bleibt ganz grün (Steffi 22.12.) */
+function bsInselGarten(g,fn,T){const zc=laubZufall(5150),rnd=(a,b)=>zc(a,b),BL=asSakuraNetz(),
+ AZ=[[0xff9ac4,0xf0579a,0xa8246a],[0xffffff,0xffeaf2,0xe889b0],[0xcaa8ff,0x8a5ce8,0x4c2a9c],[0xff8a7a,0xf0524e,0xa82c30]];
+ /* Azaleenkissen am Rand, die Mitte bleibt frei zum Schlafen */
+ [[1.12,0.55,0.65,0],[2.42,0.55,0.65,1],[3.72,0.55,0.7,2],[4.92,0.55,0.55,0]].forEach(([t,d,r,i])=>{const[x,z]=fn(t,d),y=T-0.08;zlaub(bsAt(g,x,y,z),0,r*0.42,0,r,0x3f7d33,Math.round(x*3+z),0,0.8);
+  const n=Math.round(58*r);for(let k=0;k<n;k++){const a=k*2.39996+x,h=Math.sqrt((k+0.5)/(n+1)),nx=Math.cos(a)*h,nz=Math.sin(a)*h,ny=Math.sqrt(Math.max(0,1-h*h*0.92)),c=AZ[(i+(k%7===3?1:0))%4];BL.bluete([x+nx*r*1.2,y+r*0.48+ny*r*0.98,z+nz*r*1.2],[nx,ny,nz],r*0.27,rnd(0,6.28),c[0],c[1],c[2],[nx*0.5,ny*0.6+0.5,nz*0.5])}});
+ /* Schwertlilien am Ufer */
+ [[1.45,0.4,0],[5.9,0.45,2]].forEach(([t,d,i])=>{const[cx,cz]=fn(t,d),y=T-0.14;for(let k=0;k<9;k++){const a=k*2.39996+i;zfrond(g,[0x4f9a3c,0x5aaa40,0x6cbe4a][k%3],cx+Math.cos(a)*0.2,y,cz+Math.sin(a)*0.2,Math.cos(a)*0.4,1.6,Math.sin(a)*0.4,rnd(0.7,1.05),0.14,0.2)}
+  for(let k=0;k<3;k++){const a=k*1.9+i,px=cx+Math.cos(a)*0.3,pz=cz+Math.sin(a)*0.3,h=y+rnd(0.85,1.2),col=[0x7a52d8,0x9a6cf0,0x5a62d0,0xf4eeff][(i+(k===2?1:0))%4];P(g,'cyl',0x4f9a3c,px,(y+h)/2,pz,0.055,h-y,0.055);
+   for(let j=0;j<3;j++){const w=j*2.094+a;zfrond(g,col,px,h,pz,Math.cos(w),0.5,Math.sin(w),0.36,0.26,1.25);zfrond(g,col,px,h,pz,Math.cos(w+1.05)*0.3,1,Math.sin(w+1.05)*0.3,0.22,0.13,0.2)}}});
+ /* kleine Blumen dazwischen */
+ for(let i=0;i<14;i++){const t=i*2.39996,[x,z]=fn(t,0.4+(i*7%11)/11*0.5),h=T+rnd(0.16,0.34),c=[0xffffff,0xff8ac8,0xffd23f,0xc79aff][i%4];P(g,'cyl',0x3d9a45,x,(T+h)/2-0.03,z,0.035,h-T+0.06,0.035);BL.bluete([x,h,z],[rnd(-0.15,0.15),1,rnd(0,0.35)],rnd(0.15,0.21),rnd(0,6.28),c,c,0xffd23f,[0,1,0])}
+ /* Seerosen und Lotus rund um die Insel */
+ [[0.9,-0.9],[1.5,-1.5],[2.4,-0.95],[3.2,-1.3],[3.55,-0.85],[4.3,-1.4],[5.25,-1.0]].forEach(([t,d],i)=>{const[x,z]=fn(t,d);zseerose(g,x,0.2,z,0.6+0.14*(i%3),i*1.3,0);
+  if(i%2===0)for(const[n,hoch,len,br,c]of[[9,0.35,0.5,0.24,0xff9cc8],[7,0.9,0.42,0.22,0xffb8d8],[5,2.2,0.34,0.18,0xffe3ee]])for(let k=0;k<n;k++){const a=k/n*6.283+i+hoch;zfrond(g,c,x-0.1,0.28,z-0.08,Math.cos(a),hoch,Math.sin(a),len*0.85,br*0.85,-0.3)}});
+ wm(g,BL.fertig(),0,0,0,1,1,1,0,asSakuraMat())}
 function bsInsel(g,H,st,ox,oz){const sd=_sd;_sd=9200;
  const lx=BSI.x-ox,lz=BSI.z-oz,fn=bsInselFn(lx,lz,BSI.rx,BSI.rz,BSI.rot),R0=Math.min(BSI.rx,BSI.rz),T=BSI.top;
  /* Felsrand wie am Berg, darüber Moos und Wiese */
  zwall(g,fn,[[-2.6,-1.9,0x6c6b73],[-1.5,-1.1,0x7c7b84],[-0.8,-0.5,0x8b8a93],[-0.3,-0.05,0x9a99a2],[0.0,0.2,0xa6a5ad],[0.28,0.34,0x9aa56c],[0.6,0.46,0x73b04a],[1.1,T-0.06,0x7fcf55],[R0*0.7,T,0x8bdb60],[R0,T+0.01,0x8bdb60]],120);
- /* Felsbrocken am Ufer, halb im Wasser (die Ostseite bleibt frei für die Schaukel) */
- [[3.3,1.0,0.9],[4.2,0.8,0.7],[5.0,1.1,1.0],[0.3,0.9,0.8],[1.3,0.7,0.6],[2.2,0.75,0.55]].forEach(([t,sz,h],i)=>{const[x,z]=fn(t,-0.05+(i%2)*0.15),q=bsAt(g,x,0,z);zfels(q,i%2?0x9a9aa6:0x8d8d98,0,0.12+h*0.1,0,sz*1.5,sz*h,sz*1.2,t*2)});
+ /* Uferrand im Gartenstil (Steffi 22.12.): flache, meist kantige Steine wie am Koiteich, halb im Wasser (die Ostseite bleibt frei für die Schaukel) */
+ for(let i=0,t=0.45;t<5.75;i++){const lang=i%4===1?1.25:0.62+0.22*((i*5)%3)/2,[x,z]=fn(t,-0.12+(i%3)*0.14),[x2,z2]=fn(t+0.05,-0.12+(i%3)*0.14);
+  gwStein(g,x,0.14+(i%4===1?0.05:0),z,lang,i%4===1?0.55:0.34,0.5+0.14*(i%2),Math.atan2(-(z2-z),x2-x),i%3===0?1:0,300+i,i%5===3?0:1);t+=lang*1.55/Math.hypot(Math.cos(t)*BSI.rz,Math.sin(t)*BSI.rx)}
  const top=(a,b)=>{const c=Math.cos(BSI.rot),n=Math.sin(BSI.rot);a+=BSI.ax;return[lx+c*a-n*b,lz+n*a+c*b]};
  /* leicht schiefer Baum: wächst nach Osten über das Wasser (Akazie), lichte Krone */
  const[wx,wz]=top(-0.55,-0.1),q=bsAt(g,wx,T,wz);q.rotation.z=-BSI.lean;
@@ -7696,9 +7713,9 @@ function bsInsel(g,H,st,ox,oz){const sd=_sd;_sd=9200;
  /* Grasbüschel, Blümchen und kleine Büsche */
  [[0.4,1.5,0x5cb860],[2.1,1.3,0x6cc060],[3.6,1.5,0x5cb860],[5.2,1.3,0x6cc060],[4.4,1.45,0x5cb860]].forEach(([t,r_,c],i)=>{const[x,z]=fn(t,r_);zbueschel(bsAt(g,x,T,z),0,0,c,1.1+0.2*(i%2))});
  [[1.0,1.2],[3.0,1.0],[5.6,1.15]].forEach(([t,r_],i)=>{const[x,z]=fn(t,r_);zgrueppchen(bsAt(g,x,T,z),0,0,i+2)});
- [[2.6,1.0,0.8],[4.8,1.0,0.7]].forEach(([t,r_,sc],i)=>{const[x,z]=fn(t,r_);zlaub(bsAt(g,x,T,z),0,sc*0.35,0,sc,i?0x4c8a36:0x5fa23e,Math.round(x*3+z))});
- /* Schlafplätze unter dem Baum: mindestens zwei Tiere passen gleichzeitig (Abstand über 2 m) */
- [[-1.5,0.4,-2.4,-0.6],[0.5,1.4,-0.5,2.4],[1.0,-0.9,2.0,-1.8]].forEach(([a,b,gx,gz])=>{const[x,z]=top(a,b),[x2,z2]=top(gx,gz);H.sp(x,z,T,x2,z2,{act:'sleep',max:1.35,em:'💤'})});
+ bsInselGarten(g,fn,T);
+ /* Liegeplätze rund um den Baum: fünf Tiere passen gleichzeitig */
+ [[1.5,1.15,3.7,2.2],[-1.4,2.4,-1.8,4.6],[-3.65,0.1,-6.1,0.2],[-2.0,-2.25,-3.0,-4.3],[1.05,-1.75,2.8,-3.3]].forEach(([a,b,gx,gz])=>{const[x,z]=top(a,b),[x2,z2]=top(gx,gz);H.sp(x,z,T,x2,z2,{act:'sleep',max:1.35,em:'💤',lift:2})}); /* lift: sie hüpfen aus dem Wasser hoch. Ohne lift schiebt die Spot-Nacharbeit sie an den Inselrand ins Wasser */
  /* Schaukel am Ast: rustikal wie im Dschungel, hängt frei außerhalb der Weidenzweige, Sitz knapp über dem Wasser */
  {const hb=3.5,von=[wx+hb*Math.sin(BSI.lean),T+hb*Math.cos(BSI.lean),wz],ly=4.8,len=3.9,[lx_,lz_]=top(5.2,0.3),dx=lx_-von[0],dz=lz_-von[2],l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l,yaw=Math.atan2(-uz,ux),ox2=Math.sin(yaw)*0.3,oz2=Math.cos(yaw)*0.3,at=(s_,y)=>[lx_+ox2+ux*s_,y,lz_+oz2+uz*s_];
   zschlauch(g,[von,[lerp(von[0],lx_,0.3),lerp(von[1],ly,0.3)+0.25,lerp(von[2],lz_,0.3)],at(-2.6,ly-0.35),at(-1.7,ly+0.04),at(-0.7,ly+0.06),at(0.7,ly+0.06),at(1.7,ly+0.06),at(2.4,ly+0.42)],[0.3,0.25,0.2,0.175,0.17,0.17,0.165,0.06],0x7a4e2a,56,10);
@@ -9918,6 +9935,48 @@ function asienBau(D,F,H,st){const AZ={id:'asien',x:107,z:61,s:1,r:1,hw:11,hh:11,
  sp(87.6,0,46.8,87.2,52.0,['Tiger'],{act:'swim',wy:-0.3,lift:2,em:'💦'});
  sp(102.2,0,65.6,101.2,65.0,['Tiger'],{act:'sleep',em:'💤'});
  sp(100.8,0,68.0,100.0,66.8,['Nashorn','Tiger','Sichuan-Takin'],{act:'sleep',em:'💤'})}
+/* Großer Kletter- und Schlafbaum (Steffi 22.12., nach ihrem Bild): Wurzelhügel, dicker Stamm, breite Äste zum Dösen, Lianen. Westlich vor der Mondbrücke, nah am Seeufer, damit man am Schneegebiet vorbeilaufen kann. */
+const KB={x:79,z:55,ast:[]};
+function kbBau(D,F,H,st){const X=KB.x,Z=KB.z,zf=laubZufall(2212),r_=(a,b)=>zf(a,b),HOLZ=[0x7d5432,0x8f6238,0x6e472a],V=(x,y,z)=>[X+x,y,Z+z];
+ /* Hügel mit Erde, Moos und flachen Steinen */
+ sKugel(D,0x7a5636,X,-0.05,Z,9.1,0.62,8.3);sKugel(D,0x69a842,X,0.06,Z,8.5,0.58,7.7);for(let i=0;i<34;i++){const a=i*0.1848+r_(-0.05,0.05);zbueschel(D,X+Math.cos(a)*4.4,Z+Math.sin(a)*4.0,[0x5cb860,0x7ccc5a,0x6cbc50][i%3],r_(0.7,1.1))}for(let i=0;i<26;i++){const a=i*2.39996,q=0.9+(i*7%13)/13*2.9;P(D,'sph',[0x7cbc4a,0x5a9838,0x8ccc56][i%3],X+Math.cos(a)*q,0.24,Z+Math.sin(a)*q*0.9,r_(0.7,1.5),0.16,r_(0.6,1.3))}
+ for(const[i,a]of[[0,0.3],[1,1.5],[2,2.9],[3,3.9],[4,5.2]]){const x=X+Math.cos(a)*4.25,z=Z+Math.sin(a)*3.85;gwStein(F,x,0.16,z,i%2?1.2:0.85,i%2?0.62:0.45,i%2?0.95:0.75,a+1.2,i%2,70+i,i%3?1:0)}
+ /* Stamm: drei umeinander gedrehte Stränge, dazu dicke Wurzeln */
+ for(let k=0;k<3;k++){const v=k*2.094,pts=Array.from({length:9},(_,i)=>{const t=i/8,w=v+t*2.4,q=0.62*(1-t*0.75);return V(Math.cos(w)*q,-0.2+t*5.4,Math.sin(w)*q)});zschlauch(F,pts,pts.map((_,i)=>lerp(0.86,0.36,i/8)),HOLZ[k],40,11)}
+ zschlauch(F,[V(0,3.6,0),V(0.2,5.6,-0.1),V(-0.1,7.2,0.1),V(0.15,8.8,-0.1)],[0.72,0.5,0.34,0.14],HOLZ[1],30,11);
+ for(let i=0;i<10;i++){const a=i*0.628+r_(-0.15,0.15),L=r_(3.0,4.3),c=Math.cos(a),n=Math.sin(a),q=(d,y,w)=>V(c*d-n*w,y,n*d+c*w);
+  zschlauch(F,[q(0.45,1.7,0),q(1.25,0.72,r_(-0.2,0.2)),q(L*0.62,0.36,r_(-0.45,0.45)),q(L,0.22,r_(-0.6,0.6)),q(L+0.55,0.02,r_(-0.6,0.6))],[0.46,0.32,0.2,0.11,0.04],HOLZ[i%3],28,8);
+  if(i%2===0){const[px,py,pz]=q(L*0.55,0.52,0);P(D,'sph',0x74b446,px,py,pz,0.7,0.16,0.55,0,-a,0)}}
+ /* breite, fast waagerechte Äste */
+ const AE=[[[0,2.5,0],[1.7,3.0,1.3],[3.4,3.05,2.7],[5.2,3.5,3.6]],[[0,3.3,0],[1.8,4.05,-0.9],[3.9,4.2,-1.8],[6.0,4.8,-2.2]],[[0,3.0,0],[-1.8,3.55,0.7],[-3.7,3.6,1.5],[-5.5,4.15,1.7]],[[0,4.5,0],[-1.4,5.5,-1.3],[-2.9,5.85,-2.6],[-4.1,6.6,-3.4]],[[0,4.9,0],[1.2,6.0,0.9],[2.4,6.4,1.9],[3.3,7.2,2.7]]];
+ KB.ast=AE.map((L,i)=>{const cv=new R.CatmullRomCurve3(L.map(([x,y,z])=>new R.Vector3(X+x,y,Z+z))),r0=i<3?0.6:0.44,dick=t=>lerp(r0,0.14,t*t*0.6+t*0.4),pts=Array.from({length:14},(_,k)=>cv.getPointAt(k/13).toArray());
+  zschlauch(F,pts,pts.map((_,k)=>dick(k/13)),HOLZ[i%3],40,11);
+  for(const t of[0.34,0.7]){const q=cv.getPointAt(t);P(D,'sph',t<0.5?0x74b446:0x88c454,q.x,q.y+dick(t)*0.82,q.z,0.75,0.14,0.6,0,i,0)}
+  return t=>{const q=cv.getPointAt(t);return{x:q.x,y:q.y,z:q.z,r:dick(t)}}});
+ /* Laubkronen: dichter Kern und große einzelne Blätter obenauf */
+ const E=[[0.1,9.3,-0.2,3.0,1.35,2.8],[5.45,4.05,3.8,1.7,0.9,1.6],[6.2,5.35,-2.3,1.9,1.05,1.8],[-5.7,4.7,1.75,1.9,1.05,1.8],[-4.2,7.25,-3.45,2.2,1.2,2.1],[3.4,7.85,2.75,2.1,1.15,2.0],[-2.2,8.3,1.4,2.0,1.1,1.9],[1.9,8.2,-2.2,1.9,1.05,1.8]].map(([x,y,z,a,b,c])=>[X+x,y,Z+z,a,b,c]);
+ wm(D,laubGe(E.map(([a,b,c,d,e,f])=>[a,b,c,d*0.82,e*0.82,f*0.82]),0,laubZufall(91),{s:0.4,dicht:0.75,hang:0.45,farben:[0x3f7d33,0x58a63a,0x8ccc50]}),0,0,0,1,1,1,0,BM);
+ E.forEach(([cx,cy,cz,rx,ry,rz],e)=>{const n=Math.round(rx*34);for(let k=0;k<n;k++){const a=k*2.39996+e,q=Math.sqrt((k+0.5)/n),nx=Math.cos(a)*q,nz=Math.sin(a)*q,ny=Math.sqrt(Math.max(0,1-q*q));
+  zfrond(D,[0x4f9a36,0x66b23e,0x82c84a,0x9cd65a][(k+(ny>0.7?2:0))%4],cx+nx*rx*0.93,cy+ny*ry*0.93,cz+nz*rz*0.93,nx+Math.sin(a*3)*0.4,0.15+ny*0.35,nz+Math.cos(a*5)*0.4,r_(0.55,0.85),r_(0.26,0.36),0.7)}});
+ /* Lianen: durchhängende Schlingen und freie Enden mit Blättern */
+ const liane=(a,b,tief,ph)=>{const q=Array.from({length:12},(_,k)=>{const t=k/11;return[lerp(a.x,b.x,t)+Math.sin(t*9+ph)*0.07,lerp(a.y,b.y,t)-Math.sin(Math.PI*t)*tief,lerp(a.z,b.z,t)+Math.cos(t*8+ph)*0.07]});zschlauch(D,q,q.map(()=>0.055),0x4f7a2c,36,6);
+   for(let k=1;k<11;k++){const[x,y,z]=q[k];for(const s of[-1,1])zfrond(D,k%2?0x5aaa3a:0x78c048,x,y,z,s*0.7,-0.5,Math.sin(k+ph),0.3,0.17,0.5)}},A=(i,t)=>{const q=KB.ast[i](t);return{x:q.x,y:q.y-q.r*0.7,z:q.z}};
+ liane(A(1,0.3),A(1,0.93),1.5,0.4);liane(A(2,0.35),A(2,0.9),1.3,2.1);liane(A(0,0.25),A(0,0.68),0.9,4);liane(A(3,0.5),A(2,0.55),1.6,1.2);liane(A(4,0.6),A(1,0.55),1.4,3);
+ for(const[i,t,L,ph]of[[1,0.97,2.2,0],[2,0.97,1.8,2],[0,0.96,1.4,4],[3,0.9,2.6,1],[4,0.85,2.4,5]]){const a=A(i,t);liane(a,{x:a.x+0.25,y:a.y-L,z:a.z+0.15},0,ph)}
+ /* Farne am Fuß, Orchideen am Stamm, Blümchen auf dem Hügel */
+ for(const[a,d]of[[0.6,2.1],[2.2,2.5],[3.5,1.9],[4.7,2.4],[5.8,2.7]]){const x=X+Math.cos(a)*d,z=Z+Math.sin(a)*d;for(let k=0;k<9;k++){const w=k*0.7+a;zfrond(D,[0x3f8a34,0x52a23e,0x66b848][k%3],x,0.3,z,Math.cos(w),0.9,Math.sin(w),r_(0.85,1.25),0.24,0.9)}}
+ for(const[a,y]of[[1.1,2.1],[1.4,2.35],[0.85,1.85],[4.2,3.0],[4.5,2.75]]){const x=X+Math.cos(a)*1.02,z=Z+Math.sin(a)*1.02;for(let k=0;k<5;k++){const w=k*1.257;P(D,'sph',k%2?0xff9ad6:0xf4c2ee,x+Math.cos(w)*0.13,y+Math.sin(w)*0.13,z,0.19,0.19,0.09)}P(D,'sph',0xffd23f,x,y,z+0.05,0.09,0.09,0.07)}
+ for(let i=0;i<22;i++){const a=i*2.39996+0.3,q=2.4+(i*5%11)/11*1.7;zflw(D,X+Math.cos(a)*q,Z+Math.sin(a)*q*0.9,[0xffffff,0xffd23f,0xff8ac8,0xc79aff][i%4],0.5)}
+ H.sol(X-st.x,Z-st.z,1.35);
+ /* Schlafplätze und Schaukellianen für die Tiere */
+ const AZ=ASIEN.st,sp=(x,y,z,gx,gz,fuer,o)=>AZ.spots.push({x,y,z,gx,gz,o:null,act:'sit',lift:0,fuer,zuhause:1,...o}),G=(a,d=3.3)=>[X+Math.cos(a)*d,Z+Math.sin(a)*d],
+  oben=(i,t,a,fuer,o)=>{const q=KB.ast[i](t),g=G(a);sp(q.x,q.y+q.r*0.8,q.z,g[0],g[1],fuer,{lift:1,act:'sleep',em:'💤',...o})},KL_=FG.kletter.concat(['Manul']);
+ oben(0,0.45,1.0,KL_);oben(0,0.78,0.5,KL_);oben(1,0.42,5.7,KL_);oben(1,0.72,5.9,KL_);oben(2,0.45,2.9,KL_);oben(2,0.76,2.5,KL_,{act:'sit',em:'🌿'});
+ {const q=KB.ast[3](0.68),g=G(3.9);sp(q.x,q.y-q.r*0.6,q.z,g[0],g[1],['Indischer Riesenflughund'],{act:'kopfueber',dreh:0.6,lift:1,em:'💤'})}
+ for(const[key,i,t,len,yaw,a]of[['baum1',1,0.9,3.0,0.4,5.6],['baum2',2,0.91,2.4,-0.3,2.7]]){const q=KB.ast[i](t),y=q.y-q.r*0.5,g=G(a,4.6);st.anim.push({art:'schaukel',key,liane:1,sitz:1,amp:0.2,lx:q.x-st.x,ly:y,lz:q.z-st.z,len,yaw});
+  sp(q.x,y-len,q.z,g[0],g[1],['Schimpanse','Äffchen','Binturong'],{act:'play',lift:1,ger:key,seite:-1,spiel:1,em:'🐒'})}
+ /* unter dem Baum im Schatten */
+ for(const a of[1.9,4.4]){const[x,z]=G(a,3.0),[gx,gz]=G(a,4.8);sp(x,0.3,z,gx,gz,['Panda','Roter Panda','Tiger','Sichuan-Takin','Manul'],{act:'sleep',em:'💤'})}}
 /* Laternenplatz oben auf der Terrasse (Steffi 22.12.): Tisch mit Papierlaternen und eine Kette roter Lampions, damit man sieht, was man hier macht */
 function asLaternenplatz(D){const Y=AS_.L.deck.y,HOLZ=0x7a4e2a,GOLD=0xe8b84a;
  /* Tisch an der hinteren Seite, rotes Tuch */
@@ -9998,6 +10057,7 @@ function gaBau(G_,H,st){const sd=_sd;_sd=9900;const zuf=laubZufall(2112),A=GA.al
  fgBambus(D,H,st);fgBau(D,F,H,st);
  st.anim.push({art:'schaukel',key:'feige',liane:3,lx:FG.sx-st.x,ly:FG.hoch,lz:FG.sz-st.z,len:FG.len,yaw:-2.6,nah:[FG.sx,FG.sz,4.2],aus:[FG.sx+0.3,FG.sz+1.5],ziel:[FG.sx-3.9,FG.sz-6.5]});
  asienBau(D,F,H,st);
+ kbBau(D,F,H,st);
  for(const[x,z,r,w,bl]of[[90.2,62.2,0.56,1,0xff8ac8],[91.2,62.8,0.36,2,0],[95.8,56,0.5,4,0xffc2dd],[96.7,56.7,0.3,5,0],[89.3,56.7,0.42,0.5,0],[96.2,62,0.44,3,0xff9ac8],
    [95.4,49,0.52,1.4,0xffc2dd],[96.4,48.6,0.34,3,0],[91.2,49.3,0.5,0.2,0xff9ac8],[90.2,48.8,0.3,4,0]])zseerose(D,x,0.19,z,r,w,bl);
  /* Trittsteine von der Brücke nach Westen, wie im Zielbild */
