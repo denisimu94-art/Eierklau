@@ -968,3 +968,9 @@ Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " doc
 - **Fehler behoben:** Plätze ohne `lift` schiebt die Spot-Nacharbeit aus Hindernissen heraus, auf der Insel also an den Rand ins Wasser. Die Liegeplätze haben jetzt `lift:2`, die Tiere hüpfen hoch.
 - **Kletterbaum** (`kbBau`, `KB` bei 79/55): Äste zum Dösen, Lianenschaukeln, Schattenplätze. Steg bleibt frei, Weg am Schneegebiet frei.
 - **Getestet:** `ek.py pruefen` ohne Fehler, Steg/Brücke/Wege ablaufen, Tiere laufen vom Asien-Bereich zum Baum. Nicht getestet: Handy.
+
+## Mondwolf neu nach Zielbild (22.12., Steffis Claude, von Steffi nach Bildern freigegeben, Handy-Test offen)
+- **Code:** Block ab `/* Mondwolf: Netze als reine Dreieckslisten` in `index.html`: `wolfNetze()` (läuft im Worker), `WOLF_TEX` (Ausschnitte aus den Zielbildern für Gesicht und Monde), `wolfMats` (Shader-Zusatz), `wolfWaechter()`.
+- **Fell:** runde Büschel mit Querschnitt (`locke`). Flache Haarblätter und aufgemaltes Kopffell sahen von schräg wie Scherben und Schmiere aus, nicht wieder so bauen.
+- **Aufwand:** ca. 198.000 Dreiecke, Bau ca. 1,5 s am Rechner. Bei Ruckeln hier zuerst gröber.
+- **Getestet:** Skripte parsen, `wolfNetze` einzeln ohne NaN, alle Wächter bauen im Stub. Nicht gelaufen: `ek.py pruefen`, Handy.
