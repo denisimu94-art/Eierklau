@@ -276,7 +276,7 @@ const PENCOST=[0,150,450,1300,3900,1.1e4,3.1e4,8.7e4,2.4e5,6.4e5,1.7e6,4.4e6,1.1
 const lagerN=()=>S.lager.length+S.leggs.length;
 const TRAILS=[{n:'Kein Trail',m:1,cost:0,c:0},{n:'Grau',m:1.5,cost:200,c:0xb8c0c8},{n:'Grün',m:2,cost:3000,c:0x4ade80},{n:'Blau',m:2.5,cost:4e4,c:0x4aa8ff},{n:'Lila',m:3,cost:5e5,c:0xb56aff},{n:'Gold',m:4,cost:7e6,c:0xffd23f},{n:'Rot',m:5,cost:1e8,c:0xff4a4a},{n:'Galaxie',m:7,cost:1.5e9,c:0x8a3aff},{n:'Regenbogen',m:10,cost:2.5e10,c:-1}];
 const RESET_T=120,CYC=225,NIGHT=60,TRAPCOST=250;
-const moveSpeed=e=>12+4.2*Math.log10(1+e),PEN_MS=22; /* Tempo im Gehege/Vorplatz (z>0): fest und gemütlich, unabhängig vom Speed-Wert. In den Biomen gilt weiter moveSpeed */
+const moveSpeed=e=>12+4.2*Math.log10(1+e),PEN_MS=26; /* Tempo im Gehege/Vorplatz (z>0): fest und gemütlich, unabhängig vom Speed-Wert. In den Biomen gilt weiter moveSpeed */
 const biomeOf=z=>z>=0?-1:Math.min(NB-1,Math.floor(-z/BL));
 const sOf=(b,r)=>{const L=PETS[b].map((_,i)=>i).filter(i=>tierOf(b,i)===r);return L.length?L[Math.floor(Math.random()*L.length)]:0};
 const petInc=p=>BIOMES[p.b].inc*RAR[p.r].m*p.size*(p.mut?MUT[p.mut].m:1);
@@ -1610,7 +1610,7 @@ function mallowUpdate(dt){const q=Pl.sitz;if(!q||!q.rost){if(MALLOW.g&&MALLOW.g.
  MALLOW.arm.position.copy(h);MALLOW.arm.scale.set(1,l,1);MALLOW.arm.quaternion.setFromUnitVectors(_Yv,r);MALLOW.m.position.copy(spitze);MALLOW.m.quaternion.copy(MALLOW.arm.quaternion);MALLOW.m.visible=t<7.8;
  MALLOW.mm.color.set(0xfffaf0).lerp(tmpC.set(0xd8944a),clamp((t-1.5)/4.5,0,1));
  if(t-dt<6&&t>=6)float('Goldbraun! 🔥','#ffc060',q.x,6,q.z);if(t-dt<7.8&&t>=7.8){float('Mmmh! 😋','#ffd0a0',q.x,6,q.z);for(let i=0;i<4;i++)sticker('💛',q.x+rand(-1,1),rand(3,4.5),q.z+rand(-1,1),0.8)}if(t>9.6)MALLOW.t=0}
-function spassUpdate(dt){vogTick(dt);fressUpdate(dt);trommelUpdate(dt);treffUpdate(dt);mallowUpdate(dt);besuchUpdate(dt);wueUpdate(dt)}
+function spassUpdate(dt){vogTick(dt);fressUpdate(dt);trommelUpdate(dt);treffUpdate(dt);mallowUpdate(dt);besuchUpdate(dt);wueUpdate(dt);koUpdate(dt)}
 function spassAus(){vogAus();fressEnde();trommelEnde();schmusEnde();if(petA&&(petA.kind==='bad'||petA.kind==='buerste'))pflegeEnde();for(const e of[...TREFF.list])treffEnde(e)}
 function petSize(p){const n=spOf(p).n;return p.u||BIG.includes(n)?1.7:MID.includes(n)?1.35:TINY.includes(n)?0.85:1}
 /* Feste Standardgröße pro Art (20.12., auf Wunsch): so groß wird das Tier gebaut. Gewicht und Zufallsgröße (p.size, kg) ändern nur Text und Einkommen, nie das Aussehen. Spanne 0,65 bis 1,45, Standard 0,92. petSize bleibt die grobe Klasse für Plätze und Spots. */
@@ -4347,10 +4347,10 @@ const bsRand=(t,d=0)=>{const f=bsF(t);return[BS.x+Math.cos(t)*(BS.a*f+d),BS.z+Ma
 /* ungefährer Abstand zum Ufer, unter 0 = im See */
 const bsAb=(x,z)=>{const u=(x-BS.x)/BS.a,v=(z-BS.z)/BS.b;return(Math.hypot(u,v)/bsF(Math.atan2(v,u))-1)*BS.b};
 /* Wiesendeko dort nur würfeln, nicht pflanzen */
-const imBS=(x,z)=>bsAb(x,z)<4.5||Math.hypot(x-PEN_HW,z-WUZR.z)<28||imWue(x,z)||imSN(x,z);
+const imBS=(x,z)=>bsAb(x,z)<4.5||Math.hypot(x-PEN_HW,z-WUZR.z)<28||imWue(x,z)||imSN(x,z)||imKO(x,z);
 /* Berg-Koordinaten in Welt: u = Abstand vom rechten Zaun, v = Abstand vom oberen Zaun (an der Mauer) */
 const bsWelt=(u,y,v)=>[PEN_HW-u,y,WUZR.z+v];
-const SEEDNEU={teich:4711,berg:815,oase:2024,schnee:5309};
+const SEEDNEU={teich:4711,berg:815,oase:2024,schnee:5309,kosmos:7777};
 /* Wüste (20.12.): Platz zwischen Laufband und Bergsee, Zone 'oase' mit Maßstab 1.4 wie die alte Oase (die alte Oase ganz hinten ist weg, bleibt nur als Geist in L.zones) */
 const WWZ={x:40,z:18,s:1.4,dw:21,dh:20};
 /* ======== Schneeland neu (20.12., Nisis Wunsch): flaches Winterland neben der Einhorn-Wiese ========
@@ -4378,6 +4378,8 @@ const snRho=(x,z)=>{const q=SNP.see,[u,v]=snLake(x,z);return Math.hypot(u/q.a,v/
 const snRand=(t,d=0)=>{const q=SNP.see,f=snF(q.w,t),u=q.a*f*Math.cos(t),v=q.b*f*Math.sin(t),nx=Math.cos(t)/q.a,nz=Math.sin(t)/q.b,l=Math.hypot(nx,nz),uu=u+nx/l*d,vv=v+nz/l*d,c=Math.cos(q.rot),s=Math.sin(q.rot);return[q.x+uu*c-vv*s,q.z+uu*s+vv*c]};
 const eisBei=(wx,wz,m=0.97)=>snRho(wx-SN.x,wz-SN.z)<m;
 const imSN=(x,z)=>snRb(x-SN.x,z-SN.z)<1.16;
+/* ======== Kosmos neu (21.12., Nisis Wunsch): Mondland in der hinteren rechten Ecke, neben dem Schneeland ======== */
+const KO={x:105,z:89.9,RL:19.4,s:0.8,r:-1,R:15.52,ex:7.05,ez:2.1,ax:26.05,az:21.1},koW=(lx,lz)=>[KO.x+lx*KO.r*KO.s,KO.z+lz*KO.r*KO.s],imKO=(x,z)=>koRho((x-KO.x)/(KO.r*KO.s),(z-KO.z)/(KO.r*KO.s))<1.14;
 
 function stLayout(cx,b0,b1,tx){const xa=b0+3.5,xb=b1-3.5,za=PEN_Z0+4,zb=PEN_Z1-1,W=xb-xa,D=zb-za,R2=2,hc=24,cw=(W-2*hc)/6,rh=D/R2,
  X=g=>g<3?xa+(g+0.5)*cw:cx+hc+(g-4+0.5)*cw,Zc=r=>za+(r+0.5)*rh,zones=[];
@@ -4402,7 +4404,7 @@ function stLayout(cx,b0,b1,tx){const xa=b0+3.5,xb=b1-3.5,za=PEN_Z0+4,zb=PEN_Z1-1
  for(const id of['teich','lava','iglu','berg','kosmos','oase'])zones.find(q=>q.id===id).weg=1;
  return{xa,xb,za,zb,W,D,C:7,cw,rh,mid:3,Cl:3,R:R2,hc,zones,X,Zc,zf:Zc(0),
   /* neue Gebiete rechts: nicht in zones, damit die Wiese gleich gewürfelt wird */
-  neu:[{id:'oase',x:WWZ.x,z:WWZ.z,w:30,h:28,dw:WWZ.dw,dh:WWZ.dh,s:WWZ.s},{id:'teich',x:BS.x,z:BS.z,w:2*BS.a,h:2*BS.b,dw:2*BS.a,dh:2*BS.b,s:1},{id:'berg',x:BS.bx,z:BS.bz,w:2*BS.br,h:2*BS.br,dw:2*BS.br,dh:2*BS.br,s:1},{id:'schnee',x:SN.x,z:SN.z,w:2*SN.hw,h:2*SN.hh,dw:2*SN.hw,dh:2*SN.hh,s:1}]}}
+  neu:[{id:'oase',x:WWZ.x,z:WWZ.z,w:30,h:28,dw:WWZ.dw,dh:WWZ.dh,s:WWZ.s},{id:'teich',x:BS.x,z:BS.z,w:2*BS.a,h:2*BS.b,dw:2*BS.a,dh:2*BS.b,s:1},{id:'berg',x:BS.bx,z:BS.bz,w:2*BS.br,h:2*BS.br,dw:2*BS.br,dh:2*BS.br,s:1},{id:'schnee',x:SN.x,z:SN.z,w:2*SN.hw,h:2*SN.hh,dw:2*SN.hw,dh:2*SN.hh,s:1},{id:'kosmos',x:KO.x,z:KO.z,w:2*KO.R,h:2*KO.R,dw:2*KO.RL,dh:2*KO.RL,s:KO.s}]}}
 /* ---- Die Gebiete (lokale Koordinaten, Vorderseite = +z, werden skaliert) ---- */
 const ZB={};
 /* ---------- Dschungel: Kletterbäume, Baumhäuser, Hängebrücken, Lianen ---------- */
@@ -6866,9 +6868,9 @@ ZB.schnee=(g,H,st)=>{const V=SNP,zr=laubZufall(77),ig=V.ig,lo=V.loch,see=V.see,W
  {const lw=W(lo[0],lo[1]);for(const[e,off]of[[-1,0],[1,4.6]])H.sp(lo[0]+e*2.35,lo[1],0,lo[0]+e*2.5,lo[1]+0.75,{act:'angeln',nur:'Pinguin',spiel:1,em:'🐟',off,hole:lw})}
  {const a=see.a,b=see.b;H.orb(see.x,see.z,a*0.34,b/a*0.9,0,see.x,see.z-b-1.6,{act:'play',em:'⛸️'});H.orb(see.x,see.z,a*0.2,b/a*0.9,3,see.x,see.z-b-1.6,{act:'play',em:'❄️'})}}
 /* ---- Schlittschuhlaufen auf dem Eissee: Schwung, Kufen an den Füßen, Spuren im Eis, Pirouette ---- */
-const SKT={acc:1.7,rei:0.5,pi:0,pit:1.5,sp:0,ph:0,sf:0,spur:0,heal:0};
-function skateOn(c){return c===Pl&&!rideOn()&&!KL.an&&!TRO.on&&!sitzZ&&!schauk&&!c.rut&&!c.boot&&!c.flug&&!c.sitz&&!(WUE.floete>0)&&c.rag<=0&&c.trapped<=0&&!c.tread&&c.pos.y<0.7&&(c.floor||0)<0.2&&eisBei(c.pos.x,c.pos.z)}
-function skateStep(c,dx,dz,m,dt){const sp=c.ms()*0.4;let ev=c.ev;
+const SKT={acc:2.4,rei:0.5,pi:0,pit:1.5,sp:0,ph:0,sf:0,spur:0,heal:0};
+function skateOn(c){return c===Pl&&!rideOn()&&!KL.an&&!TRO.on&&!sitzZ&&!schauk&&!c.rut&&!c.boot&&!c.flug&&!c.sitz&&!(WUE.floete>0)&&!KOS.mode&&!SCHWEB&&c.rag<=0&&c.trapped<=0&&!c.tread&&c.pos.y<0.7&&(c.floor||0)<0.2&&eisBei(c.pos.x,c.pos.z)}
+function skateStep(c,dx,dz,m,dt){const sp=c.ms()*0.85;let ev=c.ev;
  if(!ev){ev=c.ev={x:0,z:0};if(m>0.05){const k=Math.min(1,m)*0.9;ev.x=dx/m*sp*k;ev.z=dz/m*sp*k}} /* beim Betreten bleibt der Schwung */
  const eingabe=SKT.pi>0?0:m;
  if(eingabe>0.05){const k=sp*Math.min(1,eingabe),a=Math.min(1,dt*SKT.acc);ev.x+=(dx/m*k-ev.x)*a;ev.z+=(dz/m*k-ev.z)*a}else{const f=Math.exp(-dt*(SKT.rei+(Math.hypot(ev.x,ev.z)<2.2?1.6:0)));ev.x*=f;ev.z*=f}
@@ -6920,15 +6922,24 @@ function schSchnee(dt,t){const d=Math.hypot(Pl.pos.x-SN.x,Pl.pos.z-SN.z);if(d>75
  for(let i=0;i<FLO.n;i++){const j=i*3;P_[j]+=(V[j]+Math.sin(t*0.9+i)*0.25)*dt;P_[j+1]+=V[j+1]*dt;P_[j+2]+=V[j+2]*dt;if(P_[j+1]<0.15){P_[j+1]=13+rand(0,1);P_[j]=mx+rand(-bx,bx);P_[j+2]=mz+rand(-bz,bz)}}
  FLO.p.geometry.attributes.position.needsUpdate=true}
 /* ---- Pinguine angeln am Eisloch: Angel, Schnur, Fisch und Plätschern, passend zur Haltung des Tiers ---- */
-const SNFX={objs:[],ang:[],t:0};
+const SNFX={objs:[],ang:[],nord:[],t:0};
 const _eh=new R.Vector3(),_et=new R.Vector3(),_em=new R.Vector3(),_ek=new R.Vector3(),_ey=new R.Vector3(0,1,0);
 function strecke(m,a,b,th){_ek.subVectors(b,a);const l=_ek.length()||0.001;m.position.addVectors(a,b).multiplyScalar(0.5);m.scale.set(th,l,th);m.quaternion.setFromUnitVectors(_ey,_ek.multiplyScalar(1/l))}
-function stSchnee(){for(const o of SNFX.objs){world.remove(o);o.traverse(m=>{if(m.userData.merged)m.geometry.dispose()})}SNFX.objs=[];SNFX.ang=[];
+function stSchnee(){for(const o of SNFX.objs){world.remove(o);o.traverse(m=>{if(m.userData.merged)m.geometry.dispose()})}SNFX.objs=[];SNFX.ang=[];SNFX.nord=[];
  const st=ST.find(q=>q.id==='schnee');if(!st)return;const add=o=>{world.add(o);SNFX.objs.push(o);return o},zyl=new R.CylinderGeometry(0.5,0.5,1,8),ringGe=new R.TorusGeometry(1,0.07,6,28);
  for(const sp of st.spots.filter(q=>q.act==='angeln')){const rute=add(new R.Mesh(zyl,pmat(0x8a5a2a))),schnur=add(new R.Mesh(zyl,pmat(0x4a5a78))),fisch=add(new R.Group()),ring=add(new R.Mesh(ringGe,new R.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false})));
   P(fisch,'sph',0xff9a3a,0,0,0,0.3,0.34,0.66);P(fisch,'sph',0xffd9a0,0,-0.06,0.02,0.24,0.22,0.56);P(fisch,'cone',0xff7a1a,0,0,-0.4,0.34,0.3,0.1,Math.PI/2,0,0);for(const e of[-1,1]){P(fisch,'sph',0xffffff,e*0.12,0.05,0.2,0.11,0.11,0.11);P(fisch,'sph',0x1c1420,e*0.165,0.05,0.215,0.065,0.065,0.065)}
-  ring.rotation.x=Math.PI/2;SNFX.ang.push({sp,off:sp.off||0,rute,schnur,fisch,ring,vor:0,an:false})}}
-function snFx(dt){SNFX.t+=dt;const T=SNFX.t;if(ICE.m)ICE.m.color.setScalar(lerp(1,0.5,nightK));
+  ring.rotation.x=Math.PI/2;SNFX.ang.push({sp,off:sp.off||0,rute,schnur,fisch,ring,vor:0,an:false})}
+ /* Nordlichter: wehende Vorhänge über dem Gebiet, nachts kräftig, tagsüber zart */
+ {const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d');
+  for(let i=0;i<256;i++){const a=0.45+0.55*Math.abs(Math.sin(i*0.11)*Math.sin(i*0.037+1)),rand_=Math.min(1,Math.min(i,255-i)/40),gr=x.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(190,80,255,0)');gr.addColorStop(0.3,'rgba(170,90,255,'+(0.75*a*rand_)+')');gr.addColorStop(0.72,'rgba(30,235,150,'+(a*rand_)+')');gr.addColorStop(1,'rgba(40,240,180,0)');x.fillStyle=gr;x.fillRect(i,0,1,128)}
+  const tex=new R.CanvasTexture(cv);
+  for(let k=0;k<3;k++){const ge=new R.PlaneGeometry(SN.hw*(2.0-k*0.35),7.5-k,48,1),m=new R.Mesh(ge,new R.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:R.DoubleSide,fog:false}));
+   m.position.set(SN.x+(k-1)*3,13+k*1.8,SN.z+SN.hh*(0.25-k*0.22));m.userData.base=Float32Array.from(ge.attributes.position.array);m.frustumCulled=false;m.raycast=()=>{};add(m);SNFX.nord.push(m)}}}
+function snFx(dt){SNFX.t+=dt;const T=SNFX.t;
+ SNFX.nord.forEach((m,k)=>{const B=m.userData.base,p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=B[i*3],oben=B[i*3+1]>0;p.setZ(i,Math.sin(x*0.22+T*0.5+k*2)*1.8+(oben?Math.sin(x*0.31+T*0.8)*0.7:0));p.setY(i,B[i*3+1]+Math.sin(x*0.17-T*0.6+k)*0.9)}p.needsUpdate=true;
+  m.material.opacity=lerp(0.13,0.7,nightK)*(0.82+0.18*Math.sin(T*0.7+k*2.1));{const bl=nightK>0.6?R.AdditiveBlending:R.NormalBlending;if(m.material.blending!==bl){m.material.blending=bl;m.material.needsUpdate=true}}});
+if(ICE.m)ICE.m.color.setScalar(lerp(1,0.5,nightK));
  const weich=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
  for(const A of SNFX.ang){const sp=A.sp,an=!spotFree(sp)&&sp.o.obj.userData.act&&sp.o.obj.userData.act.ph==='stay';A.rute.visible=A.schnur.visible=A.ring.visible=!!an;if(!an){A.fisch.visible=false;A.an=false;continue}
   const o=sp.o.obj,sc=o.userData.sc,loch=_em.set(sp.hole[0],0.12,sp.hole[1]).clone(),t=(T+A.off)%10,yaw=o.userData.yaw,fx=Math.sin(yaw),fz=Math.cos(yaw),Q=o.position;
@@ -6951,6 +6962,220 @@ function snFx(dt){SNFX.t+=dt;const T=SNFX.t;if(ICE.m)ICE.m.color.setScalar(lerp(
 function angelPose(o){const u=o.userData,a=u.act,sp=a.sp,Q=o.position,k=(SNFX.t+(sp.off||0))%10;Q.y=0.05+0.03;
  u.yaw=angLerp(u.yaw,Math.atan2(sp.hole[0]-Q.x,sp.hole[1]-Q.z),0.12);o.rotation.order='YXZ';
  o.rotation.set(k>6.6&&k<8.1?Math.abs(Math.sin(k*11))*0.2:k>4.9&&k<6.6?-0.1:0,u.yaw,0)}
+/* ======== Kosmos (21.12., Nisis Zielbild): Mondland in der hinteren rechten Ecke ========
+   Lokale Koordinaten um (KO.x, KO.z): +x rechts, +z nach vorn (zur Kamera), -z hinten (Zaun). Gebaut in L.neu mit eigenem Seed. */
+const KOFX={objs:[],t:0,chimes:[],stars:[],shoot:[],neb:null,dust:null};
+const KOP={pl:{x:-8.4,z:-9.6,r:4.7,y:1.5,u:[0.6,0.8]},plaza:{x:0.8,z:0.2,r:3.4},neb:{x:-7.2,z:8.6,r:3.5},gate:{x:9.6,z:5.6},
+ swing:{x:10.6,z:-6.2,ly:5.4,len:4.2},
+ krater:[[6.8,-9.8,2.0],[-2.6,6.6,1.5],[9.4,2.4,1.3],[-12.8,11.0,1.8],[4.4,11.8,1.6],[-6.2,-3.2,1.1],[15.4,9.6,1.4],[-15.0,2.4,1.2],[22.0,2.0,2.2],[28.0,-8.5,1.5],[24.6,15.0,1.7],[8.0,20.0,1.4]]};
+const koSm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+/* Boden: Höhe und Farbe (Mondgestein, graulila, mit Kraterringen) */
+const koRho=(x,z)=>{const X=(x-KO.ex)/KO.ax,Z=(z-KO.ez)/KO.az,a=Math.atan2(z,x);return Math.pow(Math.abs(X)**3+Math.abs(Z)**3,1/3)*(1+0.014*Math.sin(a*5+1)+0.01*Math.sin(a*9))};
+function koH(x,z){const rho=koRho(x,z);let h=0.1*(1-koSm(0.9,1.0,rho));for(const[a,b,r]of KOP.krater){const d=Math.hypot(x-a,z-b)/r;h+=-0.07*(1-koSm(0,0.85,d))+0.05*Math.exp(-(((d-1)*3.2)**2))}return h}
+let KOSTAR=null;
+function koStarGe(){if(KOSTAR)return KOSTAR;const sh=new R.Shape(),Ri=0.46;for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?Ri:1,x=Math.cos(a)*r,y=Math.sin(a)*r;i?sh.lineTo(x,y):sh.moveTo(x,y)}sh.closePath();
+ const ge=new R.ExtrudeGeometry(sh,{depth:0.2,bevelEnabled:true,bevelThickness:0.09,bevelSize:0.08,bevelSegments:2});ge.translate(0,-0.05,-0.1);return KOSTAR=ge}
+/* Sichelmond: Hörner zeigen nach oben (innerer Kreis ist um d nach oben versetzt) */
+function koMondGe(Ro,ri,d,tief){const ys=(Ro*Ro-ri*ri+d*d)/(2*d),xs=Math.sqrt(Math.max(0,Ro*Ro-ys*ys)),a1=Math.atan2(ys,xs),sh=new R.Shape(),N=40;
+ for(let i=0;i<=N;i++){const a=a1-(Math.PI+2*a1)*i/N,x=Math.cos(a)*Ro,y=Math.sin(a)*Ro;i?sh.lineTo(x,y):sh.moveTo(x,y)}
+ const pl=Math.atan2(ys-d,-xs);let pr=Math.atan2(ys-d,xs);if(pr<pl)pr+=Math.PI*2;for(let i=0;i<=N;i++){const a=pl+(pr-pl)*i/N;sh.lineTo(Math.cos(a)*ri,d+Math.sin(a)*ri)}sh.closePath();
+ const ge=new R.ExtrudeGeometry(sh,{depth:tief,bevelEnabled:true,bevelThickness:Math.min(0.12,Ro*0.1),bevelSize:Math.min(0.12,Ro*0.1),bevelSegments:3,curveSegments:10});ge.translate(0,0,-tief/2);return ge}
+const koStar=(g,x,y,z,s,c,em,fx,fy,fz)=>{const m=new R.Mesh(koStarGe(),mat(c||0xffe27a,em===undefined?0.9:em));m.position.set(x,y,z);m.scale.setScalar(s);if(fx!==undefined)m.quaternion.setFromUnitVectors(new R.Vector3(0,0,1),new R.Vector3(fx,fy,fz).normalize());g.add(m);return m};
+function koBoden(g){const AX=KO.ax*1.06,AZ=KO.az*1.06,d=0.42,nx=Math.round(2*AX/d),nz=Math.round(2*AZ/d),P_=[],C=[],I=[],idx=new Int32Array((nx+1)*(nz+1)).fill(-1),c=new R.Color(),zr=laubZufall(11),
+ cB=new R.Color(0x9d94b4),cL=new R.Color(0xb7b0cb),cD=new R.Color(0x7c7396),cR=new R.Color(0xc9c4d8),cK=new R.Color(0x6e6588),cP=new R.Color(0xaaa0c2);
+ for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=KO.ex-AX+i*d,z=KO.ez-AZ+j*d,rho=koRho(x,z);if(rho>1.0)continue;const h=koH(x,z);idx[j*(nx+1)+i]=P_.length/3;P_.push(x,h,z);
+  const f=0.5+0.5*Math.sin(x*0.7+Math.sin(z*0.5)*1.3)*Math.sin(z*0.6-x*0.3);c.copy(cB).lerp(cL,f*0.55).lerp(cP,0.5*(0.5+0.5*Math.sin(x*0.23-z*0.31)));
+  for(const[a,b,r]of KOP.krater){const q=Math.hypot(x-a,z-b)/r;if(q<1.7)c.lerp(cD,0.75*(1-koSm(0.5,1.0,q))).lerp(cR,0.55*Math.exp(-(((q-1.05)*4)**2)))}
+  {const q=Math.hypot(x-KOP.neb.x,z-KOP.neb.z)/KOP.neb.r;if(q<1.5)c.lerp(cK,0.9*(1-koSm(0.8,1.0,q))).lerp(cR,0.5*Math.exp(-(((q-1.12)*4)**2)))}
+  c.lerp(cR,koSm(0.9,0.98,rho)*0.55).multiplyScalar(0.97+0.05*Math.abs(Math.sin(x*2.7+z*1.9)*Math.sin(z*1.3-x*1.1)));C.push(c.r,c.g,c.b)}
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=idx[j*(nx+1)+i],b=idx[j*(nx+1)+i+1],e=idx[(j+1)*(nx+1)+i],f=idx[(j+1)*(nx+1)+i+1];if(a<0||b<0||e<0||f<0)continue;I.push(a,e,b,b,e,f)}
+ void zr;const ge=netzGe(P_,C,I);ge.computeVertexNormals();WEICH++;g.add(new R.Mesh(ge,BM));WEICH--}
+/* Plattform: Felssockel mit Schichten, oben flach (y 1.5) */
+function koPlattform(g){const q=KOP.pl,NR=30,NA=84,P_=[],C=[],I=[],c=new R.Color(),top=new R.Color(0xb8aed0),topA=new R.Color(0xa398c0),sk=new R.Color(0x7a7194),sk2=new R.Color(0x9990b2),lip=new R.Color(0xcfc9de);
+ const rr=a=>1+0.045*Math.sin(3*a+1.1)+0.03*Math.sin(5*a+0.4)+0.018*Math.sin(9*a);
+ for(let j=0;j<=NR;j++)for(let i=0;i<NA;i++){const a=i/NA*Math.PI*2,f=j/NR,r=f*5.9*rr(a);let y,k;const rk=r/rr(a);
+  if(rk<=4.7){y=q.y+0.05*(1-(rk/4.7)**2);k=0}else{const s=clamp((rk-4.7)/1.2,0,1);y=q.y*(1-Math.pow(s,1.5))+0.05*0;k=s}
+  P_.push(q.x+Math.cos(a)*r,y,q.z+Math.sin(a)*r);
+  if(k<=0)c.copy(top).lerp(topA,0.5+0.5*Math.sin(a*3+r*1.7)).lerp(lip,koSm(3.9,4.7,rk)*0.45);else{const band=0.5+0.5*Math.sin(y*11+Math.sin(a*4)*1.2);c.copy(sk).lerp(sk2,band*0.7).lerp(lip,(1-k)*0.5);c.lerp(new R.Color(0x6a6a74),koSm(0.6,1,k)*0.3)}
+  c.multiplyScalar(0.97+0.05*Math.abs(Math.sin(a*7+r)));C.push(c.r,c.g,c.b)}
+ for(let j=0;j<NR;j++)for(let i=0;i<NA;i++){const a=j*NA+i,b=j*NA+(i+1)%NA,e=(j+1)*NA+i,f=(j+1)*NA+(i+1)%NA;I.push(a,e,b,b,e,f)}
+ const ge=netzGe(P_,C,I);ge.computeVertexNormals();g.add(new R.Mesh(ge,BM))}
+/* Baum mit Sternenlaub: gedrehter Stamm, mehrere weiche Kronen, leuchtende Sterne, hängende Anhänger */
+/* eigene Laubfarben (zlaub macht aus jedem grünlichen Ton wieder Grün) */
+const koFarben=c=>{const f=new R.Color(c);return[f.clone().multiplyScalar(0.8).getHex(),f.getHex(),f.clone().lerp(new R.Color(0xffffff),0.5).getHex()]};
+function koLaub(g,x,y,z,cr,c,seed,flach){const v=seed%3,key='kolaub'+c+'_'+v;let ge=NG[key];if(!ge)ge=NG[key]=laubGe([[0,0.84,0,1.98,1.6,1.98],[1.24,1.66,-0.5,1.18,1.0,1.18],[-1.3,0.36,0.6,1.12,0.9,1.12]],-0.7,laubZufall(v+3),{s:0.34,dicht:0.55,hang:0.6,farben:koFarben(c)});
+ WEICH++;const m=wm(g,ge,x,y,z,cr/2,cr/2*(flach||1),cr/2,v*2.1+x*0.7,BM);WEICH--;return m}
+function koBaum(g,x,z,h,col,o={}){const lean=o.lean||[0,0],stam=o.silber?0xb9b6cf:0x7d5a3a,top=[x+lean[0],h,z+lean[1]];
+ zschlauch(g,[[x,0,z],[x+lean[0]*0.15+0.25,h*0.28,z+lean[1]*0.15-0.2],[x+lean[0]*0.45-0.2,h*0.58,z+lean[1]*0.45+0.2],[top[0]-lean[0]*0.1,h*0.86,top[2]-lean[1]*0.1],top],[0.56,0.4,0.3,0.23,0.18],stam,34,10);
+ wm(g,knubbel(stam,1,0.1,1),x,0.16,z,0.85,0.4,0.85,0);
+ const cr=o.cr||h*0.34,bl=[[0,0,0,1.0],[0.62,-0.05,0.25,0.72],[-0.6,-0.02,-0.2,0.7]],B=[];
+ bl.forEach(([dx,dy,dz,s],i)=>{const bx=top[0]+dx*cr,by=top[1]-0.1*cr+dy*cr,bz=top[2]+dz*cr,c=i===2&&o.col2?o.col2:col;koLaub(g,bx,by,bz,cr*s,c,i+Math.round(x),0.9);B.push([bx,by+0.42*cr*s,bz,0.55*cr*s])});
+ /* Sterne auf der Krone, nach außen gedreht */
+ const ns=o.sterne||11;for(let k=0;k<ns;k++){const b=B[k%B.length],a=k*2.4+x,e=0.15+0.5*((k*0.37)%1),nx=Math.cos(a)*Math.cos(e),ny=Math.sin(e),nz=Math.sin(a)*Math.cos(e),r=b[3];koStar(g,b[0]+nx*r,b[1]+ny*r*0.85,b[2]+nz*r,0.34+0.09*(k%3),0xffe27a,0.9,nx,ny,nz)}
+ /* Anhänger: Faden mit Stern oder Kugel unter der Krone */
+ const nh=o.anh===undefined?4:o.anh;for(let k=0;k<nh;k++){const b=B[k%B.length],a=k*1.9+z,rx=Math.cos(a)*b[3]*0.75,rz=Math.sin(a)*b[3]*0.75,y0=b[1]-b[3]*0.62,l=0.8+0.3*(k%3);
+  P(g,'cyl',0xe8e0f4,b[0]+rx,y0-l/2,b[2]+rz,0.025,l,0.025);if(k%2)koStar(g,b[0]+rx,y0-l-0.12,b[2]+rz,0.18,0xffe27a,0.9,0,0.2,1);else P(g,'sph',0xffd870,b[0]+rx,y0-l-0.1,b[2]+rz,0.22,0.22,0.22,0,0,0,0.6)}
+ return top}
+function koBusch(g,x,z,s,c,seed){koLaub(g,x,0.1*s,z,1.5*s,c,seed,0.85);for(let k=0;k<3;k++){const a=k*2.2+seed;koStar(g,x+Math.cos(a)*0.38*s,0.62*s+0.2*(k%2)*s,z+Math.sin(a)*0.3*s,0.17*s,0xffe27a,0.85,Math.cos(a)*0.4,0.7,Math.sin(a)*0.4)}}
+ZB.kosmos=(g,H,st)=>{const Q=KOP,pl=Q.pl,[U0,U1]=pl.u,zr=laubZufall(4242),W=(x,z)=>koW(x,z);st.hw=KO.R*0.78;st.hh=KO.R*0.78;
+ koBoden(g);koPlattform(g);
+ /* Treppe zur Plattform: breite Steinstufen, tief im Boden verankert */
+ {const n=8,ra=8.5,rb=4.7,ang=Math.atan2(U0,U1);for(let i=0;i<n;i++){const r=ra-(i+0.5)*(ra-rb)/n,top=1.5*(i+0.5)/n+0.04,x=pl.x+U0*r,z=pl.z+U1*r,jit=(i%3-1)*0.03;
+   const b=P(g,'box',i%2?0xaaa2c2:0xb6aecd,x,top/2-0.02,z,2.4+0.1*(i%2),top+0.04,0.56,0,ang+jit,0);void b;
+   P(g,'box',0xd4cfe2,x,top+0.0,z,2.46+0.1*(i%2),0.06,0.6,0,ang+jit,0)}
+  /* Randsteine links und rechts der Treppe */
+  for(const e of[-1,1])for(let i=0;i<5;i++){const r=ra-0.5-i*0.85,y=1.5*(ra-r)/(ra-rb),x=pl.x+U0*r+e*U1*1.45,z=pl.z+U1*r-e*U0*1.45;zfels(g,i%2?0x8e86a8:0x9a92b4,x,y*0.5+0.05,z,0.85,y+0.45,0.85,i+e,0.1)}}
+ /* Felsgruppen am Plattformrand (Treppenseite bleibt frei), unregelmäßig und groß statt Perlenkette */
+ [[0.2,1.5,1.3],[0.8,1.0,0.9],[1.9,1.4,1.2],[2.6,0.8,0.8],[3.6,1.6,1.3],[4.5,1.1,1.0],[5.1,1.4,1.2]].forEach(([a,s,r],k)=>{const rr=pl.r+0.65+0.4*r;zfels(g,k%2?0xa39bbd:0x8f87aa,pl.x+Math.cos(a)*rr,pl.y*0.42,pl.z+Math.sin(a)*rr,s*1.9,s*1.5+0.5,s*1.5,k*1.3,0.15);zfels(g,0x9a92b4,pl.x+Math.cos(a+0.28)*(rr-0.6),pl.y*0.8,pl.z+Math.sin(a+0.28)*(rr-0.6),s*1.0,s*0.8,s*0.9,k,0.15)});
+ /* ---- Plattform oben ---- */
+ {WEICH++;const pg=new R.Group();pg.position.y=pl.y;g.add(pg);
+  const bx=pl.x+0.7,bz=pl.z+0.4;
+  /* Bogen aus Holz mit Sichelmond, hängenden Sternen und Ranken */
+  const zb=pl.z-3.35,xl=pl.x-2.3,xr=pl.x+2.3,ya=4.35;
+  for(const[xx,e]of[[xl,-1],[xr,1]])zschlauch(pg,[[xx,0,zb],[xx-e*0.05,1.5,zb],[xx-e*0.35,2.9,zb],[xx-e*1.0,3.85,zb],[pl.x+e*-0.0,ya,zb]].slice(0,4).concat([[pl.x+e*0.9,ya-0.12,zb]]),[0.17,0.15,0.13,0.12,0.11],0x9a6a3e,26,8);
+  zschlauch(pg,[[xl,3.0,zb],[xl+0.5,3.9,zb],[pl.x-0.9,ya-0.12,zb],[pl.x,ya,zb],[pl.x+0.9,ya-0.12,zb],[xr-0.5,3.9,zb],[xr,3.0,zb]],[0.1,0.1,0.1,0.1,0.1,0.1,0.1],0x9a6a3e,30,8);
+  for(const xx of[-1.6,-0.8,0,0.8,1.6])P(pg,'cyl',0xc79a62,pl.x+xx,2.2,zb-0.05,0.05,3.3-Math.abs(xx)*0.35,0.05);
+  P(pg,'cyl',0xc79a62,pl.x,2.4,zb-0.05,4.5,0.05,0.05,0,0,Math.PI/2);P(pg,'cyl',0xc79a62,pl.x,3.3,zb-0.05,3.6,0.05,0.05,0,0,Math.PI/2);
+  {const m=new R.Mesh(koMondGe(0.62,0.5,0.22,0.16),mat(0xf2c24a,0.3));m.position.set(pl.x,ya+0.72,zb);m.rotation.z=0.0;pg.add(m)}
+  koStar(pg,pl.x+0.95,ya+0.4,zb,0.2,0xffe27a,0.9,0,0,1);koStar(pg,pl.x-1.0,ya+0.3,zb,0.14,0xffe27a,0.9,0,0,1);
+  for(const[dx,l,c]of[[-1.9,1.1,0],[-1.2,1.7,1],[-0.5,0.9,0],[0.6,1.5,1],[1.3,1.0,0],[2.0,1.8,1]]){const yy=ya-0.35-Math.abs(dx)*0.5-0.05;P(pg,'cyl',0xe8e0f4,pl.x+dx,yy-l/2,zb+0.06,0.025,l,0.025);if(c)koStar(pg,pl.x+dx,yy-l-0.12,zb+0.06,0.2,0xffe27a,0.9,0,0,1);else P(pg,'sph',0xffd870,pl.x+dx,yy-l-0.1,zb+0.06,0.22,0.22,0.22,0,0,0,0.6)}
+  for(const e of[-1,1]){const xx=e<0?xl:xr,pts=[],rd=[];for(let i=0;i<=24;i++){const t=i/24,w=t*14+(e>0?1:0);pts.push([xx+Math.cos(w)*0.3,0.1+t*3.6,zb+Math.sin(w)*0.3]);rd.push(0.045)}zschlauch(pg,pts,rd,0x3ea88e,48,6);
+   for(let i=0;i<10;i++){const t=(i+0.5)/10,w=t*14+(e>0?1:0);P(pg,'sph',i%3?0x58c8a8:0xff9ad0,xx+Math.cos(w)*0.36,0.1+t*3.6,zb+Math.sin(w)*0.36,i%3?0.24:0.2,i%3?0.1:0.2,i%3?0.34:0.2,0,-w,0.3)}}
+  /* Decke mit zwei Sternkissen */
+  P(pg,'cyl28',0xe8c25a,bx,0.06,bz,4.05,0.12,4.05);P(pg,'cyl28',0x8f6fc8,bx,0.09,bz,3.7,0.14,3.7);P(pg,'cyl28',0xa688dc,bx,0.15,bz,3.25,0.1,3.25);P(pg,'cyl28',0xb89ae6,bx,0.19,bz,2.5,0.06,2.5);
+  for(let k=0;k<10;k++){const a=k*0.628;P(pg,'sph',0xe8c25a,bx+Math.cos(a)*1.62,0.24,bz+Math.sin(a)*1.62,0.16,0.08,0.16)}
+  for(const[dx,dz,c,rot]of[[-0.55,-0.5,0xf2d070,0.25],[0.6,-0.7,0xdad4f2,-0.5]]){const m=koStar(pg,bx+dx,0.4,bz+dz,0.78,c,0.12);m.rotation.set(-Math.PI/2,0,rot);m.scale.set(0.78,0.78,1.7)}
+  zkristall(pg,pl.x-3.2,pl.z-1.2,0.75,0x9a7af0,0x6ad6e0);zkristall(pg,pl.x+3.4,pl.z-1.6,0.6,0x6ad6e0,0xff9ad0);zkristall(pg,pl.x+2.4,pl.z+3.0,0.5,0xff9ad0,0x9a7af0);
+  /* Fernrohr auf dem Dreibein */
+  {const tx=pl.x-3.0,tz=pl.z+1.1,top=1.5;for(let k=0;k<3;k++){const a=k*2.094+0.5,fx=Math.cos(a)*0.8,fz=Math.sin(a)*0.8,l=Math.hypot(0.8,top),m=P(pg,'cyl',0xb8883c,tx+fx/2,top/2,tz+fz/2,0.1,l,0.1);m.quaternion.setFromUnitVectors(new R.Vector3(0,1,0),new R.Vector3(fx,-top,fz).normalize())}
+   P(pg,'sph',0xc9a04a,tx,top,tz,0.28,0.28,0.28);
+   const t=new R.Group();t.position.set(tx,top+0.12,tz);t.rotation.set(0,-0.6,0);pg.add(t);const u=new R.Group();u.rotation.x=-0.62;t.add(u);
+   P(u,'cyl',0xd8ab4a,0,0,0.0,0.34,1.9,0.34,Math.PI/2,0,0);P(u,'tor',0xf4dc86,0,0,0.95,0.44,0.44,1.1,0,0,0);P(u,'tor',0xf4dc86,0,0,-0.2,0.4,0.4,1.1,0,0,0);P(u,'cyl',0x5a4a7a,0,0,-1.1,0.22,0.4,0.22,Math.PI/2,0,0);P(u,'sph',0x9ad8f0,0,0,1.02,0.3,0.3,0.06,0,0,0,0.3)}
+  /* Sternchen auf dem Boden */
+  for(let k=0;k<8;k++){const a=k*1.7,r=1.8+3.0*((k*0.37)%1);if(r<2.6&&Math.hypot(pl.x+Math.cos(a)*r-bx,pl.z+Math.sin(a)*r-bz)<2.4)continue;const m=koStar(pg,pl.x+Math.cos(a)*r,0.08,pl.z+Math.sin(a)*r,0.2,0xffe27a,0.8);m.rotation.set(-Math.PI/2,0,k)}
+  WEICH--}
+ st.klettern=[{t:'s',a:[pl.x+U0*8.5,0,pl.z+U1*8.5],b:[pl.x+U0*4.7,1.5,pl.z+U1*4.7],br:2.3,treppe:1},{t:'k',x:pl.x,z:pl.z,r:4.45,y:1.5}];
+ st.stern={x:pl.x+0.7,z:pl.z+0.4,y:1.5,r:1.9};
+ /* ---- Kraterränder: ein paar flache Steine, keine Perlenkette ---- */
+ for(const[a,b,r]of Q.krater){const n=Math.max(2,Math.round(r*1.3));for(let k=0;k<n;k++){const an=k*2.5+a*1.7,rr=r*(1.05+0.12*Math.sin(k*3.1)),s=0.28+0.22*((k*0.37+a)%1);WEICH++;zfels(g,k%2?0x938ba9:0xa59dbc,a+Math.cos(an)*rr,0.06+s*0.18,b+Math.sin(an)*rr,s*2.0,s*1.0,s*1.5,k,0.14);WEICH--}}
+ {const nb=Q.neb;for(let k=0;k<8;k++){const an=k*0.9+0.3+0.35*Math.sin(k*2.1),rr=nb.r*1.1+0.15*Math.sin(k*2.1),s=0.7+0.5*((k*0.53)%1);zfels(g,k%2?0x8a82a4:0x9d95b6,nb.x+Math.cos(an)*rr,0.1+s*0.2,nb.z+Math.sin(an)*rr,s*1.9,s*1.1,s*1.5,k,0.13)}}
+ /* ---- Sternenbäume ---- */
+ const BL=0x5b8de6,TE=0x38c2b2,VI=0x9a68e0,GO=0xe8c04a;
+ const baeume=[[-15.4,-6.4,7.4,BL,{silber:1}],[-16.2,-0.6,4.6,TE,{anh:3}],[3.4,-13.6,7.8,VI,{col2:0xb48af0,silber:1}],[-2.8,-14.6,5.4,TE],[15.6,-8.2,8.6,GO,{lean:[-0.5,0],cr:3.4}],[16.4,0.6,5.6,BL,{silber:1,anh:3}],[-15.2,6.8,4.6,VI,{anh:3}],[25.5,-13.5,6.6,VI,{silber:1}],[29.0,-3.5,8.0,BL,{anh:3}],[26.5,9.5,6.0,TE,{silber:1}],[20.5,17.5,5.4,VI,{col2:0xb48af0}],[4.5,19.5,4.8,BL],[-10.5,17.8,5.0,TE]];
+ for(const[x,z,h,c,o]of baeume){koBaum(g,x,z,h,c,o);H.sol(x,z,0.75)}
+ /* Mondschaukel am Ast des rechten Baums */
+ {const s=Q.swing;zschlauch(g,[[15.4,4.0,-8.0],[14.5,4.9,-7.4],[13.2,5.4,-6.4],[12.0,5.46,s.z+0.3],[s.x,5.46,s.z+0.3],[s.x-1.6,5.5,s.z+0.3]],[0.34,0.28,0.22,0.18,0.17,0.1],0x7d5a3a,40,10);
+  st.anim=[{art:'schaukel',key:'sw_mond',lx:s.x,ly:s.ly,lz:s.z,len:s.len,yaw:0,mond:1}];H.sp(s.x,s.z,s.ly-s.len,s.x+1.6,s.z+1.8,{act:'play',lift:1,ger:'sw_mond',seite:-1,spiel:1,em:'🌙'})}
+ /* ---- Büsche, Pilze, Kristalle, Leuchtgras ---- */
+ [[-11.5,-10.8,1.2,TE],[-5.2,-12.6,1.0,BL],[6.6,-12.0,1.1,0xd868b8],[10.0,-11.4,0.9,VI],[13.8,-11.2,1.0,TE],[-17.2,3.8,1.1,0xd868b8],[-9.6,12.8,1.1,BL],[-1.8,10.2,0.9,VI],[8.2,9.0,1.0,0xd868b8],[14.6,12.0,1.0,BL],[3.2,15.8,1.0,TE],[-12.6,-3.0,0.9,VI],[11.2,-0.6,0.9,0xd868b8],[-8.0,4.2,0.8,TE],[22.4,-3.0,1.0,0xd868b8],[24.6,6.2,1.1,BL],[31.0,3.0,0.9,VI],[28.8,-10.0,1.0,TE],[22.0,12.8,1.1,TE],[30.0,12.0,1.0,0xd868b8],[16.0,19.4,1.0,BL],[10.0,19.8,1.1,VI],[-3.5,20.0,1.0,0xd868b8]].forEach(([x,z,s,c],i)=>koBusch(g,x,z,s,c,i+3));
+ [[6.4,-6.6,0xff8ac8],[-3.5,-8.0,0x6ad6e0],[-12.8,8.2,0xc79aff],[16.6,5.6,0x6ad6e0],[2.6,13.4,0xff8ac8],[27.0,-6.0,0xc79aff],[21.6,15.8,0xff8ac8],[31.2,-3.6,0x6ad6e0]].forEach(([x,z,c],i)=>{WEICH++;zpilzGross(g,x,z,0.7+0.1*i%3,0.5,c,0xfff4e6,i+5,1);zpilzGross(g,x+0.55,z+0.25,0.42,0.3,c,0xfff4e6,i+8,1);WEICH--});
+ [[-4.8,-5.6],[6.8,-2.4],[-5.6,2.8],[6.4,8.4],[-14.8,9.4],[15.4,3.8],[-1.2,12.6],[10.4,-12.4],[-9.6,-14.0],[23.5,-8.2],[28.6,6.2],[20.6,8.4],[12.6,18.0],[-7.0,19.6]].forEach(([x,z],i)=>zkristall(g,x,z,0.7+0.2*(i%3),[0x9a7af0,0x6ad6e0,0xff9ad0][i%3],[0x6ad6e0,0xff9ad0,0x9a7af0][i%3]));
+ for(let k=0;k<22;k++){const a=zr(0,6.28),r=zr(3,17.5),x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-pl.x,z-pl.z)<6.4||Math.hypot(x-Q.neb.x,z-Q.neb.z)<4.3||Math.hypot(x-Q.gate.x,z-Q.gate.z)<4)continue;WEICH++;zbueschel(g,x,z,k%2?0x5fd8c8:0xb89ae6,0.9);WEICH--}
+ for(let k=0;k<30;k++){const a=zr(0,6.28),r=zr(2,18),x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-pl.x,z-pl.z)<6.2||Math.hypot(x-Q.neb.x,z-Q.neb.z)<4||Math.hypot(x-Q.gate.x,z-Q.gate.z)<3.4)continue;WEICH++;const m=koStar(g,x,0.14,z,0.22+0.1*zr(0,1),0xffe27a,0.8);m.rotation.set(-Math.PI/2,0,k);WEICH--}
+  /* ---- Verlängerung zum Schnee: Sterne und Leuchtgras ---- */
+  for(let k=0;k<46;k++){const b=k%2,x=b?zr(-14,32):zr(18,32),z=b?zr(17,22):zr(-17,21);if(koRho(x,z)>0.9||Math.hypot(x-pl.x,z-pl.z)<6.2)continue;WEICH++;if(k%3){const m=koStar(g,x,0.14,z,0.22+0.1*zr(0,1),0xffe27a,0.8);m.rotation.set(-Math.PI/2,0,k)}else zbueschel(g,x,z,k%2?0x5fd8c8:0xb89ae6,0.9);WEICH--}
+ /* ---- Bank, Hocker, Flagge, Schild ---- */
+ {const bk=new R.Group();bk.position.set(-11.0,0,0.9);bk.rotation.y=Math.PI/2;zbank(bk,1);g.add(bk);const w=W(-11.0,0.9);SITZ.push({x:w[0],z:w[1],yaw:Math.PI/2+Math.PI,y:BANK_Y,vor:0.3});H.sol(-11.0,0.9,0.9)}
+ {WEICH++;const sx=4.6,sz=3.8;P(g,'cyl28',0x8a6a4a,sx,0.3,sz,1.0,0.5,1.0);P(g,'cyl28',0x7a6ad8,sx,0.58,sz,1.1,0.18,1.1);const m=koStar(g,sx,0.7,sz,0.32,0xe8c25a,0.4);m.rotation.set(-Math.PI/2,0,0.3);WEICH--}
+ {const fx=16.9,fz=-3.2;P(g,'cyl',0xc9a04a,fx,2.3,fz,0.12,4.6,0.12);P(g,'sph',0xe8c25a,fx,4.65,fz,0.22,0.22,0.22,0,0,0,0.4);P(g,'box',0x6a5ad8,fx-0.78,3.95,fz,1.5,0.95,0.04);P(g,'box',0x8a7ae6,fx-0.78,3.95,fz+0.02,1.3,0.75,0.02);
+   const m=new R.Mesh(koMondGe(0.3,0.24,0.1,0.08),mat(0xf2c24a,0.3));m.position.set(fx-0.78,3.95,fz+0.06);m.rotation.z=-0.7;g.add(m);H.sol(fx,fz,0.3)}
+ /* Glockenspiel-Tor (die Klangstäbe baut stKosmos, damit sie schwingen können) */
+ {const G_=Q.gate,k1=1/st.s,gg=new R.Group();gg.position.set(G_.x,0,G_.z);gg.scale.setScalar(k1);g.add(gg); /* Tor in Weltgröße (Figur muss hindurchpassen), Maße darin in Metern */
+  for(const e of[-1,1]){const px=e*3.3;P(gg,'cyl',0x9a6a3e,px,1.95,0,0.36,3.9,0.36);P(gg,'sph',0xb07a48,px,3.9,0,0.5,0.4,0.5);koStar(gg,px,4.3,0,0.3,0xffe27a,0.9,0,0,1);H.sol(G_.x+px*k1,G_.z,0.35*k1);for(let k=0;k<3;k++)zbueschel(gg,px+(k-1)*0.34,0.35,0x5fd8c8,0.8)}
+   P(gg,'box',0x8a5a34,0,3.86,0,7.4,0.3,0.34);P(gg,'box',0xa97a48,0,4.06,0,7.0,0.1,0.38);
+   {const m=new R.Mesh(koMondGe(0.55,0.44,0.2,0.18),mat(0xf2c24a,0.3));m.position.set(0,4.45,0);gg.add(m)}
+   const sx=3.9,sz=2.8;P(gg,'cyl',0x8a5a34,sx,0.7,sz,0.18,1.4,0.18);P(gg,'box',0xc79a62,sx,1.55,sz,1.7,0.9,0.1);P(gg,'box',0xe0b97e,sx,1.55,sz+0.06,1.5,0.7,0.04);koStar(gg,sx,1.55,sz+0.1,0.28,0xe8b84a,0.35,0,0,1);H.sol(G_.x+sx*k1,G_.z+sz*k1,0.3*k1)}
+ /* Schlafplätze für die Tiere */
+ for(const[x,z,gx,gz]of[[-12.8,-3.4,-12.0,-1.8],[5.6,-11.2,4.8,-9.4],[13.0,-3.6,12.0,-1.6],[-6.0,13.0,-4.8,11.6],[10.6,11.2,9.2,9.8],[24.0,-5.4,23.0,-3.8],[27.5,11.8,26.4,10.4],[14.6,18.0,13.6,16.6]])H.sp(x,z,0,gx,gz,{act:'sleep',max:1.35,em:'💤'});
+};
+/* ======== Kosmos: Nebel-Krater mit Schwerelosigkeit, Sternschnuppen, Glockenspiel, Sterne gucken ======== */
+const KOG={get x(){return koW(KOP.gate.x,KOP.gate.z)[0]},get z(){return koW(KOP.gate.x,KOP.gate.z)[1]}},KOGL={freq:[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5],
+ mel:[[2,.5],[3,.5],[4,.5],[3,.5],[2,.5],[1,.5],[0,1],[2,.5],[3,.5],[4,.5],[5,.5],[4,.5],[3,.5],[2,1],[4,.5],[5,.5],[6,.5],[5,.5],[4,.5],[3,.5],[4,1],[3,.5],[2,.5],[1,.5],[2,.5],[0,1.5]],beat:0.56};
+const KOS={mode:null,t:0,n:0,s:1,hit:true,tx:0,pause:0};
+const koNeb=()=>{const w=koW(KOP.neb.x,KOP.neb.z);return{x:w[0],z:w[1],R:KOP.neb.r*KO.s}};
+function koGlocke(f,v){try{if(!sfxOn())return;const t=ac.currentTime+0.01;for(const[m,a,d]of[[1,1,2.4],[2.76,0.32,1.3],[5.4,0.1,0.6],[0.5,0.22,2.8]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v*a,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(sg);o.start(t);o.stop(t+d+0.05)}}catch(e){}}
+function koNebelTex(k){const N=512,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d'),r=laubZufall(30+k);c.clearRect(0,0,N,N);
+ const gr=c.createRadialGradient(N/2,N/2,0,N/2,N/2,N/2);if(k===0){gr.addColorStop(0,'rgba(255,245,255,1)');gr.addColorStop(0.1,'rgba(255,130,235,1)');gr.addColorStop(0.35,'rgba(150,70,245,1)');gr.addColorStop(0.65,'rgba(60,70,225,0.97)');gr.addColorStop(0.88,'rgba(30,150,230,0.75)');gr.addColorStop(1,'rgba(20,50,160,0)')}
+ else{gr.addColorStop(0,'rgba(255,200,240,0.0)');gr.addColorStop(0.35,'rgba(255,120,200,0.35)');gr.addColorStop(0.75,'rgba(90,220,230,0.35)');gr.addColorStop(1,'rgba(60,100,220,0)')}
+ c.fillStyle=gr;c.beginPath();c.arc(N/2,N/2,N/2,0,6.29);c.fill();
+ /* Spiralarme aus Wolken */
+ for(let arm=0;arm<3;arm++)for(let i=0;i<70;i++){const t=i/70,a=arm*2.094+t*5.2+(k?1:0),rr=N*0.08+t*N*0.4,x=N/2+Math.cos(a)*rr,y=N/2+Math.sin(a)*rr,q=N*(0.045+0.05*t)*r(0.7,1.3),g2=c.createRadialGradient(x,y,0,x,y,q);
+  g2.addColorStop(0,k?'rgba(255,255,255,0.35)':'rgba(255,170,250,0.6)');g2.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g2;c.fillRect(x-q,y-q,q*2,q*2)}
+ for(let i=0;i<90;i++){const a=r(0,6.29),rr=Math.sqrt(r(0,1))*N*0.48,x=N/2+Math.cos(a)*rr,y=N/2+Math.sin(a)*rr;c.fillStyle='rgba(255,255,255,'+r(0.5,1)+')';c.beginPath();c.arc(x,y,r(0.8,2.4),0,6.29);c.fill()}
+ const t=new R.CanvasTexture(cv);t.anisotropy=4;return t}
+function stKosmos(){for(const o of KOFX.objs){world.remove(o);o.traverse(m=>{if(m.userData.merged)m.geometry.dispose()})}KOFX.objs=[];KOFX.chimes=[];KOFX.shoot=[];KOFX.neb=null;KOFX.dust=null;KOFX.t=0;
+ const st=ST.find(q=>q.id==='kosmos');if(!st)return;const add=o=>{world.add(o);KOFX.objs.push(o);return o},nb=koNeb();
+ /* Nebel: zwei gegenläufig drehende Scheiben im Krater, darüber Sternenstaub */
+ for(let k=0;k<2;k++){const m=new R.Mesh(new R.CircleGeometry(nb.R*(k?0.98:0.94),48),new R.MeshBasicMaterial({map:koNebelTex(k),transparent:true,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.position.set(nb.x,0.13+k*0.015,nb.z);m.raycast=()=>{};m.userData.k=k;add(m);if(k)KOFX.neb2=m;else KOFX.neb=m}
+ {const N=90,pos=new Float32Array(N*3),col=new Float32Array(N*3),cv=document.createElement('canvas');cv.width=cv.height=32;const c=cv.getContext('2d'),gr=c.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.35,'rgba(255,255,255,0.55)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,32,32);
+  const ge=new R.BufferGeometry();ge.setAttribute('position',new R.BufferAttribute(pos,3));ge.setAttribute('color',new R.BufferAttribute(col,3));
+  const p=new R.Points(ge,new R.PointsMaterial({size:0.3,map:new R.CanvasTexture(cv),vertexColors:true,transparent:true,depthWrite:false,blending:R.AdditiveBlending,sizeAttenuation:true}));p.frustumCulled=false;p.raycast=()=>{};
+  KOFX.dust={p,N,a:Array.from({length:N},(_,i)=>({a:i*2.39996,r:Math.sqrt((i+0.5)/N),t:(i*0.618)%1,v:0.18+0.16*((i*0.37)%1),h:(i%7)/7}))};add(p)}
+ /* Glockenspiel: acht goldene Klangstäbe, die frei schwingen */
+ {const gk=new R.Group();gk.position.set(KOG.x,0,KOG.z);gk.rotation.y=KO.r<0?Math.PI:0;add(gk);const gm=mat(0xf0c850,0.18),sm=mat(0xe8e0f4);for(let i=0;i<8;i++){const L=1.2-i*0.09,pv=new R.Group();pv.position.set((i-3.5)*0.62,3.75,0);
+   const sc=new R.Mesh(G.cyl,sm);sc.scale.set(0.03,0.3,0.03);sc.position.y=-0.15;pv.add(sc);const bar=new R.Mesh(G.cyl,gm);bar.scale.set(0.2,L,0.2);bar.position.y=-0.3-L/2;pv.add(bar);
+   const cap=new R.Mesh(G.sph,gm);cap.scale.set(0.2,0.1,0.2);cap.position.y=-0.3-L;pv.add(cap);
+   if(i%2){const sm2=new R.Mesh(koStarGe(),mat(0xffe27a,0.9));sm2.scale.setScalar(0.17);sm2.position.set(0,-0.3-L-0.28,0);pv.add(sm2)}
+   gk.add(pv);KOFX.chimes.push({pv,L,amp:0,ph:0,i})}
+  /* Deko-Anhänger zwischen den Stäben (nur Zierde) */
+  for(const[dx,l,c]of[[-2.65,0.8,0],[-0.3,0.55,1],[1.95,0.9,0],[2.7,0.6,1]]){const pv=new R.Group();pv.position.set(dx,3.75,0.05);const s2=new R.Mesh(G.cyl,sm);s2.scale.set(0.02,l,0.02);s2.position.y=-l/2;pv.add(s2);
+   const o=c?new R.Mesh(koStarGe(),mat(0xffe27a,0.9)):new R.Mesh(G.sph,mat(0xffd870,0.6));o.scale.setScalar(c?0.18:0.14);o.position.y=-l-0.1;pv.add(o);gk.add(pv);KOFX.chimes.push({pv,L:0,amp:0,ph:dx,i:-1})}}
+ /* Sternschnuppen: kleine Kometen mit Schweif */
+ for(let k=0;k<6;k++){const g=new R.Group(),tail=new R.Mesh(new R.CylinderGeometry(0.0,0.1,1,6,1,true),new R.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:0.8,depthWrite:false,fog:false})),head=new R.Mesh(koStarGe(),new R.MeshBasicMaterial({color:0xfff6c0,fog:false}));
+  tail.raycast=head.raycast=()=>{};g.add(tail);g.add(head);head.scale.setScalar(0.4);g.visible=false;g.frustumCulled=false;add(g);KOFX.shoot.push({g,tail,head,t:0,life:0,on:false})}}
+function koKomet(S){const dir=new R.Vector3(rand(-0.9,0.9),-rand(0.35,0.6),rand(-0.6,0.5)).normalize(),L=rand(4,7);S.life=rand(0.9,1.4);S.t=0;S.on=true;S.v=rand(26,36);S.dir=dir;S.L=L;S.p=new R.Vector3(KO.x+rand(-22,22)-dir.x*14,rand(20,30),KO.z+rand(-18,14)-dir.z*14);S.g.visible=true;
+ S.tail.scale.set(1,L,1);S.tail.quaternion.setFromUnitVectors(new R.Vector3(0,1,0),dir.clone().negate());S.tail.position.copy(dir).multiplyScalar(-L/2)}
+function koFx(dt){const st=ST.find(q=>q.id==='kosmos');if(!st)return;const F=KOFX,T=F.t+=dt,nb=koNeb();
+ if(F.neb){F.neb.rotation.z=-T*0.25;F.neb2.rotation.z=T*0.17;const k=0.75+0.2*Math.sin(T*0.9);F.neb.material.opacity=k;F.neb2.material.opacity=0.8}
+ if(F.dust){const D=F.dust,P_=D.p.geometry.attributes.position,C=D.p.geometry.attributes.color;D.a.forEach((s,i)=>{s.t=(s.t+dt*s.v*0.5)%1;const rad=nb.R*0.9*s.r*(1-s.t*0.55),a=s.a+T*0.5*(1.2-s.r)+s.t*3;P_.setXYZ(i,nb.x+Math.cos(a)*rad,0.2+s.t*5.2,nb.z+Math.sin(a)*rad);const f=Math.sin(s.t*Math.PI)*(0.6+0.4*Math.sin(T*3+i));const h=s.h;C.setXYZ(i,(0.8+0.2*h)*f,(0.6+0.3*(1-h))*f,1.0*f)});P_.needsUpdate=true;C.needsUpdate=true}
+ /* Klangstäbe schwingen aus (und wehen leise im Wind) */
+ for(const c of F.chimes){c.amp*=Math.exp(-dt*1.1);c.ph+=dt*(c.i<0?1.6:2.6+c.i*0.12);const w=0.025*Math.sin(T*0.8+c.i*1.3)+c.amp*Math.sin(c.ph*3.0);c.pv.rotation.x=w;c.pv.rotation.z=(c.amp*Math.cos(c.ph*2.4)*0.4)+0.015*Math.sin(T*0.6+c.i)}
+ /* Sternschnuppen: tagsüber seltener, beim Sterne gucken öfter */
+ F.next=(F.next===undefined?1.5:F.next)-dt;if(F.next<=0){const frei=F.shoot.find(s=>!s.on);if(frei)koKomet(frei);F.next=KOS.mode==='sterne'?rand(0.9,2.0):lerp(rand(3.5,7),rand(1.6,3.5),nightK)}
+ for(const S of F.shoot){if(!S.on)continue;S.t+=dt;if(S.t>=S.life){S.on=false;S.g.visible=false;continue}S.p.addScaledVector(S.dir,S.v*dt);S.g.position.copy(S.p);const k=Math.sin(Math.PI*clamp(S.t/S.life,0,1));S.tail.material.opacity=0.9*k;S.head.rotation.y=S.t*8;S.head.scale.setScalar(0.35+0.15*k)}}
+/* ---------- Spielfigur und Tiere ---------- */
+const koStern=()=>{const st=ST.find(q=>q.id==='kosmos');if(!st||!st.stern)return null;const w=koW(st.stern.x,st.stern.z);return{x:w[0],z:w[1],y:st.stern.y*KO.s,r:st.stern.r*KO.s}};
+function koAct(px,pz){const st=ST.find(q=>q.id==='kosmos');if(!st||Pl.carrying||rideOn())return null;
+ if(KOS.mode==='glocken')return{t:'gloEnde',l:'Aufhören'};if(KOS.mode==='sterne')return{t:'sterneEnde',l:'Aufstehen'};if(SCHWEB)return{t:'landen',l:'Landen'};
+ if(Math.hypot(px-KO.x,pz-KO.z)>KO.R+3)return null;
+ const s=koStern();if(s&&Pl.pos.y>1.0&&Math.hypot(px-s.x,pz-s.z)<s.r+0.9)return{t:'sterne',l:'Sterne gucken'};
+ if(Pl.pos.y<0.7){if(Math.hypot(px-KOG.x,pz-(KOG.z-1.4*KO.r))<4.2)return{t:'glocken',l:'Glockenspiel'};const nb=koNeb();if(Math.hypot(px-nb.x,pz-nb.z)<nb.R-0.3)return{t:'schweben',l:'Schweben'}}
+ return null}
+function koAus(){if(KOS.mode){KOS.mode=null;try{figurFrei()}catch(e){}Pl.g.rotation.order='XYZ'}schwebEnde()}
+function gloStart(){if(KOS.mode)return;aufstehen();KOS.mode='glocken';KOS.t=0;KOS.n=0;KOS.s=1;KOS.hit=true;KOS.pause=0.8;KOS.timer=0;KOS.tx=KOG.x;Pl.pos.set(Pl.pos.x,0,KOG.z-1.5*KO.r);Pl.yaw=KO.r<0?Math.PI:0}
+function gloEnde(){if(KOS.mode!=='glocken')return;KOS.mode=null;Pl.g.rotation.order='XYZ';figurFrei()}
+function sterneStart(){const s=koStern();if(!s||KOS.mode)return;aufstehen();Pl.g.updateMatrixWorld(true);const hoch=clamp(new R.Box3().setFromObject(Pl.av.body).max.y-Pl.g.position.y,2,9);KOS.mode='sterne';KOS.t=0;KOS.hoch=hoch;KOS.pos={x:s.x,z:s.z,y:s.y};
+ Pl.pos.set(s.x,s.y,s.z);Pl.vy=0;Pl.yaw=KO.r<0?Math.PI:0;float('Sterne ✨','#ffffff',s.x,s.y+4,s.z)}
+function sterneEnde(){if(KOS.mode!=='sterne')return;KOS.mode=null;const a=Pl.av;Pl.g.rotation.order='XYZ';Pl.g.rotation.set(0,Pl.yaw,0);Pl.g.position.y=Pl.pos.y;figurFrei();a.body.rotation.x=0}
+const koIn=()=>Math.hypot(joy.x,joy.y)>0.25||keys.w||keys.a||keys.s||keys.d||Pl.vy>1;
+function koUpdate(dt){if(!started)return;koFx(dt);const a=Pl.av;
+ if(KOS.mode&&(Pl.rag>0||Pl.trapped>0||Pl.carrying||rideOn()||Pl.sitz||schauk)){if(KOS.mode==='glocken')gloEnde();else sterneEnde();return}
+ if(KOS.mode==='glocken'){const S=KOS;S.t+=dt;if(S.t>0.4&&koIn()){gloEnde();return}
+  const G=KOFX.chimes.filter(c=>c.i>=0),sc=a.sc||1;
+  /* nächste Note: erst Atempause, dann zum Stab gehen, ausholen, anschlagen */
+  if(S.pause>0){S.pause-=dt}else{S.timer-=dt;if(S.timer<=0){const[idx,beats]=KOGL.mel[S.n%KOGL.mel.length];S.cur=idx;S.timer=beats*KOGL.beat;S.s=0;S.hit=false;S.tx=KOG.x+(idx-3.5)*0.62*KO.r;S.n++;if(S.n%KOGL.mel.length===0)S.pause=1.6}}
+  if(S.s<1)S.s=Math.min(1,S.s+dt/0.38);if(!S.hit&&S.s>=0.5&&S.cur!==undefined){S.hit=true;const c=G[S.cur];if(c){c.amp=Math.max(c.amp,0.5);koGlocke(KOGL.freq[S.cur],0.36);}}
+  Pl.pos.x+=(clamp(S.tx-0.35*KO.r,KOG.x-3,KOG.x+3)-Pl.pos.x)*(1-Math.exp(-dt*6));Pl.pos.z=KOG.z-1.5*KO.r;Pl.yaw=KO.r<0?Math.PI:0;Pl.g.rotation.order='YXZ';Pl.g.rotation.set(0,Pl.yaw,0);Pl.g.position.set(Pl.pos.x,Pl.pos.y,Pl.pos.z);
+  a.head.rotation.set(-0.3,0,0);Pl.g.updateMatrixWorld(true);
+  const w=Math.sin(Math.min(1,S.s)*Math.PI),c=G[S.cur||0],wp=c.pv.getWorldPosition(sv(0,0,0)),tgt=sv(wp.x,wp.y-0.3-c.L*0.85,wp.z-0.15*KO.r),sh=a.armR.getWorldPosition(sv(0,0,0)),rest=sv(0.15,-0.9,0.35).normalize(),to=tgt.clone().sub(sh).normalize(),d=rest.clone().lerp(to,w).normalize();
+  armZiel(a.armR,d);armZiel(a.armL,sv(-0.2,-0.92,0.2).normalize());a.legL.rotation.x=a.legR.rotation.x=0;Pl.idle=0}
+ else if(KOS.mode==='sterne'){const S=KOS;S.t+=dt;if(S.t>0.6&&koIn()){sterneEnde();return}
+  Pl.pos.set(S.pos.x,S.pos.y,S.pos.z);const k=Math.min(1,S.t*1.4),sc=a.sc||1;Pl.g.rotation.order='YXZ';Pl.g.rotation.set(-Math.PI/2*k,Pl.yaw,0);
+  Pl.g.position.set(S.pos.x,S.pos.y+0.2+0.52*sc*k+(1-k)*0.0,S.pos.z+KO.r*S.hoch*0.5*k);
+  a.armL.rotation.set(-2.7*k,0,-0.55*k);a.armR.rotation.set(-2.5*k,0,0.55*k);a.legL.rotation.x=0.05*k;a.legR.rotation.x=-0.25*k;a.head.rotation.set(0,0,0);a.body.rotation.x=0;Pl.idle=0;Pl.moving=0}
+ schwebUpdate(dt)}
+/* Schwerelos im Nebel-Krater (aus der alten Kuppel übernommen) */
+let SCHWEB=null;
+function schwebStart(){const nb=koNeb(),st=ST.find(q=>q.id==='kosmos');if(!st||Math.hypot(Pl.pos.x-nb.x,Pl.pos.z-nb.z)>nb.R)return;aufstehen();const k={st,x:nb.x,z:nb.z,R:nb.R};
+ SCHWEB={t:0,k,p:[],ymax:3.1,rmax:nb.R*0.88};float('Schwerelos ✨','#ffffff',Pl.pos.x,7,Pl.pos.z);
+ const platz=([ex,y,ez])=>s=>[k.st,{x:k.x+ex,z:k.z+ez,y,gx:k.x+ex*1.4,gz:k.z+ez*1.4,o:null,lift:1,act:'schweb',em:'✨'}];
+ besuchStart(k.x,k.z,[[-1.5,1.6,-0.9],[1.5,2.4,-1.0],[0.2,2.0,1.6]].map(platz),{max:1,dazu:(s,a)=>SCHWEB&&SCHWEB.p.push({s,a})})}
+function schwebEnde(){if(!SCHWEB)return;BESUCH=null;const a=Pl.av;for(const{s,a:ak}of SCHWEB.p)if(s.obj&&s.obj.userData.act===ak){s.obj.userData.act=null;s.obj.userData.wait=rand(0.3,1.2);s.obj.position.y=0.05;s.obj.rotation.x=s.obj.rotation.z=0}
+ SCHWEB=null;Pl.g.rotation.order='XYZ';Pl.g.rotation.set(0,Pl.yaw,0);Pl.g.position.y=Pl.pos.y;a.armL.rotation.set(0,0,0);a.armR.rotation.set(0,0,0);a.legL.rotation.set(0,0,0);a.legR.rotation.set(0,0,0);a.body.rotation.x=0;Pl.sh.scale.setScalar(1)}
+function schwebUpdate(dt){if(!SCHWEB)return;const k=SCHWEB.k,a=Pl.av;if(Pl.rag>0||Pl.trapped>0||Pl.carrying||rideOn()||Pl.sitz||schauk||KOS.mode||Math.hypot(Pl.pos.x-k.x,Pl.pos.z-k.z)>k.R+2){schwebEnde();return}
+ {const dx=Pl.pos.x-k.x,dz=Pl.pos.z-k.z,d=Math.hypot(dx,dz);SCHWEB.lim=Math.max(SCHWEB.rmax,(SCHWEB.lim===undefined?d:Math.min(SCHWEB.lim,Math.max(d,SCHWEB.rmax)))-dt*4);if(d>SCHWEB.lim){Pl.pos.x=k.x+dx/d*SCHWEB.lim;Pl.pos.z=k.z+dz/d*SCHWEB.lim}}
+ SCHWEB.t+=dt;const t=SCHWEB.t,an=Math.min(1,t*0.8),y=an*(SCHWEB.ymax-0.45+Math.sin(t*0.9)*0.45);Pl.g.position.set(Pl.pos.x,Math.min(Pl.pos.y+y,SCHWEB.ymax),Pl.pos.z);Pl.g.rotation.order='YXZ';Pl.g.rotation.set(an*Math.sin(t*0.6)*0.22,Pl.yaw,an*Math.sin(t*0.43)*0.3);
+ a.armL.rotation.set(Math.sin(t*1.3)*0.35,0,-an*(1.5+Math.sin(t*1.1)*0.3));a.armR.rotation.set(Math.sin(t*1.3+2)*0.35,0,an*(1.5+Math.sin(t*1.1+1)*0.3));a.legL.rotation.set(Math.sin(t*1.2)*0.4,0,-0.1);a.legR.rotation.set(Math.sin(t*1.2+Math.PI)*0.4,0,0.1);a.body.rotation.x=0;Pl.sh.scale.setScalar(0.55)}
 ZB.teich=(g,H,st)=>{const ox=st.x,oz=st.z,L2=([x,z])=>[x-ox,z-oz];WEICH++;
  bsMulde(g,ox,oz);
  zwall(g,(t,d)=>L2(bsRand(t,d)),[[-0.8,-0.2,0xb4a47e],[-0.25,0.1,0xd9c497],[0.35,0.22,0xf6e6b8],[1.7,0.2,0xf3e1b0],[2.8,0.1,0xd4d896],[3.6,0.015,0x8ad65a]],160,null,(x,z,d,c)=>wuStrand(x+ox,z+oz,d,c));
@@ -7170,9 +7395,9 @@ function fairyFx(dt){if(!FAIRY.length)return;for(const f of FAIRY)if(f.spk)for(c
   const q=m.position;for(let k=0;k<6;k++){const b=f.w*0.07+k*1.047,v=Math.max(0,Math.sin(f.w*0.2+k*2.4));setz(f.n0+k,q.x+Math.cos(b)*(0.5+0.12*(k%2)),q.y+0.3+Math.sin(k*2.1+f.w*0.05)*0.55,q.z+Math.sin(b)*0.5,0.21*v*v,f.w*0.1+k)}
   f.dust.forEach((d,k)=>{d.life-=dt;if(d.life<=0){d.life=0.7+Math.random()*0.6;d.x=q.x+(Math.random()-0.5)*0.5;d.y=q.y+0.1+Math.random()*0.4;d.z=q.z+(Math.random()-0.5)*0.5;d.vy=-(0.25+Math.random()*0.3)}d.y+=d.vy*dt;d.r+=dt*3;setz(f.n0+6+k,d.x,d.y,d.z,Math.min(d.life,0.4)*0.3,d.r)})}
  im.instanceMatrix.needsUpdate=true}
-const ZNAME={jungle:'Dschungel',nest:'Vogeldorf',wald:'Waldlichtung',oase:'Wüste',urzeit:'Urzeit-Spielplatz',einhorn:'Einhorn-Wiese',berg:'Bergsee',schnee:'Schneeland'},
- ZTOP={jungle:10.5,nest:16,wald:6,oase:6.4,urzeit:3.8,einhorn:9,teich:1,berg:15.6,schnee:7},
- ZMETA={jungle:{names:['Äffchen','Faultier','Eichhörnchen','Waschbär','Chamäleon','Panther'],bio:[3]},nest:{},wald:{bio:[0]},oase:{bio:[2]},urzeit:{bio:[7]},einhorn:{},teich:{bio:[1,6]},berg:{},schnee:{bio:[4]}};
+const ZNAME={jungle:'Dschungel',nest:'Vogeldorf',wald:'Waldlichtung',oase:'Wüste',urzeit:'Urzeit-Spielplatz',einhorn:'Einhorn-Wiese',berg:'Bergsee',schnee:'Schneeland',kosmos:'Kosmos'},
+ ZTOP={jungle:10.5,nest:16,wald:6,oase:6.4,urzeit:3.8,einhorn:9,teich:1,berg:15.6,schnee:7,kosmos:7},
+ ZMETA={jungle:{names:['Äffchen','Faultier','Eichhörnchen','Waschbär','Chamäleon','Panther'],bio:[3]},nest:{},wald:{bio:[0]},oase:{bio:[2]},urzeit:{bio:[7]},einhorn:{},teich:{bio:[1,6]},berg:{},schnee:{bio:[4]},kosmos:{bio:[8]}};
 /* ---- Sitzbank, groß genug für die Spielfigur ---- */
 const BANK_Y=1.02,SITZ=[];
 function zbank(g,natur){if(natur)return zbankNatur(g);const H=0xc98a4a,D=0xa86a36,E=0x4a4a58;
@@ -7451,13 +7676,13 @@ const GEISTSOL=[{x:30.39,z:44.699999999999996,r:0.6},{x:29.580000000000002,z:84.
 function stBuild(){
  KL.an=false;KL.leiter=null;
  if(stG){world.remove(stG);stG.traverse(o=>{if(o.isMesh&&o.userData.merged)o.geometry.dispose()});stG=null}
- for(const l of stLB)dropLabel(l);stLB=[];for(const f of FFL)world.remove(f.m);FFL.length=0;ST.length=0;PSOL.length=0;SITZ.length=0;spassAus();wueAus();if(sitzZ||schauk){aufstehen();rutschEnde()}
+ for(const l of stLB)dropLabel(l);stLB=[];for(const f of FFL)world.remove(f.m);FFL.length=0;ST.length=0;PSOL.length=0;SITZ.length=0;spassAus();wueAus();koAus();if(sitzZ||schauk){aufstehen();rutschEnde()}
  for(const s of pBase.slots)if(s.obj){const u=s.obj.userData;if(u.act){u.act=null;s.obj.position.y=0.05;u.wait=rand(0.5,2)}u.aq=undefined}
  _sd=7;const[b0,b1]=pBase.bounds(),cx=pBase.cx,L=stLayout(cx,b0,b1,cx-12.5),g=new R.Group();stG=g;
  const inZ=(x,z,m)=>L.zones.some(z_=>{const q=z_.alt||z_,w=z_.id==='wald',a=(w?17:q.dw)*q.s/2+m,b=(w?17:q.dh)*q.s/2+m;return((x-q.x+(w?10:0))/a)**2+((z-q.z-(q.ez||0)*q.s)/b)**2<1}),
  imWald=(x,z)=>{const q=L.zones.find(v=>v.id==='wald'),u=(x-q.x)/q.s,v=(z-q.z)/q.s;return u>-14.5&&u<14.5&&v>-12&&v<22.5},imNest=(x,z)=>{const q=L.zones.find(v=>v.id==='nest');return((x-q.x)/(q.dw*q.s/2+4))**2+((z-q.z)/(q.dh*q.s/2+4))**2<1},imBerg=(x,z)=>{const q=L.zones.find(v=>v.id==='berg'),a=AB.NEB.a;return Math.hypot(x-q.x,z-q.z)<13.3||(Math.abs(x-AB.mundX)<3.2&&z>q.z+9&&z<q.z+20)/* Bachbett */||Math.hypot(x-q.x-Math.cos(a)*AB.NEB.d*q.s,z-q.z-Math.sin(a)*AB.NEB.d*q.s)<4.5},GEIST=(()=>{const a=L.zones.find(v=>v.id==='nest').alt,b=L.zones.find(v=>v.id==='berg').alt;return[{x:b.x,z:b.z-1.6*b.s,r:4.3*b.s},{x:a.x,z:a.z+2.24,r:1.4},{x:a.x-5.88,z:a.z-4.62,r:2.38},...GEISTSOL]})()/* wo früher Stamm und Tränke standen, nur fürs Würfeln */,imWiese=(x,z)=>{const q=L.zones.find(v=>v.id==='einhorn'),u=(x-q.x)/q.s,v=(z-q.z)/q.s;return u>-21.2&&u<15.4&&v>-14.4&&v<12.6},inBeule=(x,z)=>L.zones.some(q=>q.id==='kosmos'&&Math.hypot((x-q.x)/q.s-KBEULE.x,(z-q.z)/q.s-KBEULE.z)<KBEULE.R+1.2)||L.zones.some(q=>q.id==='jungle'&&[[2,7,6],[10,8,8],[17,6,9],[13.6,-4.6,4],[-12,2.6,4.5]].some(([a,b,r])=>Math.hypot((q.x-x)/q.s-a,(q.z-z)/q.s-b)<r)),inE=(x,z)=>L.zones.some(q=>(q.ez||q.frei)&&((x-q.x)/(q.dw*q.s/2+0.5))**2+((z-q.z-(q.ez||0)*q.s)/(q.dh*q.s/2+0.5))**2<1);
  // Boden-Rahmen: breite Wege und Wiese
- const zoneBau=Zn=>{const sg=new R.Group(),s=Zn.s;sg.position.set(Zn.x,0,Zn.z);sg.scale.setScalar(s);const r=['jungle','nest'].includes(Zn.id)?-1:1,dr=r<0?Math.PI:0;sg.rotation.y=dr;g.add(sg);/* r=-1: Gebiet ist umgedreht, Vorderseite zum Weg */
+ const zoneBau=Zn=>{const sg=new R.Group(),s=Zn.s;sg.position.set(Zn.x,0,Zn.z);sg.scale.setScalar(s);const r=['jungle','nest','kosmos'].includes(Zn.id)?-1:1,dr=r<0?Math.PI:0;sg.rotation.y=dr;g.add(sg);/* r=-1: Gebiet ist umgedreht, Vorderseite zum Weg */
   const st={id:Zn.id,x:Zn.x,z:Zn.z,s,r,hw:Zn.dw*s/2,hh:Zn.dh*s/2,lbl:ZNAME[Zn.id],spots:[],...ZMETA[Zn.id]};ST.push(st);
   const H={sp:(lx,lz,ly,gx,gz,o)=>{const n=st.spots.length;st.spots.push({x:Zn.x+lx*r*s,z:Zn.z+lz*r*s,y:ly*s,gx:Zn.x+gx*r*s+((n%3)-1)*0.9,gz:Zn.z+gz*r*s+((Math.floor(n/3)%3)-1)*0.9,o:null,act:'sit',lift:0,...o})},
    orb:(lcx,lcz,rad,rzr,ang,gx,gz,o)=>{const n=st.spots.length;st.spots.push({x:Zn.x+lcx*r*s,z:Zn.z+lcz*r*s,y:0,gx:Zn.x+gx*r*s+((n%3)-1)*0.9,gz:Zn.z+gz*r*s+((Math.floor(n/3)%3)-1)*0.9,o:null,lift:0,orbit:1,cx:Zn.x+lcx*r*s,cz:Zn.z+lcz*r*s,rad:rad*s,rzr,ang:ang+dr,...o})},
@@ -7499,7 +7724,8 @@ function stBuild(){
  /* Lücke, wo früher das Laufband stand: feste Blumen (ohne Würfel, damit die Wiese nicht verrutscht) */
  [[-1.9,23.4,0],[0.6,24.8,2],[1.9,22.9,5],[-0.4,27.3,1],[2.1,28.6,3],[-2.2,29.4,4],[0.9,31.6,0],[-1.3,32.3,2]].forEach(([dx,z,k])=>{if(!inZ(tx+dx,z,0.5)&&!imSee(tx+dx,z,1))zflw(g,tx+dx,z,FC[k],1+(k%3)*0.12)});
  for(let i=PSOL.length-1;i>=0;i--)if(PSOL[i].r===0.5&&(imWeg(PSOL[i].x,PSOL[i].z)||anBank(PSOL[i].x,PSOL[i].z)))PSOL.splice(i,1);
- zweide(g,WEIDE.x,WEIDE.z,11,7.2);PSOL.push({x:WEIDE.x,z:WEIDE.z,r:1.5});
+ if(imKO(WEIDE.x,WEIDE.z)){zweide(new R.Group(),WEIDE.x,WEIDE.z,11,7.2);GEIST.push({x:WEIDE.x,z:WEIDE.z,r:1.5})} /* im Kosmos-Gebiet nur würfeln, nicht pflanzen */
+ else{zweide(g,WEIDE.x,WEIDE.z,11,7.2);PSOL.push({x:WEIDE.x,z:WEIDE.z,r:1.5})}
  /* Schaukelbaum mit Korbschaukel zwischen Dschungel und Oase: beide Gebiete teilen sich die zwei Plätze */
  zschaukelbaum(g,KB.x,KB.z);PSOL.push({x:KB.x-8,z:KB.z,r:2.0});KORBST={id:'korb',x:KB.x,z:KB.z,s:1,r:1,anim:[{art:'korb',key:'korb',lx:0,ly:10,lz:0,len:8.2}]};
  {const P2=[-1,1].map(e=>({x:KB.x,z:KB.z-e*1.5,y:1.75,gx:KB.x+5,gz:KB.z-e*1.7,o:null,act:'play',lift:2,ger:'korb',seite:e,paar:'korb',spiel:1,max:1.35,em:'🎶'}));for(const id of['jungle'])ST.find(q=>q.id===id).spots.push(...P2)}
@@ -7515,7 +7741,7 @@ function stBuild(){
  // Glühwürmchen
  const fm=new R.MeshBasicMaterial({color:0xeaff6a}),hm=new R.MeshBasicMaterial({color:0xcaff4a,transparent:true,opacity:0.3,depthWrite:false});
  for(const f of FFL){const m=new R.Mesh(G.sph,fm);const h=new R.Mesh(G.sph,hm);h.scale.setScalar(3.2);m.add(h);m.scale.setScalar(0.18);world.add(m);f.m=m}
- stWasser();stFountain(L,cx,zf);stFairies(L);stRiver(L);stSpiel();stWald();stDino();stFackel();stSchnee()}
+ stWasser();stFountain(L,cx,zf);stFairies(L);stRiver(L);stSpiel();stWald();stDino();stFackel();stSchnee();stKosmos()}
 /* ---- Fließender Regenbogen-Fluss mit Wasserfall: animiert, deshalb nicht Teil der verschmolzenen Szene ---- */
 const RIV={objs:[],tex:null,tex2:null,gl:[],mist:[],rip:[],mats:[]};
 function stRiver(L){for(const o of RIV.objs){world.remove(o);if(o.geometry&&o.geometry.dispose&&!o.isSprite)o.geometry.dispose()}RIV.objs=[];RIV.gl=[];RIV.mist=[];RIV.pools=[];RIV.an=false;
@@ -7702,6 +7928,11 @@ function stSpiel(){for(const o of SPIEL.objs){world.remove(o);o.traverse(m=>{if(
     P(g,'sph',0x4a6a28,0,-L+0.05,0,0.42,0.36,0.42);for(let k=0;k<3;k++)zschlauch(g,[[0,-L,0],[Math.cos(k*2.1)*0.2,-L-0.45,Math.sin(k*2.1)*0.2]],[0.05,0.02],0x5a8a34,4,5);
     for(let i=1;i<4;i++){const y=-L*i/8,w=i*2.4;riesenblatt(g,Math.cos(w)*0.38,y,Math.sin(w)*0.38,w,0.6,0.19,i%2?0x58aa44:0x6fbf4a,0.08)}
     zschlauch(g,[[0.2,0.05,0],[0,-0.22,0.2],[-0.2,0.05,0],[0,0.3,-0.2],[0.2,0.05,0]],[0.09,0.09,0.09,0.09,0.09],0x4a7a2c,20,6)}
+   else if(a.mond){ /* goldene Mondsichel: man sitzt in der Rundung, die Seile hängen an den Hörnern */
+    const m=new R.Mesh(koMondGe(1.55,1.28,0.55,0.62),mat(0xf2c24a,0.2));m.position.set(0,-l+0.73,0.3);g.add(m);const hy=0.966+0.73-l;
+    for(const x of[-1.21,1.21]){for(const[ph,c]of[[0,0xe8dcc0],[Math.PI,0xc9b98e]]){const pts=[],r_=[],L2=-hy;for(let i=0;i<=30;i++){const t=i/30,w=t*L2*5+ph;pts.push([x+Math.cos(w)*0.05,-L2*t,0.3+Math.sin(w)*0.05]);r_.push(0.055)}zschlauch(g,pts,r_,c,60,6)}
+     P(g,'sph',0xf4dc86,x,hy,0.3,0.26,0.26,0.26,0,0,0,0.3);P(g,'tor',0xb08a50,x,0.06,0.3,0.5,0.56,1.1,0,Math.PI/2,0)}
+    koStar(g,0,-l+0.95,0.3+0.31,0.2,0xffe27a,0.9,0,0,1)}
    else{ /* rustikale Brettschaukel: dickes Brett mit Rinde, gedrehte Hanfseile mit Knoten */
     zschlauch(g,[[-1.62,-l-0.14,0.02],[0,-l-0.16,0.02],[1.62,-l-0.14,0.02]],[0.16,0.16,0.16],0x6a4424,12,8);
     for(const[z,c]of[[0.3,0x9a6a3a],[0.6,0x8a5c30],[-0.26,0x7d5229]])P(g,'box',c,0,-l-0.09,z,3.1,0.17,0.3);
@@ -8486,6 +8717,7 @@ function findAct(){if(VOG.flug)return VOG.flug.ph==='flug'&&!VOG.flug.heim?{t:'v
  if(BOOT.g&&d2(BOOT.heim.x,BOOT.heim.z)<8.5*8.5)return{t:'einsteigen',l:'Bootfahren'};
  {const st=!Pl.carrying&&rutschPlatz(px,pz);if(st)return{t:'rutschen',st,l:'Rutschen!'}}
  {const w=wueAct(px,pz);if(w)return w}
+ {const w=koAct(px,pz);if(w)return w}
  {const k=!Pl.carrying&&schaukelFrei(px,pz);if(k)return{t:'schaukeln',k,l:{liane:'Schwingen',matte:'Hängematte',korb:'Korbschaukel',wippe:'Wippen'}[SPIEL.dev[k].art]||'Schaukeln'}}
  {const q=sitzplatz(px,pz);if(q)return{t:'sitzen',q,l:q.bad==='quelle'?'Baden':q.bad?'Schlammbad':'Hinsetzen'}}
  {const f=!Pl.carrying&&feuerOrt();if(f&&d2(f.x,f.z)<5.8*5.8)return{t:'rosten',f,l:'Marshmallows rösten'}}
@@ -8499,7 +8731,7 @@ function doAction(){if(!act||modalOpen())return;switch(act.t){
  case'steal':if(act.n.egg){takeFromNest(Pl,act.n);act=null}break;
  case'pick':pickDrop(Pl,act.d);break;case'stash':if(Pl.carrying&&lagerN()<LAGER_MAX){const e=Pl.carrying;S.leggs.push(e);uncarry(Pl);float('Ei liegt im Lager','#7dffa6',Pl.pos.x,6,Pl.pos.z);save()}break;case'place':placeEgg(pBase,act.s,Pl);break;case'hatch':hatch(pBase,act.s);break;
  case'ballende':schmusEnde();break;case'pirouette':skPiro();break;
- case'einsteigen':einsteigen();break;case'aussteigen':aussteigen();break;case'sitzen':hinsetzen(act.q);break;case'floete':floetStart();break;case'floeteEnde':floetEnde(true);break;case'schaukeln':schaukeln(act.k);break;case'rosten':rosten(act.f);break;case'fuettern':fressStart();break;case'pfeifen':pfiffStart();break;case'tschuess':pfiffEnde();break;case'wurm':wurmStart();break;case'rundflug':rundStart();break;case'vlanden':rundLanden();break;case'trommeln':trommelStart();break;case'tipp':trTipp();break;case'hinlegen':if(schauk){schauk.lieg=1;float('Loslaufen = aufstehen','#ffffff',Pl.pos.x,7,Pl.pos.z)}break;case'rutschen':losrutschen(act.st);break;case'werfen':werfen(act.s);break;case'aufstehen':aufstehen();break;case'placeDeco':putDeco();break;case'pack':packDeco(act.i);break;
+ case'einsteigen':einsteigen();break;case'aussteigen':aussteigen();break;case'sitzen':hinsetzen(act.q);break;case'floete':floetStart();break;case'glocken':gloStart();break;case'gloEnde':gloEnde();break;case'sterne':sterneStart();break;case'sterneEnde':sterneEnde();break;case'schweben':schwebStart();break;case'landen':schwebEnde();break;case'floeteEnde':floetEnde(true);break;case'schaukeln':schaukeln(act.k);break;case'rosten':rosten(act.f);break;case'fuettern':fressStart();break;case'pfeifen':pfiffStart();break;case'tschuess':pfiffEnde();break;case'wurm':wurmStart();break;case'rundflug':rundStart();break;case'vlanden':rundLanden();break;case'trommeln':trommelStart();break;case'tipp':trTipp();break;case'hinlegen':if(schauk){schauk.lieg=1;float('Loslaufen = aufstehen','#ffffff',Pl.pos.x,7,Pl.pos.z)}break;case'rutschen':losrutschen(act.st);break;case'werfen':werfen(act.s);break;case'aufstehen':aufstehen();break;case'placeDeco':putDeco();break;case'pack':packDeco(act.i);break;
  }}
 
 /* ---------- Modals ---------- */
