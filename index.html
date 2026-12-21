@@ -1521,53 +1521,179 @@ function wolfWaechter(){
   const e=cu.getPointAt(1);spike(e.clone().add(V(0,-0.1,0)),V(s*0.05,1,-0.1),0.2,0.95,C.blau,0.06);spike(e.clone().add(V(s*0.1,-0.1,0.05)),V(s*0.4,1,0.2),0.14,0.7,C.tip,0.06)}
  K.fertig();
  const u=g.userData;u.head=drehen.head;u.jaw=new R.Object3D();u.rachen=()=>{};u.legs=[drehen.vl,drehen.vr];u.r=3.6;u.h=13.2;return g}
-function geistWaechter(){
- /* Neu (21.12., Steffis Claude, nach Steffis Bild): Waldweiser, Geisterzauberer mit Rindengesicht, großem blauem Facettenbart, Wurzelrüstung, Geweihkrone mit Lotus, Spiralkörper aus Geisternebel, Stab mit Laterne, leuchtende Pilze und Glühwürmchen; ohne Boden */
- const g=new R.Group(),K=wKit(g,3),{drehen,gelenk,sel,V,D,put,ell,gitter,on,form,tube,spike}=K;
- const C={geist:0xa6e6dc,geist2:0xd2f5ee,holz:0x8a6a48,holz2:0x5e4630,rinde:0x7a5a3c,moos:0x6fb04a,moos2:0x4f9a3a,bart:0xcfe0f6,bart2:0x9cc0ec,bart3:0xeaf3ff,auge:0xffb02e,rosa:0xf6a8c8,weiss:0xfff1f6,tuerk:0x4ee0cc,orange:0xff9a3a,warm:0xffd36a,gold:0xc8a050,glut:0xfff2a0};
- gelenk('head',0,3.2,0.1);gelenk('vl',-0.85,2.9,0.05);gelenk('vr',0.85,2.9,0.05);
- /* Geisterkörper: Spirale aus Nebel, endet in einem Schweif auf dem Boden */
- {const P=[],N=40;for(let i=0;i<=N;i++){const t=i/N,a=Math.PI/2+t*Math.PI*2.3,R0=0.12+0.8*Math.pow(1-t,0.9)*(t<0.1?t/0.1*0.5+0.5:1);P.push([Math.cos(a)*R0*0.9,Math.max(0.22,2.1-1.95*Math.pow(t,0.8)),Math.sin(a)*R0*0.9-0.05+(t>0.85?(t-0.85)*3:0)])}
-  tube(P,0.78,0.09,C.geist,110,18);
-  const Q=P.map((p,i)=>[p[0]*1.0,p[1]+0.06,p[2]]);tube(Q.slice(4),0.5,0.06,C.geist2,80,14)}
+/* Waldweiser nach Steffis Zielbild: Low-Poly-Facetten. Reine Dreieckslisten, Koordinaten direkt in Bild-Pixeln. */
+function geistNetze(){
+ let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,zz=(a,b)=>a+rnd()*(b-a);
+ const P=(px,py,z=0)=>[(px-990)/250,(1640-py)/250,z],W=px=>px/250;
+ const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nor=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const teile={};let cur;const sel=n=>cur=teile[n]||(teile[n]={});
+ const rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
+ /* col: Farbe oder Liste; jede Facette bekommt eine eigene Schattierung (wie gemalt) */
+ const tri=(m,a,b,c,col,v=0.05)=>{const B=cur[m]||(cur[m]={p:[],c:[]});const L=[].concat(col);let q=rgb(L[Math.floor(rnd()*L.length)]);const k=1+zz(-v,v);
+  if(m==='geist'){const t=Math.max(0,Math.min(1,(3.1-(a[1]+b[1]+c[1])/3)/2.4)),d=[0.36,0.57,0.64],w=t*(0.45+0.35*Math.max(0,Math.sin(a[0]*3.1+a[1]*4.3)));q=q.map((x,i)=>x*(1-w)+d[i]*w)}
+  for(const p of[a,b,c]){B.p.push(p[0],p[1],p[2]);B.c.push(Math.min(1,q[0]*k),Math.min(1,q[1]*k),Math.min(1,q[2]*k))}};
+ const T=(1+Math.sqrt(5))/2,IV=[[-1,T,0],[1,T,0],[-1,-T,0],[1,-T,0],[0,-1,T],[0,1,T],[0,-1,-T],[0,1,-T],[T,0,-1],[T,0,1],[-T,0,-1],[-T,0,1]].map(nor),
+  IF=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+ const icoC={};function ico(n){if(icoC[n])return icoC[n];const V=IV.slice(),M={};let F=IF;for(let s=0;s<n;s++){const G=[],mid=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;if(M[k]===undefined){M[k]=V.length;V.push(nor(add(V[a],V[b])))}return M[k]};
+   for(const[a,b,c]of F){const x=mid(a,b),y=mid(b,c),z=mid(c,a);G.push([a,x,z],[b,y,x],[c,z,y],[x,y,z])}F=G}return icoC[n]={V,F}}
+ /* kantiger Klumpen: c Mitte, r Radien, form(richtung)->Faktor */
+ function blob(m,c,r,col,o={}){const{V,F}=ico(o.n??1),j=o.jit??0.12,rot=o.rot||0,cs=Math.cos(rot),sn=Math.sin(rot);
+  const Q=V.map(d=>{const f=(1+zz(-j,j))*(o.form?o.form(d):1),x=d[0]*r[0]*f,y=d[1]*r[1]*f,z=d[2]*r[2]*f;return[c[0]+x*cs-y*sn,c[1]+x*sn+y*cs,c[2]+z]});
+  for(const[a,b,d]of F)tri(m,Q[a],Q[b],Q[d],col,o.v??(m==='geist'?0.035:undefined))}
+ /* Schlauch durch Punkte mit Radius-Verlauf */
+ const cr=(p0,p1,p2,p3,t)=>[0,1,2].map(i=>0.5*(2*p1[i]+(p2[i]-p0[i])*t+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*t*t+(3*p1[i]-p0[i]-3*p2[i]+p3[i])*t*t*t));
+ const bahn=(pts,N)=>{const n=pts.length-1,o=[];for(let i=0;i<=N;i++){let s=i/N*n,k=Math.min(n-1,Math.floor(s)),t=s-k;o.push(cr(pts[Math.max(0,k-1)],pts[k],pts[k+1],pts[Math.min(n,k+2)],t))}return o};
+ function tube(m,pts,radien,col,o={}){if(m==='geist'||m==='nebel'){o={...o,N:Math.round((o.N||pts.length*3)*0.7),v:0.035}}const N=o.N||pts.length*3,M=o.M||6,C=bahn(pts,N),R_=[].concat(radien),j=(o.jit??0.12)*(m==='geist'||m==='bart'?0.55:0.8),ringe=[];
+  const rad=t=>{const s=t*(R_.length-1),k=Math.min(R_.length-2,Math.floor(s));return R_.length<2?R_[0]:R_[k]+(R_[k+1]-R_[k])*(s-k)};
+  let n0=null;for(let i=0;i<=N;i++){const t=nor(sub(C[Math.min(N,i+1)],C[Math.max(0,i-1)]));let n=n0?sub(n0,mul(t,dot(n0,t))):cross(t,Math.abs(t[2])<0.9?[0,0,1]:[1,0,0]);n=nor(n);n0=n;const b=cross(t,n),r=rad(i/N),ring=[];
+   for(let q=0;q<M;q++){const a=q/M*Math.PI*2+(i%2)*Math.PI/M,rr=r*(1+zz(-j,j));ring.push(add(C[i],add(mul(n,Math.cos(a)*rr),mul(b,Math.sin(a)*rr*(o.flach||1)))))}ringe.push({ring,t,r,p:C[i]})}
+  for(let i=0;i<N;i++){const A=ringe[i].ring,B=ringe[i+1].ring;for(let q=0;q<M;q++){const w=(q+1)%M;tri(m,A[q],A[w],B[q],col,o.v);tri(m,A[w],B[w],B[q],col,o.v)}}
+  const a=ringe[0],z=ringe[N],p0=sub(a.p,mul(a.t,a.r*0.6)),p1=add(z.p,mul(z.t,z.r*(o.spitz??1.2)));
+  for(let q=0;q<M;q++){const w=(q+1)%M;tri(m,p0,a.ring[w],a.ring[q],col,o.v);tri(m,p1,z.ring[q],z.ring[w],col,o.v)}}
+ /* Blatt/Zacke, beidseitig */
+ function blatt(m,a,b,w,col,hoch=0.04){const d=sub(b,a),s=nor(cross(d,[0,0,1])),mi=add(a,mul(d,0.45)),l=add(mi,mul(s,w)),r=add(mi,mul(s,-w)),g=add(mi,[0,0,hoch]);
+  for(const[x,y,z]of[[a,g,l],[l,g,b],[a,r,g],[r,b,g]]){tri(m,x,y,z,col);tri(m,x,z,y,col)}}
+ const zweig=(pts,r0,r1,col=[0x8a6038,0x7a5230,0x9a6e42])=>tube('holz',pts,[r0,r1],col,{M:5,N:pts.length*2,jit:0.18,v:0.12});
+ const moos=(c,r,n=1)=>{blob('holz',c,r,[0x7fa03a,0x6c9234,0x93ae44],{n:1,jit:0.28,v:0.14});for(let i=0;i<Math.round(n*3);i++){const p=[c[0]+zz(-1,1)*r[0],c[1]+zz(-0.5,1)*r[1],c[2]+zz(0.3,1)*r[2]];blob('holz',p,[0.06,0.045,0.05],[0x8cac40,0xa3bc4a,0x5f8a30],{n:0,jit:0.3})}};
+ const bl=(px,py,qx,qy,z,w=16,col=[0x6f9a3c,0x84ac44,0x557f34])=>blatt('holz',P(px,py,z),P(qx,qy,z+0.05),W(w),col);
+ const ranke=(pts)=>tube('holz',pts,[W(9),W(6)],[0x55782e,0x668a34],{M:4,N:pts.length*3,jit:0.05});
+ const pilz=(px,py,z,r,hut,stiel,kipp=0)=>{const c=P(px,py,z);tube('leucht',[[c[0]+kipp,c[1]-r*1.7,c[2]-0.02],[c[0]+kipp*0.3,c[1]-r*0.8,c[2]],c],[r*0.34,r*0.22],stiel,{M:5,N:5});
+  blob('leucht',c,[r,r*0.8,r],hut,{n:1,jit:0.05,v:0.1,form:d=>d[1]<0?0.55+0.45*(1+d[1]):1});for(let i=0;i<7;i++){const a=zz(-1.4,1.4),e=zz(0.25,1.1);blob('glanz',add(c,[Math.cos(e)*Math.sin(a)*r,Math.sin(e)*r*0.8,Math.cos(e)*Math.cos(a)*r]),[r*0.12,r*0.1,r*0.08],0xeafff6,{n:0,jit:0})}};
+ const lotus=(px,py,z,r)=>{const c=P(px,py,z);for(const[n,l,h,col,o]of[[9,1.15,0.35,[0xf2dcea,0xe7c8e0],0],[7,0.95,0.75,[0xfdf0f6,0xf4dbea],0.35],[5,0.7,1.1,[0xfff6fa,0xfbe6f0],0.1]])for(let i=0;i<n;i++){const a=i/n*6.283+o,d=[Math.sin(a)*l*r,h*r,Math.cos(a)*l*r*0.8];
+    blatt('leucht',c,add(c,d),r*0.28,col,0.03)}blob('glanz',add(c,[0,r*0.45,r*0.15]),[r*0.22,r*0.2,r*0.22],[0xffd23f,0xffb52e],{n:0,jit:0.1})};
+
+ /* ========== Körper ========== */
  sel('body');
- /* Brustpanzer aus Holz mit Wurzeln und Ranken */
- form({c:V(0,2.55,0.0),r:[0.82,0.72,0.58]},C.holz,56,38);
- for(let i=0;i<6;i++){const y=2.15+i*0.17;tube([[-0.8,y,0.12],[-0.4,y-0.07,0.52],[0,y-0.1,0.58],[0.4,y-0.07,0.52],[0.8,y,0.12]],0.05,0.05,i%2?C.holz2:C.rinde,24,8)}
- for(const s of[-1,1]){tube([[s*0.85,3.0,0.1],[s*0.5,2.7,0.55],[s*0.2,2.4,0.6],[s*0.35,2.0,0.5]],0.06,0.04,C.moos2,30,8);tube([[s*0.3,2.9,0.5],[s*0.55,2.5,0.5],[s*0.7,2.1,0.35]],0.05,0.03,C.moos,24,8);
-  ell(V(s*0.9,3.0,0.0),[0.34,0.24,0.32],C.holz2);for(let k=0;k<6;k++){const a=k/6*6.283;spike(V(s*0.92+Math.sin(a)*0.25,3.28,Math.cos(a)*0.25),V(Math.sin(a)*0.5,1,Math.cos(a)*0.5),0.17,0.3,k%2?C.moos:C.moos2,0.04)}
-  ell(V(s*0.55,2.6,0.58),[0.07,0.07,0.04],C.moos)}
- for(const[x,y,z]of[[0,2.95,0.58],[-0.25,2.75,0.6],[0.25,2.75,0.6]])ell(V(x,y,z),[0.1,0.1,0.05],C.tuerk,undefined,0.7);
- /* Arme: durchscheinender Geist; rechter Arm hält den Stab */
- sel('vl');tube([[-0.85,2.95,0.05],[-1.2,2.5,0.45],[-1.1,2.2,0.95]],0.24,0.14,C.geist,24,12);ell(V(-1.1,2.18,1.05),[0.17,0.13,0.2],C.geist2);for(const dx of[-0.08,0,0.08])ell(V(-1.1+dx,2.12,1.28),[0.04,0.04,0.12],C.geist2);
- sel('vr');tube([[0.85,2.95,0.05],[1.0,2.8,0.2],[0.95,2.6,0.3]],0.17,0.1,C.geist,10,10);
- sel('body');tube([[0.85,2.95,0.05],[1.2,2.5,0.45],[1.35,2.1,0.55]],0.22,0.14,C.geist,24,12);ell(V(1.35,2.05,0.52),[0.18,0.16,0.18],C.geist2);
- /* Stab mit Spiralhaken und Laterne */
- tube([[1.35,0.15,0.5],[1.35,2.5,0.5],[1.35,4.5,0.5],[1.3,4.95,0.5],[1.0,5.25,0.5],[0.6,5.1,0.5],[0.55,4.8,0.5]],0.1,0.06,C.holz,60,10);
- for(let i=0;i<4;i++)tube([[1.35,1.2+i*0.7,0.5],[1.5,1.35+i*0.7,0.5]],0.04,0.02,C.holz2,5,6);
- tube([[0.55,4.8,0.5],[0.55,4.55,0.5]],0.015,0.015,C.gold,5,6);ell(V(0.55,4.32,0.5),[0.17,0.22,0.17],C.warm,undefined,0.95);ell(V(0.55,4.58,0.5),[0.21,0.06,0.21],C.gold);ell(V(0.55,4.07,0.5),[0.2,0.05,0.2],C.gold);
- /* Pilze: türkis an der Schulter, orange am Stab */
- for(const[x,y,z,r,c]of[[-1.0,3.45,0.05,0.2,C.tuerk],[-0.75,3.45,0.3,0.13,C.tuerk],[1.5,0.35,0.9,0.25,C.orange],[1.15,0.25,1.15,0.15,C.orange],[1.75,0.2,0.6,0.12,C.orange],[-1.2,0.3,0.7,0.2,C.tuerk],[-0.95,0.2,1.0,0.12,C.tuerk]]){ell(V(x,y-r*0.7,z),[r*0.3,r*0.75,r*0.3],C.bart3);ell(V(x,y,z),[r,r*0.55,r],c,undefined,0.8)}
- /* Kopf aus Rinde */
- sel('head');
- const HEAD={c:V(0,3.45,0.12),r:[0.5,0.56,0.48]};form(HEAD,C.rinde,56,40);
- for(const s of[-1,1]){const e=on(HEAD,s*30,6,0.0);ell(e.p,[0.12,0.085,0.05],C.auge,e.n,0.95);const h=on(HEAD,s*32,8,0.03);ell(h.p,[0.03,0.03,0.015],0xffffff,h.n,0.9);
-  tube([on(HEAD,s*50,14,0.04).p,on(HEAD,s*36,19,0.06).p,on(HEAD,s*18,23,0.05).p],0.07,0.05,C.moos,14,8);tube([on(HEAD,s*14,22,0.04).p,on(HEAD,s*6,21,0.05).p],0.05,0.04,C.moos2,8,6)}
- ell(V(0,3.35,0.62),[0.1,0.13,0.12],C.holz2);
- for(let i=0;i<5;i++){const a=(i-2)*0.3;tube([on(HEAD,a*60,40,0.0).p,on(HEAD,a*60,40,0.0).p.clone().add(V(0,0.03,0.0))],0.03,0.02,C.holz2,3,5)}
- /* Bart: große Facetten, blau-weiß, reicht bis zur Brust; Schnurrbart */
- for(let row=0;row<3;row++)for(let i=0;i<14;i++){const a=(i/13-0.5)*2.0,cs=Math.cos(a),L=(0.7+row*0.28)*(0.5+0.7*cs*cs)*(row===2?1.25:1);spike(V(Math.sin(a)*(0.4-row*0.05),3.2-row*0.1,0.18+cs*(0.44-row*0.05)),V(-Math.sin(a)*0.25,-1,0.35+row*0.1),0.3-row*0.03,L,(i+row)%3===0?C.bart3:(i%2?C.bart:C.bart2),0.05)}
- for(const s of[-1,1])for(let k=0;k<3;k++)spike(V(s*0.12,3.28-k*0.05,0.6),V(s*(1+k*0.3),-0.35-k*0.1,0.25),0.2,0.62+k*0.14,k%2?C.bart:C.bart3,0.04);
- /* Geweihkrone mit Lotusblüten */
- for(const s of[-1,1]){tube([[s*0.22,3.95,0.08],[s*0.45,4.35,0.0],[s*0.7,4.8,-0.05],[s*0.78,5.2,-0.05]],0.07,0.03,C.holz,30,8);tube([[s*0.45,4.35,0.0],[s*0.9,4.5,0.0],[s*1.1,4.85,0.0]],0.05,0.025,C.holz,20,8);tube([[s*0.62,4.62,-0.05],[s*0.35,4.9,-0.05]],0.04,0.02,C.holz2,12,6)}
- const lotus=(x,y,z,r)=>{for(let k=0;k<8;k++){const a=k/8*6.283;spike(V(x+Math.sin(a)*r*0.25,y,z+Math.cos(a)*r*0.25),V(Math.sin(a)*0.55,1,Math.cos(a)*0.55),r*0.55,r,k%2?C.rosa:C.weiss,0.04)}for(let k=0;k<5;k++){const a=k/5*6.283+0.3;spike(V(x+Math.sin(a)*r*0.1,y,z+Math.cos(a)*r*0.1),V(Math.sin(a)*0.25,1,Math.cos(a)*0.25),r*0.45,r*0.85,C.rosa,0.04)}ell(V(x,y+r*0.35,z),[r*0.16,r*0.16,r*0.16],C.warm,undefined,0.9)};
- lotus(0,3.98,0.1,0.34);lotus(-0.78,5.2,-0.05,0.22);lotus(0.78,5.2,-0.05,0.22);lotus(-1.1,4.9,0,0.16);lotus(1.1,4.9,0,0.16);
- for(const s of[-1,1])for(let k=0;k<4;k++)ell(V(s*(0.3+k*0.12),4.2+k*0.2,0.0),[0.1,0.05,0.07],C.moos,V(s,0.5,0));
- sel('body');
+ const G1=[0xaedbd2,0xa4d3cd,0xbce3d8,0x9fcbcd,0xb4ded0],G2=[0x8fbfc6,0x86b6c0,0x9ccaca,0x7eaebc],G3=[0xd8f1e8,0xcceae4,0xe6f7f0];
+ /* Rumpf unter der Rinde */
+ blob('geist',P(975,1120,-0.05),[W(185),W(185),0.55],G1,{n:1,jit:0.08});
+ blob('geist',P(950,960,-0.2),[W(210),W(180),0.46],G1,{n:1,jit:0.1});
+ /* Spiralschweif: erst nach links unten, dann großer Bogen nach rechts, Spitze nach links */
+ tube('geist',[P(1010,1110,0),P(900,1210,0.12),P(775,1270,0.25),P(735,1355,0.3),P(830,1425,0.3),P(970,1405,0.25),P(1075,1385,0.05),P(1105,1455,0),P(1040,1525,0.1),P(940,1545,0.2),P(880,1585,0.25),P(915,1625,0.25)],
+   [W(160),W(135),W(92),W(82),W(80),W(68),W(55),W(46),W(36),W(24),W(13),W(4)],G1,{M:8,N:40,jit:0.13,v:0.1});
+ tube('geist',[P(1100,1120,0.2),P(1020,1230,0.5),P(890,1290,0.55),P(800,1350,0.55),P(850,1415,0.5)],[W(24),W(70),W(52),W(30),W(5)],G2,{M:6,N:16,jit:0.15});
+ tube('geist',[P(700,1210,0.1),P(655,1290,0.2),P(690,1350,0.3),P(790,1410,0.45)],[W(6),W(38),W(30),W(6)],G2,{M:5,N:10});
+ /* helle Nebelbänder */
+ for(const[pts,r]of[[[P(1150,1060,0.3),P(1060,1150,0.6),P(930,1185,0.62),P(830,1150,0.5),P(760,1190,0.3)],34],[[P(1170,1130,0.1),P(1060,1215,0.55),P(960,1255,0.68),P(850,1315,0.65),P(780,1320,0.5)],30],[[P(760,1360,0.55),P(850,1455,0.55),P(1000,1430,0.5),P(1110,1390,0.3),P(1140,1440,0.1)],24]])
+   tube('nebel',pts,[W(4),W(r),W(r*0.7),W(3)],G3,{M:5,N:20,flach:0.55});
+ for(const pts of[[P(1070,1305,0.2),P(1160,1270,0.25),P(1230,1290,0.1),P(1220,1200,0),P(1250,1130,0)],[P(760,1400,0.3),P(670,1425,0.3),P(600,1370,0.2),P(610,1295,0.2)],[P(1120,1480,0.1),P(1195,1450,0.1),P(1180,1405,0.1)]])
+   tube('nebel',pts,[W(30),W(34),W(18),W(2)],G3,{M:5,N:18,flach:0.5});
+ for(const[px,py,z,rx,ry]of[[772,1090,0.5,48,30],[808,1105,0.56,42,34],[790,1135,0.58,30,40]])blob('holz',P(px,py,z),[W(rx),W(ry),0.07],[0x6c9234,0x7fa03a,0x5f8434],{n:1,jit:0.3,v:0.12});
+ for(const[a,b,c,d]of[[765,1085,728,1112],[800,1150,792,1200],[825,1120,852,1150]])bl(a,b,c,d,0.62,13,[0x6c9234,0x7fa03a]);
+ /* Rindenpanzer: viele kantige Holzplatten */
+ const H=[0x8a5c38,0x7a5031,0x9a6a3e,0x835636],H2=[0xa57442,0xb4844e,0x946638];
+ blob('holz',P(955,945,0.12),[W(200),W(135),0.52],[0x6a462c,0x78502f,0x604028],{n:1,jit:0.12,v:0.1});
+ for(const[px,py,z,rx,ry,rot,c]of[[860,900,0.55,85,55,0.5,H],[845,975,0.55,100,40,-0.25,H2],[900,1025,0.48,120,32,0.12,H],[1010,990,0.55,95,40,0.45,H],[975,900,0.6,75,55,-0.4,H2],[1085,935,0.5,75,85,-0.5,H],[790,860,0.4,55,45,0.8,H]])blob('holz',P(px,py,z),[W(rx),W(ry),0.17],c,{n:1,rot,jit:0.16,v:0.14});
+ for(const[px,py,rx,ry,rot]of[[900,890,95,55,0.4],[1040,900,95,55,-0.35],[970,990,120,40,0.05]])blob('holz',P(px,py,-0.6),[W(rx),W(ry),0.14],H,{n:1,rot,jit:0.16,v:0.12});
+ /* Wurzeln rechts, die nach unten hängen */
+ zweig([P(1190,830,0.4),P(1140,900,0.68),P(1095,970,0.74),P(1080,1040,0.6)],W(30),W(8));zweig([P(1125,915,0.66),P(1050,975,0.75),P(1000,1010,0.72),P(975,1060,0.55)],W(24),W(6));zweig([P(1150,940,0.6),P(1150,1000,0.6),P(1120,1025,0.6)],W(17),W(5));
+ ranke([P(790,830,0.66),P(830,880,0.74),P(890,905,0.76),P(930,890,0.7)]);ranke([P(970,945,0.72),P(950,1010,0.76),P(880,1020,0.72),P(830,995,0.6)]);ranke([P(1180,840,0.55),P(1150,900,0.82),P(1120,950,0.82)]);
+ bl(835,865,860,915,0.78);bl(845,875,895,900,0.76);bl(835,1000,815,985,0.66);bl(905,1030,925,1085,0.72,18);bl(955,955,935,975,0.78);
+ moos(P(1140,890,0.74),[W(22),W(45),0.09]);
+ /* Schulterplatten aus Holz mit Moos */
+ for(const[px,py,rot]of[[725,800,0.4],[1215,800,-0.4]]){const s=px<990?-1:1;blob('holz',P(px,py,0.18),[W(120),W(50),0.38],H2,{n:1,rot,jit:0.2,v:0.14});blob('holz',P(px-s*20,py+40,0.3),[W(100),W(34),0.3],H,{n:1,rot:rot*0.8,jit:0.22});
+  zweig([P(px,py+20,0.35),P(px+s*75,py+35,0.45),P(px+s*125,py+50,0.45)],W(24),W(4));zweig([P(px,py+45,0.4),P(px+s*50,py+75,0.5)],W(18),W(3))}
+ moos(P(725,765,0.34),[W(90),W(38),0.26],3);moos(P(1225,770,0.34),[W(55),W(34),0.22],2);moos(P(800,785,0.5),[W(45),W(30),0.14]);
+ for(const[a,b,c,d,z]of[[690,765,600,790,0.6],[650,775,570,757,0.55],[640,755,608,718,0.5],[680,770,612,795,0.68]])bl(a,b,c,d,z,18);
+ pilz(688,648,0.45,W(52),[0x45d6d0,0x35c2c4,0x6ae4da],0xbdeee6,0.1);pilz(655,718,0.6,W(31),[0x45d6d0,0x6ae4da],0xbdeee6,0.07);
+ pilz(1228,665,0.5,W(43),[0xffa93c,0xf59128,0xffc055],0xffe0a0,-0.08);pilz(1256,722,0.6,W(27),[0xffa93c,0xffc055],0xffe0a0,-0.05);
+ /* rechter Arm greift den Stab */
+ tube('geist',[P(1120,850,-0.1),P(1205,935,0.2),P(1270,985,0.42),P(1365,955,0.55)],[W(75),W(70),W(55),W(45)],G1,{M:7,N:12,jit:0.16});
+ tube('nebel',[P(1225,1035,0.3),P(1280,1045,0.45),P(1340,1015,0.55)],[W(4),W(26),W(8)],G3,{M:5,N:8});
+ for(let i=0;i<4;i++){const y=915+i*37,x=1378-i*5;tube('geist',[P(x-35,y+8,0.55),P(x,y,0.78),P(x+40,y+4,0.76),P(x+55,y+14,0.55)],[W(21),W(23),W(20),W(12)],G3,{M:5,N:7,jit:0.12})}
+ blob('geist',P(1345,965,0.5),[W(45),W(70),0.16],G1,{n:1,jit:0.14});
+ /* Stab */
+ const ST_=[0x8c5c36,0xa06e40,0x74492c,0xae7c48];
+ tube('holz',[P(1262,1625,0.62),P(1288,1420,0.62),P(1325,1170,0.62),P(1355,1050,0.62),P(1378,940,0.62),P(1398,800,0.6),P(1425,700,0.6),P(1400,610,0.6),P(1430,540,0.6),P(1490,483,0.6),P(1565,492,0.6),P(1622,545,0.6),P(1615,605,0.6),P(1568,628,0.6),P(1528,600,0.6),P(1540,570,0.6),P(1562,574,0.6)],
+   [W(25),W(24),W(27),W(24),W(25),W(28),W(29),W(31),W(32),W(34),W(34),W(28),W(24),W(20),W(15),W(9)],ST_,{M:6,N:60,jit:0.16,v:0.13});
+ ranke([P(1395,790,0.75),P(1385,740,0.66),P(1418,690,0.72),P(1462,640,0.68),P(1435,590,0.5),P(1470,540,0.72),P(1500,478,0.75),P(1550,455,0.66)]);ranke([P(1402,470,0.6),P(1420,540,0.72),P(1452,620,0.66),P(1485,650,0.6)]);
+ bl(1550,462,1645,424,0.7,34,[0x9ab446,0x86a23c]);bl(1412,530,1385,478,0.7,22);bl(1420,620,1385,575,0.7,14);
+ /* Laterne */
+ const E=[0x5a5250,0x6c625c,0x4a4240],L=(x,y,z)=>P(x,y,z);
+ tube('holz',[L(1562,628,0.6),L(1550,655,0.62),L(1566,672,0.6)],W(8),E,{M:4});tube('holz',[L(1566,668,0.6),L(1580,686,0.62),L(1568,705,0.6)],W(8),E,{M:4});
+ const ring=(y,r,n=6)=>Array.from({length:n},(_,i)=>{const a=i/n*6.283+Math.PI/6;return P(1568+Math.sin(a)*r,y,0.6+Math.cos(a)*r/250)});
+ const mantel=(m,A,B,col,v)=>{for(let i=0;i<A.length;i++){const j=(i+1)%A.length;tri(m,A[i],B[i],A[j],col,v);tri(m,A[j],B[i],B[j],col,v)}};
+ const spitz=(m,A,y,col,oben)=>{const s=P(1568,y,0.6);for(let i=0;i<A.length;i++){const j=(i+1)%A.length;oben?tri(m,s,A[i],A[j],col):tri(m,s,A[j],A[i],col)}};
+ spitz('holz',ring(722,42),698,E,1);mantel('holz',ring(722,42),ring(737,84),E);spitz('holz',ring(737,84),748,E,0);
+ mantel('glanz',ring(742,62),ring(842,54),[0xffd774,0xffcb5a,0xffe08a],0.04);
+ {const A=ring(742,66),B=ring(842,58);for(let i=0;i<6;i++){tube('holz',[A[i],B[i]],W(7),[0x6a4c30,0x7a5a38],{M:4,N:1,jit:0});const j=(i+1)%6,m1=mul(add(A[i],A[j]),0.5),m2=mul(add(B[i],B[j]),0.5),mi=mul(add(m1,m2),0.5),aus=nor([mi[0]-P(1568,0,0)[0],0,mi[2]-0.6]);
+   const q=add(mi,mul(aus,0.012)),s=nor(cross([0,1,0],aus));for(const[x,y]of[[[0,0.13],[0.05,0]],[[0.05,0],[0,-0.13]],[[0,-0.13],[-0.05,0]],[[-0.05,0],[0,0.13]]])tri('glanz',q,add(q,[s[0]*y[0],y[1],s[2]*y[0]]),add(q,[s[0]*x[0],x[1],s[2]*x[0]]),0xfff6c0,0)}}
+ mantel('holz',ring(842,66),ring(858,66),[0x6a4c30,0x7a5a38]);spitz('holz',ring(842,66),836,E,1);mantel('holz',ring(858,66),ring(872,36),E);spitz('holz',ring(872,36),886,E,0);
  /* Glühwürmchen */
- for(let i=0;i<16;i++){const a=hs(i)*6.283,r=1.4+hs(i+40)*1.0;ell(V(Math.sin(a)*r,0.8+hs(i+80)*4.2,Math.cos(a)*r*0.8+0.3),[0.05,0.05,0.05],C.glut,undefined,1)}
- K.fertig();
- const u=g.userData;u.head=drehen.head;u.jaw=new R.Object3D();u.rachen=()=>{};u.legs=[drehen.vl,drehen.vr];u.r=3.4;u.h=17.2;return g}
+ for(const[px,py,z]of[[548,585,0.3],[1272,578,0.3],[1432,1180,0.8]]){const c=P(px,py,z);blob('holz',add(c,[0.09,0.05,0]),[0.075,0.07,0.07],[0x5a4a30,0x4a3c28],{n:1,jit:0.05});blob('glanz',add(c,[-0.02,-0.03,0.01]),[0.1,0.085,0.085],[0xffe36a,0xfff09a],{n:1,jit:0.1});
+  for(const[dx,dy]of[[-0.2,0.2],[0.02,0.25]])blatt('nebel',add(c,[0.04,0.07,0]),add(c,[dx,dy,0]),0.06,0xfff4d8);for(const d of[0.1,0.17])tube('holz',[add(c,[0.14,0.08,0]),add(c,[d+0.07,0.2,0])],0.008,0x4a3c28,{M:3,N:2})}
+ for(const[px,py]of[[872,230],[1130,295],[558,690],[545,845],[455,970],[730,563],[1330,845],[1325,785],[1276,1100],[686,1126],[568,1296],[1213,1334],[1470,1000],[480,720]])blob('glanz',P(px,py,zz(-0.3,0.5)),[0.028,0.028,0.028],[0xffe680,0xfff2a8],{n:0,jit:0});
+
+ /* ========== linker Arm (schwingt) ========== */
+ sel('vl');
+ tube('geist',[P(800,850,-0.05),P(690,915,0.15),P(590,990,0.3),P(545,1080,0.42),P(500,1150,0.5)],[W(70),W(92),W(80),W(52),W(55)],G1,{M:7,N:16,jit:0.18,v:0.1});
+ tube('geist',[P(720,920,0.2),P(640,1050,0.45),P(605,1140,0.5),P(612,1200,0.5)],[W(30),W(45),W(28),W(6)],G2,{M:5,N:9,jit:0.18});
+ blob('geist',P(505,1155,0.52),[W(52),W(62),0.18],G2,{n:1,jit:0.18});
+ for(const[a,b,c]of[[[470,1150],[452,1205],[478,1262]],[[505,1170],[505,1228],[522,1280]],[[535,1165],[548,1210],[536,1252]],[[465,1120],[430,1150],[438,1195]]])tube('geist',[P(a[0],a[1],0.56),P(b[0],b[1],0.66),P(c[0],c[1],0.62)],[W(23),W(18),W(5)],G2,{M:5,N:6});
+ for(const pts of[[P(600,1010,0.45),P(520,940,0.3),P(435,875,0.2),P(465,815,0.15),P(515,780,0.1)],[P(620,960,0.5),P(560,900,0.45),P(480,885,0.3),P(430,850,0.2)],[P(560,1080,0.55),P(500,1040,0.5),P(490,990,0.4)]])tube('nebel',pts,[W(34),W(30),W(16),W(2)],G3,{M:5,N:14,flach:0.5});
+
+ /* ========== Kopf ========== */
+ sel('head');
+ const R1=[0xa87a4a,0xb48656,0x9a6e42,0xbe9060],R2=[0x6e4a2c,0x60402a,0x7a5230];
+ blob('holz',P(1003,575,0.12),[W(160),W(148),0.48],R1,{n:1,jit:0.07,v:0.09});
+ /* Geisterhaar hinter dem Gesicht und die Flamme obenauf */
+ for(const[px,py,rx,ry,z]of[[860,620,75,150,-0.15],[1135,625,65,130,-0.15],[985,470,135,110,-0.22],[840,760,90,110,-0.1],[1150,760,75,100,-0.1]])blob('geist',P(px,py,z),[W(rx),W(ry),0.3],G1,{n:1,jit:0.2});
+ blob('geist',P(975,430,0.22),[W(105),W(105),0.34],G3,{n:1,jit:0.2,v:0.09});blob('geist',P(930,365,0.2),[W(65),W(80),0.24],G1,{n:1,jit:0.22});blob('geist',P(1040,455,0.4),[W(65),W(75),0.22],G3,{n:1,jit:0.2});
+ tube('geist',[P(940,420,0.15),P(925,320,0.2),P(965,275,0.2),P(1025,280,0.2),P(1048,245,0.2),P(1005,208,0.2)],[W(75),W(62),W(40),W(30),W(20),W(3)],G3,{M:6,N:20,jit:0.16});
+ tube('geist',[P(880,420,0.05),P(895,330,0.05),P(915,270,0.05)],[W(40),W(32),W(3)],G1,{M:5,N:8});
+ for(const[a,b]of[[[945,455],[1010,545]],[[1010,440],[1035,530]],[[900,430],[885,385]]])tube('geist',[P(a[0],a[1],0.5),P(b[0],b[1],0.62)],[W(38),W(3)],G3,{M:5,N:3});
+ blob('geist',P(995,590,-0.3),[W(170),W(175),0.3],G1,{n:1,jit:0.1});blob('geist',P(990,720,-0.28),[W(150),W(130),0.28],G1,{n:1,jit:0.15});
+ /* Stirnholz: V-förmige Latten */
+ for(const s of[-1,1]){const x=d=>1005+s*d;zweig([P(x(5),640,0.66),P(x(14),560,0.68),P(x(45),495,0.6),P(x(105),440,0.44)],W(30),W(16),R1);zweig([P(x(40),555,0.58),P(x(95),490,0.52),P(x(150),455,0.36)],W(24),W(10),R2);
+  /* Augenhöhle, Auge, Glanz */
+  const ax=x(78);blob('holz',P(ax,608,0.54),[W(62),W(52),0.11],R2,{n:1,jit:0.08,rot:s*0.25});
+  blob('glanz',P(ax,607,0.645),[W(42),W(37),0.075],[0xffa624,0xffb52c,0xff9a1c],{n:2,jit:0,v:0.05});
+  blob('glanz',P(ax,616,0.705),[W(25),W(22),0.028],[0xffe45a,0xffd63c],{n:1,jit:0});
+  blob('glanz',P(ax+9,593,0.735),[W(12),W(12),0.015],0xffffff,{n:1,jit:0,v:0});
+  /* Wange und Lid */
+  zweig([P(x(20),650,0.66),P(x(80),665,0.64),P(x(150),625,0.48)],W(20),W(12),R1);
+  /* Moosbrauen, schräg */
+  zweig([P(x(22),558,0.73),P(x(80),528,0.73),P(x(150),498,0.55),P(x(195),495,0.4)],W(22),W(7),R2);
+  for(const[d,y,r]of[[36,540,24],[70,522,30],[108,506,28],[142,498,20]])moos(P(x(d),y,0.74),[W(r*1.2),W(r*0.55),0.08],0.3);
+  /* Zweige an den Schläfen */
+  zweig([P(x(140),545,0.3),P(x(195),535,0.3),P(x(245),505,0.25)],W(20),W(4));zweig([P(x(150),590,0.28),P(x(205),562,0.25)],W(15),W(3))}
+ zweig([P(1004,545,0.68),P(1004,615,0.8),P(1004,672,0.78)],W(20),W(30),R1);
+ zweig([P(850,545,0.35),P(790,525,0.35),P(742,505,0.3)],W(18),W(5));
+ /* Geweih */
+ const gw=(p,a,b)=>zweig(p.map(q=>P(q[0],q[1],q[2]??0.05)),W(a),W(b));
+ gw([[900,500,0.2],[830,450],[775,425],[700,415],[650,405],[598,383]],34,9);gw([[715,415],[690,370],[668,300],[642,253]],24,7);gw([[683,345],[710,310],[702,285]],15,5);gw([[665,412],[625,425],[600,445]],14,5);gw([[760,425],[745,375],[715,355]],16,5);gw([[705,295],[735,292],[748,270]],9,3);
+ gw([[1085,495,0.2],[1105,440],[1145,400],[1200,385],[1235,355],[1265,335]],36,8);gw([[1150,400],[1175,350],[1180,290],[1205,242]],24,6);gw([[1178,320],[1152,300],[1150,278]],13,4);gw([[1190,388],[1240,392],[1262,380]],13,4);gw([[1150,440,0.15],[1175,495,0.2],[1200,485,0.2]],15,4);
+ moos(P(800,420,0.12),[W(62),W(26),0.14],2);moos(P(848,438,0.18),[W(36),W(22),0.12]);moos(P(1135,405,0.14),[W(45),W(34),0.14],2);moos(P(1090,455,0.3),[W(24),W(44),0.11]);
+ ranke([P(668,410,0.12),P(668,465,0.18),P(690,500,0.18),P(720,505,0.16),P(740,455,0.14),P(755,400,0.12),P(775,385,0.1)]);ranke([P(668,470,0.16),P(660,520,0.16),P(668,565,0.14)]);
+ ranke([P(1125,365,0.12),P(1170,372,0.2),P(1190,420,0.18),P(1200,452,0.15),P(1222,455,0.12),P(1230,400,0.12),P(1220,378,0.1)]);ranke([P(1228,420,0.14),P(1235,470,0.14),P(1228,505,0.14)]);
+ for(const[a,b,c,d]of[[736,292,722,258],[738,290,768,240],[740,295,775,290],[655,425,595,452],[660,440,620,420],[668,480,638,495],[705,500,718,530],[1232,405,1255,430],[1185,400,1215,372],[665,330,655,300]])bl(a,b,c,d,0.2,19);
+ lotus(808,383,0.34,W(64));lotus(1117,495,0.68,W(42));
+ pilz(1100,345,0.3,W(33),[0x45d6d0,0x6ae4da],0xbdeee6,0.02);
+ /* Bart: große Kristallfacetten */
+ const B=[0xcde8dc,0xbfe0d6,0xdcf0e4,0xb2d4d2,0xe8f4ea,0xc4d8dc],B2=[0xaed0d0,0x9cc2c8,0xbcd8d4];
+ blob('bart',P(995,770,0.6),[W(148),W(108),0.38],B,{n:1,jit:0.06,v:0.08});
+ const zapfen=(px,py,qx,qy,r,z0,z1,col=B)=>tube('bart',[P(px,py,z0),P((px+qx)/2+(qx-px)*0.05,(py+qy)/2,(z0+z1)/2+0.05),P(qx,qy,z1)],[W(r),W(r*0.78),W(2)],col,{M:5,N:3,jit:0.2,v:0.09});
+ for(const s of[-1,1]){const x=d=>995+s*d;
+  /* Schnurrbart */
+  tube('bart',[P(x(5),676,0.86),P(x(70),688,0.98),P(x(140),722,0.84),P(x(185),790,0.62),P(x(178),850,0.55)],[W(26),W(52),W(48),W(28),W(3)],B,{M:5,N:9,jit:0.18,v:0.09});
+  zapfen(x(120),660,x(205),760,48,0.55,0.4,B2);zapfen(x(150),730,x(200),870,45,0.55,0.45,B2);zapfen(x(90),750,x(130),915,62,0.82,0.7);zapfen(x(40),760,x(62),880,58,0.95,0.86)}
+ zapfen(998,705,1008,915,88,0.92,1.0);zapfen(955,800,1003,990,60,0.88,0.84);zapfen(1055,790,1100,915,45,0.85,0.78,B2);zapfen(945,850,925,945,34,0.95,0.92);zapfen(1045,850,1052,945,32,0.95,0.92);zapfen(850,780,800,850,36,0.7,0.6,B2);zapfen(1140,780,1185,855,36,0.7,0.6,B2);zapfen(895,800,875,885,45,0.8,0.7,B2);
+ return teile}
+/* Netze → three.js. Koordinaten oben sind Bild-Pixel aus Steffis Zielbild. */
+let GEIST_M=null;
+function geistMats(){if(GEIST_M)return GEIST_M;
+ const mk=(name,em,extra={})=>{const m=new R.MeshLambertMaterial({vertexColors:true,...extra});if(em){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3('+(em*0.35).toFixed(3)+','+(em*0.5).toFixed(3)+','+(em*0.5).toFixed(3)+');')};m.customProgramCacheKey=()=>'geist_'+name}return m};
+ return GEIST_M={holz:mk('holz',0),geist:mk('geist',0.22,{transparent:true,opacity:0.9}),bart:mk('bart',0.28),leucht:mk('leucht',0.55),glanz:new R.MeshBasicMaterial({vertexColors:true}),nebel:mk('nebel',0.3,{transparent:true,opacity:0.38,depthWrite:false})}}
+function geistWaechter(){
+ /* Neu (21.12., Steffis Claude, nach Steffis Zielbild): Waldweiser im Kristall-Look (Low-Poly-Facetten), ohne Boden */
+ const g=new R.Group(),k=3,T=geistNetze(),M=geistMats(),c=new R.Color();
+ const gelenk={body:[0,0,0],head:[0,3.7,0],vl:[-0.76,3.16,-0.05]},teil={};
+ for(const n in T){const[px,py,pz]=gelenk[n],p=new R.Group();p.position.set(px*k,py*k,pz*k);g.add(p);teil[n]=p;
+  for(const m in T[n]){const B=T[n][m],col=[];for(let i=0;i<B.c.length;i+=3){c.setRGB(B.c[i],B.c[i+1],B.c[i+2],R.SRGBColorSpace);col.push(c.r,c.g,c.b)}
+   const q=new R.BufferGeometry();q.setAttribute('position',new R.Float32BufferAttribute(B.p.map((v,i)=>(v-gelenk[n][i%3])*k),3));q.setAttribute('color',new R.Float32BufferAttribute(col,3));q.computeVertexNormals();p.add(new R.Mesh(q,M[m]))}}
+ teil.vl.userData.amp=0.5;
+ const u=g.userData;u.head=teil.head;u.jaw=new R.Object3D();u.rachen=()=>{};u.legs=[teil.vl];u.r=3.4;u.h=17.2;return g}
 const GUARD={
  geist(){return geistWaechter()},
  wolf(){return wolfWaechter()},

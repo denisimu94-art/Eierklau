@@ -907,3 +907,8 @@ Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " doc
 - `ASD.A.box` muss den ganzen Fels umfassen, sonst ist er an der Kante offen (Netz wird dort nicht geschlossen).
 - Verworfen (Steffi): Picknickdecken, Teepavillon am Brückenende.
 - Getestet: `ek.py pruefen` ohne Fehler, Treppe und Brücke ablaufen, Zaun, Wunschfenster, Koi-Füttern. Nicht getestet: Handy.
+
+## Waldweiser neu nach Zielbild (21.12. spät, Steffis Claude, auf Steffis Wunsch, von Steffi abgenommen, Handy-Test offen)
+- `geistWaechter()` komplett ersetzt: Netze kommen aus `geistNetze()` (Dreieckslisten, Koordinaten = Bild-Pixel des Zielbilds), Materialien aus `geistMats()`. Kantiger Kristall-Look, auch der Bart (weiche Bart-Variante wurde probiert und verworfen). Ohne Boden. Ca. 17.500 Dreiecke.
+- Bewegt sich nur der linke Arm (`vl`). `u.r` 3.4, `u.h` 17.2 wie vorher.
+- Getestet: Syntax, Aufbau aller 13 Wächter mit Ersatz-`THREE` (nur fehlende Bezeichner), Bild aus eigenem WebGL-Testrenderer. **`ek.py pruefen` und `ek.py spiel 12` nicht gelaufen** (three.js fehlte in der Umgebung).
