@@ -9923,7 +9923,8 @@ function vogelSteht(){const F=VOG.heim,g=VOG.gross.g,k=VOG.korb;g.position.copy(
 function flugWeg(a,pts){const cv=new R.CatmullRomCurve3([a,...pts],false,'centripetal');cv.arcLengthDivisions=800;return{cv,len:cv.getLength()}}
 function rundStart(){if(!VOG.gross||VOG.flug||Pl.carrying||rideOn())return;aufstehen();wurmEnde();pfiffEnde();figurFrei();
  const H=VOG.heim,V=(x,y,z)=>new R.Vector3(x,y,z),zo=(id,y,dx=0,dz=0)=>{const q=ST.find(s=>s.id===id);return q?[V(q.x+dx,y,q.z+dz)]:[]},G0=H.korb.clone(),cx=pBase.cx;
- const weg=[V(G0.x,9,G0.z-1),V(G0.x-9,19,G0.z+2),...zo('jungle',26,2,-4),...zo('urzeit',25),...zo('wald',25,0,6),...zo('oase',20,0,4),V(cx,30,PEN_Z0+13),...zo('einhorn',25),V(G0.x+22,21,G0.z-3),V(G0.x+3,13,G0.z-9),V(G0.x,6,G0.z-2),G0.clone()];
+ /* Große Runde im Uhrzeigersinn über das ganze Gehege: Vogelnest, Dschungel, Moor/Vulkan, Wald, Outback, Wüste, Bergsee, Berg, Kosmos, Schnee, Einhorn-Wiese, zurück. Höhen so, dass Vulkan (ca. 17 m), Berg (ca. 13 m) und Baumkronen frei bleiben. */
+ const weg=[V(G0.x,9,G0.z-1),V(G0.x-9,19,G0.z+2),...zo('jungle',26,2,-4),V(-108,29,60),...zo('moor',30,-4,4),V(-62,27,24),...zo('wald',25,0,6),...zo('outback',24,0,-2),...zo('oase',23,0,2),V(60,24,26),...zo('teich',25,-6,6),V(104,28,18),V(113,28,38),V(114,27,64),...zo('kosmos',25,-4,0),V(76,24,92),...zo('schnee',24,0,-2),V(22,24,82),...zo('einhorn',25,0,-4),V(G0.x+22,21,G0.z-3),V(G0.x+3,13,G0.z-9),V(G0.x,6,G0.z-2),G0.clone()];
  const gr=Math.max(1,(Pl.av.sc||1));VOG.korb.scale.setScalar(gr);VOG.gross.g.scale.setScalar(gr);vogelSteht();
  VOG.flug={ph:'ein',t:0,d:0,von:Pl.pos.clone(),...flugWeg(G0,weg),kam:[camYaw,camPitch,camDistT],yaw:H.yaw,roll:0,schlag:0,gr,sagt:0};float('Festhalten! 🧺','#ffe0a0',G0.x,8,G0.z)}
 function rundLanden(){const F=VOG.flug;if(!F||F.ph!=='flug'||F.heim)return;const G0=VOG.heim.korb,p=F.cv.getPointAt(Math.min(1,F.d/F.len)),t=F.cv.getTangentAt(Math.min(1,F.d/F.len));
