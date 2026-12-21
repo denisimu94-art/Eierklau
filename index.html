@@ -1241,64 +1241,97 @@ function wGlut(ziel,x,y,z){if(!WEICHT){const cv=document.createElement('canvas')
    const g=(0.5+a*2.3)*(0.75+0.5*q.q)*env;m.scale.set(g,g,1);let j=0;while(j<F.length-2&&a>F[j+1][0])j++;m.material.color.copy(F[j][1]).lerp(F[j+1][1],clamp((a-F[j][0])/(F[j+1][0]-F[j][0]),0,1));m.material.opacity=env*Math.min(1,a*9)*(1-a*a)*(a<0.3?1:0.9)}
   funk(t,env)}}
 /* Regenbogenschlange als Wächter (Outback). Pastell-Streifen, Hörner, Fächer am Kopf, Perlenkette. Braucht wKit. */
+/* Regenbogenschlange (Outback-Wächter) nach Steffis Bild: cremeweißer Kopf mit Hörnern und Pastell-Flossen, Schuppenkörper mit Pastell-Regenbogen (Rücken lila, Flanke blau/grün/gelb, Bauch creme),
+   Halskette mit Türkis-Anhänger, eingerollt auf rotem Felssockel mit Stufen. Der Körper ist EIN Schlauch mit Schuppen-Textur (nicht in den Teilen, weil mergeGroup UVs verliert). Braucht wKit. */
+let RGT=null;
+function regenTex(){if(RGT)return RGT;
+ const cv=document.createElement('canvas');cv.width=256;cv.height=352;const x=cv.getContext('2d');
+ const ST=[[0,[206,172,240]],[0.16,[178,172,246]],[0.3,[142,192,247]],[0.42,[132,222,214]],[0.52,[192,236,152]],[0.6,[250,232,152]],[0.68,[250,228,180]],[0.76,[247,236,212]],[1,[247,236,212]]];
+ const col=d=>{for(let i=1;i<ST.length;i++)if(d<=ST[i][0]){const a=ST[i-1],b=ST[i],q=(d-a[0])/(b[0]-a[0]);return a[1].map((c,k)=>c+(b[1][k]-c)*q)}return ST[ST.length-1][1]};
+ const dOf=y=>Math.abs(y/352-0.5)*2,rgb=(c,f=1,a=1)=>`rgba(${Math.min(255,c[0]*f)|0},${Math.min(255,c[1]*f)|0},${Math.min(255,c[2]*f)|0},${a})`;
+ for(let y=0;y<352;y++){x.fillStyle=rgb(col(dOf(y+0.5)));x.fillRect(0,y,256,1)}
+ const hs=(a,b)=>{const q=Math.sin(a*12.9898+b*78.233)*43758.5453;return q-Math.floor(q)};
+ for(let r=0;r<11;r++){const cy=r*32+16,d=dOf(cy);if(d>=0.74)continue;const off=r%2?16:0;
+  for(let c=0;c<8;c++)for(const dx of[0,-256]){const cx=c*32+16+off+dx,h=hs(c,r),b=col(d);
+   x.beginPath();x.moveTo(cx,cy-17);x.quadraticCurveTo(cx+17,cy-17,cx+17,cy);x.quadraticCurveTo(cx+17,cy+17,cx,cy+17);x.quadraticCurveTo(cx-17,cy+17,cx-17,cy);x.quadraticCurveTo(cx-17,cy-17,cx,cy-17);
+   x.fillStyle=rgb(b,0.97+0.07*h);x.fill();x.strokeStyle='rgba(110,92,150,0.38)';x.lineWidth=1.8;x.stroke();
+   x.beginPath();x.ellipse(cx-3,cy-6,7,4,-0.5,0,7);x.fillStyle='rgba(255,255,255,'+(0.16+0.1*h)+')';x.fill()}}
+ x.strokeStyle='rgba(176,150,112,0.55)';x.lineWidth=2;
+ for(let k=0;k<8;k++){const px=k*32+4;for(const[y0,y1]of[[0,44],[308,352]]){x.beginPath();x.moveTo(px,y0);x.lineTo(px,y1);x.stroke()}}
+ const t=new R.CanvasTexture(cv);t.wrapS=t.wrapT=R.RepeatWrapping;t.anisotropy=4;t.colorSpace=R.SRGBColorSpace;return RGT=t}
 function regenWaechter(){
- const g=new R.Group(),K=wKit(g,3),{drehen,teile,gelenk,sel,V,D,ell,on,put,tube,spike}=K;
- const BAND=[0xb99cff,0x7fc4ff,0x9fe39a,0xffe27a,0xffb072,0xff8fb1];
- const C={kopf:0xffa9c6,kiefer:0xfff1de,wange:0xff7f9f,horn:0xffd36b,perle:0xffe9a8,stein:0x58d6c9,auge:0x2e1c16,weiss:0xfffaf2,maul:0x8a2a46,zunge:0xff6f9a};
- /* Körper: Spirale (eine Windung nach außen, eine nach innen und oben), dann der Hals mit S-Kurve */
- const pts=[];const N1=14,N2=14;
- for(let i=0;i<=N1;i++){const a=i/N1,th=a*Math.PI*2-Math.PI*0.5;pts.push(V(Math.sin(th)*(0.55+0.82*a),0.32+0.1*a,Math.cos(th)*(0.55+0.82*a)))}
- for(let i=1;i<=N2;i++){const a=i/N2,th=Math.PI*1.5+a*Math.PI*2;pts.push(V(Math.sin(th)*(1.37-0.34*a),0.42+0.74*a,Math.cos(th)*(1.37-0.34*a)))}
- const hals=[[0.12,1.5,1.12],[0.08,2.0,1.2],[0.0,2.5,1.1],[0.0,2.82,0.92]];for(const h of hals)pts.push(V(...h));
- const cu=new R.CatmullRomCurve3(pts,false,'centripetal');cu.arcLengthDivisions=900;
- const rad=t=>{const sm=(a,b,x)=>{const q=Math.max(0,Math.min(1,(x-a)/(b-a)));return q*q*(3-2*q)};return 0.1+0.32*sm(0,0.34,t)-0.06*sm(0.84,1,t)};
- const NB=24,SEG=34,M=22,fr=cu.computeFrenetFrames(NB*SEG,false);
- const ring=(i)=>{const t=i/(NB*SEG),p=cu.getPointAt(t),r=rad(t),q=[];for(let j=0;j<M;j++){const a=j/M*Math.PI*2,c=Math.cos(a)*r,s=Math.sin(a)*r;q.push(p.x+fr.normals[i].x*c+fr.binormals[i].x*s,p.y+fr.normals[i].y*c+fr.binormals[i].y*s,p.z+fr.normals[i].z*c+fr.binormals[i].z*s)}return q};
+ const g=new R.Group(),K=wKit(g,3),{drehen,gelenk,sel,V,D,ell,gitter,on,form,fleck,tube,spike}=K;
+ const sm=(a,b,x)=>{const q=Math.max(0,Math.min(1,(x-a)/(b-a)));return q*q*(3-2*q)};
+ const C={kopf:0xf5e9df,lid:0xdcaee0,kappe:0xf0e0f0,iris:0xe8a92a,pup:0x2a1710,horn:0xe4d4f4,hornSp:0xf3a9cf,nase:0x8a5a68,maul:0x8a2a46,zunge:0xff8fb1,schnur:0x6b4a2f,tuerkis:0x58d6c9,gold:0xe0b050,wange:0xf6bccb,
+  fels:[0xc9653a,0xb4552f,0xd7794a,0xa64b2a,0xdf8a58]};
+ const FLO=[0x9ad6f2,0xb9a6f0,0xa0e6cc,0xf6b9d6,0xe8c8f6];
+ /* ---------- Felssockel: Ring aus Blöcken, Stufen vorn links, Felsen hinter dem Hals ---------- */
+ const box=(x,y,z,sx,sy,sz,ry,col,e=0.34)=>{const cs=Math.cos(ry),sn=Math.sin(ry),sg=a=>Math.sign(a)*Math.pow(Math.abs(a),e);
+  return gitter(26,16,(u,v)=>{const th=(1-u)*Math.PI*2,ph=(v-0.5)*Math.PI,cp=Math.cos(ph),px=sg(cp)*sg(Math.cos(th))*sx,py=sg(Math.sin(ph))*sy,pz=sg(cp)*sg(Math.sin(th))*sz;return V(x+px*cs+pz*sn,y+py,z-px*sn+pz*cs)},col)};
  sel('body');
- for(let b=0;b<NB;b++){const pos=[],idx=[];for(let i=0;i<=SEG;i++)pos.push(...ring(b*SEG+i));
-  for(let i=0;i<SEG;i++)for(let j=0;j<M;j++){const a=i*M+j,bb=i*M+(j+1)%M,c=a+M,d=bb+M;idx.push(a,bb,c,bb,d,c)}
-  if(b===0){const p0=cu.getPointAt(0).addScaledVector(cu.getTangentAt(0),-0.1),n=pos.length/3;pos.push(p0.x,p0.y,p0.z);for(let j=0;j<M;j++)idx.push(n,(j+1)%M,j)}
-  const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(pos,3));ge.setIndex(idx);ge.computeVertexNormals();put(ge,BAND[b%6])}
- /* Kopf */
- const HY=2.98,HZ=1.28,HP=[0,HY-0.1,HZ-0.45];
- gelenk('head',...HP);gelenk('jaw',0,HY-0.25,HZ-0.3,drehen.head,HP);gelenk('zunge',0,HY-0.17,HZ+0.35,drehen.jaw,[0,HY-0.25,HZ-0.3]);
- gelenk('wingL',-0.5,HY+0.05,HZ-0.35,drehen.head,HP);gelenk('wingR',0.5,HY+0.05,HZ-0.35,drehen.head,HP);
+ ell(V(0,0.22,0),[1.42,0.26,1.42],C.fels[1]);
+ for(let i=0;i<11;i++){const a=i/11*Math.PI*2+0.2,R_=1.2+0.06*Math.sin(i*2.3);  box(Math.sin(a)*R_,0.25,Math.cos(a)*R_,0.5,0.27,0.4,a,C.fels[i%5])}
+ for(let k=0;k<4;k++){const top=[0.38,0.27,0.17,0.08][k];box(-0.66+0.02*k,top/2,1.66+0.27*k,0.66-0.04*k,top/2,0.17,0.04*k,C.fels[(k+2)%5],0.3)}
+ box(-1.15,0.2,1.55,0.28,0.2,0.3,0.5,C.fels[3]);
+ /* Felsen in der Mitte: hinter dem Hals, rechts davon */
+ box(0.62,1.28,-0.2,0.5,0.82,0.44,0.3,C.fels[0]);box(1.0,1.02,0.12,0.36,0.6,0.38,-0.4,C.fels[2]);box(0.1,0.98,-0.66,0.34,0.48,0.32,0.2,C.fels[4]);box(0.5,0.62,0.3,0.4,0.16,0.34,0.4,C.fels[3]);
+ /* ---------- Körper: Schwanz, eine Windung um die Felsen, Hals ---------- */
+ const P=[V(0.15,0.05,2.65),V(0.8,0.1,2.5),V(1.45,0.18,2.15),V(1.88,0.3,1.5),V(1.68,0.5,0.95)];
+ for(let th=78;th>=-186;th-=15){const a=th*D;P.push(V(Math.sin(a)*1.15,0.87+0.015*Math.sin(th*0.1),Math.cos(a)*1.15))}
+ P.push(V(-0.2,0.96,-0.72),V(-0.4,1.3,-0.22),V(-0.4,1.8,0.12),V(-0.32,2.3,0.36),V(-0.3,2.7,0.46),V(-0.3,2.95,0.5));
+ const cu=new R.CatmullRomCurve3(P,false,'centripetal');cu.arcLengthDivisions=1200;const L=cu.getLength();
+ const radF=s=>0.03+0.35*sm(0,3.4,s)-0.04*sm(L-3.4,L-0.2,s);
+ {const NS=420,M=40,pos=[],nor=[],uv=[],idx=[];
+  for(let i=0;i<=NS;i++){const t=i/NS,p=cu.getPointAt(t),T=cu.getTangentAt(t),s=t*L,r=radF(s),w=sm(1.0,1.9,p.y),B0=V(0,-1,0).lerp(V(0,-0.15,1).normalize(),w),B=B0.clone().addScaledVector(T,-B0.dot(T)).normalize(),S=new R.Vector3().crossVectors(T,B);
+   for(let j=0;j<=M;j++){const al=j/M*Math.PI*2,c=Math.cos(al),sn=Math.sin(al),dx=B.x*c+S.x*sn,dy=B.y*c+S.y*sn,dz=B.z*c+S.z*sn;
+    pos.push(p.x+dx*r,p.y+dy*r,p.z+dz*r);nor.push(dx,dy,dz);const d=Math.abs(al-Math.PI)/Math.PI,dd=d+(1-Math.pow(1-d,1.9)-d)*w;uv.push(s/1.6,al<Math.PI?0.5-dd/2:0.5+dd/2)}}
+  for(let i=0;i<NS;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+1,c=a+M+1,d=c+1;idx.push(a,b,c,b,d,c)}
+  const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(pos,3));ge.setAttribute('normal',new R.Float32BufferAttribute(nor,3));ge.setAttribute('uv',new R.Float32BufferAttribute(uv,2));ge.setIndex(idx);
+  const m=new R.Mesh(ge,new R.MeshStandardMaterial({map:regenTex(),roughness:0.42,metalness:0,emissive:0x5a5040,emissiveIntensity:0.6}));m.scale.setScalar(3);g.add(m)}
+ /* ---------- Kopf ---------- */
+ const HX=-0.3,HY=3.22,HZ=0.95,HP=[HX,HY-0.25,HZ-0.45];
+ gelenk('head',...HP);gelenk('jaw',HX,HY-0.3,HZ-0.2,drehen.head,HP);gelenk('zunge',HX,HY-0.2,HZ+0.4,drehen.jaw,[HX,HY-0.3,HZ-0.2]);
+ gelenk('wingL',HX-0.4,HY+0.0,HZ-0.3,drehen.head,HP);gelenk('wingR',HX+0.4,HY+0.0,HZ-0.3,drehen.head,HP);
  sel('head');
- const HEAD={c:V(0,HY,HZ),r:[0.66,0.56,0.78],f:d=>1+0.06*Math.max(0,d.z)*Math.max(0,-d.y)};
- K.form(HEAD,C.kopf,48,34);
- /* Backen und Schnauze: kleine runde Polster */
- for(const s of[-1,1]){const w=on(HEAD,s*52,-14,-0.02);ell(w.p,[0.16,0.12,0.06],C.wange,w.n);
-  const e=on(HEAD,s*33,13,-0.03),n=e.n.clone().add(V(0,-0.1,1)).normalize(),Q=new R.Quaternion().setFromUnitVectors(V(0,0,1),n),at=(x,y,z)=>V(x,y,z).applyQuaternion(Q).add(e.p);
-  ell(at(0,0,0),[0.22,0.25,0.1],C.weiss,n,0.2);ell(at(-s*0.01,-0.01,0.07),[0.155,0.18,0.05],C.auge,n);
-  ell(at(-s*0.01-0.05,0.06,0.115),[0.055,0.055,0.022],0xffffff,n,0.8);ell(at(-s*0.01+0.04,-0.06,0.112),[0.026,0.026,0.014],0xffffff,n,0.8);
-  const br=[on(HEAD,s*14,30,0.02).p,on(HEAD,s*30,38,0.03).p,on(HEAD,s*48,33,0.01).p];tube(br,0.035,0.022,0xe3739a,14,8);
-  const nl=on(HEAD,s*9,-2,0.02);ell(nl.p,[0.035,0.045,0.02],0xb5456e,nl.n)}
- /* Hörner: zwei geschwungene, goldene Hörner */
- for(const s of[-1,1])tube([on(HEAD,s*40,55,0.0).p,on(HEAD,s*48,68,0.26).p,V(s*0.62,HY+0.95,HZ-0.38),V(s*0.66,HY+1.18,HZ-0.8)],0.12,0.015,C.horn,24,10,0.12);
- /* kleiner Kamm auf dem Scheitel */
- for(let k=0;k<5;k++){const az=k<1?0:180,el=k<1?82:84-(k-1)*15,p=on(HEAD,az,el,0.0),f=1-Math.abs(k-2)*0.1;spike(p.p.clone(),V(0,1,-0.35-k*0.12),0.085,0.3*f+0.08,BAND[(k+3)%6],0.2)}
- /* Perlenkette um den Hals und Anhänger */
- sel('body');
- {const t=0.915,p=cu.getPointAt(t),T=cu.getTangentAt(t).normalize(),A=V(1,0,0).cross(T).normalize(),B=T.clone().cross(A).normalize(),r=rad(t)+0.05;
-  for(let k=0;k<22;k++){const a=k/22*Math.PI*2,q=p.clone().addScaledVector(A,Math.cos(a)*r).addScaledVector(B,Math.sin(a)*r);ell(q,[0.07,0.07,0.07],k%4===0?C.stein:C.perle,null,0.15)}
-  const f=p.clone().addScaledVector(A,0).addScaledVector(B,-r*0.0);const vorn=V(0,0,1);const q=p.clone().addScaledVector(vorn,r+0.04).add(V(0,-0.12,0));ell(q,[0.12,0.15,0.08],C.stein,V(0,-0.2,1).normalize(),0.3);ell(q.clone().add(V(0,0.02,0.05)),[0.05,0.06,0.03],0xffffff,V(0,0,1),0.6)}
- /* Fächer links und rechts am Kopf (wie Flossen), flattern beim Jagen */
+ const HEAD={c:V(HX,HY,HZ),r:[0.58,0.47,0.66],f:d=>1-0.1*Math.pow(Math.max(0,d.z),2)*Math.abs(d.x),o:d=>V(0,-0.05*Math.max(0,d.z),0.2*Math.pow(Math.max(0,d.z),3))};
+ form(HEAD,C.kkopf||C.kopf,48,34);
+ fleck(HEAD,64,u=>16-10*u*u,u=>76-36*u*u,C.kappe,0.006,0.018);
+ for(const s of[-1,1]){
+  const e=on(HEAD,s*56,18,0),n=e.n.clone(),Q=new R.Quaternion().setFromUnitVectors(V(0,0,1),n),at=(x,y,z)=>V(x,y,z).applyQuaternion(Q).add(e.p);
+  ell(at(0,0.02,0),[0.19,0.17,0.05],C.lid,n);ell(at(0,0,0.035),[0.13,0.13,0.045],C.iris,n,0.18);ell(at(0,0,0.062),[0.062,0.09,0.03],C.pup,n);
+  ell(at(-s*0.03,0.045,0.085),[0.038,0.038,0.018],0xffffff,n,0.8);ell(at(s*0.035,-0.045,0.082),[0.02,0.02,0.01],0xffffff,n,0.8);
+  const w=on(HEAD,s*62,-14,0.0);ell(w.p,[0.13,0.1,0.05],C.wange,w.n);
+  const nl=on(HEAD,s*12,6,0.0);ell(nl.p,[0.03,0.04,0.02],C.nase,nl.n)}
+ /* Hörner: zwei geschwungene, helle Hörner mit rosa Spitze */
+ for(const s of[-1,1]){const b=on(HEAD,s*32,58,0.0).p;tube([b,V(HX+s*0.36,HY+0.48,HZ-0.02),V(HX+s*0.44,HY+0.76,HZ-0.3),V(HX+s*0.44,HY+0.92,HZ-0.56)],0.13,0.03,C.horn,24,10,0.1);
+  spike(V(HX+s*0.44,HY+0.9,HZ-0.53),V(0,0.35,-1),0.04,0.17,C.hornSp,0.2)}
+ /* Kamm: drei Blattzacken auf dem Scheitel */
+ for(let k=0;k<3;k++){const p=on(HEAD,0,78-k*14,0.0).p,dir=V(0,0.55,-1).normalize();ell(p.clone().addScaledVector(dir,0.14),[0.035,0.07,0.2-0.03*k],FLO[(k*2)%5],dir,0.12)}
+ /* Flossen links und rechts hinten am Kopf: vier Blattfächer in Pastell, flattern beim Jagen */
  for(const[s,n]of[[-1,'wingL'],[1,'wingR']]){sel(n);
-  for(let k=0;k<5;k++){const a=(-30+k*30)*D,dir=V(s*Math.cos(a),Math.sin(a)*0.9,-0.22*Math.cos(a)).normalize(),base=V(s*0.52,HY+0.02,HZ-0.35);
-   spike(base,dir,0.1,0.55+0.2*Math.sin(Math.PI*(k+0.5)/5),BAND[(k+(s>0?0:2))%6],0.16)}}
+  [[0.9,0.62,-0.2,0.4],[1,0.2,-0.28,0.5],[0.9,-0.2,-0.42,0.46],[0.7,-0.5,-0.5,0.36]].forEach(([x,y,z,l],k)=>{const dir=V(s*x,y,z).normalize(),base=V(HX+s*0.42,HY+0.04+(0.5-k*0.25)*0.2,HZ-0.32);
+   ell(base.clone().addScaledVector(dir,l*0.62),[0.03,0.1,l*0.7],FLO[(k+(s>0?0:2))%5],dir,0.14);ell(base.clone().addScaledVector(dir,l*1.05),[0.025,0.06,0.1],C.hornSp,dir,0.16)})}
  /* Unterkiefer, Mundhöhle und Zunge */
  sel('jaw');
- {const JK={c:V(0,HY-0.3,HZ+0.08),r:[0.5,0.2,0.62],f:null};ell(JK.c,[0.5,0.2,0.62],C.kiefer);
-  ell(V(0,HY-0.2,HZ+0.06),[0.4,0.06,0.5],C.maul,V(0,1,0.12).normalize());
-  }
+ ell(V(HX,HY-0.31,HZ+0.1),[0.4,0.14,0.5],C.kopf);ell(V(HX,HY-0.34,HZ+0.04),[0.3,0.035,0.4],C.maul);
  sel('zunge');
- {tube([V(0,HY-0.17,HZ+0.35),V(0,HY-0.15,HZ+0.62),V(0,HY-0.14,HZ+0.95)],0.05,0.035,C.zunge,14,8,0.2);
-  for(const s of[-1,1])tube([V(0,HY-0.14,HZ+0.92),V(s*0.06,HY-0.14,HZ+1.06),V(s*0.15,HY-0.14,HZ+1.17)],0.032,0.012,C.zunge,10,6,0.2)}
- /* Lächeln über dem Kiefer */
+ tube([V(HX,HY-0.2,HZ+0.4),V(HX,HY-0.18,HZ+0.65),V(HX,HY-0.17,HZ+0.98)],0.05,0.035,C.zunge,14,8,0.2);
+ for(const s of[-1,1])tube([V(HX,HY-0.17,HZ+0.95),V(HX+s*0.06,HY-0.17,HZ+1.08),V(HX+s*0.15,HY-0.17,HZ+1.18)],0.032,0.012,C.zunge,10,6,0.2);
+ /* Lächeln */
  sel('head');
- {const m=[];for(let i=0;i<=12;i++){const u=i/6-1;m.push(on(HEAD,u*30,-21+9*u*u,0.014).p)}tube(m,0.02,0.02,0x9a3a52,40,8)}
+ {const m=[];for(let i=0;i<=12;i++){const u=i/6-1;m.push(on(HEAD,u*34,-22+9*u*u,0.012).p)}tube(m,0.018,0.018,0x9a6a78,40,8)}
+ /* ---------- Halskette: zwei Schnüre mit Perlen, großer Türkis-Anhänger ---------- */
+ sel('body');
+ {let tN=0.7;{let best=9;for(let t=0.6;t<=1;t+=0.002){const d=Math.abs(cu.getPointAt(t).y-2.4);if(d<best){best=d;tN=t}}}
+  const strand=(t,sag,perl,kl)=>{const p=cu.getPointAt(t),T=cu.getTangentAt(t).normalize(),F=V(0,0,1).addScaledVector(T,-T.z).normalize(),Sx=new R.Vector3().crossVectors(T,F),r=radF(t*L)+0.035,pt=[],pa=a=>{const k=0.5+0.5*Math.cos(a);return p.clone().addScaledVector(F,Math.cos(a)*r).addScaledVector(Sx,Math.sin(a)*r).addScaledVector(T,-sag*k*k)};
+   for(let i=0;i<=36;i++)pt.push(pa(i/36*Math.PI*2));tube(pt,0.02,0.02,C.schnur,90,6);
+   for(let k=-6;k<=6;k++){const a=k*0.3,b=pa(a),c=[C.tuerkis,0xb07a4a,C.tuerkis,0xd9744a][(k+6)%4];ell(b,[perl,perl,perl],c,null,0.1)}
+   return pa(0)};
+  const q1=strand(tN+0.012,0.06,0.05),q2=strand(tN-0.02,0.34,0.055);
+  const pq=q2.clone().add(V(0,-0.14,0.06));ell(pq.clone().add(V(0,0,-0.012)),[0.17,0.2,0.035],C.gold,V(0,-0.1,1).normalize(),0.1);ell(pq.clone().add(V(0,0,0.02)),[0.13,0.165,0.05],C.tuerkis,V(0,-0.1,1).normalize(),0.22);ell(pq.clone().add(V(-0.02,0.03,0.055)),[0.03,0.035,0.015],0xffffff,V(0,0,1),0.7);
+  for(const dx of[-0.26,0.26])ell(q2.clone().add(V(dx,-0.09,0.0)),[0.07,0.1,0.05],dx<0?C.tuerkis:0xfffaf0,V(0,-0.1,1).normalize(),0.12)}
  K.fertig();
- const u=g.userData;u.jaw=drehen.jaw;u.head=drehen.head;drehen.zunge.scale.z=0.01;u.wings=[drehen.wingL,drehen.wingR];u.r=4.6;u.h=11.6;
+ const u=g.userData;u.jaw=drehen.jaw;u.head=drehen.head;drehen.zunge.scale.z=0.01;u.wings=[drehen.wingL,drehen.wingR];u.r=5.4;u.h=13.6;
  u.show=k=>{const h=drehen.head;if(k<0){h.rotation.y=0;h.rotation.z=0;drehen.jaw.rotation.x=0;drehen.zunge.scale.z=0.01;return}const e=Math.min(1,k*5,(1-k)*5);h.rotation.y=Math.sin(k*Math.PI*4)*0.35*e;h.rotation.z=Math.sin(k*Math.PI*4+1)*0.08*e;drehen.jaw.rotation.x=0.14*e;drehen.zunge.scale.z=0.01+0.99*Math.max(0,Math.sin(k*Math.PI*6))*e};
  return g}
 /* Moor-Wächter: Bär mit Holzgeweih, Blattkragen und Blattumhang (nach Steffis Bild). Braucht wKit. */
@@ -8644,6 +8677,8 @@ const uvFall2X=z=>z<27.9?uvBach2X(z):UV.BACH2[UV.BACH2.length-1][0]+0.22*Math.si
 const uvFall2Hw=z=>{const s=Math.min(1,Math.max(0,(z-27.9)/4.2));return 0.42-0.1*Math.sin(s*Math.PI)+0.4*uvS(0.5,1,s)};
 const uvFallX=z=>UV.BACH[UV.BACH.length-1][0]+0.3*Math.sin((z-29.6)*0.75)+0.12*Math.sin((z-29.6)*1.9+1);
 const uvFallHw=z=>{const s=Math.min(1,Math.max(0,(z-29.3)/5));return 1.45-0.22*Math.sin(s*Math.PI)+0.75*uvS(0.55,1,s)};
+/* Abstand nur zu den Seiten des Wegs: wo der nächste Punkt eines Endes (Anfang/Ende des Streckenzugs) liegt, gilt es nicht (dort läuft man auf den Steg) */
+function uvDistSeite(P,x,z){let m=1e9,end=false;for(let i=0;i<P.length-1;i++){const ax=P[i][0],az=P[i][1],bx=P[i+1][0],bz=P[i+1][1],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz||1,t0=((x-ax)*dx+(z-az)*dz)/l,t=Math.min(1,Math.max(0,t0)),d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<m){m=d;end=i===0&&t0<=0||i===P.length-2&&t0>=1}}return end?1e9:m}
 function uvDist(P,x,z){let m=1e9;for(let i=0;i<P.length-1;i++){const ax=P[i][0],az=P[i][1],bx=P[i+1][0],bz=P[i+1][1],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz||1,t=Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/l)),d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<m)m=d}return m}
 /* ====== Moorsee, Schlammkuhle und neuer Bohlensteg (21.12., nach Steffis Skizze) ======
    See = geschlossene Spline UV.SEE, Abstand zum Ufer als Raster (negativ = im Wasser). Schlammkuhle = Ellipse in der linken Ecke, über einen kurzen Kanal (UV.KAN) mit dem See verbunden. */
@@ -8813,7 +8848,7 @@ function uvTerrain(g){const A=uvGitter(-123.5,2.0,0.3,Math.round(84/0.3),Math.ro
 function uvFuell(raster){const gx0=Math.floor((-123.5-GX0)/GZ),gx1=Math.ceil((-39.5-GX0)/GZ),gz0=Math.floor((1.5-GZ0)/GZ),gz1=Math.ceil((62-GZ0)/GZ);
  for(let gz=gz0;gz<=gz1;gz++)for(let gx=gx0;gx<=gx1;gx++){const cx=GX0+gx*GZ+GZ/2,cz=GZ0+gz*GZ+GZ/2;let h=uvH(cx,cz);h=Math.max(h,uvH(cx-0.25,cz-0.25),uvH(cx+0.25,cz-0.25),uvH(cx-0.25,cz+0.25),uvH(cx+0.25,cz+0.25));
   if(cx<-121.5||cz<3.0){const j0=gz*GNX+gx;raster[j0]=255;continue}/* die Zäune selbst sind hier eine hohe Wand: wer von der Ebene herunterspringt, fliegt sonst über die niedrigen Zäune */
-  const bw=uvDist(UV.BW,cx,cz)<1.2;if(h<0.14&&!bw)continue;const w=bw?Math.max(3,Math.round(h*10)):h>=UV.WALK||uvVolc(UV.V1,cx,cz)+uvVolc(UV.V2,cx,cz)>1.6||Math.min(cx+122,cz-2.5)<2.5?255:Math.round(h*10),j=gz*GNX+gx; /* in den letzten 2.5 m vor den Zäunen ist die Platte eine Wand: sonst steigt man auf der Ebene über die niedrigen Zäune */if(w>raster[j])raster[j]=w}}
+  const bw=uvDist(UV.BW,cx,cz)<1.2;if(!bw){const ds=uvDistSeite(UV.BW,cx,cz);if(ds>=1.45&&ds<2.4){const j1=gz*GNX+gx;raster[j1]=255;continue}}/* Geländer des Bohlenwegs: dicht neben dem Steg ist eine Wand, man läuft nicht mehr durch die Seile */if(h<0.14&&!bw)continue;const w=bw?Math.max(3,Math.round(h*10)):h>=UV.WALK||uvVolc(UV.V1,cx,cz)+uvVolc(UV.V2,cx,cz)>1.6||Math.min(cx+122,cz-2.5)<2.5?255:Math.round(h*10),j=gz*GNX+gx; /* in den letzten 2.5 m vor den Zäunen ist die Platte eine Wand: sonst steigt man auf der Ebene über die niedrigen Zäune */if(w>raster[j])raster[j]=w}}
 const UVFX={objs:[],t:0,lava:[]};
 let UVLT=null,UVPT=null,UVST=null;
 /* Wasserstrahl: senkrechte Streifen, unten dichter, oben zerstäubt */
@@ -9054,12 +9089,12 @@ const UVB2={stamm:[[0,-0.45,0],[0.05,0.42,0.12],[0.12,0.98,0.74],[0.15,1.8,1.39]
  aeste:[[2.85,[[0.05,2.95,0.5],[0.1,2.8,-0.8],[0.3,2.95,-2.0],[0.8,3.3,-3.0]],[0.4,0.34,0.26,0.17,0.08]],[3.1,[[0.5,3.7,1.1],[1.1,4.5,0.3]],[0.32,0.24,0.12,0.08]],[3.15,[[-0.5,4.0,0.5],[-1.3,5.0,-0.4]],[0.3,0.22,0.12,0.08]],[3.0,[[-0.2,3.6,2.3],[-0.4,4.6,2.9]],[0.3,0.22,0.12,0.08]],[2.0,[[0.3,2.2,2.5],[0.7,2.3,3.7]],[0.34,0.26,0.12,0.07]]]};
 function uvTp(y){const P=UVB2.stamm;for(let i=1;i<P.length;i++)if(y<=P[i][1]||i===P.length-1){const t=Math.min(1,Math.max(0,(y-P[i-1][1])/((P[i][1]-P[i-1][1])||1)));return[P[i-1][0]+(P[i][0]-P[i-1][0])*t,y,P[i-1][2]+(P[i][2]-P[i-1][2])*t]}}
 /* lange duenne Weidenstraehnen unter den Kronen */
-function uvWeide(B,lobes,seed){const rn=i=>{const v=Math.sin(i*91.7+seed*13.3)*43758.5453;return v-Math.floor(v)},P_=[],C_=[],I=[],c=new R.Color(),F=[0x8aa83f,0x9cb84c,0x7a9a38,0xa9c25a];
+function uvWeide(B,lobes,seed){const rn=i=>{const v=Math.sin(i*91.7+seed*13.3)*43758.5453;return v-Math.floor(v)},P_=[],C_=[],I=[],c=new R.Color(),F=[0x7fb23f,0x95c84c,0x6fa536,0xa6d45a];
  const quad=(a,b,cc,d)=>{const o=P_.length/3;for(const q of[a,b,cc,d]){P_.push(...q);C_.push(c.r,c.g,c.b)}I.push(o,o+1,o+2,o,o+2,o+3)};let n=0;
- lobes.forEach(([v,y,f,rv,ry,rf])=>{const cnt=Math.round(rv*rf*29);for(let j=0;j<cnt;j++,n++){const a=rn(n*3+1)*6.283,rr=Math.sqrt(rn(n*3+2))*0.96,x=v+Math.cos(a)*rr*rv*0.9,z=f+Math.sin(a)*rr*rf*0.9,yy=y-ry*Math.sqrt(Math.max(0,1-rr*rr))*0.88,L=(0.7+1.9*Math.pow(rr,1.3))*(0.7+0.6*rn(n*3+3))*(0.55+0.45*Math.min(1,Math.hypot(x-0.1,z-1.3)/2.0)),N=Math.max(3,Math.round(L/0.4)),ph=rn(n)*6.28,pts=[];
+ lobes.forEach(([v,y,f,rv,ry,rf])=>{const cnt=Math.round(rv*rf*21);for(let j=0;j<cnt;j++,n++){const a=rn(n*3+1)*6.283,rr=Math.pow(rn(n*3+2),0.38)*0.96,x=v+Math.cos(a)*rr*rv*0.9,z=f+Math.sin(a)*rr*rf*0.9,yy=y-ry*Math.sqrt(Math.max(0,1-rr*rr))*0.88,L0=(0.7+1.7*Math.pow(rr,1.3))*(0.65+0.7*rn(n*3+3))*(0.55+0.45*Math.min(1,Math.hypot(x-0.1,z-1.3)/2.0)),L=Math.max(0.5,Math.min(L0,yy-0.9)),N=Math.max(3,Math.round(L/0.4)),ph=rn(n)*6.28,pts=[];
   for(let i=0;i<=N;i++){const t=i/N;pts.push([x+Math.sin(t*3+ph)*0.1*t,yy-L*t,z+Math.cos(t*2.4+ph)*0.08*t])}
-  c.setHex(0x5f7a2c);for(let i=0;i<N;i++){const w=0.022*(1-i/N*0.6);quad([pts[i][0]-w,pts[i][1],pts[i][2]],[pts[i][0]+w,pts[i][1],pts[i][2]],[pts[i+1][0]+w,pts[i+1][1],pts[i+1][2]],[pts[i+1][0]-w,pts[i+1][1],pts[i+1][2]])}
-  for(let i=1;i<=N;i++){const[bx,by,bz]=pts[i],sz=0.36*(0.8+0.4*rn(n*37+i)),a2=rn(n*53+i)*6.28,ca=Math.cos(a2),sa=Math.sin(a2);c.setHex(F[(n+i)%4]);c.multiplyScalar(0.88+0.26*rn(n*7+i));
+  c.setHex(0x6e9a38);for(let i=0;i<N;i++){const w=0.03*(1-i/N*0.6);quad([pts[i][0]-w,pts[i][1],pts[i][2]],[pts[i][0]+w,pts[i][1],pts[i][2]],[pts[i+1][0]+w,pts[i+1][1],pts[i+1][2]],[pts[i+1][0]-w,pts[i+1][1],pts[i+1][2]])}
+  for(let i=1;i<=N;i++){const[bx,by,bz]=pts[i],sz=0.46*(0.8+0.4*rn(n*37+i)),a2=rn(n*53+i)*6.28,ca=Math.cos(a2),sa=Math.sin(a2);c.setHex(F[(n+i)%4]);c.multiplyScalar(0.88+0.26*rn(n*7+i));
    for(const e of[1,-1])quad([bx,by,bz],[bx+ca*e*0.07+sa*0.045,by-sz*0.45,bz+sa*e*0.07-ca*0.045],[bx+ca*e*0.1,by-sz,bz+sa*e*0.1],[bx+ca*e*0.07-sa*0.045,by-sz*0.45,bz+sa*e*0.07+ca*0.045])}}});
  const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('color',new R.Float32BufferAttribute(C_,3));ge.setIndex(I);ge.computeVertexNormals();const m=new R.Mesh(ge,BM);m.userData.weich=1;B.add(m);return m}
 const UVKB2=[[0x3f7a30,0x78b440,0xb2dc60],[0x477f32,0x86be46,0xbce068],[0x3a7430,0x74ae3e,0xa8d45a]];
@@ -9192,7 +9227,7 @@ ZB.moor=(g,H,st)=>{const W=new R.Group();W.position.set(-st.x,0,-st.z);g.add(W);
  /* Moor: Schilf an den Becken und am Bachlauf, Seerosen, bemooste Steine, Sumpfbäume */
  uvSeeDeko(W,zr);uvUferExtra(W,laubZufall(6363));uvTeichUfer(W,laubZufall(7373));uvBach2Ufer(W,laubZufall(7575));uvPlatDeko(W);
  for(let k=0;k<18;k++){const x=zr(-95,-46),z=zr(31,61.5);if(uvMoorM(x,z)<0.4||uvNass(x,z)<2.2||uvDist(R_.BW,x,z)<1.8||uvH(x,z)>0.5)continue;const s=zr(0.5,1.1);uvAuf(W,x,z,q=>zfels(q,[0x7d8a70,0x6f7f66,0x8a9078][k%3],x,s*0.2,z,s*1.3,s*0.8,s*1.1,zr(0,6)))}
- for(const[x,z,h,cr]of[[-91.5,44.5,3.4,2.0],[-84.8,58.6,3.2,1.9],[-78.8,60.4,3.0,1.8],[-60,60.4,2.8,1.6],[-51.5,57.8,3.4,2.0],[-46.5,45.2,3.2,1.9]]){uvAuf(W,x,z,q=>ztree(q,x,z,h,cr,0x5a8f45));sol(x,z,0.55)}
+ /* die sechs runden Bäume an der Südkante des Moors sind raus (Steffi 21.12., nicht wieder einbauen) */
  for(let k=0;k<34;k++){const x=zr(-95,-46),z=zr(31,61.5);if(uvMoorM(x,z)<0.3||uvNass(x,z)<1.6||uvDist(R_.BW,x,z)<1.6||uvH(x,z)>0.5)continue;uvAuf(W,x,z,q=>zbueschel(q,x,z,k%2?0x5f8f3e:0x6f9a45,zr(0.9,1.4)))}
  /* obere Ebene: Baumfarne, Palmen, Felsen */
  for(let k=0;k<26;k++){const x=zr(-120,-54),z=zr(4,29);if(uvPl(x,z)<1.5||uvVolc(R_.V1,x,z)>0.01||uvVolc(R_.V2,x,z)>0.01||uvTR(x,z)<1.25||uvR(x,z,R_.HS)<1.45||uvR(x,z,R_.HS2)<1.5||UV.GEY.some(q=>Math.hypot(x-q.x,z-q.z)<q.r*2.6)||Math.min(uvDist(R_.BACH,x,z),uvDist(R_.BACH2,x,z))<3.0||uvTot(x,z)>0.08||Math.abs(x-R_.RP.x)<3.5&&z>20)continue;uvFarn(W,x,z,zr(0.8,1.5),k%3?0x4a9a3e:0x3f8a38)}
@@ -10288,7 +10323,7 @@ function moveChar(c,dx,dz,dt){if(c===Pl){if(KL.an&&(c.rag>0||c.trapped>0||c.carr
  c.floor=c===Pl?(KL.an?KL.h:floorAt(c.pos.x,c.pos.z,y0)):0;if(c===Pl&&!KL.an&&c.vy<=0&&c.floor<y0&&y0-c.floor<0.25&&c.floor===koBodenW(c.pos.x,c.pos.z))c.pos.y=c.floor; /* Kosmos: dem Mondboden folgen, auch bergab */if(c===Pl&&KL.an&&c.vy<=0&&(KL.leiter||y0-c.floor<0.7&&y0>=c.floor)){c.pos.y=c.floor;c.vy=0}if(c.pos.y<=c.floor&&c.vy<=0){c.pos.y=c.floor;const hops=c.floor>0&&aufTramp(c.pos.x,c.pos.z,c.pos.y)&&c.vy<-4&&c.rag<=0&&c.trapped<=0;c.vy=hops?(c.boing>0?23:12.5):0;if(c===Pl)pilzHopp(c,hops);if(hops)c.boing=0}
  if(c.pos.z<0){if(pz>=0&&Math.abs(c.pos.x)>TW-1)c.pos.z=0.01;else c.pos.x=clamp(c.pos.x,-(TW-1),TW-1)}else{c.pos.x=clamp(c.pos.x,-(SZW-1),SZW-1);c.pos.z=Math.min(c.pos.z,SZD-1)}
  c.pos.z=Math.max(c.pos.z,-NB*BL+3);if(c===Pl&&c.pos.z>0&&!KL.an&&!TRO.on){const o={x:c.pos.x,z:c.pos.z,jy:c.pos.y};pushOut(o,o.x,o.z,0.8,3);c.pos.x=o.x;c.pos.z=o.z}
- if(c===Pl&&!KL.an&&!TRO.on){const wx=c.pos.x,wz=c.pos.z;[c.pos.x,c.pos.z]=weiche(px,pz,wx,wz,c.pos.y+0.75,rideOn()?1.1:0.6);/* nie in eine Wand (255: Vulkankegel, Zaun-Streifen) hineinrutschen, auch nicht an steilen Hängen */if(festH(c.pos.x,c.pos.z)>=25.5&&festH(px,pz)<25.5){c.pos.x=px;c.pos.z=pz}/* wurde der Schritt gebremst, zählt der Boden am alten Platz: sonst fällt man auf einer hohen Ebene an der Wand durch den Boden */if(c.pos.x!==wx||c.pos.z!==wz){const f2=floorAt(c.pos.x,c.pos.z,y0);if(f2>c.floor){c.floor=f2;if(c.pos.y<f2&&c.vy<=0){c.pos.y=f2;c.vy=0}}}}if(c===Pl&&c.ev){const mv=Math.hypot(c.pos.x-px,c.pos.z-pz),ex=Math.hypot(c.ev.x,c.ev.z)*dt;if(ex>0.002&&mv<ex*0.5){c.ev.x*=0.4;c.ev.z*=0.4}}}
+ if(c===Pl&&!KL.an&&!TRO.on){const wx=c.pos.x,wz=c.pos.z;[c.pos.x,c.pos.z]=weiche(px,pz,wx,wz,c.pos.y+0.75,rideOn()?1.1:0.6);/* nie in eine Wand (255: Vulkankegel, Zaun-Streifen) hineinrutschen, auch nicht an steilen Hängen */if(festH(c.pos.x,c.pos.z)>=25.5&&festH(px,pz)<25.5){c.pos.x=px;c.pos.z=pz}/* Plateau/Klippe: mit der Mitte nie in eine Zelle treten, die höher liegt, als man steigen kann (sonst läuft man aus dem Ausweich-Schritt heraus in die Wand hinein und bleibt dort stecken) */{const yy=y0+0.8;if(festH(c.pos.x,c.pos.z)>yy&&festH(px,pz)<=yy){c.pos.x=px;c.pos.z=pz}}/* wurde der Schritt gebremst, zählt der Boden am alten Platz: sonst fällt man auf einer hohen Ebene an der Wand durch den Boden */if(c.pos.x!==wx||c.pos.z!==wz){const f2=floorAt(c.pos.x,c.pos.z,y0);if(f2>c.floor){c.floor=f2;if(c.pos.y<f2&&c.vy<=0){c.pos.y=f2;c.vy=0}}}}if(c===Pl&&c.ev){const mv=Math.hypot(c.pos.x-px,c.pos.z-pz),ex=Math.hypot(c.ev.x,c.ev.z)*dt;if(ex>0.002&&mv<ex*0.5){c.ev.x*=0.4;c.ev.z*=0.4}}}
 function animChar(c,dt,t){const a=c.av,run=c.moving>0.05||c.tread;c.walk+=dt*(c.tread?15:c.moving*13);const s=run?Math.sin(c.walk)*0.95:0;
  a.legL.rotation.x=s;a.legR.rotation.x=-s;
  if(c.carrying){a.armL.rotation.x=a.armR.rotation.x=-Math.PI+0.12;a.armL.rotation.z=-0.22;a.armR.rotation.z=0.22}else if(!(c===Pl&&WUE.floete>0&&WUE.fl)){a.armL.rotation.x=-s;a.armR.rotation.x=s;a.armL.rotation.z=a.armR.rotation.z=0}
