@@ -8785,7 +8785,7 @@ function bootBau(){const z=zboot(),[sx,sz]=stegPunkt();BOOT.g=z.g;BOOT.ruder=z.r
 const BTP={u:14.8,v:11.3,r:2.35,y:6.93};
 const btWob=a=>{const t=Math.PI-a;return BTP.r*(1+0.07*Math.sin(3*t+1)+0.05*Math.sin(5*t+2))}; /* gleiche Form wie das Wasser (Zonen-x ist gespiegelt) */
 const btSm=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-const btWin=a=>{let d=((a*180/Math.PI)%360+360)%360;const w=x=>Math.min(Math.abs(d-x),360-Math.abs(d-x));return Math.min(btSm(w(207),15,34),btSm(w(32),12,28))}; /* 0 = Zulauf/Ablauf, 1 = Wall */
+const btWin=a=>{let d=((a*180/Math.PI)%360+360)%360;const w=x=>Math.min(Math.abs(d-x),360-Math.abs(d-x));return Math.min(btSm(w(207),15,34),btSm(w(32),12,28),btSm(w(344),8,16),btSm(w(73),8,16))}; /* 0 = Zulauf/Ablauf, 1 = Wall */
 const btFels=a=>Math.sin(a*2.3+1)+0.6*Math.sin(a*5.1+2)>0.3;
 function bergTeich(G_,st){const zuf=laubZufall(5521),ox=st.x,oz=st.z,sc=st.s||1,zl=(u,v)=>[PEN_HW-u-ox,WUZR.z+v-oz],[cx,cz]=zl(BTP.u,BTP.v);
  st.wasser=(st.wasser||[]).concat([{c:[cx,cz],rand:t=>{const w=btWob(Math.PI-t);return[cx+Math.cos(t)*w,cz+Math.sin(t)*w]},y:BTP.y/sc,f:WFARBE.blau,o:{N:56,M:7,k:0.5},ruhe:0.5}]);
@@ -8820,7 +8820,7 @@ function bergTeich(G_,st){const zuf=laubZufall(5521),ox=st.x,oz=st.z,sc=st.s||1,
  /* viele kleine Kiesel im Erde- und Sandstreifen */
  for(let k=0;k<30;k++){const a=zuf(0,6.28);if(btWin(a)<0.6)continue;const sz=zuf(0.13,0.26);setz(a,zuf(0.06,0.55),sz,sz*0.6,k+20,[0xb8b8c2,0xa4a4b0,0xc8c2b4,0x9a9ca6][k%4],false)}
  /* Gras, Blümchen, Farn am Rand der Wiese */
- for(let k=0;k<26;k++){const a=zuf(0,6.28);if(btWin(a)<0.75)continue;const dm=dmax(a),d=zuf(0.5,1)*Math.max(0.5,dm)+0.05,[u,v]=uv(a,d),y=wallY(a,d),q=at(u,y,v,a);if(y>8.2||y<5.8||!fest(a,d,y))continue;
+ for(let k=0;k<26;k++){const a=zuf(0,6.28);if(btWin(a)<0.75||a<0.75||a>5.75)continue;const dm=dmax(a),d=zuf(0.5,1)*Math.max(0.5,dm)+0.05,[u,v]=uv(a,d),y=wallY(a,d),q=at(u,y,v,a);if(y>8.2||y<5.8||!fest(a,d,y))continue;
   if(k%5===0){zflw(q,0,0,[0xffffff,0xff8ac8,0xc79aff,0xffd23f][k%4],0.5);zflw(q,0.3,0.12,[0xffd23f,0xffffff,0xff8ac8,0xc79aff][k%4],0.36)}else if(k%5===1)zflw(q,0,0,[0xffffff,0xff8ac8,0xc79aff,0xffd23f][k%4],0.4);else zbueschel(q,0,0,[0x5cb860,0x7ccc5a,0x6bc25a][k%3],0.8+zuf(0,0.5))}
  for(const[a,s_]of[[1.7,0.55],[4.2,0.6],[5.6,0.5]]){if(btWin(a)<0.75)continue;const d=Math.min(0.8,dmax(a)-0.1),[u,v]=uv(a,d);if(!fest(a,d,wallY(a,d)))continue;zfern(at(u,wallY(a,d),v,a),0,0,s_,0x3f9a40)}
  for(const[a,n,h]of[[0.85,5,1.1],[5.1,4,1.0],[3.4,4,0.95]]){if(btWin(a)<0.75)continue;const d=Math.min(0.34,dmax(a)-0.15),[u,v]=uv(a,d);if(!fest(a,d,wallY(a,d)))continue;const q=at(u,wallY(a,d),v,0);
@@ -10103,7 +10103,7 @@ ZB.teich=(g,H,st)=>{const ox=st.x,oz=st.z,L2=([x,z])=>[x-ox,z-oz];WEICH++;
  /* die Weide vor Brücke und Koiteich (80.2/55.4) hat Steffi am 21.12. abbauen lassen, sie nahm die Sicht */
  bsWeide(g,H,ox,oz,90.6,6.7,8.4,4.6);st.anim=[{art:'bergsee'},{art:'asien'}];bsInsel(g,H,st,ox,oz);bsSeeDeko(g,ox,oz);bsBaeume(g,H,ox,oz);
  st.wasser=[{c:[BS.x-ox,BS.z-oz],rand:t=>L2(bsK(t,-0.1)),y:0.18,o:{N:240,M:14,k:0.3,tief:gwTief,innen:(x,z)=>{const e=bsExt(x,z);return e>0.01?(1-e)*6+1.7:99}},f:WFARBE.blau,ruhe:0.65}];
- SEE.d={x:BS.x,z:BS.z,a:BS.a,b:BS.b,ix:PEN_HW,iz:WUZR.z,ir:0,form:bsF,aus:bsImBerg,ins:bsInselIn,flach:(x,z)=>bsExt(x,z)>0.5}}; /* kein Wasser im Berg und auf der Insel */
+ SEE.d={x:BS.x,z:BS.z,a:BS.a,b:BS.b,ix:PEN_HW,iz:WUZR.z,ir:0,form:bsF,aus:bsImBerg,ins:(x,z)=>bsInselIn(x,z)||wfDrin(x,z),flach:(x,z)=>bsExt(x,z)>0.5}}; /* kein Wasser im Berg und auf der Insel */
 /* ===== Bergsee: Berg (Zone berg). Felsen aus einem Guss, schmiegt sich als Viertelscheibe in die Ecke.
    Koordinaten u = Abstand vom rechten Zaun, v = Abstand vom oberen Zaun. Der Fels wird BS.ZR vor beiden Zäunen abgeschnitten. */
 /* runde, unregelmäßige Felssäule: welliger Grundriss (kein Kasten), oben schmaler, Kanten gerundet */
@@ -11065,6 +11065,173 @@ function bsFallWeg(){if(BSWEG)return BSWEG;
  return BSWEG=cu.getSpacedPoints(150).map(p=>{const u=GP[0]+GD[0]*p.x,v=GP[1]+GD[1]*p.x;return[u,Math.max(0.18,p.y),v]})}
 /* Punkte, die im Teich auf dem Absatz liegen (dort fließt das Wasser nicht als Band, sondern der Teich ist die Wasserfläche) */
 const imTeich=p=>Math.hypot(p[0]-BTP.u,p[2]-BTP.v)<BTP.r*0.9&&p[1]<BTP.y+0.15;
+/* ---- Wasserfall-Terrassen (Steffi 22.12., abgespeckt): Sinterterrassen mit türkisen Becken vor dem Adlerberg-Wasserfall ---- */
+function wfTerrassen(){const out=[],zf=laubZufall(9090),O=[103.2,16.2],fx=-0.876,fz=0.482,sx=0.482,sz=0.876,W=(a,b)=>[O[0]+fx*a+sx*b,O[1]+fz*a+sz*b];
+ const P_=[],C=[],I=[],farb=new R.Color(),v=(x,y,z,c,f=1)=>{farb.set(c);P_.push(x,y,z);C.push(farb.r*f,farb.g*f,farb.b*f);return P_.length/3-1};
+ /* [vor, seitlich, Höhe, Radius vor, Radius seitlich] */
+ const B=[[-0.2,0.2,4.3,2.5,2.8],[0.4,-4.0,3.5,1.9,2.2],[0.2,4.4,3.6,1.8,2.1],
+  [3.0,-1.9,2.7,2.3,2.7],[2.9,2.9,2.4,2.2,2.6],[3.3,-6.0,1.9,2.0,2.3],
+  [5.9,-4.0,1.35,2.3,2.7],[5.7,0.6,1.5,2.4,2.6],[5.3,5.4,1.15,2.1,2.4],
+  [8.5,-1.8,0.6,2.1,2.7],[8.2,3.2,0.55,2.0,2.5]].map(([a,b,h,ra,rb],i)=>{const[x,z]=W(a,b);return{x,z,h,ra,rb,i}});
+ const rad=(q,t)=>1+0.11*Math.sin(3*t+q.i*1.7)+0.07*Math.sin(5*t+q.i*2.9)+0.03*Math.sin(9*t+q.i),
+  pkt=(q,t,f)=>{const r=rad(q,t)*f,a=Math.cos(t)*q.ra*r,b=Math.sin(t)*q.rb*r;return[q.x+fx*a+sx*b,q.z+fz*a+sz*b]},
+  drin=(q,x,z,f=1)=>{const dx=x-q.x,dz=z-q.z,a=(dx*fx+dz*fz)/q.ra,b=(dx*sx+dz*sz)/q.rb;return Math.hypot(a,b)<rad(q,Math.atan2(b,a))*f},
+  unten=(q,x,z)=>{let y=0.18;for(const o of B)if(o!==q&&o.h<q.h&&drin(o,x,z,0.92))y=Math.max(y,o.h-0.08);return y},
+  verdeckt=(q,x,z,y)=>B.some(o=>o!==q&&o.h>q.h&&drin(o,x,z,0.95));
+ /* Beckenwände aus Kalk: feine Sinterschichten in Creme, Ocker und Rost, dünne Rippen, runde helle Lippe */
+ const N=128;for(const q of B){const R_=[[1.1,-0.5,0x7d6248],[1.04,q.h*0.14,0xa07e5a],[1.01,q.h*0.28,0xd6bb8c],[0.98,q.h*0.4,0xb08a62],[0.985,q.h*0.55,0xe2cba0],[0.99,q.h*0.66,0xc4946a],[1.01,q.h-0.34,0xe8d2a8],[1.07,q.h-0.2,0xcfae82],[1.085,q.h-0.07,0xf6e9c8],[1.05,q.h+0.045,0xfbf2d6],[0.96,q.h+0.075,0xf4e6c2],[0.9,q.h+0.04,0xfaf0d4],[0.86,q.h-0.02,0xe4d2a8],[0.8,q.h-0.3,0x8fb8a4]];
+  const ringe=R_.map(([f,y,c],j)=>Array.from({length:N},(_,k)=>{const t=k/N*6.2832,wand=j>0&&j<8,ripp=wand?1+0.028*Math.sin(t*37+q.i)+0.016*Math.sin(t*61+j*1.7)+0.012*Math.sin(t*11+j*2.3):1+(j<12?0.012*Math.sin(t*29+q.i):0),[x,z]=pkt(q,t,f*ripp);return v(x,y+(wand?0.035*Math.sin(t*7+q.i+j*0.4):j<12?0.03*Math.sin(t*13+q.i):0),z,c,wand?0.88+0.2*Math.max(0,Math.sin(t*37+q.i)):1)}));
+  for(let j=0;j<R_.length-1;j++)for(let k=0;k<N;k++){const l=(k+1)%N,a=ringe[j],b=ringe[j+1];I.push(a[k],b[k],a[l],a[l],b[k],b[l])}}
+ /* Sinterzapfen unter den Lippen */
+ {const za=laubZufall(5511),K=7;for(const q of B)for(let n=0;n<34;n++){const t=n/34*6.2832+za(-0.07,0.07),[x,z]=pkt(q,t,1.075);if(verdeckt(q,x,z))continue;const L=Math.min(q.h-0.25,za(0.16,n%5===0?0.95:0.55));if(L<0.12)continue;
+    const r=za(0.055,0.11),y=q.h-0.08,c=[0xf2e2bc,0xe0c498,0xfaf0d4,0xcfa87c][n%4],o=P_.length/3;for(let k=0;k<K;k++){const w=k/K*6.2832;v(x+Math.cos(w)*r,y,z+Math.sin(w)*r,c)}for(let k=0;k<K;k++){const w=k/K*6.2832;v(x+Math.cos(w)*r*0.5,y-L*0.55,z+Math.sin(w)*r*0.5,c,0.92)}v(x,y-L,z,c,1.08);
+    for(let k=0;k<K;k++){const l=(k+1)%K;I.push(o+k,o+l,o+K+k,o+l,o+K+l,o+K+k,o+K+k,o+K+l,o+2*K)}}}
+ /* rundliche helle Felsen an den Seiten und am Berg, über die das Wasser läuft */
+ const rock=(x,y,z,rx,ry,rz,c,se)=>{const G_=new R.SphereGeometry(1,14,10),A=G_.attributes.position,base=P_.length/3,zz=laubZufall(se);const p1=zz(0,6),p2=zz(0,6);
+   for(let i=0;i<A.count;i++){const X=A.getX(i),Y=A.getY(i),Z=A.getZ(i),k=1+0.1*Math.sin(X*3+p1)*Math.sin(Z*3+p2)+0.06*Math.sin(Y*5+p1),e=q=>Math.sign(q)*Math.pow(Math.abs(q),0.68),w=p1+x,cw=Math.cos(w),sw=Math.sin(w),X_=e(X)*rx*k*0.9,Z_=e(Z)*rz*k*0.9,moos=Y>0.62&&Math.sin(X*4+p2)+Math.sin(Z*4+p1)>-0.3;v(x+X_*cw-Z_*sw,y+e(Y)*ry*k*0.92,z+X_*sw+Z_*cw,moos?(Math.sin(X*7)>0?0x74b044:0x8cc456):c,0.84+0.22*(Y+1)/2+0.05*Math.sin(Y*9+p2))}
+   for(const i of G_.index.array)I.push(base+i)};
+ const gesicht=(b,y)=>{for(let a=4;a>-9;a-=0.15){const[x,z]=W(a,b);if(bergFin(PEN_HW-x,y,z-WUZR.z)<0)return a}return null};
+ const TON=[0xb4a284,0xa08e74,0xc4b392,0x948670];
+ for(const[a,b,y,r]of[[1.8,6.6,1.2,1.3],[3.4,7.6,0.4,1.0],[1.4,-6.6,1.0,1.2],[5.6,-6.7,0.3,1.0],[7.4,5.8,0.2,0.9],[10.4,0.8,0.05,0.55],[10.0,-4.4,0.05,0.7],[9.9,5.2,0.05,0.55]]){const[x,z]=W(a,b);rock(x,y,z,r,r*0.75,r,TON[Math.floor(zf(0,3.99))],Math.floor(a*7+b*13+99))}
+ /* Becken: türkises Wasser, zum Rand hin hell, unter den Vorhängen schäumend */
+ {const Q=[],D=[],J=[];for(const q of B){const M=56,c=Q.length/3;Q.push(q.x,q.h-0.07,q.z);D.push(0);
+    for(const f of[0.45,0.7,0.84]){for(let k=0;k<M;k++){const t=k/M*6.2832,[x,z]=pkt(q,t,f);Q.push(x,q.h-0.07,z);D.push(f/0.84)}}
+    for(let k=0;k<M;k++){const l=(k+1)%M;J.push(c,c+1+l,c+1+k);for(let j=0;j<2;j++){const a=c+1+j*M,b=a+M;J.push(a+k,a+l,b+k,a+l,b+l,b+k)}}}
+  const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(Q,3));g.setAttribute('aD',new R.Float32BufferAttribute(D,1));g.setIndex(J);
+  const m=new R.Mesh(g,new R.ShaderMaterial({side:R.DoubleSide,uniforms:{uT:WU.uT,uNacht:WU.uNacht},vertexShader:'attribute float aD;varying float vD;varying vec2 vP;void main(){vD=aD;vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+   fragmentShader:GLSL_RAUSCH+'uniform float uT,uNacht;varying float vD;varying vec2 vP;void main(){float k=nz(vP*0.9+vec2(uT*0.18,uT*0.11)),k2=nz(vP*2.6-vec2(uT*0.3,0.0));vec3 col=mix(vec3(0.07,0.50,0.55),vec3(0.36,0.83,0.76),smoothstep(0.25,1.0,vD+(k-0.5)*0.5));col=mix(col,vec3(0.86,1.0,0.97),smoothstep(0.72,0.86,k2)*0.55+smoothstep(0.93,1.0,vD)*0.45);col*=1.0-0.4*uNacht;gl_FragColor=vec4(col,1.0);\n#include <colorspace_fragment>\n}'}));out.push(m)}
+ /* Wasservorhänge und Bächlein */
+ const VP=[],U=[],Sf=[],VI=[],schaum=[];
+ const bahn=(reihen)=>{const K=reihen[0].length,o=VP.length/3;let lang=0.16;reihen.forEach((r,i)=>{if(i)lang+=Math.hypot(r[K>>1][0]-reihen[i-1][K>>1][0],r[K>>1][1]-reihen[i-1][K>>1][1],r[K>>1][2]-reihen[i-1][K>>1][2]);r.forEach((p,k)=>{VP.push(...p);U.push(k/(K-1),lang);Sf.push(i>=reihen.length-2?1:i===reihen.length-3?0.5:0)});
+    if(i)for(let k=0;k<K-1;k++){const a=o+(i-1)*K+k,b=o+i*K+k;VI.push(a,b,a+1,a+1,b,b+1)}})};
+ for(const q of B){const L=(q.h>3?[[-0.55,0.3],[0.45,0.36],[1.5,0.16]]:[[-0.75,0.28],[0.1,0.44],[0.95,0.2]]).concat([[-1.45,0.07],[-1.1,0.045],[-0.38,0.075],[-0.2,0.035],[0.7,0.06],[1.22,0.045],[1.85,0.07],[2.3,0.035],[-2.1,0.05]]);
+  for(const[t0,br]of L){const K=8,mitte=pkt(q,t0,1.2);if(verdeckt(q,mitte[0],mitte[1]))continue;const tief=unten(q,...mitte);if(q.h-tief<0.25)continue;
+   const reihe=(f,y)=>Array.from({length:K},(_,k)=>{const t=t0+(k/(K-1)-0.5)*br*1.5,[x,z]=pkt(q,t,f*(1+0.012*Math.sin(k*2.6)));return[x,typeof y==='function'?y(k):y,z]});
+   const h=q.h;bahn([reihe(0.82,h-0.055),reihe(0.94,h+0.075),reihe(1.07,h+0.06),reihe(1.15,h-0.18),reihe(1.19,lerp(h,tief,0.45)),reihe(1.21,lerp(h,tief,0.78)),reihe(1.22,tief+0.03)]);
+   for(let k=1;k<7;k+=2){const[x,z]=pkt(q,t0+(k/7-0.5)*br*1.5,1.25);schaum.push([x,tief+0.04,z,0.34])}}}
+ const WAND=(()=>{const TX=PEN_HW-BTP.u,TZ=WUZR.z+BTP.v,pa=(TX-O[0])*fx+(TZ-O[1])*fz,pb=(TX-O[0])*sx+(TZ-O[1])*sz,zr=laubZufall(4747),rr=BTP.r-0.14,
+   Z=[];for(let i=0;i<8;i++)for(let j=0;j<16;j++)Z.push({b:-5+j*0.66+zr(-0.3,0.3),y:2.9+i*0.58+zr(-0.28,0.28),h:zr(-0.06,0.16),gb:zr(-0.14,0.14),gy:zr(-0.3,-0.04)});
+   const top=b=>{const d=Math.abs(b-pb);return d<rr-0.25?6.86:Math.max(3.3,6.86-Math.pow(d-(rr-0.25),1.15)*1.15)},
+    pkt=(b,y)=>{let f1=9,f2=9,z=0;for(let k=0;k<Z.length;k++){const q=Z[k],d=Math.hypot(b-q.b,(y-q.y)*1.55);if(d<f1){f2=f1;f1=d;z=k}else if(d<f2)f2=d}
+     const q=Z[z],d=b-pb,ritze=f2-f1<0.085?1:0,
+      front=pa+Math.sqrt(Math.max(0.9,rr*rr-d*d))-0.12-Math.max(0,Math.abs(d)-rr)*0.55+(6.9-y)*0.16,
+      rel=(q.h+q.gb*(b-q.b)+q.gy*(y-q.y))*Math.min(1,(6.95-y)/0.5+0.25)-(ritze?0.07:0)+0.025*Math.sin(b*11+y*7)*Math.sin(y*13);
+     /* Felsfläche genau einmessen (die grobe Suche hat Stufen von 0,15) */
+     let af=gesicht(b,y);if(af!==null){let lo=af,hi=af+0.15;for(let k=0;k<5;k++){const m=(lo+hi)/2,[x,zz]=W(m,b);if(bergFin(PEN_HW-x,y,zz-WUZR.z)<0)lo=m;else hi=m}af=lo}
+     const vor=af===null?front:Math.max(front,Math.min(af+0.38,pa+rr+1.2)),mw=Math.max(0,Math.min(1,(Math.abs(d)-0.9)/0.28)),hinten=af===null?front-0.6:af-0.25;
+     const au=Math.max(0,Math.min(1,(Math.abs(d)-2.2)/0.5)),m2=mw*mw*(3-2*mw)*(1-au*au*(3-2*au)); /* außen wieder in den Berg zurück, keine Zacken */
+     /* Ebene des großen Falls (ausgemessen): die Wand läuft durchgehend knapp dahinter, keine einzelnen Säulen */
+     const FT=[[3,-1.15],[4,-1.3],[5,-1.42],[6,-1.56],[6.5,-1.78],[6.9,-2.45]];let fa=FT[0][1];for(let k=1;k<FT.length;k++)if(y>FT[k-1][0])fa=lerp(FT[k-1][1],FT[k][1],Math.min(1,(y-FT[k-1][0])/(FT[k][0]-FT[k-1][0])));
+     const mitte=Math.min(fa-0.1,Math.max(af===null?-9:af+0.34,fa-0.45)+rel*0.9),mo=Math.max(0,Math.min(1,(Math.abs(d)-1.35)/0.75)),o2=au*au*(3-2*au);
+     return{a:lerp(lerp(mitte,vor+rel*0.8,mo*mo*(3-2*mo)),hinten,o2),ritze,z}};
+   return{pkt,top}})();
+ {const TX=PEN_HW-BTP.u,TZ=WUZR.z+BTP.v,pa=(TX-O[0])*fx+(TZ-O[1])*fz,pb=(TX-O[0])*sx+(TZ-O[1])*sz,hoehe=(x,z)=>bergOben(PEN_HW-x,z-WUZR.z,BTP.y+0.5);
+  /* [Winkel am Teichrand, Ziel seitlich, Zielhöhe, Breite] */
+  for(const[phi,zb,y1,br]of[[-0.72,-2.3,4.25,1.1],[-1.42,-3.9,3.45,0.85],[0.72,2.6,4.25,1.05],[1.42,4.2,3.55,0.8]]){
+   if(Math.abs(phi)<1){ /* die beiden inneren Fälle: aus der offenen Teichkante im freien Bogen ins oberste Becken, wie der große */
+     const ph=Math.sign(phi)*0.8,pts=[],punkt=(dr,y,br_)=>{const a0=pa+Math.cos(ph)*(BTP.r+dr),b0=pb+Math.sin(ph)*(BTP.r+dr),tx=-Math.sin(ph),tz=Math.cos(ph);
+       return Array.from({length:8},(_,k)=>{const q=(k/7-0.5)*br_;let a=a0+tx*q+0.03*Math.sin(k*2.4+y*3),b=b0+tz*q;if(y<BTP.y-0.3){const af=gesicht(b,y);if(af!==null)a=Math.max(a,af+0.28);if(y<WAND.top(b)+0.2)a=Math.max(a,WAND.pkt(b,y).a+0.22)}const[x,z]=W(a,b);return[x,y+0.02*Math.sin(k*2.2),z]})};
+     for(const[dr,yy]of[[-0.95,0.028],[-0.55,0.034],[-0.2,0.04],[0.08,0.02]])pts.push(punkt(dr,BTP.y+yy,br*1.25));
+     for(let i=1;i<=12;i++){const s_=i/12;pts.push(punkt(0.08+0.95*Math.sqrt(s_),lerp(BTP.y,4.33,Math.pow(s_,1.25)),br*(1.2-0.25*Math.sin(s_*3.14)+0.15*s_)))}
+     bahn(pts);for(const k of[1,4,6]){const p=pts[pts.length-1][k];schaum.push([p[0],4.34,p[2],0.34])}continue}
+   const a0=pa+Math.cos(phi)*(BTP.r-0.55),b0=pb+Math.sin(phi)*(BTP.r-0.55),pts=[];let y=BTP.y,a=a0;
+   for(let i=0;i<60;i++){const w=Math.min(1,Math.max(0,i-3)/13),b=lerp(b0,zb,w*w*(3-2*w)),[x,z]=W(a,b),h=hoehe(x,z)+0.1;y=i<2?BTP.y+0.03:i<5?Math.min(BTP.y+0.2,Math.max(BTP.y+0.06,h)):Math.min(y-0.015,h);pts.push([a,b,Math.max(y,y1)]);if(y<=y1)break;a+=0.18}
+   const fein=[pts[0]];for(let i=1;i<pts.length;i++){const p=fein[fein.length-1],q=pts[i],n=Math.max(1,Math.ceil((p[2]-q[2])/0.35));for(let k=1;k<=n;k++)fein.push([lerp(p[0],q[0],k/n),lerp(p[1],q[1],k/n),lerp(p[2],q[2],k/n)])}
+   const vorn=Array(6).fill(-99),rs=fein.map(([a_,b_,y_],i)=>{const t=i/(fein.length-1);return Array.from({length:6},(_,k)=>{const bb=b_+Math.sin(t*7+phi)*0.12+(k/5-0.5)*br*(0.55+0.65*t);let av=a_+0.07*Math.sin(k*3+i*0.7),y=y_;
+     if(y_<BTP.y-0.15){const af=gesicht(bb,y_);if(af!==null)av=Math.max(av,Math.min(af+0.3,a_+1.4));if(y_<WAND.top(bb)+0.2)av=Math.max(av,WAND.pkt(bb,y_).a+0.3);av=Math.max(av,vorn[k])}else{const[x0,z0]=W(av,bb);y=Math.max(y_,Math.min(hoehe(x0,z0)+0.08,y_+0.3))}
+     vorn[k]=av;const[x,z]=W(av,bb);return[x,y+0.03*Math.sin(k*2.2),z]})});
+   bahn(rs);const p=rs[rs.length-1][3];schaum.push([p[0],p[1]+0.03,p[2],br*0.55])}}
+ /* Felsen am Teich: kantig, jeder anders, in Bergfarbe und tief im Fels verankert, mit Schichten, Ritzen und Moos obendrauf */
+ {const TX=PEN_HW-BTP.u,TZ=WUZR.z+BTP.v,pa=(TX-O[0])*fx+(TZ-O[1])*fz,pb=(TX-O[0])*sx+(TZ-O[1])*sz,KP=[],KN=[],KC=[],col=new R.Color(),
+   G0=new R.IcosahedronGeometry(1,4),A0=G0.index?G0.toNonIndexed().attributes.position:G0.attributes.position,yawF=Math.atan2(-fz,fx);
+  const fels=(cx,cy,cz,rx,ry,rz,yaw,kipp,se,moos)=>{const zr=laubZufall(se*97+13),E_=[];
+    /* Schnittflächen: oben, vorne, Seiten und ein paar schräge */
+    for(const[x,y,z,d]of[[0,1,0,0.62],[1,0.15,0,0.7],[-1,0.1,0,0.72],[0,0.1,1,0.7],[0,0,-1,0.74]]){const n=new R.Vector3(x+zr(-0.28,0.28),y+zr(-0.2,0.2),z+zr(-0.28,0.28)).normalize();E_.push([n,d+zr(-0.08,0.1)])}
+    for(let k=0;k<9;k++){const a=zr(0,6.28),h=zr(-0.5,0.95),q=Math.sqrt(1-h*h);E_.push([new R.Vector3(Math.cos(a)*q,h,Math.sin(a)*q),zr(0.72,0.93)])}
+    const ph=zr(0,6.28),cy_=Math.cos(yaw),sy_=Math.sin(yaw),ck=Math.cos(kipp),sk=Math.sin(kipp),P3=[];
+    for(let i=0;i<A0.count;i++){const v=new R.Vector3(A0.getX(i),A0.getY(i),A0.getZ(i));for(const[n,d]of E_){const t=v.dot(n);if(t>d)v.addScaledVector(n,d-t)}
+      const stufe=Math.sin(v.y*11+ph+Math.sin(v.x*3+ph)*1.3),riss=Math.abs(Math.sin(v.x*5.3+v.z*2.1+ph))<0.09||Math.abs(Math.sin(v.z*6.1-v.y*3+ph*2))<0.07,
+       f=1+(stufe>0.35?0.045:stufe<-0.55?-0.035:0)+0.028*Math.sin(v.x*9+ph)*Math.sin(v.y*8)*Math.sin(v.z*9+1)-(riss?0.04:0);v.multiplyScalar(f);
+      const lx=v.x*rx,ly=v.y*ry,lz=v.z*rz,y1=ly*ck+lx*sk,x1=lx*ck-ly*sk;P3.push({x:cx+x1*cy_+lz*sy_,y:cy+y1,z:cz-x1*sy_+lz*cy_,o:v,st:stufe,riss})}
+    /* Normalen: weiche Kante innerhalb von 34 Grad, sonst scharf */
+    const F=[],M=new Map(),key=p=>(p.x*400|0)+'|'+(p.y*400|0)+'|'+(p.z*400|0);
+    for(let i=0;i<P3.length;i+=3){const a=P3[i],b=P3[i+1],c=P3[i+2],n=new R.Vector3(b.x-a.x,b.y-a.y,b.z-a.z).cross(new R.Vector3(c.x-a.x,c.y-a.y,c.z-a.z));const fl=n.length();n.normalize();F.push(n);
+      for(const p of[a,b,c]){const k=key(p);let l=M.get(k);if(!l)M.set(k,l=[]);l.push([n,fl])}}
+    const TON=[0x95949c,0x87868f,0xa2a1aa,0x8f8a93][se%4];
+    for(let i=0;i<P3.length;i+=3){const fn=F[i/3];for(let j=0;j<3;j++){const p=P3[i+j],n=new R.Vector3();for(const[m,w]of M.get(key(p)))if(m.dot(fn)>0.83)n.addScaledVector(m,w);n.normalize();KP.push(p.x,p.y,p.z);KN.push(n.x,n.y,n.z);
+      const gras=moos&&fn.y>0.72&&Math.sin(p.x*3.1+ph)+Math.sin(p.z*3.7)>-0.35;
+      if(gras)col.set(Math.sin(p.x*7+p.z*5)>0?0x6fae40:0x84c24c);else{col.set(TON);let h=0.86+0.2*(p.o.y+1)/2+(p.st>0.35?0.07:p.st<-0.55?-0.09:0)+0.05*Math.sin(p.x*4.3+p.z*3.1)+(fn.y>0.6?0.1:0);if(p.riss)h*=0.74;col.multiplyScalar(h)}
+      KC.push(col.r,col.g,col.b)}}};
+  const rim=(phi,dr)=>W(pa+Math.cos(phi)*(BTP.r+dr),pb+Math.sin(phi)*(BTP.r+dr)),Y=BTP.y;
+  /* [Winkel, Abstand zum Teichrand, Höhe, breit, hoch, tief, Kippung, Moos] */
+  [[-0.4,-0.02,-0.12,0.42,0.62,0.42,0.25,0],[0.45,0.02,-0.12,0.54,0.72,0.46,-0.18,1],
+   [-1.24,0.02,-0.05,0.78,0.6,0.55,-0.22,1],[1.24,0.12,-0.02,0.8,0.86,0.62,0.3,0],[1.18,0.5,-0.12,0.52,0.46,0.5,-0.25,1],[-1.18,0.42,-0.1,0.46,0.42,0.44,0.3,0],[1.18,0.88,-0.3,0.78,0.5,0.66,0.2,1],[1.36,0.55,-0.6,0.6,0.62,0.55,-0.3,0],[-1.05,0.6,-0.02,0.55,0.48,0.52,-0.2,0],[-1.14,0.8,-0.36,0.42,0.34,0.42,-0.2,1],
+   [-1.85,0.15,0.0,1.05,0.72,0.8,0.14,1],[1.88,0.18,-0.05,0.95,0.86,0.72,-0.16,1],
+   [-2.25,0.1,0.22,0.55,0.66,0.5,-0.35,0],[2.3,0.12,0.14,0.62,0.5,0.55,0.28,1],
+   [-1.62,0.62,-0.38,0.42,0.36,0.4,0.4,0],[1.58,0.66,-0.42,0.36,0.46,0.34,-0.4,0],
+   [-2.0,0.75,-0.3,0.3,0.24,0.28,0.2,1],[0.98,0.45,-0.55,0.26,0.4,0.25,0.5,0],[-0.95,0.5,-0.6,0.3,0.34,0.28,-0.5,0]
+  ].forEach(([phi,dr,dy,bx,by,bz,k,m],i)=>{const[x,z]=rim(phi,dr);fels(x,Y+dy,z,bx,by,bz,yawF-phi+zf(-0.4,0.4),k,i+3,m)});
+  /* Felswand unter dem Teich: ein zusammenhängendes Stück aus verschieden großen kantigen Blöcken mit Ritzen und Simsen */
+  {const zs=laubZufall(3131),P_=[],nb=132,ny=58,b0=-4.6,b1=4.8;
+   const spalte=i=>{const b=b0+(b1-b0)*i/nb,t=WAND.top(b);return Array.from({length:ny+1},(_,j)=>{const y=lerp(3.1,t,j/ny),{a,ritze,z}=WAND.pkt(b,y),[x,zz]=W(a,b);return{x,y,z:zz,ritze,zelle:z,b,a}})};
+   const R_=Array.from({length:nb+1},(_,i)=>spalte(i));
+   /* oben nach hinten geschlossen */
+   for(const c of R_){const p=c[ny],[x,z]=W(p.a-0.9,p.b);c.push({x,y:p.y-0.12,z,ritze:0,zelle:p.zelle,b:p.b})}
+   const Q=[];for(let i=0;i<nb;i++)for(let j=0;j<=ny;j++){const a=R_[i][j],b=R_[i+1][j],c=R_[i][j+1],d=R_[i+1][j+1];Q.push(a,b,c,c,b,d)}
+   const F=[],M=new Map(),key=p=>(p.x*500|0)+'|'+(p.y*500|0)+'|'+(p.z*500|0);
+   for(let i=0;i<Q.length;i+=3){const a=Q[i],b=Q[i+1],c=Q[i+2],n=new R.Vector3(b.x-a.x,b.y-a.y,b.z-a.z).cross(new R.Vector3(c.x-a.x,c.y-a.y,c.z-a.z)),fl=n.length();n.normalize();if(n.x*fx+n.z*fz+n.y*0.6<0)n.negate();F.push(n);
+     for(const p of[a,b,c]){const k=key(p);let l=M.get(k);if(!l)M.set(k,l=[]);l.push([n,fl])}}
+   const TON=[0x9b9aa2,0x8a8991,0xaaa9b1,0x928e97,0xa19ea4];
+   for(let i=0;i<Q.length;i+=3){const fn=F[i/3];
+     /* Dreiecke nach außen drehen */
+     const a=Q[i],b=Q[i+1],c=Q[i+2],cr=new R.Vector3(b.x-a.x,b.y-a.y,b.z-a.z).cross(new R.Vector3(c.x-a.x,c.y-a.y,c.z-a.z)),O3=cr.dot(fn)>0?[a,b,c]:[a,c,b];
+     for(const p of O3){const n=new R.Vector3();for(const[m,w]of M.get(key(p)))if(m.dot(fn)>0.9)n.addScaledVector(m,w);n.normalize();KP.push(p.x,p.y,p.z);KN.push(n.x,n.y,n.z);
+       const gras=fn.y>0.62&&Math.sin(p.b*2.3+p.y*1.7)+Math.sin(p.b*5.1)>0.9;
+       if(gras)col.set(Math.sin(p.b*7+p.y*9)>0?0x6fae40:0x84c24c);else{col.set(TON[p.zelle%5]);let h=0.92+0.05*Math.sin(p.b*4.3+p.y*6.1)+(fn.y>0.35?0.16:fn.y<-0.2?-0.12:0)+(p.y-5)*0.03;if(p.ritze)h*=0.7;col.multiplyScalar(h)}
+       KC.push(col.r,col.g,col.b)}}}
+
+  const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(KP,3));g.setAttribute('normal',new R.Float32BufferAttribute(KN,3));g.setAttribute('color',new R.Float32BufferAttribute(KC,3));
+  const m=new R.Mesh(g,BM);m.castShadow=m.receiveShadow=true;out.push(m)}
+ {const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(VP,3));g.setAttribute('uv',new R.Float32BufferAttribute(U,2));g.setAttribute('aStufe',new R.Float32BufferAttribute(Sf,1));g.setIndex(VI);
+  const uni={uT:WU.uT,uNacht:WU.uNacht};[0xb8f4ec,0x84e0e0,0x6ccfe0,0x84e0e0,0x6ccfe0,0xb8f4ec].forEach((c,i)=>uni['uF'+i]={value:new R.Color(c)});
+  const m=new R.Mesh(g,wasserMat(uni,FALL_VS,FALL_FS));m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;m.renderOrder=2;m.frustumCulled=false;out.push(m)}
+ const ge=netzGe(P_,C,I);ge.computeVertexNormals();const fels=new R.Mesh(ge,BM);fels.castShadow=fels.receiveShadow=true;out.push(fels);
+ /* Gischt */
+ schaum.push([O[0]+0.2,4.3,O[1]-0.1,1.2]);
+ {const im=new R.InstancedMesh(new R.IcosahedronGeometry(1,1),new R.MeshBasicMaterial({color:0xf4ffff,transparent:true,opacity:0.6,depthWrite:false}),schaum.length*3),d=new R.Object3D();let n=0;
+  for(const[x,y,z,r]of schaum)for(let k=0;k<3;k++){const rr=Math.min(r,0.6),a=k*2.4+x,w=r*0.75*(k/3);d.position.set(x+Math.cos(a)*w,y,z+Math.sin(a)*w);d.scale.set(rr*(0.55-k*0.06),rr*0.2,rr*(0.55-k*0.06));d.updateMatrix();im.setMatrixAt(n++,d.matrix)}im.frustumCulled=false;out.push(im)}
+ /* kleine Büsche auf den Rändern und am Rand */
+ {const g=new R.Group();for(const[i,t,r]of[[3,2.3,0.55],[4,-1.7,0.5],[7,2.2,0.6],[7,-2.0,0.42],[9,2.0,0.5],[10,-1.5,0.45],[1,2.6,0.6],[2,-2.2,0.55],[5,2.5,0.5],[8,-2.4,0.48]]){const q=B[i],[x,z]=pkt(q,t,1.0);zlaub(g,x,q.h+r*0.6,z,r,[0x4c8a36,0x5aa83a,0x74bc44][i%3],i+3);
+     for(let k=0;k<7;k++){const a=k*0.9+i;riesenblatt(g,x+Math.cos(a)*r*0.8,q.h+0.12+(k%3)*0.14,z+Math.sin(a)*r*0.8,a,r*0.9,r*0.28,[0x58aa44,0x7cc44c][k%2],-0.1)}}
+  for(const[a,b,y,h,r]of[[0.6,-6.2,1.9,2.6,1.1],[0.4,6.6,3.3,2.8,1.2],[2.2,7.6,1.0,2.0,0.85]]){const[x,z]=W(a,b);zschlauch(g,[[x,y-0.6,z],[x+0.2,y+h*0.45,z+0.1],[x-0.05,y+h,z]],[0.2,0.14,0.08],0x7a5432,14,8);
+     zlaub(g,x,y+h,z,r,0x4c8a36,Math.round(x*3));zlaub(g,x+r*0.7,y+h-0.45,z+r*0.3,r*0.65,0x5aa83a,7);zlaub(g,x-r*0.65,y+h-0.3,z-r*0.35,r*0.6,0x74bc44,11)}
+   for(const[a0,b,y,r]of[[1.2,-5.8,2.6,0.6],[0.0,-6.4,3.9,0.7],[1.0,5.9,4.0,0.55],[-0.6,3.4,5.0,0.5],[-0.8,-3.2,5.1,0.55],[2.6,6.4,2.3,0.5],[4.6,-6.6,1.1,0.55],[6.8,6.2,1.0,0.5],[-1.2,-5.0,5.4,0.6]]){const af=gesicht(b,y),a=y>2.4?af:a0;if(a===null)continue;const[x,z]=W(y>2.4?a+0.1:a,b);zlaub(g,x,y,z,r,[0x4c8a36,0x5aa83a,0x74bc44][Math.abs(Math.round(x))%3],Math.round(z));
+     for(let k=0;k<6;k++){const q=k*1.05+a;riesenblatt(g,x+Math.cos(q)*r*0.9,y-r*0.35,z+Math.sin(q)*r*0.9,q,r,r*0.3,[0x58aa44,0x7cc44c][k%2],-0.2)}}
+  /* Blütenkissen, Farne und Blümchen auf den Rändern und Felsen */
+  const blatt=(g,col,x,y,z,dx,dy,dz,len,w,hang)=>{const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;let sx=-dz,sz=dx;const sl=Math.hypot(sx,sz)||1;sx/=sl;sz/=sl;const P_=[],C=[],I=[],N=4,a=new R.Color(col),b=a.clone().lerp(new R.Color(0xe8ff9a),0.35),c=new R.Color();for(let i=0;i<=N;i++){const t=i/N,br=w*0.55*Math.pow(Math.sin(Math.PI*(0.06+0.94*t)),0.75);for(let j=-1;j<=1;j++){P_.push(x+dx*len*t+sx*br*j,y+dy*len*t-hang*len*t*t+br*0.45*Math.abs(j)*(1-t*0.4),z+dz*len*t+sz*br*j);c.copy(j===0?b:a).multiplyScalar(j===0?1:0.9+0.12*t);C.push(c.r,c.g,c.b)}}for(let i=0;i<N;i++)for(let j=0;j<2;j++){const q=i*3+j,u=q+3;I.push(q,u,q+1,q+1,u,u+1)}g.add(new R.Mesh(glatt(netzGe(P_,C,I)),BM))};
+  const BL=asSakuraNetz(),zb=laubZufall(6622),AZ=[[0xff9ac4,0xf0579a,0xa8246a],[0xffffff,0xffeaf2,0xe889b0],[0xcaa8ff,0x8a5ce8,0x4c2a9c],[0xffc2d8,0xff85b4,0xa8246a],[0xfff2a8,0xffd23f,0xb8801c]],
+   kissen=(x,y,z,r,i)=>{zlaub(g,x,y,z,r*0.95,[0x3f7d33,0x4c9636][i%2],Math.round(x*5+z),0,0.8);const n=Math.round(32*r);for(let k=0;k<n;k++){const a=k*2.39996+i,h=Math.sqrt((k+0.5)/(n+1)),nx=Math.cos(a)*h,nz=Math.sin(a)*h,ny=Math.sqrt(Math.max(0,1-h*h*0.9)),c=AZ[(i+(k%7===3?1:0))%5];BL.bluete([x+nx*r*1.15,y+ny*r*0.95,z+nz*r*1.15],[nx,ny,nz],r*0.42,zb(0,6.28),c[0],c[1],c[2],[nx*0.5,ny*0.6+0.5,nz*0.5])}},
+   farn=(x,y,z,s,a0)=>{for(let k=0;k<8;k++){const a=a0+k*0.785;zfrond(g,[0x3f8a34,0x52a23e,0x6cbc48][k%3],x,y,z,Math.cos(a),0.85,Math.sin(a),s*zb(0.8,1.15),s*0.22,0.95)}},
+   ranke=(x,y,z,L,a)=>{const q=Array.from({length:8},(_,k)=>{const t=k/7;return[x+Math.cos(a)*(0.12+0.1*Math.sin(t*5))*t+Math.sin(t*9+a)*0.04,y-t*L,z+Math.sin(a)*(0.12+0.1*Math.sin(t*5))*t]});zschlauch(g,q,q.map(()=>0.022),0x4f7a2c,16,4);
+    for(let k=1;k<8;k++)for(const s of[-1,1]){const[px,py,pz]=q[k];blatt(g,k%2?0x5aaa3a:0x80c850,px,py,pz,s*Math.sin(a)*0.8+Math.cos(a)*0.3,-0.45,-s*Math.cos(a)*0.8+Math.sin(a)*0.3,0.2,0.13,0.4)}if(a*10%2<1)BL.bluete([q[7][0],q[7][1]-0.05,q[7][2]],[Math.cos(a),0.2,Math.sin(a)],0.13,a,0xffffff,0xffd6e8,0xe889b0,[0,1,0])};
+  for(const[i,t,r,f]of[[0,2.2,0.42,0],[1,-2.0,0.45,2],[2,1.9,0.4,1],[3,-2.4,0.48,0],[4,2.3,0.42,3],[5,-1.9,0.46,2],[6,2.6,0.4,1],[6,-2.4,0.36,4],[7,2.9,0.32,2],[8,-2.0,0.45,3],[9,-2.4,0.42,0],[10,2.4,0.4,2],[3,1.9,0.3,4],[5,1.8,0.34,0]]){const q=B[i],[x,z]=pkt(q,t,1.02);if(verdeckt(q,x,z))continue;kissen(x,q.h+r*0.32,z,r,f);const[fx_,fz_]=pkt(q,t+0.34,1.03);farn(fx_,q.h+0.08,fz_,0.55,t);
+    for(let k=-2;k<=2;k++){const[rx,rz]=pkt(q,t+k*0.13,1.12);ranke(rx,q.h+0.02,rz,Math.min(q.h-0.2,zb(0.4,1.25)),Math.atan2(rz-q.z,rx-q.x))}}
+  {const pb=(PEN_HW-BTP.u-O[0])*sx+(WUZR.z+BTP.v-O[1])*sz;
+   for(const[d,y,r,f]of[[-1.3,4.45,0.3,0],[1.3,4.45,0.32,1]]){const b=pb+d,a=WAND.pkt(b,y).a,[x,z]=W(a,b);kissen(x,y,z,r,f);farn(x,y-0.05,z,0.45,d)}
+  }
+  for(const[a,b,y,r,f]of[[1.8,6.6,2.1,0.55,2],[3.4,7.6,1.1,0.45,0],[0.2,6.8,3.5,0.5,1],[1.4,-6.6,1.9,0.55,3],[5.6,-6.7,1.0,0.45,0],[7.4,5.8,0.9,0.4,4],[1.6,-5.0,3.4,0.4,0],[1.2,5.2,3.7,0.42,3],[10.0,-4.4,0.55,0.34,2],[10.4,0.8,0.45,0.26,1]]){const a1=y>1.6?gesicht(b,y):a;if(a1===null)continue;const[x,z]=W(y>1.6?a1+0.1:a1,b);kissen(x,y,z,r,f);farn(x+0.45,y-0.15,z+0.2,0.6,a);for(let k=0;k<4;k++){const w=k*1.5+a;ranke(x+Math.cos(w)*r,y-0.05,z+Math.sin(w)*r,zb(0.5,1.2),w)}}
+  /* Seerosen mit Lotus in einigen Becken */
+  for(const[i,t,f,s]of[[3,1.0,0.5,0.55],[3,1.7,0.62,0.4],[5,-1.1,0.55,0.5],[6,-0.9,0.56,0.55],[6,-1.6,0.66,0.38],[8,1.3,0.52,0.55],[9,-0.8,0.5,0.6],[10,1.0,0.55,0.5],[10,1.7,0.6,0.35],[1,-1.0,0.5,0.45]]){const q=B[i],[x,z]=pkt(q,t,f);zseerose(g,x,q.h-0.03,z,s,t*3+i,0);
+    if(s>0.45)for(const[n,hoch,len,br,c]of[[8,0.35,0.42,0.2,0xff9cc8],[6,0.9,0.36,0.18,0xffc2dc],[4,2.2,0.28,0.15,0xfff0f6]])for(let k=0;k<n;k++){const a=k/n*6.283+i+hoch;zfrond(g,c,x,q.h+0.03,z,Math.cos(a),hoch,Math.sin(a),len*s*1.4,br*s*1.4,-0.3)}}
+  wm(g,BL.fertig(),0,0,0,1,1,1,0,asSakuraMat());mergeGroup(g);out.push(g)}
+ /* Wellenringe, wo das Wasser aufkommt, und Glitzerpunkte auf den Becken */
+ {const zr=laubZufall(808),ring=new R.RingGeometry(0.86,1,28);ring.rotateX(-Math.PI/2);const im=new R.InstancedMesh(ring,new R.MeshBasicMaterial({color:0xeaffff,transparent:true,opacity:0.32,depthWrite:false,side:R.DoubleSide}),schaum.length),d=new R.Object3D();let n=0;
+  for(const[x,y,z,r]of schaum)for(const f of[1.15]){d.position.set(x,y-0.015+f*0.004,z);d.scale.set(r*f,1,r*f);d.updateMatrix();im.setMatrixAt(n++,d.matrix)}im.frustumCulled=false;im.renderOrder=3;out.push(im);
+  const gl=new R.InstancedMesh(new R.IcosahedronGeometry(1,1),new R.MeshBasicMaterial({color:0xffffff}),110);let m=0;for(let k=0;k<400&&m<110;k++){const q=B[k%B.length],t=zr(0,6.28),[x,z]=pkt(q,t,zr(0.1,0.7));if(verdeckt(q,x,z))continue;d.position.set(x,q.h-0.04,z);const s=zr(0.03,0.085);d.scale.set(s,s*0.35,s);d.updateMatrix();gl.setMatrixAt(m++,d.matrix)}gl.count=m;gl.frustumCulled=false;out.push(gl)}
+ return out}
+/* Grundriss der Wasserfall-Becken (wie in wfTerrassen): Tiere schwimmen außen herum */
+function wfBecken(){return [[-0.2,0.2,2.5,2.8],[0.4,-4.0,1.9,2.2],[0.2,4.4,1.8,2.1],[3.0,-1.9,2.3,2.7],[2.9,2.9,2.2,2.6],[3.3,-6.0,2.0,2.3],[5.9,-4.0,2.3,2.7],[5.7,0.6,2.4,2.6],[5.3,5.4,2.1,2.4],[8.5,-1.8,2.1,2.7],[8.2,3.2,2.0,2.5]].map(([a,b,ra,rb])=>({x:103.2-0.876*a+0.482*b,z:16.2+0.482*a+0.876*b,a,b,ra,rb}))}
+function wfDrin(x,z){const dx=x-103.2,dz=z-16.2,a=-0.876*dx+0.482*dz,b=0.482*dx+0.876*dz;return a>-4&&a<12&&Math.abs(b)<10&&wfBecken().some(q=>Math.hypot((a-q.a)/(q.ra*1.12),(b-q.b)/(q.rb*1.12))<1)}
 function bsFall(){const W=bsFallWeg(),n=W.length-1,K=7,P_=[],U=[],Sf=[],I=[];let lang=0;
  const lg=(i,j)=>Math.hypot(W[i][0]-W[j][0],W[i][1]-W[j][1],W[i][2]-W[j][2]),steil=W.map((p,i)=>i<n&&(p[1]-W[i+1][1])>0.6*lg(i,i+1));
  for(let i=0;i<=n;i++){const[u,y,v]=W[i];if(i)lang+=lg(i,i-1);
@@ -13269,7 +13436,9 @@ function stSpiel(){for(const o of SPIEL.objs){world.remove(o);o.traverse(m=>{if(
   if(a.art==='wueste'){for(const g of stWueste(st)){if(!g.parent)world.add(g);SPIEL.objs.push(g)}continue}
   if(a.art==='vdorf'){stVogeldorf(st);continue}
   if(a.art==='outback'){const g=new R.Group();world.add(g);SPIEL.objs.push(g);a.bau(g);continue}
-  if(a.art==='bergsee'){if(BOOT.g&&Pl.boot)aussteigen();BOOT.g=null;for(const m of[bsLoch(),bsFall(),...bsGischt(),...bsSchaum()]){m.userData.merged=1;world.add(m);SPIEL.objs.push(m)}
+  if(a.art==='bergsee'){if(BOOT.g&&Pl.boot)aussteigen();BOOT.g=null;for(const m of wfTerrassen()){world.add(m);SPIEL.objs.push(m)}
+   for(const q of wfBecken())PSOL.push({x:q.x,z:q.z,r:(q.ra+q.rb)/2});
+   for(const m of[bsLoch(),bsFall(),...bsGischt(),...bsSchaum()]){m.userData.merged=1;world.add(m);SPIEL.objs.push(m)}
    for(const m of[...seeTeile(),bootBau()]){world.add(m);SPIEL.objs.push(m)}continue}
   if(a.art==='asien'){for(const g of[...asStart(st),...gaStart(st)]){if(!g.parent)world.add(g);SPIEL.objs.push(g)}continue}
   if(a.art==='jteich'){SPIEL.jt=jtWasser(st);for(const m of SPIEL.jt){world.add(m);SPIEL.objs.push(m)}continue}

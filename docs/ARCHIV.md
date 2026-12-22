@@ -1029,3 +1029,8 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Verworfen: einzeln aufgelegte Federn (Schuppen), dritte Federreihe (Tannenzapfen).
 - Dreiecke: sitzend ca. 53.000, schlafend 45.000, gekuschelt 47.000.
 - Geprüft: Skript-Check, Ersatz-Test `makePet` (alle 3 Posen, Mutation), Worker-Code allein ohne Fehler/NaN. Nicht geprüft: `ek.py pruefen`, laufendes Spiel, Handy. Bilder aus eigenem Zeichenprogramm, nicht aus three.js.
+
+## Wasserfall-Terrassen (22.12., mit Steffi, hochgeladen)
+- `wfTerrassen`: Sinterbecken im Bergsee vor dem Adlerberg-Fall, Felswand, zwei innere Fälle aus dem Teich. Abgespeckte Fassung: weniger, größere Blüten; Rankenblätter 16 Dreiecke; weniger Gischt; Pflanzen ohne Schatten.
+- `wfBecken`/`wfDrin`: Wassertiere werden um die Becken herumgeführt (im Test 0 von 6000 Stichproben darin). Spielfiguren können durchschwimmen.
+- Bei Ruckeln rückgängig: diesen einen Commit per `git revert` zurücknehmen. Handy-Test offen.
