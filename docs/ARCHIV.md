@@ -1136,3 +1136,11 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
   - Indischer Riesenflughund: Flug-Modell mit ausgebreiteten Flügeln, schwebt ca. 0,65 hoch und schlägt (Drehgruppen an der Schulter, `userData.fluegel`).
 - Geprüft: eigener Testzeichner (Gangbilder), `node --check`, Shader-Teil in Chromium übersetzt, Logik mit Attrappen; Sitzen/Schlafen von Panda, Binturong, Flughund pixelgleich. Nicht geprüft: im laufenden Spiel, `ek.py pruefen` (hier kein three.js), Handy.
 
+## Blüten-Spross neu nach Rundum-Blatt, Schlafposen (22.12., mit Steffi, hochgeladen)
+- `wichtNetze` `art 1`: runder Holzkopf, Lotusblüte als Hut, Blätterdach schräg über der Stirn, Blattkragen, Blattrock mit Ranke, Knospe an der Schulter. Vorderansicht passgenau neben die Zeichnung gelegt (Blütenhöhe, Stirnblätter, runde Augen).
+- Blätter unter der Blüte werden per Höhenkarte heruntergedrückt, damit keins durchsticht (bei Änderungen an der Blüte mitrechnet).
+- Schlafposen für Borken-Kerl und Blüten-Spross freigegeben (`lage 1`). Wach sitzend (`lage 2`) nicht gezeigt, darum Stehfigur.
+- `wichtKind`: solange die Schlafhaltung geformt wird, bleibt die Stehfigur sichtbar.
+- Ca. 65.000 Dreiecke (Borken-Kerl ca. 41.000).
+- Geprüft: Syntax, Netze (kein NaN, auch wie im Worker), Bau mit Attrappen statt three.js. Nicht geprüft: im laufenden Spiel, `pruefen`, Handy.
+

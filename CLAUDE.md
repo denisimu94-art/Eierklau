@@ -48,7 +48,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Binturong:** neu nach Zielbild, von Steffi freigegeben (22.12.). Eigene Methode mit Zottelfell, nicht auf die alte `_sitz`-Version zurückbauen.
 - **Nashorn:** neu nach Zielbild als Babynashorn, von Steffi freigegeben (22.12., „perfekt“). Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien (wirkten zufällig und alt).
 - **Indischer Riesenflughund:** neu nach Zielbild als Flughund-Baby, von Steffi freigegeben (22.12., „das behalten wir so“). Schlafend in die Flügel gewickelt. Er wird am Ende um 0.16 nach hinten geschoben, damit die Füße beim Kopfüberhängen am Ast bleiben.
-- **Borken-Kerl:** neu nach Rundum-Blatt, von Steffi freigegeben (22.12., „der ist perfekt“). Nicht auf `NEU._wicht` zurückbauen.
+- **Borken-Kerl, Blüten-Spross:** neu nach Rundum-Blatt samt Schlafpose, von Steffi freigegeben (22.12.). Nicht auf `NEU._wicht` zurückbauen.
 - **Manul:** neu nach Zielbild, von Steffi freigegeben (22.12.): ruhige Mandelaugen (nicht aufgerissen), ein Glanzpunkt, feiner Kajal.
 - **Asien-Tiere laufen auf vier Beinen** (Steffi, 22.12.), nicht wieder hüpfen lassen; der Flughund flattert.
 - **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
@@ -107,7 +107,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Urzeit (22.12., Nisi): hochgeladen, Handy-Test offen (bei Ruckeln weiter abspecken).
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
 - Regenbogenschlange schlängelt beim Eierklau los (22.12., hochgeladen): Handy-Test offen (bei Ruckeln Schuppen gröber).
-- Zauberwald-Wesen (22.12., Steffi): einzeln neu nach Rundum-Blättern (`wichtNetze`), 1 von 11 fertig (Borken-Kerl). Seine Schlafpose ist noch nicht abgenommen.
+- Zauberwald-Wesen (22.12., Steffi): einzeln neu nach Rundum-Blättern (`wichtNetze`), 2 von 11 fertig (Borken-Kerl, Blüten-Spross). Wach sitzend (Lage 2) zeigen sie noch die Stehfigur.
 - **Handy-Test** steht fast überall aus (Ruckeln, Ladezeit).
 - Idee, nicht gebaut: Tierwünsche (tägliche Wünsche, Herzen als Belohnung). Vorher mit beiden absprechen.
 - Steffi braucht für ihren alten Spielstand evtl. noch einen Export aus ihrer alten Version.
