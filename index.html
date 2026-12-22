@@ -3297,6 +3297,204 @@ else if(art===1){/* Blüten-Spross nach dem Rundum-Blatt: runder Holzkopf, Lotus
  if(zu){const cz=Math.cos(0.14),sz=Math.sin(0.14),cx=Math.cos(0.09),sx=Math.sin(0.09),piv=[0,1.0,0.02];
   const rot=(x,y,z)=>{const X=x*cz-y*sz,Y=x*sz+y*cz;return[X,Y*cx-z*sx,Y*sx+z*cx]};
   for(const[B,von]of[[H,vonH],[G,vonG]])for(let k=von;k<B.p.length;k+=3){const a=rot(B.p[k]-piv[0],B.p[k+1]-piv[1],B.p[k+2]-piv[2]),n=rot(B.n[k],B.n[k+1],B.n[k+2]);for(let r=0;r<3;r++){B.p[k+r]=a[r]+piv[r];B.n[k+r]=n[r]}}}}
+ else if(art===6){/* Herbstgeist (Herbst-Späher) nach dem Rundum-Blatt: Holzkerlchen mit Ahornlaub-Mähne und -Kragen, Ästchenhörnern, Astgabel und Holzschild */
+ /* Holzmaserung: senkrechte, unterbrochene Striche */
+ const maser=(p,c,f=1)=>{const a=Math.atan2(p[0],p[2]),y=p[1],s=Math.sin(a*23+Math.sin(y*3.1+a*2)*0.55),t=Math.sin(a*47+Math.sin(y*4+a*5)*0.6),u=0.45+0.55*glatt(-0.6,0.5,Math.sin(a*7+y*4.5)),w=glatt(-0.3,0.6,Math.sin(a*13-y*5+1));
+  return mul(c,1+f*(-0.13*glatt(0.7,1,s)*u+0.055*glatt(0.6,1,-s)-0.05*glatt(0.6,1,t)*w))};
+ const dunkel=rgb(0x3d1f0e);
+ /* ---- Rumpf ---- */
+ const rumpf=p=>{let d=smin(ell(p,[0,0.45,-0.04],[0.355,0.325,0.335]),ell(p,[0,0.66,-0.03],[0.265,0.235,0.25]),0.14);return smin(d,ell(p,[0,0.82,-0.02],[0.19,0.12,0.17]),0.08)};
+ netz(H,rumpf,[-0.45,0.08,-0.45],[0.45,0.98,0.36],0.027,(p,n)=>{let c=misch(rgb(0x80552e),rgb(0xaa7a48),glatt(0.14,0.62,p[1]));c=misch(c,rgb(0xbd8c58),0.7*glatt(0.45,0.95,n[2])*(1-glatt(0.08,0.3,Math.abs(p[1]-0.45))));c=misch(c,rgb(0x6e4626),0.55*glatt(0.68,0.86,p[1]));return maser(p,c)});
+ /* ---- Beine mit Zehen ---- */
+ for(const s of[-1,1]){const bein=p=>{let d=smin(kegel(p,[s*0.185,0.31,-0.025],[s*0.21,0.105,0.0],0.122,0.11),ell(p,[s*0.217,0.072,0.045],[0.128,0.072,0.148]),0.05);
+    for(const u of[-0.07,0,0.07])d=smin(d,ell(p,[s*0.22+u,0.046,0.168-Math.abs(u)*0.45],[0.043,0.046,0.052]),0.016);return d};
+  netz(H,bein,[s*0.21-0.17,-0.02,-0.17],[s*0.21+0.17,0.45,0.26],0.019,(p,n)=>maser(p,misch(rgb(0x8a5e34),rgb(0xa67744),glatt(0.02,0.2,p[1])),0.8));
+  for(const u of[-0.036,0.036]){const L=[[s*0.22+u,0.11,0.15],[s*0.22+u,0.075,0.19],[s*0.22+u,0.035,0.21]].map(q=>{const m=aufFlaeche(bein,q);return add(m,mul(normale(bein,m),0.001))});rohr(H,L,t=>0.0065*Math.sin(Math.PI*(0.15+0.7*t)),()=>rgb(0x57361c),8,6)}}
+ /* Blättchen an den Beinen */
+ for(const[s,y]of[[-1,0.205],[1,0.165]]){const a=[s*0.3,y,0.045],b=[s*0.368,y+0.004,0.08];rohr(H,[a,b],()=>0.009,()=>rgb(0x8a5a22),6,6);
+  for(const[dx,dy,col]of[[0.82,0.57,0xd9962a],[0.93,-0.36,0xc8821e]]){const d=nor([s*dx,dy,0.18]),n=nor([0,0,1]),q=nor(kreuz(n,d)),m=add(b,mul(d,0.047));
+   kugel(H,m,[0.052,0.024,0.009],(h,w)=>misch(rgb(col),rgb(0x8a5212),0.6*glatt(0.75,1,Math.abs(Math.cos(w)))),14,8,[d,q,nor(kreuz(d,q))]);
+   rohr(H,[add(m,[-d[0]*0.04,-d[1]*0.04,0.009]),add(m,[d[0]*0.038,d[1]*0.038,0.009])],()=>0.003,()=>rgb(0x8a5212),4,6)}}
+ /* ---- Arme ---- */
+ const holzArm=(p,n)=>maser([p[1]*1.3,p[0]*0.7+p[1]*0.5,p[2]+0.25],misch(rgb(0x865a32),rgb(0xaa7a46),glatt(-0.4,0.8,n[1])),0.9);
+ {const arm=p=>{let d=smin(kegel(p,[-0.25,0.69,-0.02],[-0.43,0.54,0.03],0.09,0.08),kegel(p,[-0.43,0.54,0.03],[-0.565,0.485,0.1],0.08,0.07),0.05);
+    d=smin(d,ell(p,[-0.603,0.48,0.128],[0.08,0.086,0.082]),0.025);return smin(d,kegel(p,[-0.548,0.52,0.17],[-0.625,0.497,0.216],0.033,0.029),0.012)};
+  netz(H,arm,[-0.74,0.36,-0.14],[-0.14,0.8,0.28],0.018,holzArm);
+  for(const y of[0.455,0.495]){const L=[[-0.67,y+0.008,0.16],[-0.63,y,0.215],[-0.575,y-0.006,0.205]].map(q=>{const m=aufFlaeche(arm,q);return add(m,mul(normale(arm,m),0.001))});rohr(H,L,t=>0.0058*Math.sin(Math.PI*(0.15+0.7*t)),()=>rgb(0x57361c),8,6)}}
+ {const arm=p=>{let d=smin(kegel(p,[0.25,0.69,-0.02],[0.41,0.55,-0.09],0.09,0.08),kegel(p,[0.41,0.55,-0.09],[0.5,0.47,-0.075],0.08,0.07),0.05);return smin(d,ell(p,[0.52,0.455,-0.062],[0.076,0.078,0.072]),0.03)};
+  netz(H,arm,[0.14,0.34,-0.22],[0.64,0.82,0.1],0.019,holzArm);
+  /* Schlaufe */
+  const m=[0.425,0.537,-0.088],a=nor([0.09,-0.08,0.015]),e1=nor(kreuz(a,[0,0,1])),e2=kreuz(a,e1),R=[];for(let i=0;i<=22;i++){const w=i/20*6.283;R.push(add(m,add(mul(e1,0.089*Math.cos(w)),mul(e2,0.089*Math.sin(w)))))}
+  rohr(H,R,()=>0.021,()=>rgb(0x6e4a28),30,8);rohr(H,[[0.43,0.53,-0.02],[0.49,0.52,0.0],[0.53,0.51,0.03]],()=>0.024,()=>rgb(0x6e4a28),10,8)}
+ /* ---- Astgabel ---- */
+ const rinde=t=>misch(rgb(0x7a5230),rgb(0x9a6e42),0.5+0.5*Math.sin(t*37));
+ rohr(H,[[-0.505,0.035,0.17],[-0.557,0.25,0.158],[-0.602,0.48,0.14],[-0.652,0.69,0.122],[-0.738,0.905,0.112]],t=>0.037+0.004*Math.sin(t*23),rinde,44,10);
+ rohr(H,[[-0.662,0.722,0.119],[-0.748,0.806,0.116],[-0.868,0.846,0.113]],t=>0.031-0.004*t,rinde,20,10);
+ for(const[c,r,col]of[[[-0.505,0.035,0.17],0.038,0x6e4a2a],[[-0.738,0.905,0.112],0.033,0xc29664],[[-0.868,0.846,0.113],0.027,0xc29664]])knopf(c,r,rgb(col),H,14,9);
+ /* ---- Schild ---- */
+ {const C=[0.538,0.478,0.052],T_=[0.707,0,-0.707],N_=[0.707,0,0.707];
+  const halb=[[0,0.348],[0.075,0.332],[0.155,0.308],[0.235,0.278],[0.305,0.258],[0.312,0.16],[0.308,0.06],[0.294,-0.035],[0.264,-0.125],[0.212,-0.212],[0.14,-0.284],[0.07,-0.33],[0,-0.356]];
+  const um=[],k=3,roh=halb.concat(halb.slice(1,-1).reverse().map(([u,v])=>[-u,v]));
+  for(let i=0;i<roh.length;i++){const a=roh[i],b=roh[(i+1)%roh.length];for(let j=0;j<k;j++)um.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k])}
+  const M=um.length,woelb=u=>-0.55*u*u,S=(u,v,h)=>add(add(add(C,mul(T_,u)),[0,v,0]),mul(N_,woelb(u)+h));
+  const nrm=u=>nor(add(N_,mul(T_,1.1*u)));
+  const schale=(ringe,hoehe,farbe,neig,vorn=1)=>{const off=H.p.length/3,R=ringe.length;for(let i=0;i<R;i++)for(let j=0;j<M;j++){const r=ringe[i],u=um[j][0]*r,v=um[j][1]*r;let n=nrm(u);
+      if(neig){const q=nor([um[j][0],um[j][1],0]),s=neig(i);n=nor(add(n,add(mul(T_,q[0]*s),[0,q[1]*s,0])))}punkt(H,S(u,v,hoehe(i)),vorn>0?n:mul(n,-1),farbe(u,v,i))}
+    for(let i=0;i<R-1;i++)for(let j=0;j<M;j++){const a=off+i*M+j,d=off+i*M+(j+1)%M,b=a+M,c=d+M;
+      /* Umriss läuft im Uhrzeigersinn (oben nach rechts) */
+      if(vorn>0)H.i.push(a,c,b,a,d,c);else H.i.push(a,b,c,a,c,d)}};
+  const brett=(u,v)=>{let c=misch(rgb(0x8c6038),rgb(0xac7e4e),0.5+0.5*Math.sin(Math.floor((u+1)/0.098)*5.3));const x=((u+1)/0.098)%1;c=misch(c,rgb(0x5c3a1e),1-glatt(0.02,0.11,Math.min(x,1-x)));
+    return mul(c,1-0.1*glatt(0.75,1,Math.sin(u*190+Math.sin(v*17+u*9)*2.5))*glatt(-0.2,0.5,Math.sin(v*23+u*40)))};
+  const rr=[];for(let i=0;i<=11;i++)rr.push(0.001+0.8*i/11);
+  schale(rr,()=>0.004,brett);
+  /* erhabener Rand */
+  const rand=[0.775,0.8,0.84,0.9,0.95,0.98,1.0],rh=[0.004,0.034,0.046,0.048,0.042,0.028,0.006],rn=[-1.4,-0.7,-0.2,0,0.25,0.75,1.5];
+  schale(rand,i=>rh[i],(u,v,i)=>{let c=misch(rgb(0xa5764a),rgb(0xb88a58),0.5+0.5*Math.sin(v*31+u*17));if(i===0||i===6)c=rgb(0x5c3a1e);return maser([u*3,v,0.4],c,0.5)},i=>rn[i]);
+  schale(rr.concat([1.0]),()=>-0.052,(u,v)=>mul(brett(u*1.02,v),0.92),null,-1);
+  /* Kante */
+  {const off=H.p.length/3;for(let j=0;j<M;j++){const[u,v]=um[j],q=nor([u,v,0]),n=add(mul(T_,q[0]),[0,q[1],0]);punkt(H,S(u,v,0.006),n,rgb(0x8c6038));punkt(H,S(u,v,-0.052),n,rgb(0x7a5230))}
+   for(let j=0;j<M;j++){const a=off+2*j,b=off+2*((j+1)%M);H.i.push(a,b,a+1,a+1,b,b+1)}}
+  const ring_=(r,h,dick,col)=>{const P=[];for(let j=0;j<=M;j++){const[u,v]=um[j%M];P.push(S(u*r,v*r,h))}for(let j=0;j<M;j++)rohr(H,[P[j],P[j+1]],()=>dick,()=>col,1,6)};
+  ring_(1.0,0.006,0.0085,rgb(0x4a2c14));ring_(0.778,0.028,0.0075,rgb(0x553418));
+  /* Niete */
+  for(const[u,v]of[[0,0.31],[0.268,0.232],[-0.268,0.232],[0.262,-0.02],[-0.262,-0.02],[0.158,-0.228],[-0.158,-0.228],[0,-0.318]])knopf(S(u,v,0.047),0.015,rgb(0x5a3a1e),H,10,7);
+  /* geschnitztes Blatt */
+  const eh=[[0,-0.118],[0.038,-0.112],[0.07,-0.082],[0.052,-0.056],[0.094,-0.028],[0.11,0.022],[0.082,0.04],[0.093,0.085],[0.07,0.112],[0.045,0.106],[0.042,0.148],[0,0.184]];
+  const e=eh.concat(eh.slice(1,-1).reverse().map(([u,v])=>[-u,v])),E=e.length,off=H.p.length/3,er=[0.001,0.45,0.82,1.0],eho=[0.042,0.038,0.028,0.008],m=[0,0.015];
+  for(let i=0;i<4;i++)for(let j=0;j<E;j++){const u=m[0]+(e[j][0]-m[0])*er[i],v=m[1]+(e[j][1]-m[1])*er[i];let n=nrm(u);const q=nor([e[j][0],e[j][1]-m[1],0]),sn=[0,0.12,0.35,0.9][i];n=nor(add(n,add(mul(T_,q[0]*sn),[0,q[1]*sn,0])));punkt(H,S(u,v,eho[i]),n,misch(rgb(0xcfa468),rgb(0xb0844e),er[i]))}
+  for(let i=0;i<3;i++)for(let j=0;j<E;j++){const a=off+i*E+j,d=off+i*E+(j+1)%E,b=a+E,c=d+E;H.i.push(a,b,c,a,c,d)}
+  for(let j=0;j<E;j++){const a=e[j],b=e[(j+1)%E];rohr(H,[S(a[0],a[1],0.01),S(b[0],b[1],0.01)],()=>0.0075,()=>rgb(0x5c3a1c),1,6)}
+  rohr(H,[S(0,-0.175,0.014),S(0,-0.11,0.026),S(0,0.015,0.047),S(0,0.14,0.034)],t=>0.0095*(1-0.6*t),()=>rgb(0x80592e),16,6);
+  for(const x of[-1,1])for(const[v0,u1,v1]of[[-0.07,0.05,-0.045],[-0.01,0.078,0.025],[0.055,0.058,0.095]])rohr(H,[S(0,v0,0.045),S(x*u1*0.55,v0+(v1-v0)*0.55,0.042),S(x*u1,v1,0.033)],t=>0.0065*(1-0.6*t),()=>rgb(0x80592e),8,6)}
+ /* ---- Kopf ---- */
+ const vonH=H.p.length,vonG=G.p.length;
+ const schaedel=p=>smin(ell(p,[0,1.262,0.0],[0.542,0.455,0.475]),ell(p,[0,1.152,0.035],[0.522,0.362,0.452]),0.1);
+ const OW=0.6,oc=Math.cos(OW),os=Math.sin(OW),ohrLokal=(p,s)=>{const x=p[0]-s*0.548,y=p[1]-1.165,z=p[2]+0.075;return[x*s*oc+z*os,y,-x*s*os+z*oc]};
+ const kopf=p=>{let d=schaedel(p);d=smin(d,ell(p,[0,1.115,0.455],[0.05,0.035,0.045]),0.06);
+  for(const s of[-1,1]){const q=ohrLokal(p,s);let o=ell(q,[0,0,0],[0.058,0.118,0.094]);o=-smin(-o,ell(q,[0.066,-0.006,0.004],[0.036,0.064,0.048]),0.02);d=smin(d,o,0.022)}return d};
+ netz(H,kopf,[-0.64,0.74,-0.52],[0.64,1.76,0.56],0.021,(p,n)=>{const x=p[0],y=p[1],z=p[2];let c=misch(rgb(0x986838),rgb(0xbc8c56),glatt(0.8,1.15,y));
+  c=misch(c,rgb(0xcc9d66),0.8*glatt(0.05,0.45,z)*(1-glatt(0.35,0.95,Math.hypot(x/0.5,(y-1.3)/0.4))));c=misch(c,rgb(0x7a4e2a),0.6*glatt(1.5,1.68,y));
+  if(z>0.12){const b=Math.hypot((Math.abs(x)-0.358)/0.105,(y-1.043)/0.07);c=misch(c,rgb(0xff857c),0.97*(1-glatt(0.55,1.2,b)))}
+  c=maser(p,c,0.9);
+  const q=ohrLokal(p,x<0?-1:1),o=Math.hypot((q[0]-0.05)/0.05,(q[1]+0.006)/0.075,(q[2]-0.004)/0.058);return misch(c,rgb(0x6e4424),0.8*(1-glatt(0.7,1.15,o)))});
+ for(const s of[-1,1]){const out=[s*oc,0,os],tg=[-s*os,0,oc],P=[];for(let i=0;i<=16;i++){const w=-2.3+4.6*i/16,o=add(add([s*0.548,1.165,-0.075],mul(tg,-0.073*Math.cos(w))),[0,0.094*Math.sin(w),0]),m=strahl(kopf,add(o,mul(out,0.25)),mul(out,-1),0.6)||add(o,mul(out,0.05));P.push(add(m,mul(out,0.004)))}
+  rohr(H,P,t=>0.0125*Math.sin(Math.PI*(0.08+0.84*t)),()=>rgb(0x6a4222),32,8)}
+ const auge=(B,x,y,w,h,lift,bauch,farbe,R=9,M=34)=>{const off=B.p.length/3,c=strahlZ(kopf,x,y),n0=normale(kopf,c),e1=nor(kreuz([0,1,0],n0)),e2=kreuz(n0,e1);
+  for(let r=0;r<=R;r++)for(let j=0;j<=M;j++){const rho=r/R,th=j/M*Math.PI*2,u=rho*Math.cos(th),v=rho*Math.sin(th),m1=strahlZ(kopf,x+u*w,y+v*h)||[x+u*w,y+v*h,0.45],m2=strahl(kopf,add(add(c,add(mul(e1,u*w),mul(e2,v*h))),mul(n0,0.3)),mul(n0,-1),0.8)||m1,mx=m1[0]*0.6+m2[0]*0.4,my=m1[1]*0.6+m2[1]*0.4,m=strahlZ(kopf,mx,my)||m1,n=normale(kopf,m);
+   punkt(B,add(m,mul(n,lift+bauch*Math.sqrt(Math.max(0,1-rho*rho*0.96)))),nor(add(n,[u*bauch/w*1.6,v*bauch/h*1.6,0])),farbe(u,v,rho))}
+  for(let r=0;r<R;r++)for(let j=0;j<M;j++){const k=off+r*(M+1)+j,o=k+M+1;B.i.push(k,o,o+1,k,o+1,k+1)}};
+ const strich=(f,pts,breite,col,lift=0.002)=>{const N=28,P=[],C=[];for(let i=0;i<=N;i++){const t=i/N,a=spline(pts,t),b=spline(pts,Math.min(1,t+0.01)),a0=spline(pts,Math.max(0,t-0.01)),dx=b[0]-a0[0],dy=b[1]-a0[1],l=Math.hypot(dx,dy)||1,w=breite*(0.45+0.55*Math.sqrt(Math.sin(Math.PI*(0.04+0.92*t))));
+   P.push([-1,-0.55,0,0.55,1].map(v=>{const x=a[0]-dy/l*v*w,y=a[1]+dx/l*v*w,m=strahlZ(f,x,y)||[x,y,0.5];return add(m,mul(normale(f,m),lift+lift*1.6*(1-v*v)))}));C.push([col,col,col,col,col])}
+  gitter(H,P,C,(i,j)=>sub(P[i][j],[0,0,1]))};
+ const EY=1.2,EX=0.258,braun=rgb(0x3a1d0e);
+ for(const s of[-1,1]){const x=s*EX,y=EY;
+  if(zu)strich(kopf,[[x-0.09,y+0.008,0],[x-0.048,y-0.035,0],[x,y-0.048,0],[x+0.048,y-0.035,0],[x+0.09,y+0.008,0]],0.0145,braun,0.003);
+  else{auge(H,x,y,0.104,0.115,0.001,0.02,(u,v,rho)=>{let c=rgb(0x2c150b);c=misch(c,rgb(0x100703),(1-glatt(0.45,0.66,rho))*glatt(-0.55,0.1,v));c=misch(c,rgb(0x94582c),glatt(0.0,-0.75,v)*(1-glatt(0.66,0.88,rho)));if(rho>0.87)c=rgb(0x2a130a);return c},11,36);
+   auge(G,x-0.034,y+0.044,0.031,0.033,0.023,0.004,()=>[1,1,1],4,18);auge(G,x+0.036,y-0.05,0.012,0.012,0.021,0.002,()=>[1,0.92,0.84],3,10)}
+  /* helle Holzbrauen */
+  const br=[[s*0.318,1.385,0],[s*0.272,1.418,0],[s*0.215,1.424,0]];strich(kopf,br,0.03,rgb(0x6e4422),0.0025);strich(kopf,br,0.021,rgb(0xdcb47c),0.006)}
+ strich(kopf,[[-0.085,1.07,0],[-0.048,1.04,0],[0,1.028,0],[0.048,1.04,0],[0.085,1.07,0]],0.0125,braun,0.003);
+ /* Ästchenhörner */
+ const horn=t=>misch(rgb(0x94683e),rgb(0xbe9058),t);
+ for(const s of[-1,1]){rohr(H,[[s*0.215,1.39,0.11],[s*0.352,1.625,0.34],[s*0.408,1.722,0.345],[s*0.47,1.838,0.318]],t=>0.092-0.057*Math.pow(t,0.7),horn,34,26);
+  rohr(H,[[s*0.368,1.655,0.34],[s*0.47,1.69,0.352],[s*0.568,1.732,0.335]],t=>0.052-0.026*t,horn,18,18);
+  knopf([s*0.47,1.838,0.318],0.032,rgb(0xc29664),H,12,8);knopf([s*0.568,1.732,0.335],0.024,rgb(0xc29664),H,12,8);
+  rohr(H,[[s*0.31,1.53,0.33],[s*0.365,1.64,0.405],[s*0.425,1.75,0.39]],t=>0.006*Math.sin(Math.PI*(0.1+0.8*t)),()=>rgb(0x57361c),12,6)}
+ /* ---- Ahornblätter ---- */
+ const halbB=[[0,0.03],[0.11,0.065],[0.27,0.015],[0.255,0.125],[0.455,0.155],[0.355,0.245],[0.4,0.31],[0.25,0.36],[0.35,0.405],[0.555,0.45],[0.475,0.525],[0.59,0.635],[0.425,0.625],[0.395,0.715],[0.235,0.64],[0.205,0.755],[0.255,0.815],[0.125,0.825],[0.105,0.915],[0,1.02]];
+ const umB=halbB.concat(halbB.slice(1,-1).reverse().map(([u,v])=>[-u,v])),MB=umB.length;
+ const FARBE={rot:[0xbc3e20,0xdc642c],rotor:[0xc64a1e,0xe4782a],orange:[0xce621e,0xe68830],gelbor:[0xe0881e,0xf8ac36],gelb:[0xe2961e,0xfaba3c],ocker:[0xb47020,0xd2942e],tief:[0xa83622,0xc44e32],braun:[0xba581e,0xd6782a]};
+ let blattNr=0;
+ /* Ansatz a, Spitze b, Blickrichtung n, Breite wf, Farbe */
+ const blatt=(a,b,nh,wf,farbe,o={})=>{if(o.kuppel){const m=mul(add(a,b),0.5);nh=add(nor(sub(m,[0,1.35,-0.08])),mul(nor(nh),o.kuppel))}const ab=sub(b,a),L=Math.hypot(...ab),Vd=nor(ab),N=nor(sub(nh,mul(Vd,dot(nh,Vd)))),U=nor(kreuz(Vd,N)),W=L*wf,kq=o.kq??0.5,kl=o.kl??0.34,f=o.frei,th=0.011,nr=++blattNr;
+  const [c0,c1]=FARBE[farbe].map(rgb),rand_=misch(c0,rgb(0x6a2008),0.6),ader=misch(c0,rgb(0x7a2806),0.5),lift=o.lift??0.016;
+  const raus=p=>{if(!f){const d=schaedel(p);if(d<lift)p=add(p,mul(normale(schaedel,p),lift-d))}else{const d=rumpf(p);if(d<lift)p=add(p,mul(normale(rumpf,p),lift-d))}return p};
+  const S=(u,v,h)=>{const x=u*W,y=v*L,bx=-2*kq*x,by=-2*kl*(y-0.4*L),bend=-kq*x*x-kl*(y-0.4*L)*(y-0.4*L);return[raus(add(add(add(a,mul(U,x)),mul(Vd,y)),mul(N,bend+h))),nor(sub(sub(N,mul(U,bx)),mul(Vd,by)))]};
+  const ringe=[0.001,0.34,0.66,0.905,0.905,1];
+  for(const seite of[1,-1]){const off=H.p.length/3;for(let i=0;i<ringe.length;i++)for(let j=0;j<MB;j++){const r=ringe[i],u=umB[j][0]*r,v=0.42+(umB[j][1]-0.42)*r,[p,n]=S(u,v,seite*th);
+      let c=misch(c1,c0,glatt(0.1,0.85,r));c=misch(c,c1,0.6*glatt(0.2,0.9,Math.sin(u*11+nr*2.3)*Math.sin(v*9-nr*1.7)));c=misch(c,c0,0.5*glatt(0.3,0.9,Math.sin(u*17-v*13+nr)));if(i>=4)c=rand_;if(seite<0&&!o.beide)c=mul(c,0.9);if(o.hell)c=mul(c,o.hell);punkt(H,p,mul(n,seite),c)}
+   for(let i=0;i<ringe.length-1;i++)for(let j=0;j<MB;j++){const k=off+i*MB+j,d=off+i*MB+(j+1)%MB,e=k+MB,g=d+MB;if(seite>0)H.i.push(k,e,g,k,g,d);else H.i.push(k,g,e,k,d,g)}}
+  {const off=H.p.length/3;for(let j=0;j<MB;j++){const[u,v]=umB[j],q=nor(add(mul(U,u),mul(Vd,v-0.42)));punkt(H,S(u,v,th)[0],q,rand_);punkt(H,S(u,v,-th)[0],q,rand_)}
+   for(let j=0;j<MB;j++){const k=off+2*j,d=off+2*((j+1)%MB);H.i.push(k,d,k+1,k+1,d,d+1)}}
+  for(const seite of o.beide?[1,-1]:[1]){const linie=(P,r0,r1)=>rohr(H,P.map(([u,v])=>S(u,v,seite*(th-0.0025))[0]),t=>r0+(r1-r0)*t,()=>ader,5,6);
+   linie([[0,0.02],[0,0.25],[0,0.55],[0,0.9]],0.0062,0.002);
+   for(const s of[-1,1]){linie([[0,0.27],[s*0.18,0.38],[s*0.36,0.49],[s*0.5,0.59]],0.0054,0.002);linie([[0,0.13],[s*0.13,0.15],[s*0.26,0.16],[s*0.37,0.16]],0.0045,0.0018);
+    linie([[0,0.55],[s*0.06,0.61],[s*0.12,0.68],[s*0.19,0.76]],0.0041,0.0018);}}
+  if(o.stiel){const p0=S(0,0.05,0)[0];rohr(H,[p0,raus(add(a,mul(Vd,-0.05*L))),raus(add(add(a,mul(Vd,-0.15*L)),mul(N,-0.01)))],t=>0.015-0.006*t,()=>ader,8,6)}};
+ const seiten=(f)=>{f(-1);f(1)};
+ /* ---- Blätterkrone: jedes Blatt 1:1 aus Steffis Zeichnung abgepaust (vorn und hinten), feiner Rand und Adern ---- */
+ {const LAUB={"F":["stirn",0,[0,0,1],[325,690],[352,668],[348,560,354,576,361,598,376,594,377,603,373,620,369,636,386,627,392,632,414,630,408,645,401,661,409,668,406,674,389,684,376,689,382,696,392,706,382,708,362,716,362,709,344,708,329,699,324,694,316,708,301,709,291,713,291,707,276,708,264,704,260,700,275,686,256,668,248,657,256,655,253,634,250,618,262,622,274,626,279,620,294,633,296,602,302,588,312,596,323,579,327,581,339,566],[348,560,410,633,388,704,252,621,263,699],14576695,15102017],"L1":["vorn1",2,[120,550,5],[530,890],[347,820],[125,545,200,548,305,575,330,515,352,522,390,555,450,605,482,578,560,600,610,720,580,800,540,880,520,940,500,1000,455,1075,385,1115,375,1042,300,1058,258,1060,265,1025,135,995,170,950,205,915,195,893,265,858,240,845,140,750,138,738,188,720,155,650],[135,552,145,744,143,993,385,1105,338,526],13795378,15574851],"L2":["vorn2",1,[120,550,5],[470,1240],[351,1330],[45,1232,110,1180,170,1138,150,1090,195,1082,285,1078,340,1060,450,1100,520,1200,510,1330,505,1465,470,1490,440,1515,425,1490,370,1515,305,1528,300,1430,320,1390,335,1350,260,1355,178,1362,185,1305,120,1285],[55,1232,160,1094,182,1355,310,1518],12873267,14319158],"L3":["hoch",0,[120,550,5],[600,660],[567,478],[498,287,560,320,630,368,655,345,663,420,680,520,700,620,640,720,540,690,490,578,465,520,447,465,492,458,488,370],[503,297,455,466,650,353],12148786,15046207],"R1":["vorn1",2,[320,550,5],[548,915],[701,744],[785,505,800,575,905,546,1005,546,975,615,940,715,985,755,960,782,900,830,848,866,900,895,902,915,940,955,972,1000,900,1025,840,1040,848,1060,765,1048,710,1040,720,1118,650,1100,590,1070,560,1000,545,925,545,800,575,690,650,605,630,575,700,540],[996,553,975,756,962,996,716,1108,786,515],12143413,14509628],"R2":["vorn2",1,[320,550,5],[600,1200],[758,1309],[700,1060,830,1085,965,1085,940,1140,1000,1185,1068,1232,990,1280,930,1305,943,1360,860,1362,775,1352,800,1420,800,1515,740,1495,682,1485,660,1520,592,1468,560,1350,560,1200,620,1090],[1058,1232,955,1093,797,1505,935,1352],11035439,12417080],"R3":["hoch",0,[320,550,5],[500,680],[542,495],[400,395,455,340,478,380,560,326,630,292,636,380,626,455,670,462,662,500,625,575,650,605,610,700,500,720,420,600],[624,300,460,348,663,465],12149052,15107899],"B1":["hinten",0,[2040,550,4],[850,500],[828,269],[765,42,800,80,860,115,915,188,952,155,975,220,985,330,960,420,860,520,720,420,690,362,682,330,655,250,660,186,715,200,725,130],[765,58,664,192,950,166],12540463,14646590],"B3L":["hinten",0.6,[2040,550,4],[400,640],[240,673],[80,440,170,445,245,450,255,410,300,425,350,462,385,470,430,520,430,620,400,700,360,730,230,722,205,830,110,800,150,760,180,722,205,695,100,610,145,585],[92,447,112,608,120,793,262,418],13792566,14848579],"B3R":["hinten",0.6,[2040,550,4],[1290,650],[1418,635],[1580,440,1540,500,1520,540,1530,585,1565,610,1520,650,1470,690,1510,740,1560,800,1470,830,1400,800,1300,720,1250,600,1290,480,1390,420,1415,465,1470,440],[1570,448,1555,609,1545,795,1396,428],12276279,12868414],"B4L":["hinten",0.9,[2040,550,4],[400,1010],[265,1032],[25,995,130,912,108,870,230,855,300,880,380,930,420,1000,430,1100,415,1150,350,1222,340,1200,240,1228,245,1130,130,1095,138,1062],[40,995,115,876,246,1220,137,1090],12743220,14191429],"B4R":["hinten",0.9,[2040,550,4],[1285,1000],[1381,1041],[1635,995,1520,905,1542,875,1440,860,1350,890,1280,930,1270,1050,1260,1140,1300,1195,1312,1180,1420,1228,1400,1130,1520,1092,1525,1050],[1622,995,1532,882,1416,1220,1512,1090],11553841,12672571],"B2L":["hinten",1.4,[2040,550,4],[640,510],[510,382],[370,235,430,270,495,300,520,272,575,320,610,305,680,350,720,430,700,480,640,520,560,525,470,500,430,480,390,470,345,380,380,368,370,300],[378,248,354,378,672,352,398,465],12668719,15037764],"B2R":["hinten",1.4,[2040,550,4],[1060,505],[1187,378],[1275,232,1285,300,1280,368,1315,370,1302,430,1292,478,1220,520,1150,505,1090,480,1040,420,1000,380,1060,320,1150,270,1165,300,1200,275],[1270,242,1306,376,1052,322],11229481,14652991],"C2L":["hinten",2.2,[2040,550,4],[580,630],[468,569],[340,520,440,532,455,490,520,510,570,560,600,640,520,640,470,622,380,600,400,575],[352,524,388,598,456,498],13196856,14903615],"C2R":["hinten",2.2,[2040,550,4],[1130,630],[1229,572],[1352,520,1250,532,1235,485,1180,500,1130,560,1110,640,1190,650,1240,635,1312,618,1300,585],[1340,524,1304,615,1236,492],13657656,14051900],"C1L":["hinten",3,[2040,550,4],[840,565],[695,471],[562,355,680,370,692,355,745,390,780,365,845,460,852,520,835,590,760,582,700,590,640,540,590,520,565,505,612,470,590,420],[572,362,578,505,778,374],13336625,15247945],"C1R":["hinten",3,[2040,550,4],[880,565],[1012,468],[1140,345,1010,352,990,375,930,362,870,470,868,540,900,595,970,590,1030,560,1085,540,1160,490,1100,465,1118,420],[1130,353,1148,486,936,372],13204531,14523458],"E_L":["hinten",3.4,[2040,550,4],[500,810],[366,825],[195,830,300,742,285,715,350,710,430,752,510,790,520,860,470,905,400,880,420,915,300,908,310,872],[208,830,292,719,303,904],13259057,14904889],"E_R":["hinten",3.4,[2040,550,4],[1215,810],[1313,806],[1285,720,1372,702,1378,732,1470,830,1390,848,1352,858,1362,900,1250,885,1190,870,1190,780,1230,740],[1374,708,1458,830,1358,896],11688489,13598772],"F_L":["hinten",4,[2040,550,4],[640,1020],[536,1085],[378,1135,385,1040,450,1030,560,990,660,1010,660,1100,630,1130,620,1180,570,1165,505,1215,495,1100],[384,1130,504,1205,615,1175],11887405,13797684],"F_R":["hinten",4,[2040,550,4],[1060,1020],[1164,1085],[1322,1135,1315,1040,1250,1030,1140,990,1040,1010,1040,1100,1070,1130,1080,1180,1130,1165,1195,1215,1205,1100],[1316,1130,1196,1205,1085,1175],11359783,12679222],"G":["hinten",5,[2040,550,4],[848,975],[834,1148],[630,1035,665,1000,760,962,850,932,962,962,1060,1040,1025,1085,1055,1220,955,1200,930,1300,890,1272,850,1372,790,1292,738,1290,725,1218,642,1222,660,1090],[851,1362,1046,1214,648,1216,1048,1042,642,1038],13326134,13522485],"D_L":["hinten",6,[2040,550,4],[748,745],[617,829],[645,530,722,600,750,690,755,750,830,790,850,830,878,882,875,912,815,915,800,1020,770,1010,715,1082,660,960,630,962,535,1048,505,1010,400,1030,405,962,430,930,400,872,470,800,420,720,365,640,470,615,510,600,510,570,630,610],[645,545,378,646,408,1020,714,1070,868,893],14647860,15110715],"D_R":["hinten",6,[2040,550,4],[945,745],[1053,791],[1060,560,1076,635,1185,605,1190,645,1305,690,1250,730,1260,775,1145,815,1220,905,1200,915,1205,1030,1110,1000,1050,1005,990,930,950,1015,900,950,875,882,855,790,940,750,960,650,1000,600],[1062,574,1292,690,1198,1022,951,1004,882,890],13916726,14312507],"S3":["seite",0,[1190,550,4],[820,740],[970,740],[840,600,892,560,962,550,966,585,1085,585,1050,640,1040,682,1050,690,990,730,1085,800,1070,815,1130,935,1030,930,1030,965,990,950,900,900,820,870,780,780,800,680],[1076,592,1120,928,898,566],11817007,12085814],"S5":["seite",0.5,[1190,550,4],[750,1120],[882,1153],[905,1075,1010,1050,1020,1070,1000,1085,1030,1195,975,1180,915,1185,920,1210,910,1230,885,1340,840,1290,790,1305,765,1260,700,1290,680,1240,700,1150,800,1100],[1022,1188,885,1330,702,1282],10964290,10964548],"S2":["seite",1,[1190,550,4],[520,500],[569,413],[430,320,485,265,505,300,560,270,610,228,625,300,690,255,775,235,765,300,752,355,795,360,780,400,840,420,800,480,700,520,600,540,480,500,430,420],[610,236,770,242,832,420,442,326],12738353,14909502],"S4":["seite",2,[1190,550,4],[612,965],[740,1052],[600,880,700,870,815,865,830,885,945,895,935,925,1000,1000,1030,1028,975,1040,910,1075,905,1115,830,1105,760,1100,780,1150,780,1245,700,1215,690,1235,640,1200,600,1150,575,1160,555,1105,560,1030,610,960],[1022,1028,778,1236,938,900,560,1102],12676399,13929014],"S1":["seite",3,[1190,550,4],[448,712],[585,643],[540,362,568,430,615,482,702,408,722,445,800,455,935,440,900,490,835,585,868,625,800,670,730,710,762,732,800,780,830,830,760,852,700,860,702,890,600,855,562,848,552,915,500,880,445,810,428,735,446,712,390,690,345,620,370,575,405,545,360,520,412,515,428,440,495,430],[540,376,922,448,822,824,550,904,372,522],13917751,14839100],"M":["hinten",2.6,[2040,550,4],[850,740],[853,643],[730,525,800,505,855,545,915,505,990,535,960,605,1000,665,940,760,900,860,850,830,790,760,720,695,760,625,720,565],[732,530,986,540,900,850],11553844,13129009],"U_L":["hinten",0.2,[2040,550,4],[660,700],[500,733],[340,500,430,505,505,510,515,470,560,485,610,522,645,530,690,580,690,680,660,760,620,790,490,782,465,890,370,860,410,820,440,782,465,755,360,670,405,645],[352,507,372,668,380,853,522,478],11486768,11486768],"U_R":["hinten",0.2,[2040,550,4],[1030,710],[1158,695],[1320,500,1280,560,1260,600,1270,645,1305,670,1260,710,1210,750,1250,800,1300,860,1210,890,1140,860,1040,780,990,660,1030,540,1130,480,1155,525,1210,500],[1310,508,1295,669,1285,855,1136,488],11291183,11423280]};
+ const CY=1.12,se=Math.sin(0.175),ce=Math.cos(0.175),dunkel=rgb(0x74280c),lagen={F:0};
+ const welt=(art,eb,px,py)=>{const v=(807.4-py)/220;
+  if(art==='hinten'){const x=-(px-2250)/220;let y=CY+v/ce;y-=0.55*Math.max(0,y-1.9);const q=1-Math.pow(x/0.98,2)-Math.pow((y-1.42)/0.95,2);return[x,y+eb*0.003,-0.27-0.42*Math.sqrt(Math.max(0.03,q))-eb*0.012+1.1*Math.max(0,y-1.94)]}
+  const x=(px-328)/220,ax=Math.abs(x);
+  if(art==='stirn'){let y=CY+v/ce,z=0;for(let i=0;i<4;i++){z=0.36-(y-1.7)*0.8-1.9*x*x;y=CY+(v+z*se)/ce}
+   let p=[x,y,z];const d=schaedel(p);if(d<0.04)p=add(p,mul(normale(schaedel,p),0.04-d));return p}
+  if(art==='oseite'){const z=-(px-1281)/220+0.15;let y=CY+(v+0.4*se)/ce,x=0.52-0.7*Math.max(0,y-1.66);return[x,y-0.08,z]}
+  if(art==='seite'){const z=-(px-1281)/220;let x=0.52+0.2*glatt(0,0.38,-z)-0.24*glatt(0.36,0.9,-z);let y=CY+(v+x*se)/ce;const r=(y>1.35?0.05:-0.01)-z-0.34*(y-1.4)*(y-1.4),cap=0.45+(r>0?(Math.sqrt(1+2.2*r)-1)/1.1:0)-0.012;x=Math.min(x+eb*0.012,cap-(3-eb)*0.012);y=CY+(v+x*se)/ce;if(y>1.68){x*=1-1.15*(y-1.68);y-=0.26*(y-1.68)}let p=[x,y,z];const d=schaedel(p);if(d<0.025)p=add(p,mul(normale(schaedel,p),0.025-d));return p}
+  const[z0,st,x0]=art==='vorn1'?[0.05,1.0,0.45]:art==='vorn2'?[-0.01,1.0,0.45]:[-0.09,0.6,0.25];
+  const d=ax-x0,z=z0-st*(d>0.07?d:d<-0.07?0:(d+0.07)*(d+0.07)/0.28);let y=CY+(v+z*se)/ce;const zz=z-0.34*(y-1.4)*(y-1.4)-0.55*Math.max(0,d)*Math.max(0,d);y=CY+(v+zz*se)/ce;return[x,y,zz]};
+ /* Deckblätter oben auf dem Kopf (Umrisse von der Rückseite) */
+ const oben=(J,cx,cz,kx,kz)=>(px,py)=>{const x=(px-J[0])*kx+cx,z=cz+(py-J[1])*kz,q=1-Math.pow(x/0.86,2)-Math.pow((z+0.27)/0.66,2);return[x,1.42+0.49*Math.sqrt(Math.max(0.04,q)),z]};
+ const ohren=(um)=>{const P=[];for(let i=0;i<um.length;i+=2)P.push([um[i],um[i+1]]);const M=P.length,kr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  let A=0;for(let i=0;i<M;i++){const a=P[i],b=P[(i+1)%M];A+=a[0]*b[1]-b[0]*a[1]}const s=Math.sign(A),id=P.map((_,i)=>i),T=[];let n=0;
+  while(id.length>3&&n<9999){const m=id.length;let ok=-1,best=-1e9;for(let k=0;k<m;k++){const i=id[(k+m-1)%m],j=id[k],l=id[(k+1)%m],a=P[i],b=P[j],c=P[l];if(kr(a,b,c)*s<=0)continue;let frei=true;
+      for(const q of id){if(q===i||q===j||q===l)continue;const p=P[q];if(kr(a,b,p)*s>=0&&kr(b,c,p)*s>=0&&kr(c,a,p)*s>=0){frei=false;break}}if(!frei)continue;
+      const e=Math.hypot(b[0]-a[0],b[1]-a[1]),f=Math.hypot(c[0]-b[0],c[1]-b[1]),g=Math.hypot(a[0]-c[0],a[1]-c[1]),gut=Math.abs(kr(a,b,c))/(e*e+f*f+g*g);if(gut>best){best=gut;ok=k}}
+    if(ok<0)break;T.push([id[(ok+m-1)%m],id[ok],id[(ok+1)%m]]);id.splice(ok,1);n++}
+  if(id.length===3)T.push([id[0],id[1],id[2]]);return{P,T,s}};
+ const licht=n=>nor([n[0]*0.5,n[1]*0.5+0.68,n[2]*0.5]);
+ const male=(um,ad,J,c0h,c1h,map,blick,nr)=>{const{P,T,s}=ohren(um),M=P.length,th=0.009,satt=c=>rgb(((Math.round((c>>16)*0.94))<<16)|(Math.round(((c>>8)&255)*0.89)<<8)|Math.round((c&255)*0.86)),c0=satt(c0h),c1=satt(c1h),ader=misch(c0,dunkel,0.62),rand_=misch(dunkel,c0,0.12);
+  let gr=0;for(const p of P)gr=Math.max(gr,Math.hypot(p[0]-J[0],p[1]-J[1]));
+  const einheit=Math.hypot(...sub(map(J[0]+10,J[1]),map(J[0],J[1])))/10,px=1/220/Math.max(0.0012,einheit);
+  const lage=(u,v,h)=>{const p=map(u,v),a=sub(map(u+4,v),p),b=sub(map(u,v+4),p);let n=nor(kreuz(a,b));if(dot(n,blick(p))<0)n=mul(n,-1);return[add(p,mul(n,h)),n]};
+  const farbe=(u,v)=>{const d=Math.hypot(u-J[0],v-J[1])/gr;let c=misch(c0,c1,glatt(0.12,0.8,d));
+    c=misch(c,c1,0.45*glatt(0.25,0.9,Math.sin(u/px*0.11+nr*2.3)*Math.sin(v/px*0.09-nr*1.7)));c=misch(c,c0,0.4*glatt(0.35,0.9,Math.sin(u/px*0.17-v/px*0.13+nr)));return c};
+  /* Fläche: Dreiecke so lange teilen, bis sie klein sind */
+  const lang=26*px;
+  for(const seite of[1,-1]){const teil=(a,b,c,t)=>{const l=(x,y)=>Math.hypot(x[0]-y[0],x[1]-y[1]),ab=l(a,b),bc=l(b,c),ca=l(c,a),g=Math.max(ab,bc,ca);
+      if(g>lang&&t<7){if(g===ab){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];teil(a,m,c,t+1);teil(m,b,c,t+1)}else if(g===bc){const m=[(b[0]+c[0])/2,(b[1]+c[1])/2];teil(a,b,m,t+1);teil(a,m,c,t+1)}else{const m=[(c[0]+a[0])/2,(c[1]+a[1])/2];teil(a,b,m,t+1);teil(m,b,c,t+1)}return}
+      drei([a,b,c],seite*th,[farbe(a[0],a[1]),farbe(b[0],b[1]),farbe(c[0],c[1])])};
+    for(const[i,j,k]of T)teil(P[i],P[j],P[k],0)}
+  function drei(q,h,cols){const off=H.p.length/3,pn=q.map(([u,v])=>lage(u,v,h));pn.forEach(([p,n],i)=>punkt(H,p,licht(h<0?mul(n,-1):n),cols[i]));
+    const f=kreuz(sub(pn[1][0],pn[0][0]),sub(pn[2][0],pn[0][0])),aus=dot(f,h<0?mul(pn[0][1],-1):pn[0][1]);if(aus>=0)H.i.push(off,off+1,off+2);else H.i.push(off,off+2,off+1)}
+  /* Rand: gleichmäßig breites dunkles Band nach innen und die Blattkante */
+  const br=3.3*px,Q=P.map((p,i)=>{const a=P[(i+M-1)%M],c=P[(i+1)%M],n1=nor([-(p[1]-a[1])*s,(p[0]-a[0])*s,0]),n2=nor([-(c[1]-p[1])*s,(c[0]-p[0])*s,0]),b=nor(add(n1,n2)),d=br/Math.max(0.42,b[0]*n1[0]+b[1]*n1[1]);return[p[0]+b[0]*d,p[1]+b[1]*d]});
+  for(let i=0;i<M;i++){const j=(i+1)%M,tl=Math.max(1,Math.ceil(Math.hypot(P[j][0]-P[i][0],P[j][1]-P[i][1])/lang));
+    for(let t=0;t<tl;t++){const m=(X,f)=>[X[i][0]+(X[j][0]-X[i][0])*f,X[i][1]+(X[j][1]-X[i][1])*f],a=m(P,t/tl),b=m(P,(t+1)/tl),c=m(Q,(t+1)/tl),d=m(Q,t/tl);
+      for(const seite of[1,-1]){const h=seite*(th+0.0016);drei([a,b,c],h,[rand_,rand_,rand_]);drei([a,c,d],h,[rand_,rand_,rand_])}
+      const off=H.p.length/3,q=nor(sub(map(a[0],a[1]),map(J[0],J[1])));for(const e of[a,b]){punkt(H,lage(e[0],e[1],th+0.0016)[0],licht(q),rand_);punkt(H,lage(e[0],e[1],-th-0.0016)[0],licht(q),rand_)}H.i.push(off,off+2,off+1,off+1,off+2,off+3,off,off+1,off+2,off+1,off+3,off+2)}}
+  /* Adern wie gezeichnet: Hauptadern zu den Spitzen, je zwei Nebenadern */
+  const band=(a,m,b,w0,w1)=>{const N=7,pkt=t=>[(1-t)*(1-t)*a[0]+2*t*(1-t)*m[0]+t*t*b[0],(1-t)*(1-t)*a[1]+2*t*(1-t)*m[1]+t*t*b[1]];
+    for(const seite of[1,-1])for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,p=pkt(t0),r=pkt(t1),d=nor([-(r[1]-p[1]),r[0]-p[0],0]),h0=(w0+(w1-w0)*t0)*px/2,h1=(w0+(w1-w0)*t1)*px/2,h=seite*(th+0.0026);
+      const A=[p[0]+d[0]*h0,p[1]+d[1]*h0],B=[p[0]-d[0]*h0,p[1]-d[1]*h0],C=[r[0]-d[0]*h1,r[1]-d[1]*h1],D=[r[0]+d[0]*h1,r[1]+d[1]*h1];drei([A,B,C],h,[ader,ader,ader]);drei([A,C,D],h,[ader,ader,ader])}};
+  for(let k=0;k<ad.length;k+=2){const t=[J[0]+(ad[k]-J[0])*0.84,J[1]+(ad[k+1]-J[1])*0.84],dx=t[0]-J[0],dy=t[1]-J[1],m=[J[0]+dx*0.5-dy*0.05,J[1]+dy*0.5+dx*0.05];band(J,m,t,3.1,0.8);
+    for(const[f,w]of[[0.4,0.66],[0.58,-0.6]]){const a=[J[0]+dx*f,J[1]+dy*f],co=Math.cos(w),si=Math.sin(w),l=0.27,z=[a[0]+(dx*co-dy*si)*l,a[1]+(dx*si+dy*co)*l];
+      /* nur, wenn die Spitze der Nebenader noch auf dem Blatt liegt */
+      let in_=false;for(let i=0,j=M-1;i<M;j=i++){const p=P[i],q=P[j];if((p[1]>z[1])!==(q[1]>z[1])&&z[0]<(q[0]-p[0])*(z[1]-p[1])/(q[1]-p[1])+p[0])in_=!in_}
+      if(in_)band(a,[(a[0]+z[0])/2+dx*0.02,(a[1]+z[1])/2+dy*0.02],z,1.9,0.6)}}};
+ let nr=0;
+ for(const k in LAUB){const[art,eb,[ox,oy,sc],J,,um,ad,c0,c1]=LAUB[k],ref=(a)=>a.map((v,i)=>(i%2?oy:ox)+v/sc);
+   const blick=art==='hinten'?()=>[0,0,-1]:art==='stirn'?()=>[0,0.3,1]:()=>[0,0,1];
+   for(const s of art==='seite'?[1,-1]:[1])male(ref(um),ref(ad),[ox+J[0]/sc,oy+J[1]/sc],c0,c1,(u,v)=>{const p=welt(art,eb,u,v);p[0]*=s;return p},art==='seite'?()=>[s,0,0]:blick,++nr)}
+ /* je ein Seitenblatt unter dem Stirnblatt, damit man von der Seite nicht durchguckt */
+ {const[,,[ox,oy,sc],J,,um,ad,c0,c1]=LAUB.S2,ref=(a)=>a.map((v,i)=>(i%2?oy:ox)+v/sc);
+  for(const s of[1,-1])male(ref(um),ref(ad),[ox+J[0]/sc,oy+J[1]/sc],c0,c1,(u,v)=>{const p=welt('oseite',0,u,v);p[0]*=s;return p},()=>[s,0,0],++nr)}
+ /* Scheitel: drei Blätter decken oben ab */
+ for(const[k,cx,cz,kx,kz,eb]of[['B1',0,0.0,0.0072,0.0062,0],['B2L',-0.16,-0.07,0.0072,0.0068,0.6],['B2R',0.16,-0.07,0.0072,0.0068,0.6],['E_L',-0.1,-0.14,0.0078,0.0076,1.2],['E_R',0.1,-0.14,0.0078,0.0076,1.2],['G',0,-0.02,0.0062,-0.0058,2]]){const[,,[ox,oy,sc],J,,um,ad,c0,c1]=LAUB[k],ref=(a)=>a.map((v,i)=>(i%2?oy:ox)+v/sc),j=[ox+J[0]/sc,oy+J[1]/sc];
+   const f=oben(j,cx,cz,kx,kz);male(ref(um),ref(ad),j,c0,c1,(u,v)=>{const p=f(u,v);p[1]+=eb*0.012;return p},()=>[0,1,0],++nr)}}
+ /* Stiel des Stirnblatts */
+ rohr(H,[[-0.01,1.715,0.362],[0.0,1.63,0.385],[0.012,1.55,0.42],[0.033,1.505,0.44]],t=>0.019-0.005*t,t=>misch(rgb(0xd0581c),rgb(0x9a3410),t),20,10);knopf([0.033,1.505,0.44],0.0145,rgb(0x9a3410),H,10,7);
+ /* Stiele der zwei großen Blätter hinten */
+ seiten(s=>rohr(H,[[s*0.02,1.6,-0.84],[s*0.055,1.66,-0.85],[s*0.085,1.685,-0.84],[s*0.105,1.685,-0.825]],t=>0.015-0.005*t,()=>rgb(0xa84814),14,8));
+ /* Kopf neigen, wenn er schläft */
+ if(zu){const cz=Math.cos(0.1),sz=Math.sin(0.1),cx=Math.cos(0.07),sx=Math.sin(0.07),piv=[0,0.86,-0.02];
+  const rot=(x,y,z)=>{const X=x*cz-y*sz,Y=x*sz+y*cz;return[X,Y*cx-z*sx,Y*sx+z*cx]};
+  for(const[B,von]of[[H,vonH],[G,vonG]])for(let k=von;k<B.p.length;k+=3){const a=rot(B.p[k]-piv[0],B.p[k+1]-piv[1],B.p[k+2]-piv[2]),n=rot(B.n[k],B.n[k+1],B.n[k+2]);for(let r=0;r<3;r++){B.p[k+r]=a[r]+piv[r];B.n[k+r]=n[r]}}}
+ /* ---- Blätterkragen (bleibt am Körper) ---- */
+ for(const[g,yt,r1,col,len,lift]of[[0,0.45,0.42,'gelbor',0.86,0.05],[17,0.52,0.38,'rot',0.8,0.02],[-17,0.52,0.38,'tief',0.8,0.02],[37,0.565,0.42,'rot',0.84,0.035],[-37,0.565,0.42,'rot',0.84,0.035],
+   [68,0.65,0.47,'orange',0.82,0.02],[-68,0.65,0.47,'orange',0.82,0.02],[100,0.63,0.46,'gelbor',0.82,0.035],[-100,0.63,0.46,'gelbor',0.82,0.035],[131,0.6,0.45,'orange',0.82,0.02],[-131,0.6,0.45,'orange',0.82,0.02],[156,0.57,0.43,'gelb',0.84,0.05],[-156,0.57,0.43,'gelb',0.84,0.05],[180,0.47,0.45,'orange',0.86,0.07]]){
+  const w=g*Math.PI/180,si=Math.sin(w),co=Math.cos(w);blatt([0.2*si,0.855,0.19*co-0.02],[r1*si,yt,r1*co-0.03],[si,0.55,co],len,col,{frei:1,lift,kq:0.55,kl:0.2,stiel:0})}}
 return T}
 /* Ein Wichtel als Gruppe: die Netze werden je Art und Lage nur einmal geformt (im Worker) und von allen geteilt */
 const WI_GEO={},WI_WARTE={};
@@ -7722,13 +7920,7 @@ Object.assign(NEU,{
     zug([[0,y+0.28,c.Hz],[0.04,y+0.5,c.Hz]],[[0,0.05],[1,0.035]],0x6a4228,6,8);bl([0.04,y+0.46,c.Hz],[0.9,0.7,0.1],0.5,0.26,0x5fbf45,0.05);A('s',0xd8b070,0,y-0.28,c.Hz+0.02,1.28,0.1,1.2)},
    extra:(H,K,c)=>{A('s',0xb07a40,0,0.35,0.02,1.55,0.85,1.4);A('s',0x8a5a30,0,0.62,0.02,1.4,0.15,1.28);A('s',0xc89a58,0,0.28,0.35,0.9,0.4,0.5);
     if(!c.zf){for(const s of[-1,1])A('s',0xc89860,s*0.42,0.78,0.38,0.22,0.2,0.3);A('s',0x9a6a3a,0,0.8,0.52,0.3,0.28,0.28);A('s',0xb88a50,0,0.88,0.52,0.12,0.08,0.12)}}})},
- 'Herbst-Späher'(H){const{A,ell,zug}=H,bl=(...a)=>NEU._bl(H,...a);
-  /* Neu: Wichtel mit herbstlichem Ahornlaub als Haar, Stock und Holzschild, kleine freche Brauen */
-  NEU._wicht(H,{cols:[0xb06a3a],Hy:1.5,Hz:0.08,HR:[0.6,0.54,0.52],By:0.72,mund:'lach',es:1.15,
-   kopf:(H,K,c)=>{const cs=[0xff7a1a,0xe8501a,0xffa030,0xd8402a];for(let i=0;i<9;i++){const a=(i/9-0.5)*3.4,u=1-Math.abs(a)/1.8;bl([Math.sin(a)*0.35,c.Hy+0.3,c.Hz-0.05],[Math.sin(a)*0.9,0.7+0.4*u,-0.15],0.85,0.6,cs[i%4],0.05)}
-    for(const s of[-1,1]){bl([s*0.38,c.Hy+0.1,c.Hz+0.1],[s*0.95,0.45,0.0],0.5,0.4,cs[1],0.05);zug([[s*0.12,c.Hy+0.2,c.Hz+0.5],[s*0.26,c.Hy+0.27,c.Hz+0.55],[s*0.4,c.Hy+0.22,c.Hz+0.5]],[[0,0.02],[1,0.015]],0x3a2018,6,10)}},
-   extra:(H,K,c)=>{if(c.zf)return;for(let i=0;i<8;i++){const a=i/8*6.283;bl([Math.sin(a)*0.4,0.8,Math.cos(a)*0.36],[Math.sin(a)*0.8,-0.7,Math.cos(a)*0.8],0.36,0.26,i%2?0xe8501a:0xff7a1a,0.05)}
-    zug([[-0.85,0.1,0.3],[-0.8,0.7,0.35],[-0.7,1.2,0.3]],[[0,0.04],[1,0.03]],0x7a4a28,6,12);A('s',0xa8743c,0.8,0.78,0.42,0.1,0.5,0.4).rotation.y=0.3;A('s',0x7a4a28,0.8,0.78,0.46,0.04,0.34,0.28).rotation.y=0.3;A('s',0xa8743c,0.8,0.78,0.46,0.04,0.12,0.1)}})},
+ 'Herbst-Späher'({g}){/* Herbstgeist, neu nach Steffis Rundum-Blatt (22.12.), wie der Borken-Kerl */const l=SCHLAF&&!SCHLAF.wach?1:0;SCHLAF=null;g.add(wichtKind(6,l))},
  'Eichel-Wächter'({g}){/* Eichelgeist, neu nach Steffis Rundum-Blatt (22.12.), wie der Borken-Kerl */const l=SCHLAF&&!SCHLAF.wach?1:0;SCHLAF=null;g.add(wichtKind(5,l))},
  'Ranken-Zwerg'(H){const{A,ell,zug}=H,bl=(...a)=>NEU._bl(H,...a),V3=R.Vector3;
   /* Neu: Wichtel mit spitzer Ranken-Mütze, grünen Ranken um den Körper, hält ein leuchtendes Licht */

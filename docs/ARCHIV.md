@@ -1237,3 +1237,9 @@ Nach Steffis Rundum-Bild, von ihr freigegeben („Das ist perfekt“). Sitzt mit
 - **Aufwand:** ca. 134.000 Dreiecke mehr (gut 1 %). Bei Ruckeln zuerst die Schlucht (`hairMesh`-Schritt 0.21) und das Riff gröber.
 - **Getestet:** `ek.py pruefen` ohne Fehler, 41 Tierplätze trocken und erreichbar. Nicht getestet: Handy, Nacht.
 - **Offen, Tier-Verhalten (Steffi am 22.12. zugesagt, vor dem Hochladen zeigen):** Känguru lümmelt mit Joey im Beutel, zu zweit boxen; Koala klammert am Baum, pennt, knabbert; Emu brütet auf Nest; Rosakakadu duscht im Sprühnebel; Zebrafink plantscht; Kragenechse stellt den Kragen auf, wenn man nah kommt; Waran auf den Hinterbeinen; Dornteufel trinkt mit den Füßen in der Pfütze; Bilby buddelt, beim Schlafen nur Ohren zu sehen; Ameisenigel am Termitenhügel, rollt sich ein; Vogelspinne winkt.
+
+## Herbst-Späher neu als Herbstgeist (22.12.)
+Nach Steffis Rundum-Blatt, von ihr freigegeben („Perfekt nehmen wir so“). `wichtNetze` Art 6, ersetzt den alten Wichtel aus `NEU._wicht`. Ästchenhörner, Holzschild mit geschnitztem Blatt, Gabelstock, Blätterkragen, schläft mit geschlossenen Augen und geneigtem Kopf.
+- Erste Blätterkrone wirkte ihr zu sehr wie eine Perücke (viele Blätter übereinander). Jetzt ist jedes Blatt einzeln aus Vorder-, Seiten- und Rückansicht abgepaust (Umriss, Adern, Farbe aus der Zeichnung, dunkler Rand) und als eigene dünne Fläche um den Kopf gelegt (`LAUB` im Code: je Blatt Lage, Ansatz, Umriss, Adern, zwei Farben).
+- Licht: Die Blatt-Normalen sind nach oben geneigt, damit die Farben auch seitlich und hinten wie gemalt leuchten.
+- Ca. 110.000 Dreiecke. Geprüft: Syntax, `wichtNetze` Art 0–6 ohne NaN, Vorschaubilder aus eigenem Renderer. Laufendes Spiel und Handy nicht.
