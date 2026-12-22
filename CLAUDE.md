@@ -105,7 +105,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
 - Regenbogenschlange schlängelt beim Eierklau los (22.12., hochgeladen): bei Ruckeln Schuppen gröber.
 - Zauberwald-Wesen (Steffi): 9 von 11 neu (`wichtNetze`); bei Ruckeln Dreiecke gröber. Lage 2 (wach sitzend) zeigt noch die Stehfigur.
-- Outback-Tierverhalten (22.12., Steffi): Ideen zugesagt, erst Bilder zeigen (Archiv).
+- Outback-Tierverhalten (22.12., Steffi): nach Bildern hochgeladen (Archiv).
 - **Handy-Test** steht fast überall aus (Ruckeln, Ladezeit).
 - Idee, nicht gebaut: Tierwünsche (tägliche Wünsche, Herzen als Belohnung). Vorher mit beiden absprechen.
 - Steffi braucht für ihren alten Spielstand evtl. noch einen Export aus ihrer alten Version.

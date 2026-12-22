@@ -1267,3 +1267,7 @@ Nach Steffis Rundum-Blatt „Wächter-Eichel“, von ihr freigegeben („Der ist
 - Große Seitenblätter Punkt für Punkt aus der Vorderansicht übernommen (`gez`), Kringel schräg im Raum (von vorn und von der Seite offen, von schräg hinten schmal).
 - Lichtknöspchen leuchtet mit Funkelsternchen und gemaltem Schein, keine Leuchtblase. Schlafpose mit geneigtem Kopf.
 - Geprüft: Skripte und `wichtNetze` Art 0–8; Spiel- und Handy-Test offen.
+
+## Outback-Tierverhalten (22.12., Steffi, nach Bildern freigegeben, Handy-Test offen)
+Alle elf haben eine eigene Stelle und Haltung (`ouPose`, `ouTierFx`, `ouTierPlaetze`, Spots mit `eigen`): Känguru lümmelt/boxt, Koala klammert, Emu brütet (Nest mit Eiern), Rosakakadu duscht (Stein im Sprühnebel), Zebrafink plantscht, Waran macht Männchen, Dornteufel trinkt mit den Füßen, Bilby buddelt/schläft mit Ohren raus, Ameisenigel schleckt Termiten. Bei Nähe: Kragenechse klappt den Kragen auf, Vogelspinne winkt, Ameisenigel rollt sich ein (nicht beim Lieblingstier oder beim Streicheln). Dafür sind Arme (Känguru, Koala), vorderes Spinnenbeinpaar, Halskrause und Flügel (Fink, Kakadu) eigene Gelenke (`ouGelenk`), Aussehen unverändert. Nebenbei: Paar-Plätze holen nur noch passende Arten dazu.
+Geprüft: `pruefen` ohne Fehler, 10 Spielminuten Simulation; nicht am Handy.
