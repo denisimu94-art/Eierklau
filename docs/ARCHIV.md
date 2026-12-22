@@ -1208,3 +1208,6 @@ Steffi: „Zapfengeist“, von ihr freigegeben („Richtig, richtig schön“). 
 - Gesicht und Profil in der Seitenansicht deckungsgleich über die Zeichnung gelegt und nachgezeichnet. Ihr war wichtig: Mund steht nicht ab (flacher Strich auf der Haut, kein Schlauch), von vorne nichts verändern.
 - Blattkragen an den Seiten als Girlande (untere Blätter hängen nach vorn, oben kleine nach hinten).
 - Offen: von der Seite ist der Mundbogen etwas kürzer und die vorderen Blätter zackiger als gezeichnet. Ca. 110.000 Dreiecke, Handy-Test offen.
+
+## Moos-Kerlchen neu als Buschgeist (22.12.)
+Nach Steffis Rundum-Blatt „Buschgeist“, von ihr freigegeben („wunderschön“). `wichtNetze(3,lage)`: runder Körper mit glattem Gesicht, Blätter in zwölf Reihen wie Dachziegel, Keimling, kleine Triebe (je ein Blatt nach vorn, eins zur Seite, damit keines aus jeder Richtung nur als Kante zu sehen ist), Arme mit rosa Blütenstrauß, Schlafpose sitzend mit Füßen nach vorn. Der alte Builder (`NEU._wicht` mit Moosball und Beere) ist raus. Geprüft: Syntax, `wichtNetze` allein für alle vier Arten ohne NaN, Vorschaubilder aus eigenem Renderer. Nicht im Spiel und nicht am Handy getestet.
