@@ -3495,6 +3495,232 @@ else if(art===1){/* Blüten-Spross nach dem Rundum-Blatt: runder Holzkopf, Lotus
  for(const[g,yt,r1,col,len,lift]of[[0,0.45,0.42,'gelbor',0.86,0.05],[17,0.52,0.38,'rot',0.8,0.02],[-17,0.52,0.38,'tief',0.8,0.02],[37,0.565,0.42,'rot',0.84,0.035],[-37,0.565,0.42,'rot',0.84,0.035],
    [68,0.65,0.47,'orange',0.82,0.02],[-68,0.65,0.47,'orange',0.82,0.02],[100,0.63,0.46,'gelbor',0.82,0.035],[-100,0.63,0.46,'gelbor',0.82,0.035],[131,0.6,0.45,'orange',0.82,0.02],[-131,0.6,0.45,'orange',0.82,0.02],[156,0.57,0.43,'gelb',0.84,0.05],[-156,0.57,0.43,'gelb',0.84,0.05],[180,0.47,0.45,'orange',0.86,0.07]]){
   const w=g*Math.PI/180,si=Math.sin(w),co=Math.cos(w);blatt([0.2*si,0.855,0.19*co-0.02],[r1*si,yt,r1*co-0.03],[si,0.55,co],len,col,{frei:1,lift,kq:0.55,kl:0.2,stiel:0})}}
+ else if(art===7){/* Wächter-Eichel (Eichel-Wächter) nach Steffis Rundum-Blatt: Holzkerlchen mit Eichelhut, Blätterkragen und -umhang, Astgabel und Blattschild.
+ Maße aus der Vorderansicht: 232.7 Bildpixel = 1, x ab Bildmitte, y ab Boden */
+ const G_=Math.PI/180,dw=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+ /* Holzmaserung: feine senkrechte Striche */
+ const maser=(p,c,f=1)=>{const a=Math.atan2(p[0],p[2]),y=p[1],s=Math.sin(a*29+Math.sin(y*2.5+a*3)*0.9),t=Math.sin(a*67+Math.sin(y*3+a*5)*0.8),u=0.65+0.35*Math.sin(a*11+y*3);
+  return mul(c,1+f*(-0.075*glatt(0.72,1,s)*u+0.055*glatt(0.75,1,-s)*u-0.028*glatt(0.6,1,t)))};
+ /* Gitter, das rundherum ohne Naht schließt */
+ const ring=(B,P,C,innen,quer)=>{const N=P.length-1,M=P[0].length,off=B.p.length/3,Nn=[];let dreh=0;
+  for(let i=0;i<=N;i++){const a=[];for(let j=0;j<M;j++){const n=nor(kreuz(sub(P[Math.min(N,i+1)][j],P[Math.max(0,i-1)][j]),sub(P[i][(j+1)%M],P[i][(j+M-1)%M])));a.push(n);dreh+=Math.sign(dot(n,sub(P[i][j],innen(i,j))))}Nn.push(a)}
+  const sg=dreh<0?-1:1;for(let i=0;i<=N;i++)for(let j=0;j<M;j++)punkt(B,P[i][j],mul(Nn[i][j],sg),C[i][j]);
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=off+i*M+j,b=off+i*M+(j+1)%M,c=a+M,d=b+M;if(quer){if(sg>0)B.i.push(a,c,d,a,d,b);else B.i.push(a,d,c,a,b,d)}else if(sg>0)B.i.push(a,c,b,b,c,d);else B.i.push(a,b,c,b,d,c)}};
+ const netzR=(N,M,f,farbe,innen)=>{const P=[],C=[];for(let i=0;i<=N;i++){const a=[],b=[];for(let j=0;j<M;j++){const az=j/M*Math.PI*2,p=f(i/N,az,i,j);a.push(p);b.push(farbe(i/N,az,p,i,j))}P.push(a);C.push(b)}ring(H,P,C,(i,j)=>innen(P[i][j]))};
+ 
+ const dunkel=rgb(0x2f4614);
+ /* ---- Rumpf ---- */
+ const rumpf=p=>{let d=smin(ell(p,[0,0.49,-0.01],[0.376,0.336,0.318]),ell(p,[0,0.69,-0.02],[0.27,0.2,0.232]),0.14);d=smin(d,ell(p,[0,0.37,-0.01],[0.3,0.19,0.268]),0.09);return smin(d,ell(p,[0,0.84,-0.02],[0.2,0.11,0.18]),0.08)};
+ const holzfarbe=(p,n)=>{let c=misch(rgb(0x8e5c33),rgb(0xb27e4c),glatt(0.1,0.5,p[1]));c=misch(c,rgb(0xc4925e),0.75*glatt(0.45,0.97,n[2])*(1-glatt(0.1,0.3,Math.abs(p[1]-0.47))));c=misch(c,rgb(0x82532e),0.5*glatt(0.3,0.95,Math.abs(n[0]))+0.5*glatt(0.66,0.82,p[1]));return maser(p,c,1.25)};
+ netz(H,rumpf,[-0.45,0.1,-0.4],[0.45,0.98,0.36],0.026,holzfarbe);
+ /* ---- Beine mit Zehen ---- */
+ for(const s of[-1,1]){const bein=p=>{let d=smin(kegel(p,[s*0.19,0.32,-0.02],[s*0.205,0.1,0.0],0.125,0.11),ell(p,[s*0.216,0.064,0.045],[0.128,0.066,0.15]),0.045);
+    for(const u of[-0.072,0,0.072])d=smin(d,ell(p,[s*0.218+u,0.042,0.17-Math.abs(u)*0.45],[0.043,0.042,0.052]),0.014);return d};
+  netz(H,bein,[s*0.21-0.17,-0.02,-0.17],[s*0.21+0.17,0.46,0.27],0.018,(p,n)=>maser(p,misch(rgb(0x8e5e34),rgb(0xaa784a),glatt(0.02,0.2,p[1])),0.9));
+  for(const u of[-0.037,0.037]){const L=[[s*0.218+u,0.1,0.155],[s*0.218+u,0.068,0.192],[s*0.218+u,0.03,0.212]].map(q=>{const m=aufFlaeche(bein,q);return add(m,mul(normale(bein,m),0.001))});rohr(H,L,t=>0.007*Math.sin(Math.PI*(0.15+0.7*t)),()=>rgb(0x55300f),8,6)}}
+ /* ---- Arme ---- */
+ const holzArm=(p,n)=>maser([p[1]*1.3,p[0]*0.7+p[1]*0.5,p[2]+0.25],misch(rgb(0x8a5c34),rgb(0xb28050),glatt(-0.5,0.8,n[1])),0.9);
+ /* rechter Arm (im Bild links) hält den Stock */
+ {const arm=p=>{let d=smin(kegel(p,[-0.26,0.68,0.0],[-0.43,0.555,0.16],0.105,0.093),kegel(p,[-0.43,0.555,0.16],[-0.55,0.548,0.31],0.093,0.082),0.05);
+    d=smin(d,ell(p,[-0.597,0.54,0.355],[0.094,0.108,0.096]),0.025);return smin(d,ell(p,[-0.55,0.6,0.402],[0.05,0.044,0.046]),0.035)};
+  netz(H,arm,[-0.73,0.4,-0.12],[-0.14,0.8,0.55],0.016,holzArm);
+  for(const y of[0.515,0.555]){const L=[[-0.67,y+0.008,0.4],[-0.62,y,0.46],[-0.562,y-0.006,0.445]].map(q=>{const m=aufFlaeche(arm,q);return add(m,mul(normale(arm,m),0.001))});rohr(H,L,t=>0.0058*Math.sin(Math.PI*(0.15+0.7*t)),()=>rgb(0x55300f),8,6)}}
+ /* linker Arm hinter dem Schild */
+ {const arm=p=>{let d=smin(kegel(p,[0.26,0.68,-0.02],[0.42,0.56,-0.06],0.092,0.08),kegel(p,[0.42,0.56,-0.06],[0.49,0.48,0.02],0.08,0.072),0.05);return smin(d,ell(p,[0.502,0.47,0.055],[0.074,0.078,0.07]),0.03)};
+  netz(H,arm,[0.14,0.34,-0.18],[0.62,0.8,0.16],0.018,holzArm)}
+ /* ---- Astgabel ---- */
+ {const rinde=(t,c,s)=>{const a=Math.atan2(s,c);let k=misch(rgb(0x86562e),rgb(0xaa7642),0.5+0.5*Math.sin(a*5+Math.sin(t*9)*1.2));return misch(k,rgb(0x5c3416),0.75*glatt(0.8,1,Math.sin(a*9+Math.sin(t*13+a)*1.5)))};
+  const ast=(P,r0,r1,n)=>rohr(H,P,t=>r0+(r1-r0)*t,rinde,n,12);
+  const kappe=(a,b,r)=>{const t=nor(sub(b,a)),s1=nor(kreuz(t,[0,0,1])),s2=kreuz(t,s1);netzR(4,28,(u,w)=>{const rr=r*(1-u)+0.001;return add(add(b,mul(t,0.006*Math.sin(u*Math.PI/2))),add(mul(s1,rr*Math.cos(w)),mul(s2,rr*Math.sin(w))))},u=>u<0.26?rgb(0x7c4c28):misch(rgb(0xd0a066),rgb(0xbc8c54),u),p=>sub(p,t))};
+  const stamm=[[-0.5,0.03,0.28],[-0.55,0.3,0.33],[-0.598,0.55,0.38],[-0.652,0.83,0.43],[-0.705,1.1,0.475],[-0.765,1.36,0.52]];
+  ast(stamm,0.038,0.035,56);kappe(stamm[4],stamm[5],0.035);kappe(stamm[1],stamm[0],0.038);
+  const a=[[-0.694,1.05,0.465],[-0.648,1.14,0.47],[-0.618,1.225,0.472]],b=[[-0.668,0.91,0.443],[-0.735,0.975,0.45],[-0.815,1.025,0.455]];
+  ast(a,0.029,0.025,18);kappe(a[1],a[2],0.025);ast(b,0.03,0.026,20);kappe(b[1],b[2],0.026)}
+ /* ---- Schild ---- */
+ {const w0=0.36,C=[0.578,0.478,0.17],T_=[Math.cos(w0),0,-Math.sin(w0)],N_=[Math.sin(w0),0,Math.cos(w0)],BA=0.306,BB=0.362;
+  const woelb=u=>-0.45*u*u,S=(u,v,h)=>add(add(add(C,mul(T_,u)),[0,v,0]),mul(N_,woelb(u)+h));
+  /* Scheibe aus Ringen: [Anteil der Breite, Anteil der Höhe, Höhe, Farbe] */
+  const innen=[];for(let i=0;i<20;i++){const t=i/19;innen.push([0.004+0.696*t,0.004+0.771*t,0.012-0.004*t,0])}
+  const profil=[...innen,[0.715,0.79,0.008,1],[0.73,0.8,0.036,1],[0.77,0.83,0.044,2],[0.81,0.858,0.04,3],[0.825,0.87,0.028,1],[0.84,0.882,0.046,4],[0.9,0.928,0.056,4],[0.965,0.975,0.044,4],[0.995,0.996,0.022,3],[1.0,1.0,-0.02,5],[0.985,0.988,-0.052,5],[0.9,0.925,-0.066,4],[0.83,0.87,-0.064,3],[0.815,0.855,-0.056,1],...Array.from({length:14},(_,i)=>{const a=0.8-0.796*i/13;return[a,a+0.05*a,-0.053-0.002*a,6]})];
+  const brett=(u,v)=>{let c=misch(rgb(0x99602f),rgb(0xbe8549),0.5+0.5*Math.sin(Math.floor((u+1)/0.085)*5.3));const x=((u+1)/0.085)%1;c=misch(c,rgb(0x6e3f1c),1-glatt(0.04,0.14,Math.min(x,1-x)));
+    return mul(c,1-0.13*glatt(0.7,1,Math.sin(u*190+Math.sin(v*17+u*9)*2.5))*glatt(-0.2,0.5,Math.sin(v*23+u*40)))};
+  const farben=[null,rgb(0x3c5a18),rgb(0x6f9a2e),rgb(0x52761f),rgb(0x94ba44),rgb(0x5c7e26),null];
+  netzR(profil.length-1,144,(t,az)=>{const[a,b,h]=profil[Math.round(t*(profil.length-1))];return S(Math.sin(az)*BA*a,Math.cos(az)*BB*b,h)},
+   (t,az,p,i)=>{const[a,b,h,f]=profil[i],u=Math.sin(az)*BA*a,v=Math.cos(az)*BB*b;if(f===0)return mul(brett(u,v),1-0.2*glatt(0.55,0.7,a));if(f===6)return mul(brett(u,v),0.8);
+    let c=farben[f];if(f===4){c=misch(rgb(0x769c30),rgb(0xa4c84e),glatt(-0.3,0.9,Math.cos(az+0.7)));c=mul(c,1-0.07*glatt(0.6,1,Math.sin(az*31+Math.sin(az*7)*3)))}return c},
+   p=>sub(p,mul(N_,dot(sub(p,C),N_)+0.0)) );
+  /* Kerben im Rand */
+  for(const a of[-0.18,-1.28,2.05,3.6]){const P=[[0.838,0.882,0.05],[0.9,0.928,0.06],[0.965,0.975,0.048]].map(([x,y,h],i)=>S(Math.sin(a+i*0.035)*BA*x,Math.cos(a+i*0.035)*BB*y,h));rohr(H,P,t=>0.0065*Math.sin(Math.PI*(0.12+0.76*t)),()=>rgb(0x3c5a18),8,6)}
+  /* geschnitztes Blatt (Umriss abgezeichnet) */
+  const roh=[1468,1350, 1490,1376, 1506,1398, 1514,1425, 1520,1452, 1544,1438, 1566,1430, 1556,1462, 1556,1490, 1580,1508, 1601,1524, 1584,1532, 1590,1556, 1599,1580, 1590,1610, 1574,1640, 1556,1668, 1532,1692, 1522,1712, 1527,1748, 1512,1754, 1504,1726, 1499,1696, 1474,1690, 1449,1680, 1424,1662, 1405,1640, 1394,1608, 1389,1574, 1411,1561, 1401,1530, 1395,1499, 1418,1499, 1440,1501, 1421,1474, 1400,1445, 1424,1449, 1446,1450, 1438,1424, 1440,1400];
+  const P2=[];for(let i=0;i<roh.length;i+=2)P2.push([(roh[i]-1497)/930.8,-(roh[i+1]-1550)/930.8]);
+  const M=P2.length,er=[0.001,0.4,0.72,0.9,1.0],eh=[0.04,0.04,0.036,0.03,0.018],m=[0,0.01];
+  const off=H.p.length/3;for(let i=0;i<er.length;i++)for(let j=0;j<M;j++){const u=m[0]+(P2[j][0]-m[0])*er[i],v=m[1]+(P2[j][1]-m[1])*er[i],q=nor([P2[j][0],P2[j][1]-m[1],0]),sn=[0,0.05,0.15,0.45,0.9][i];
+    punkt(H,S(u,v,eh[i]),nor(add(N_,add(mul(T_,0.9*u+q[0]*sn),[0,q[1]*sn,0]))),misch(rgb(0x9cc04a),rgb(0x77a032),er[i]*0.7+0.3*glatt(-0.05,0.08,u)))}
+  for(let i=0;i<er.length-1;i++)for(let j=0;j<M;j++){const a=off+i*M+j,d=off+i*M+(j+1)%M,b=a+M,c=d+M;H.i.push(a,c,b,a,d,c)}
+  for(let j=0;j<M;j++){const a=P2[j],b=P2[(j+1)%M];rohr(H,[S(a[0],a[1],0.02),S(b[0],b[1],0.02)],()=>0.0082,()=>rgb(0x39551a),1,7);knopf(S(a[0],a[1],0.02),0.0082,rgb(0x39551a),H,6,4)}
+  const ader=(a,b,c,r)=>rohr(H,[S(a[0],a[1],0.043),S(b[0],b[1],0.045),S(c[0],c[1],0.04)],t=>r*(1-0.55*t),()=>rgb(0x4f7422),12,6);
+  ader([0.02,-0.195],[0.001,-0.03],[-0.028,0.17],0.0085);
+  for(const[y,x1,y1]of[[-0.07,0.078,-0.02],[-0.09,-0.078,-0.035],[0.005,0.064,0.062],[-0.012,-0.068,0.055],[0.075,0.03,0.11],[0.072,-0.062,0.12]]){const x0=0.004-0.14*Math.max(0,y);ader([x0,y],[x0+(x1-x0)*0.55,y+(y1-y)*0.35],[x1,y1],0.0055)}
+  /* Griff auf der Rückseite */
+  {const P=[S(-0.085,0.012,-0.09),S(0,0.0,-0.105),S(0.085,-0.012,-0.09)];rohr(H,P,()=>0.034,t=>misch(rgb(0x99602f),rgb(0xbb8448),t),14,10);knopf(P[0],0.036,rgb(0xa8743e),H,12,8);knopf(P[2],0.036,rgb(0xa8743e),H,12,8)}}
+ /* ---- Blätter-Maler (Umriss, dunkler Rand, Adern) ---- */
+ const ohren=(um)=>{const P=[];for(let i=0;i<um.length;i+=2)P.push([um[i],um[i+1]]);const M=P.length,kr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  let A=0;for(let i=0;i<M;i++){const a=P[i],b=P[(i+1)%M];A+=a[0]*b[1]-b[0]*a[1]}const s=Math.sign(A),id=P.map((_,i)=>i),T=[];let n=0;
+  while(id.length>3&&n<9999){const m=id.length;let ok=-1,best=-1e9;for(let k=0;k<m;k++){const i=id[(k+m-1)%m],j=id[k],l=id[(k+1)%m],a=P[i],b=P[j],c=P[l];if(kr(a,b,c)*s<=0)continue;let frei=true;
+      for(const q of id){if(q===i||q===j||q===l)continue;const p=P[q];if(kr(a,b,p)*s>=0&&kr(b,c,p)*s>=0&&kr(c,a,p)*s>=0){frei=false;break}}if(!frei)continue;
+      const e=Math.hypot(b[0]-a[0],b[1]-a[1]),f=Math.hypot(c[0]-b[0],c[1]-b[1]),g=Math.hypot(a[0]-c[0],a[1]-c[1]),gut=Math.abs(kr(a,b,c))/(e*e+f*f+g*g);if(gut>best){best=gut;ok=k}}
+    if(ok<0)break;T.push([id[(ok+m-1)%m],id[ok],id[(ok+1)%m]]);id.splice(ok,1);n++}
+  if(id.length===3)T.push([id[0],id[1],id[2]]);return{P,T,s}};
+ const male=(um,ad,J,c0h,c1h,map,blick,nr)=>{const{P,T,s}=ohren(um),M=P.length,th=0.009,c0=rgb(c0h),c1=rgb(c1h),ader=misch(c0,dunkel,0.45),rand_=misch(dunkel,c0,0.12);
+  let gr=0;for(const p of P)gr=Math.max(gr,Math.hypot(p[0]-J[0],p[1]-J[1]));
+  const einheit=Math.hypot(...sub(map(J[0]+10,J[1]),map(J[0],J[1])))/10,px=1/220/Math.max(0.0012,einheit);
+  const lage=(u,v,h)=>{const p=map(u,v),a=sub(map(u+4,v),p),b=sub(map(u,v+4),p);let n=nor(kreuz(a,b));if(dot(n,blick(p))<0)n=mul(n,-1);return[add(p,mul(n,h)),n]};
+  const farbe=(u,v)=>{const d=Math.hypot(u-J[0],v-J[1])/gr;let c=misch(c0,c1,glatt(0.12,0.8,d));
+    c=misch(c,c1,0.45*glatt(0.25,0.9,Math.sin(u/px*0.11+nr*2.3)*Math.sin(v/px*0.09-nr*1.7)));c=misch(c,c0,0.4*glatt(0.35,0.9,Math.sin(u/px*0.17-v/px*0.13+nr)));return c};
+  /* Fläche: Dreiecke so lange teilen, bis sie klein sind */
+  const lang=26*px;
+  for(const seite of[1,-1]){const teil=(a,b,c,t)=>{const l=(x,y)=>Math.hypot(x[0]-y[0],x[1]-y[1]),ab=l(a,b),bc=l(b,c),ca=l(c,a),g=Math.max(ab,bc,ca);
+      if(g>lang&&t<7){if(g===ab){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];teil(a,m,c,t+1);teil(m,b,c,t+1)}else if(g===bc){const m=[(b[0]+c[0])/2,(b[1]+c[1])/2];teil(a,b,m,t+1);teil(a,m,c,t+1)}else{const m=[(c[0]+a[0])/2,(c[1]+a[1])/2];teil(a,b,m,t+1);teil(m,b,c,t+1)}return}
+      drei([a,b,c],seite*th,[farbe(a[0],a[1]),farbe(b[0],b[1]),farbe(c[0],c[1])])};
+    for(const[i,j,k]of T)teil(P[i],P[j],P[k],0)}
+  function drei(q,h,cols){const off=H.p.length/3,pn=q.map(([u,v])=>lage(u,v,h));pn.forEach(([p,n],i)=>punkt(H,p,licht(h<0?mul(n,-1):n),cols[i]));
+    const f=kreuz(sub(pn[1][0],pn[0][0]),sub(pn[2][0],pn[0][0])),aus=dot(f,h<0?mul(pn[0][1],-1):pn[0][1]);if(aus>=0)H.i.push(off,off+1,off+2);else H.i.push(off,off+2,off+1)}
+  /* Rand: gleichmäßig breites dunkles Band nach innen und die Blattkante */
+  const br=3.3*px,Q=P.map((p,i)=>{const a=P[(i+M-1)%M],c=P[(i+1)%M],n1=nor([-(p[1]-a[1])*s,(p[0]-a[0])*s,0]),n2=nor([-(c[1]-p[1])*s,(c[0]-p[0])*s,0]),b=nor(add(n1,n2)),d=br/Math.max(0.42,b[0]*n1[0]+b[1]*n1[1]);return[p[0]+b[0]*d,p[1]+b[1]*d]});
+  for(let i=0;i<M;i++){const j=(i+1)%M,tl=Math.max(1,Math.ceil(Math.hypot(P[j][0]-P[i][0],P[j][1]-P[i][1])/lang));
+    for(let t=0;t<tl;t++){const m=(X,f)=>[X[i][0]+(X[j][0]-X[i][0])*f,X[i][1]+(X[j][1]-X[i][1])*f],a=m(P,t/tl),b=m(P,(t+1)/tl),c=m(Q,(t+1)/tl),d=m(Q,t/tl);
+      for(const seite of[1,-1]){const h=seite*(th+0.0016);drei([a,b,c],h,[rand_,rand_,rand_]);drei([a,c,d],h,[rand_,rand_,rand_])}
+      const off=H.p.length/3,q=nor(sub(map(a[0],a[1]),map(J[0],J[1])));for(const e of[a,b]){punkt(H,lage(e[0],e[1],th+0.0016)[0],licht(q),rand_);punkt(H,lage(e[0],e[1],-th-0.0016)[0],licht(q),rand_)}H.i.push(off,off+2,off+1,off+1,off+2,off+3,off,off+1,off+2,off+1,off+3,off+2)}}
+  /* Adern wie gezeichnet: Hauptadern zu den Spitzen, je zwei Nebenadern */
+  const band=(a,m,b,w0,w1)=>{const N=7,pkt=t=>[(1-t)*(1-t)*a[0]+2*t*(1-t)*m[0]+t*t*b[0],(1-t)*(1-t)*a[1]+2*t*(1-t)*m[1]+t*t*b[1]];
+    for(const seite of[1,-1])for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,p=pkt(t0),r=pkt(t1),d=nor([-(r[1]-p[1]),r[0]-p[0],0]),h0=(w0+(w1-w0)*t0)*px/2,h1=(w0+(w1-w0)*t1)*px/2,h=seite*(th+0.0026);
+      const A=[p[0]+d[0]*h0,p[1]+d[1]*h0],B=[p[0]-d[0]*h0,p[1]-d[1]*h0],C=[r[0]-d[0]*h1,r[1]-d[1]*h1],D=[r[0]+d[0]*h1,r[1]+d[1]*h1];drei([A,B,C],h,[ader,ader,ader]);drei([A,C,D],h,[ader,ader,ader])}};
+  for(let k=0;k<ad.length;k+=2){const t=[J[0]+(ad[k]-J[0])*0.84,J[1]+(ad[k+1]-J[1])*0.84],dx=t[0]-J[0],dy=t[1]-J[1],m=[J[0]+dx*0.5-dy*0.05,J[1]+dy*0.5+dx*0.05];band(J,m,t,3.1,0.8);
+    for(const[f,w]of[[0.22,0.82],[0.26,-0.82],[0.5,0.72],[0.54,-0.72]]){const a=[J[0]+dx*f,J[1]+dy*f],co=Math.cos(w),si=Math.sin(w),l=0.27,z=[a[0]+(dx*co-dy*si)*l,a[1]+(dx*si+dy*co)*l];
+      /* nur, wenn die Spitze der Nebenader noch auf dem Blatt liegt */
+      let in_=false;for(let i=0,j=M-1;i<M;j=i++){const p=P[i],q=P[j];if((p[1]>z[1])!==(q[1]>z[1])&&z[0]<(q[0]-p[0])*(z[1]-p[1])/(q[1]-p[1])+p[0])in_=!in_}
+      if(in_)band(a,[(a[0]+z[0])/2+dx*0.02,(a[1]+z[1])/2+dy*0.02],z,1.9,0.6)}}};
+
+ const licht=n=>nor([n[0]*0.55,n[1]*0.55+0.66,n[2]*0.55]);
+ /* ---- Blätterkragen und Umhang ---- */
+ {
+ /* Mantelfläche um den Körper: [Höhe, halbe Breite, Tiefe vorn, Tiefe hinten] */
+ const MF=[[0.02,0.47,0.36,0.56],[0.16,0.455,0.355,0.535],[0.34,0.445,0.36,0.47],[0.5,0.415,0.352,0.405],[0.62,0.385,0.33,0.37],[0.72,0.33,0.29,0.32],[0.8,0.27,0.245,0.27],[0.86,0.225,0.215,0.23],[1.0,0.18,0.18,0.19]];
+ const mf=(y,k)=>{let i=1;while(i<MF.length-1&&MF[i][0]<y)i++;const a=MF[i-1],b=MF[i];return a[k]+(b[k]-a[k])*klemm((y-a[0])/(b[0]-a[0]))};
+ const mantel=(a,y,off)=>{const c=Math.cos(a),z=glatt(-0.5,0.5,c),rz=mf(y,3)+(mf(y,2)-mf(y,3))*z;return[(mf(y,1)+off)*Math.sin(a),y,-0.01+(rz+off)*c]};
+ /* gezacktes Blatt: Stiel bei (0,0), Spitze bei (0,1) */
+ const HALB=[[0.13,0.02],[0.33,0.09],[0.48,0.2],[0.45,0.25],[0.54,0.37],[0.53,0.47],[0.45,0.5],[0.46,0.62],[0.36,0.645],[0.31,0.76],[0.22,0.775],[0.11,0.9]];
+ const UM=[[0,0]].concat(HALB,[[0,1]],HALB.slice().reverse().map(([u,v])=>[-u,v]));
+ let nr=0;
+ /* a: Winkel rundherum (0 vorn), y: Ansatz, l: Länge, w: Breite, dreh: schräg, lage: Schicht, c0/c1: Farben */
+ const blatt=(a,y,l,w,dreh,lage,c0,c1)=>{const co=Math.cos(dreh),si=Math.sin(dreh),K=220,dr=(u,v)=>[(u*w*co+v*l*si)*K,(v*l*co-u*w*si)*K];
+   const um=[],ad=dr(0,1.0),J=dr(0,0.02);for(const[u,v]of UM){const q=dr(u,v);um.push(q[0],q[1])}
+   const map=(u,v)=>{const yy=y-v/K,R=0.5*(mf(yy,1)+0.5*(mf(yy,2)+mf(yy,3))),t=klemm((v*co+u*si)/(l*K)),q=Math.abs(u*co-v*si)/(w*K);
+     return mantel(a+u/K/R,yy,0.018+lage*0.017+0.022*t*t-0.02*q*q+0.01*glatt(0.3,0,q))};
+   male(um,ad,J,c0,c1,map,p=>[p[0],0.15,p[2]+0.01],++nr)};
+ const H1=[0x567c2a,0x8cb046],H2=[0x4e7426,0x80a440],H3=[0x4a7026,0x769a3c],H4=[0x4e7428,0x7ca040];
+ /* Umhang hinten: drei Reihen übereinander, unten zuerst */
+ blatt(Math.PI,0.52,0.42,0.3,0.0,0,...H4);
+ for(const s of[-1,1]){blatt(Math.PI+s*0.62,0.5,0.36,0.27,-s*0.1,0.35,...H3);blatt(Math.PI+s*1.1,0.56,0.34,0.22,-s*0.14,0.2,...H3)}
+ for(const s of[-1,1]){blatt(Math.PI+s*0.24,0.54,0.29,0.21,-s*0.05,0.9,...H3)}
+ for(const s of[-1,1]){blatt(Math.PI+s*0.57,0.7,0.39,0.29,-s*0.2,1.5,...H2);blatt(Math.PI+s*1.12,0.72,0.34,0.22,-s*0.16,1.1,...H4)}
+ blatt(Math.PI,0.7,0.28,0.2,0,1.25,...H3);
+ /* Kragen: viele schmale Blätter, die Mitte hängt am tiefsten, wie gezeichnet */
+ blatt(Math.PI,0.855,0.38,0.33,0.0,3.0,...H1);
+ for(const s of[-1,1]){
+  blatt(Math.PI+s*0.62,0.85,0.24,0.22,-s*0.12,2.5,...H2);
+  blatt(s*2.0,0.85,0.27,0.23,s*0.16,2.0,...H2);
+  blatt(s*1.56,0.85,0.29,0.2,s*0.3,2.4,...H1);
+  blatt(s*1.16,0.855,0.27,0.17,s*0.66,2.1,...H1);
+  blatt(s*0.82,0.855,0.215,0.17,s*0.45,1.6,...H3);
+  blatt(s*0.48,0.858,0.235,0.175,s*0.36,2.55,...H2);
+  blatt(s*0.24,0.862,0.2,0.15,s*0.16,1.7,...H3)}
+ blatt(-0.04,0.862,0.29,0.245,-0.12,3.0,...H1);
+ }
+ /* ---- Blatt am Stock ---- */
+ {
+ const um=[0,0, 14,-12, 36,-21, 62,-22, 84,-15, 100,-2, 116,1, 96,10, 74,19, 46,20, 22,14],A=[-0.727,1.082,0.472],E=[-0.975,1.226,0.48];
+ const d=sub(E,A),len=Math.hypot(d[0],d[1]),e1=[d[0]/len,d[1]/len,0],e2=[-e1[1],e1[0],0];
+ const map=(u,v)=>{const s=u/116*len,q=-v/116*len*1.25;const p=add(A,add(mul(e1,s),mul(e2,-q)));p[2]+=0.008+0.25*q*q+0.02*Math.sin(Math.PI*klemm(u/116));return p};
+ male(um,[110,0],[4,0],0x6e9a2e,0x98c04a,map,()=>[0,0,1],3);
+ rohr(H,[[-0.71,1.063,0.47],[-0.727,1.082,0.475],[-0.76,1.102,0.48]],()=>0.009,()=>rgb(0x55801f),6,7)}
+ /* ---- Kopf (beim Schlafen geneigt, samt Hut) ---- */
+ const vonH=H.p.length,vonG=G.p.length;
+ const glattK=p=>smin(ell(p,[0,1.212,-0.022],[0.523,0.387,0.488]),ell(p,[0,1.37,-0.035],[0.46,0.33,0.45]),0.12);
+ const kopf=p=>{let d=glattK(p);d=smin(d,ell(p,[0,1.14,0.45],[0.026,0.021,0.042]),0.075);return d};
+ const HC=[0,1.5,-0.07];
+ const hutY=az=>{const c=Math.cos(az);return-0.215+0.155*c+0.04*c*c};
+ netz(H,kopf,[-0.57,0.78,-0.55],[0.57,1.72,0.55],0.022,(p,n)=>{const x=p[0],y=p[1],z=p[2];
+  let hell=misch(rgb(0xf6ae72),rgb(0xf8d09c),glatt(0.86,1.2,y));hell=misch(hell,rgb(0xe09660),0.55*glatt(0.3,0.52,Math.abs(x))+0.3*glatt(0.94,0.82,y));
+  let holz=misch(rgb(0xa96c38),rgb(0xc8894e),glatt(0.9,1.2,y));holz=maser(p,holz,1.25);
+  let c=misch(holz,maser(p,hell,0.1),glatt(-0.06,0.3,z+0.04*Math.sin(y*11)));
+  const az=Math.atan2(x,z-HC[2]);c=misch(c,rgb(0x9a5c2c),0.7*glatt(-0.11,0.0,y-(HC[1]+hutY(az))));
+  if(z>0.12){const b=Math.hypot((Math.abs(x)-0.334)/0.11,(y-1.062)/0.07);c=misch(c,rgb(0xff8c92),0.98*(1-glatt(0.5,1.2,b)))}
+  return c});
+ for(let k=vonH;k<H.p.length;k+=3){const z=H.p[k+2],y=H.p[k+1],w=0.5*glatt(0.05,0.3,z)*(1-glatt(0.95,1.2,y));if(w>0){const n=nor([H.n[k],H.n[k+1]+w*1.3,H.n[k+2]+w*0.4]);H.n[k]=n[0];H.n[k+1]=n[1];H.n[k+2]=n[2]}}
+ for(let k=vonH;k<H.p.length;k+=3){const p=[H.p[k],H.p[k+1],H.p[k+2]],w=0.8*glatt(0.3,0.42,p[2])*(1-glatt(0.04,0.14,Math.hypot(p[0],p[1]-1.135)));if(w>0){const n=nor(add(mul([H.n[k],H.n[k+1],H.n[k+2]],1-w),mul(normale(glattK,p),w)));H.n[k]=n[0];H.n[k+1]=n[1];H.n[k+2]=n[2]}}
+ const auge=(B,x,y,w,h,lift,bauch,farbe,R=9,M=34)=>{const off=B.p.length/3,c=strahlZ(kopf,x,y),n0=normale(kopf,c),e1=nor(kreuz([0,1,0],n0)),e2=kreuz(n0,e1);
+  for(let r=0;r<=R;r++)for(let j=0;j<=M;j++){const rho=r/R,th=j/M*Math.PI*2,u=rho*Math.cos(th),v=rho*Math.sin(th),m1=strahlZ(kopf,x+u*w,y+v*h)||[x+u*w,y+v*h,0.45],m2=strahl(kopf,add(add(c,add(mul(e1,u*w),mul(e2,v*h))),mul(n0,0.3)),mul(n0,-1),0.8)||m1,mx=m1[0]*0.6+m2[0]*0.4,my=m1[1]*0.6+m2[1]*0.4,m=strahlZ(kopf,mx,my)||m1,n=normale(kopf,m);
+   punkt(B,add(m,mul(n,lift+bauch*Math.sqrt(Math.max(0,1-rho*rho*0.96)))),nor(add(n,[u*bauch/w*1.6,v*bauch/h*1.6,0])),farbe(u,v,rho))}
+  for(let r=0;r<R;r++)for(let j=0;j<M;j++){const k=off+r*(M+1)+j,o=k+M+1;B.i.push(k,o,o+1,k,o+1,k+1)}};
+ const strich=(f,pts,breite,col,lift=0.002)=>{const N=28,P=[],C=[];for(let i=0;i<=N;i++){const t=i/N,a=spline(pts,t),b=spline(pts,Math.min(1,t+0.01)),a0=spline(pts,Math.max(0,t-0.01)),dx=b[0]-a0[0],dy=b[1]-a0[1],l=Math.hypot(dx,dy)||1,w=breite*(0.45+0.55*Math.sqrt(Math.sin(Math.PI*(0.04+0.92*t))));
+   P.push([-1,-0.55,0,0.55,1].map(v=>{const x=a[0]-dy/l*v*w,y=a[1]+dx/l*v*w,m=strahlZ(f,x,y)||[x,y,0.5];return add(m,mul(normale(f,m),lift+lift*2.2*(1-v*v)))}));C.push([col,col,col,col,col])}
+  gitter(H,P,C,(i,j)=>sub(P[i][j],[0,0,1]))};
+
+ const EY=1.215,EX=0.249,braun=rgb(0x3a1d0c);
+ for(const s of[-1,1]){const x=s*EX,y=EY;
+  if(zu)strich(kopf,[[x-0.082,y+0.008,0],[x-0.043,y-0.032,0],[x,y-0.044,0],[x+0.043,y-0.032,0],[x+0.082,y+0.008,0]],0.0135,braun,0.003);
+  else{auge(H,x,y,0.092,0.104,0.001,0.02,(u,v,rho)=>{let c=rgb(0x3a1f10);c=misch(c,rgb(0x1a0b05),(1-glatt(0.5,0.72,rho))*glatt(-0.5,0.15,v));c=misch(c,rgb(0xa06a3e),glatt(-0.05,-0.7,v)*(1-glatt(0.62,0.86,rho)));if(rho>0.86)c=rgb(0x35190a);return c},11,36);
+   auge(G,x-0.028,y+0.043,0.027,0.029,0.022,0.004,()=>[1,1,1],4,18)}
+  for(const[dx,r]of[[-0.022,0.0095],[0.014,0.0075]])auge(G,s*0.334+dx,1.094,r,r*0.85,0.004,0.002,()=>[1,0.87,0.83],3,10)}
+ strich(kopf,[[-0.087,1.103,0],[-0.048,1.079,0],[0,1.071,0],[0.048,1.079,0],[0.087,1.103,0]],0.0118,braun,0.0028);
+ /* ---- Eichelhut mit Schuppen (jede unten rund, dunkle Fuge wie gezeichnet) ---- */
+ {const RX=0.6,RZ=0.592,OB=0.385,profil=[[0.001,1,0],[0.3,0.968,0],[0.56,0.88,0],[0.78,0.735,0],[0.92,0.55,0],[0.99,0.37,0],[1.0,0.21,0],[0.968,0.06,0],[0.93,0.0,0]];
+  const meri=az=>{const h0=hutY(az),pts=[],L=[0];for(let i=0;i<=40;i++){const q=spline(profil,i/40),h=h0+(OB-h0)*q[1];
+     pts.push([q[0]*RX*Math.sin(az),HC[1]+h,HC[2]+q[0]*RZ*Math.cos(az)-0.1*q[1]*q[1]]);if(i)L.push(L[i-1]+Math.hypot(...sub(pts[i],pts[i-1])))}return{pts,L}};
+  const NU=15,A=1.0,ZR=0.15,M=180,NR=58;
+  /* Unterkante der Schuppenreihe k an der Stelle u */
+  const rand=(k,u)=>{const f=u-(k&1)*0.5,d=Math.abs(f-Math.floor(f)-0.5)*2;return k+A*(1-Math.pow(d,1.5))};
+  const P=[],C=[];for(let i=0;i<=NR;i++){const zeile=[],farben=[];for(let j=0;j<M;j++){const az=j/M*Math.PI*2,{pts,L}=meri(az),ende=L[40],s=ende*i/NR;
+    let m=1;while(m<40&&L[m]<s)m++;const t=klemm((s-L[m-1])/(L[m]-L[m-1]||1)),p=add(pts[m-1],mul(sub(pts[m],pts[m-1]),t));
+    let tu=sub(pts[m],pts[m-1]),tv=[Math.cos(az),0,-Math.sin(az)],n=nor(kreuz(tu,tv));if(dot(n,sub(p,[0,HC[1]-0.1,HC[2]]))<0)n=mul(n,-1);if(i===0)n=[0,1,0];
+    const u=j/M*NU,v=0.5*s/ZR+0.5*(s/ende)*5.6;
+    let k=Math.ceil(v-A);if(v>rand(k,u))k++;
+    const o=rand(k-1,u),un=rand(k,u),dy=klemm((v-o)/Math.max(0.05,un-o)),f=u-(k&1)*0.5,dx=(f-Math.floor(f)-0.5)*2;
+    const weich=glatt(0.02,0.1,s)*(1-glatt(ende-0.045,ende-0.005,s));
+    zeile.push(add(p,mul(n,(0.002+0.015*dy*(1-0.45*dx*dx))*weich)));
+    const id=Math.sin((Math.floor(f)*7.31+k*3.17)*12.9)*0.5+0.5;
+    let c=misch(rgb(0x98602f),rgb(0xb0743c),id);
+    c=misch(c,rgb(0xdaa664),0.9*(1-glatt(0.15,1.0,Math.hypot((dx+0.22)*1.3,(dy-0.62)*2.1))));
+    c=misch(c,rgb(0x84502a),0.55*glatt(0.45,1.0,Math.abs(dx))+0.6*(1-glatt(0.04,0.36,dy)));
+    c=mul(c,1-0.08*glatt(0.55,1,Math.sin(dx*11+id*9))*glatt(0.3,0.8,dy));
+    farben.push(mul(c,0.93+0.09*glatt(-0.2,0.25,p[1]-HC[1])))}P.push(zeile);C.push(farben)}
+  ring(H,P,C,(i,j)=>[0,HC[1]-0.1,HC[2]],false);
+  /* Fugen wie mit dem Stift gezogen: der untere Rand jeder Schuppe */
+  const auf=(u,v,dx)=>{const az=u/NU*Math.PI*2,{pts,L}=meri(az),ende=L[40],s=v/(0.5/ZR+2.8/ende);if(s<0.085||s>ende-0.012)return null;
+    let m=1;while(m<40&&L[m]<s)m++;const t=klemm((s-L[m-1])/(L[m]-L[m-1]||1)),p=add(pts[m-1],mul(sub(pts[m],pts[m-1]),t));
+    let n=nor(kreuz(sub(pts[m],pts[m-1]),[Math.cos(az),0,-Math.sin(az)]));if(dot(n,sub(p,[0,HC[1]-0.1,HC[2]]))<0)n=mul(n,-1);
+    return add(p,mul(n,(0.003+0.015*(1-0.45*dx*dx))*glatt(0.02,0.1,s)*(1-glatt(ende-0.045,ende-0.005,s))))};
+  for(let k=-1;k<7;k++)for(let i=0;i<NU;i++){const u0=i+(k&1)*0.5;let Q=[];
+    const zug_=()=>{if(Q.length>1){const L_=Q;rohr(H,L_,()=>0.0062,()=>rgb(0x55290e),(L_.length-1)*2,6)}Q=[]};
+    for(let j=0;j<=10;j++){const u=u0+j/10,q=auf(u,rand(k,u0+Math.min(0.999,Math.max(0.001,j/10))),j/5-1);if(q)Q.push(q);else zug_()}zug_()}
+  /* runde Randleiste und Unterseite */
+  const saum=[];for(let j=0;j<=50;j++){const az=j/48*Math.PI*2,h=hutY(az);saum.push([0.945*RX*Math.sin(az),HC[1]+h+0.004,HC[2]+0.945*RZ*Math.cos(az)])}
+  rohr(H,saum,()=>0.026,()=>rgb(0x5a2e12),220,10);
+  netzR(10,160,(t,az)=>{const h=hutY(az),r=0.93*(1-t)+0.001,hh=h+(0.12-h)*glatt(0,1,t);return[r*RX*Math.sin(az),HC[1]+hh,HC[2]+r*RZ*Math.cos(az)]},
+   (t,az,p)=>misch(rgb(0x7a4a22),rgb(0x5c3416),t),p=>[p[0],p[1]+0.2,p[2]]);
+ }
+ /* Stiel, oben gerade abgeschnitten */
+ {const L=[[0.004,1.84,-0.17],[0.012,1.93,-0.19],[0.052,1.995,-0.235],[0.12,2.028,-0.285]];
+  rohr(H,L,t=>0.064-0.006*Math.sin(Math.PI*t),(t,w)=>{let c=misch(rgb(0x7c4c28),rgb(0xaa7440),0.5+0.5*Math.sin(t*5+1));return c},34,20);
+  const e=L[3],tg=nor(sub(spline(L,1),spline(L,0.96))),s1=nor(kreuz(tg,[0,0,1])),s2=kreuz(tg,s1);
+  netzR(5,36,(t,w)=>{const r=0.064*(1-t)+0.001;return add(add(e,mul(tg,0.003+0.01*Math.sin(t*Math.PI/2))),add(mul(s1,r*Math.cos(w)),mul(s2,r*Math.sin(w))))},(t)=>t<0.22?rgb(0x6e421e):misch(rgb(0xd4a468),rgb(0xbc8c54),t),p=>sub(p,tg));
+  for(const a of[-0.9,0.1,1.2]){const Q=[0.1,0.4,0.75].map(t=>{const m=spline(L,t),tt=nor(sub(spline(L,t+0.03),m)),a1=nor(kreuz(tt,[1,0,0])),a2=kreuz(tt,a1);return add(m,add(mul(a1,0.061*Math.cos(a)),mul(a2,0.061*Math.sin(a))))});rohr(H,Q,t=>0.006*Math.sin(Math.PI*(0.15+0.7*t)),()=>rgb(0x5e3414),10,6)}}
+ /* Kopf neigen, wenn er schläft */
+ if(zu){const cz=Math.cos(0.13),sz=Math.sin(0.13),cx=Math.cos(0.08),sx=Math.sin(0.08),piv=[0,0.9,0.0];
+  const rot=(x,y,z)=>{const X=x*cz-y*sz,Y=x*sz+y*cz;return[X,Y*cx-z*sx,Y*sx+z*cx]};
+  for(const[B,von]of[[H,vonH],[G,vonG]])for(let k=von;k<B.p.length;k+=3){const a=rot(B.p[k]-piv[0],B.p[k+1]-piv[1],B.p[k+2]-piv[2]),n=rot(B.n[k],B.n[k+1],B.n[k+2]);for(let r=0;r<3;r++){B.p[k+r]=a[r]+piv[r];B.n[k+r]=n[r]}}}}
 return T}
 /* Ein Wichtel als Gruppe: die Netze werden je Art und Lage nur einmal geformt (im Worker) und von allen geteilt */
 const WI_GEO={},WI_WARTE={};
@@ -7913,15 +8139,9 @@ Object.assign(NEU,{
  'Zapfen-Wesen'({g}){/* neu nach Steffis Rundum-Blatt (22.12.), wie der Borken-Kerl */const l=SCHLAF&&!SCHLAF.wach?1:0;SCHLAF=null;g.add(wichtKind(2,l))},
  'Moos-Kerlchen'({g}){/* Buschgeist, neu nach Steffis Rundum-Blatt (22.12.), wie der Borken-Kerl */const l=SCHLAF&&!SCHLAF.wach?1:0;SCHLAF=null;g.add(wichtKind(3,l))},
  'Pilz-Knirps'({g}){/* Pilzgeist, neu nach Steffis Rundum-Blatt (22.12.), wie der Borken-Kerl */const l=SCHLAF&&!SCHLAF.wach?1:0;SCHLAF=null;g.add(wichtKind(4,l))},
- 'Wurzel-Knirps'(H){const{A,ell,zug}=H,bl=(...a)=>NEU._bl(H,...a);
-  /* Neu: Wichtel mit Eichelhut, sitzt in einer halben Walnussschale und hält eine Nuss */
-  NEU._wicht(H,{cols:[0xc89860],Hy:1.35,Hz:0.05,HR:[0.56,0.52,0.5],By:0.7,keineBeine:1,mund:'lach',es:1.2,koerper:(x,y,z,zf,By)=>ell(x,y-(zf?0.5:By),z,0.46,zf?0.36:0.5,0.42),
-   kopf:(H,K,c)=>{const y=c.Hy+0.56;A('s',0x9a6a3a,0,y,c.Hz+0.02,1.2,0.62,1.14);for(let k=0;k<6;k++)for(let i=0;i<10;i++){const a=(i+(k%2)*0.5)/10*6.283,e=0.25+k*0.2,rr=Math.cos(e);}
-    zug([[0,y+0.28,c.Hz],[0.04,y+0.5,c.Hz]],[[0,0.05],[1,0.035]],0x6a4228,6,8);bl([0.04,y+0.46,c.Hz],[0.9,0.7,0.1],0.5,0.26,0x5fbf45,0.05);A('s',0xd8b070,0,y-0.28,c.Hz+0.02,1.28,0.1,1.2)},
-   extra:(H,K,c)=>{A('s',0xb07a40,0,0.35,0.02,1.55,0.85,1.4);A('s',0x8a5a30,0,0.62,0.02,1.4,0.15,1.28);A('s',0xc89a58,0,0.28,0.35,0.9,0.4,0.5);
-    if(!c.zf){for(const s of[-1,1])A('s',0xc89860,s*0.42,0.78,0.38,0.22,0.2,0.3);A('s',0x9a6a3a,0,0.8,0.52,0.3,0.28,0.28);A('s',0xb88a50,0,0.88,0.52,0.12,0.08,0.12)}}})},
+ 'Wurzel-Knirps'({g}){/* Eichelgeist in der Schale, Steffis Rundum-Blatt (22.12.) */const l=SCHLAF&&!SCHLAF.wach?1:0;SCHLAF=null;g.add(wichtKind(5,l))},
  'Herbst-Späher'({g}){/* Herbstgeist, neu nach Steffis Rundum-Blatt (22.12.), wie der Borken-Kerl */const l=SCHLAF&&!SCHLAF.wach?1:0;SCHLAF=null;g.add(wichtKind(6,l))},
- 'Eichel-Wächter'({g}){/* Eichelgeist, neu nach Steffis Rundum-Blatt (22.12.), wie der Borken-Kerl */const l=SCHLAF&&!SCHLAF.wach?1:0;SCHLAF=null;g.add(wichtKind(5,l))},
+ 'Eichel-Wächter'({g}){/* Wächter-Eichel, neu nach Steffis Rundum-Blatt (22.12.), mit Schild und Astgabel */const l=SCHLAF&&!SCHLAF.wach?1:0;SCHLAF=null;g.add(wichtKind(7,l))},
  'Ranken-Zwerg'(H){const{A,ell,zug}=H,bl=(...a)=>NEU._bl(H,...a),V3=R.Vector3;
   /* Neu: Wichtel mit spitzer Ranken-Mütze, grünen Ranken um den Körper, hält ein leuchtendes Licht */
   NEU._wicht(H,{cols:[0xc89860],Hy:1.5,Hz:0.08,HR:[0.58,0.54,0.52],By:0.72,mund:'lach',es:1.15,

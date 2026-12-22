@@ -1243,3 +1243,10 @@ Nach Steffis Rundum-Blatt, von ihr freigegeben („Perfekt nehmen wir so“). `w
 - Erste Blätterkrone wirkte ihr zu sehr wie eine Perücke (viele Blätter übereinander). Jetzt ist jedes Blatt einzeln aus Vorder-, Seiten- und Rückansicht abgepaust (Umriss, Adern, Farbe aus der Zeichnung, dunkler Rand) und als eigene dünne Fläche um den Kopf gelegt (`LAUB` im Code: je Blatt Lage, Ansatz, Umriss, Adern, zwei Farben).
 - Licht: Die Blatt-Normalen sind nach oben geneigt, damit die Farben auch seitlich und hinten wie gemalt leuchten.
 - Ca. 110.000 Dreiecke. Geprüft: Syntax, `wichtNetze` Art 0–6 ohne NaN, Vorschaubilder aus eigenem Renderer. Laufendes Spiel und Handy nicht.
+
+## Wächter-Eichel neu, Schalen-Eichel auf den Wurzel-Knirps umgezogen (22.12.)
+Nach Steffis Rundum-Blatt „Wächter-Eichel“, von ihr freigegeben („Der ist toll super ♡“).
+- `Eichel-Wächter` ist jetzt `wichtNetze` Art 7: Eichelhut mit Schuppen (Fugen als feine Röhrchen wie gezeichnet), Blätterkragen und -umhang, Astgabel, Holzschild mit grünem Rand und geschnitztem Blatt, schläft mit geneigtem Kopf. Ca. 126.000 Dreiecke.
+- Art 5 (Eichel in der Schale, vorher auf dem Eichel-Wächter) gehört jetzt zum `Wurzel-Knirps`: Der saß schon immer mit Eichelhut in einer Walnussschale, die Zuordnung davor war ein Fehler. Damit ist die offene Frage zum Wurzel-Knirps erledigt.
+- Von der Seite verdeckt das Schild die Flanke (auf Steffis Seitenbild ist keins gezeichnet).
+- Geprüft: Syntax, `wichtNetze` Art 0–7 ohne NaN, Vorschaubilder aus eigenem Renderer. Laufendes Spiel und Handy nicht.
