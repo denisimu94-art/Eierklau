@@ -39,6 +39,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Figur:** keine Steigbügel/Riemen am Sattel, keine runden Schulterkugeln. Pony lang genug, Augen frei, nichts Strähniges oder "im Wind", keine Würste, Zöpfe und Gummis am Kopf.
 - **Füttern** ist Werfen und Fangen: Arm nur drehen (`armDreh`), nie strecken, kein Bücken. **Tier-Menü** `#pbar` sitzt fest unten, neue Knöpfe ins Raster.
 - **Tiere:** kein Buckel beim Braunbär, keine Hufe/zu detaillierten Beine, kein Kinnzacken. Nisis eigenen Hermelin-Entwurf nicht hochladen.
+- **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.
 - **Vulkan:** Die alten Versionen wurden als zu roh abgelehnt, nicht aus der Git-Geschichte zurückholen. Die neue (21.12.) gefällt Nisi sehr: keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter.
@@ -74,6 +75,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Neue hohe Bauten: Höhen der Rundflug-Route (`rundStart`) anpassen.
 - Was zusammen geändert werden muss: `bsSteg` + `stegFuell`, Vogelbaum-Treppe + Laufstreifen + Geländer, `armForm`-Radius an beiden Stellen, Hüte + `hDruck`.
 - `userData.fw` ist das Flugobjekt der Vögel, nie als Zähler oder Schalter überschreiben.
+- Seltenheit 6 „Magisch“ (`p:0`, `MAGIE_P` in `resetEggs`) ist nur fürs Mondwölfchen und zählt nicht zum Biom-Bonus (`biomVoll`).
 - **Tiere:** neue Art braucht `VIS_STD` (bestimmt allein die Größe). `netz`-Farbfunktion liefert genau `cols.length-1` Werte, frühere Farben gewinnen. In `feld` nie `wert*(bedingung?1:-1)`. Vogel ohne eigenen Zweig wird zum Kometenvogel. Unter Helligkeit 0.12 werden Schlaf-Lidbögen weiß. Große `netz`-Körper brauchen `userData.fest=1` gegen Kopfknicken.
 
 ## Offen

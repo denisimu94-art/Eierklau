@@ -983,3 +983,10 @@ Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " doc
 
 ## Beschleunigung: Welt in Kacheln (22.12., mit Steffi)
 Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wurden bei jedem Bild komplett gezeichnet, auch noch einmal für den Schatten. `kacheln(world,32)` teilt beim Start alle statischen, undurchsichtigen Netze mit mehr als 6000 Dreiecken und Radius über 20 in Kacheln (gemeinsame Punktdaten, nur eigene Index-Listen). Optik unverändert (Vergleich im selben Seitenaufruf, mit einer Vorversion der Grenzwerte: kein abweichender Bildpunkt). In der Messung ungefähr 50 bis 65 % weniger Dreiecke pro Bild inklusive Schatten, dafür etwa 15 bis 25 % mehr Zeichenaufrufe. Gilt für die ganze Welt, auch Nisis Bereiche. Auf dem Handy noch nicht getestet. Falls es nichts bringt oder etwas fehlt: diesen Commit zurücknehmen.
+
+## Mondwölfchen und magisches Ei (22.12., Steffis Claude, von Steffi nach Bildern freigegeben, Handy-Test offen)
+- 12. Tier in Asien (`PETS[11][11]`), neue Seltenheit `RAR[6]` „Magisch“ (Faktor 120, Brutfaktor 5, `p:0`). Das Ei erscheint nur über `resetEggs` mit `MAGIE_P=0.04` je Runde, immer in Asien. Der +10-%-Bonus für Asien braucht es nicht (`biomVoll`).
+- Code im Mondwolf-Block: `wolfBaby` (der Wächter in Babymaßen, aus `wolfNetze(2)`), `babyAugen`, `wolfKind` (Netze einmal im Worker gebaut, alle Babys teilen sie), `wolfEi`/`magieEi`. Rund 74.000 Dreiecke je Baby.
+- Augen: zwei eigene Paare, umgeschaltet in `onBeforeRender`: klein und dunkel, ^^ beim Kuscheln/Füttern/Spielen/Pflegen (`petA`) und sonst alle 7 s kurz. Schlafend geschlossene Bögen.
+- Schläft auch unter dem Kletterbaum. Ei: Perlmutt, rote Zeichen des Wolfs, Strohseil, Jadering, Quasten, Funkelsterne.
+- Geprüft: Skript parst, Worker-Code läuft allein ohne NaN, Ei/Tier/Schlafposen bauen im Stub ohne three.js. Nicht geprüft: im laufenden Spiel, `tools/ek.py`, Handy.
