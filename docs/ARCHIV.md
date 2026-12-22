@@ -1003,3 +1003,6 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - `nahNeu`/`nahBei`: Hindernisse in 4-m-Zellen, nur während `petsUpdate` im eigenen Gehege. Gleiches Ergebnis in 60.000 Stichproben; `update()` mit 150 Tieren auf dem Rechner 6,9 → 3,5 ms.
 - `setTread` baute neue ungekachelte Netze, die Beschleunigung ging bis zum Neuladen verloren. Jetzt wird danach neu gekachelt.
 - Offen: erstes Hinlegen/Kuscheln baut das Tiermodell neu (bis ca. 0,4 s auf dem Rechner). Handy-Test offen.
+
+## Kletterbaum ohne Hügel (22.12., mit Steffi)
+- Hügel und Randsteine entfernt, der Baum wurzelt direkt im Boden (Wurzeln, Farne, Schlafplätze abgesenkt). Von Steffi nach Bildern freigegeben. `ek.py pruefen` ohne Fehler, Handy-Test offen.

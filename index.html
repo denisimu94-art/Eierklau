@@ -10694,15 +10694,14 @@ function asienBau(D,F,H,st){const AZ={id:'asien',x:107,z:61,s:1,r:1,hw:11,hh:11,
 /* Großer Kletter- und Schlafbaum (Steffi 22.12., nach ihrem Bild): Wurzelhügel, dicker Stamm, breite Äste zum Dösen, Lianen. Westlich vor der Mondbrücke, nah am Seeufer, damit man am Schneegebiet vorbeilaufen kann. */
 const KB={x:79,z:55,ast:[]};
 function kbBau(D,F,H,st){const X=KB.x,Z=KB.z,zf=laubZufall(2212),r_=(a,b)=>zf(a,b),HOLZ=[0x7d5432,0x8f6238,0x6e472a],V=(x,y,z)=>[X+x,y,Z+z];
- /* Hügel mit Erde, Moos und flachen Steinen */
- sKugel(D,0x7a5636,X,-0.05,Z,9.1,0.62,8.3);sKugel(D,0x69a842,X,0.06,Z,8.5,0.58,7.7);for(let i=0;i<34;i++){const a=i*0.1848+r_(-0.05,0.05);zbueschel(D,X+Math.cos(a)*4.4,Z+Math.sin(a)*4.0,[0x5cb860,0x7ccc5a,0x6cbc50][i%3],r_(0.7,1.1))}for(let i=0;i<26;i++){const a=i*2.39996,q=0.9+(i*7%13)/13*2.9;P(D,'sph',[0x7cbc4a,0x5a9838,0x8ccc56][i%3],X+Math.cos(a)*q,0.24,Z+Math.sin(a)*q*0.9,r_(0.7,1.5),0.16,r_(0.6,1.3))}
- for(const[i,a]of[[0,0.3],[1,1.5],[2,2.9],[3,3.9],[4,5.2]]){const x=X+Math.cos(a)*4.25,z=Z+Math.sin(a)*3.85;gwStein(F,x,0.16,z,i%2?1.2:0.85,i%2?0.62:0.45,i%2?0.95:0.75,a+1.2,i%2,70+i,i%3?1:0)}
+ /* kein eigener Hügel mehr (Steffi 22.12.): der Baum wurzelt direkt im Boden, nur ein paar Grasbüschel */
+ for(let i=0;i<34;i++){const a=i*0.1848+r_(-0.05,0.05),g=r_(0.7,1.1),q=2.3+(i*7%11)/11*1.9;if(i%3===0)zbueschel(D,X+Math.cos(a)*q,Z+Math.sin(a)*q*0.9,[0x5cb860,0x7ccc5a,0x6cbc50][i%9/3],g)}for(let i=0;i<26;i++){r_(0.7,1.5);r_(0.6,1.3)}
  /* Stamm: drei umeinander gedrehte Stränge, dazu dicke Wurzeln */
  for(let k=0;k<3;k++){const v=k*2.094,pts=Array.from({length:9},(_,i)=>{const t=i/8,w=v+t*2.4,q=0.62*(1-t*0.75);return V(Math.cos(w)*q,-0.2+t*5.4,Math.sin(w)*q)});zschlauch(F,pts,pts.map((_,i)=>lerp(0.86,0.36,i/8)),HOLZ[k],40,11)}
  zschlauch(F,[V(0,3.6,0),V(0.2,5.6,-0.1),V(-0.1,7.2,0.1),V(0.15,8.8,-0.1)],[0.72,0.5,0.34,0.14],HOLZ[1],30,11);
  for(let i=0;i<10;i++){const a=i*0.628+r_(-0.15,0.15),L=r_(3.0,4.3),c=Math.cos(a),n=Math.sin(a),q=(d,y,w)=>V(c*d-n*w,y,n*d+c*w);
-  zschlauch(F,[q(0.45,1.7,0),q(1.25,0.72,r_(-0.2,0.2)),q(L*0.62,0.36,r_(-0.45,0.45)),q(L,0.22,r_(-0.6,0.6)),q(L+0.55,0.02,r_(-0.6,0.6))],[0.46,0.32,0.2,0.11,0.04],HOLZ[i%3],28,8);
-  if(i%2===0){const[px,py,pz]=q(L*0.55,0.52,0);P(D,'sph',0x74b446,px,py,pz,0.7,0.16,0.55,0,-a,0)}}
+  zschlauch(F,[q(0.45,1.7,0),q(1.25,0.55,r_(-0.2,0.2)),q(L*0.62,0.15,r_(-0.45,0.45)),q(L,0.05,r_(-0.6,0.6)),q(L+0.55,-0.1,r_(-0.6,0.6))],[0.46,0.32,0.2,0.11,0.04],HOLZ[i%3],28,8);
+  if(i%2===0){const[px,py,pz]=q(L*0.55,0.33,0);P(D,'sph',0x74b446,px,py,pz,0.7,0.16,0.55,0,-a,0)}}
  /* breite, fast waagerechte Äste */
  const AE=[[[0,2.5,0],[1.7,3.0,1.3],[3.4,3.05,2.7],[5.2,3.5,3.6]],[[0,3.3,0],[1.8,4.05,-0.9],[3.9,4.2,-1.8],[6.0,4.8,-2.2]],[[0,3.0,0],[-1.8,3.55,0.7],[-3.7,3.6,1.5],[-5.5,4.15,1.7]],[[0,4.5,0],[-1.4,5.5,-1.3],[-2.9,5.85,-2.6],[-4.1,6.6,-3.4]],[[0,4.9,0],[1.2,6.0,0.9],[2.4,6.4,1.9],[3.3,7.2,2.7]]];
  KB.ast=AE.map((L,i)=>{const cv=new R.CatmullRomCurve3(L.map(([x,y,z])=>new R.Vector3(X+x,y,Z+z))),r0=i<3?0.6:0.44,dick=t=>lerp(r0,0.14,t*t*0.6+t*0.4),pts=Array.from({length:14},(_,k)=>cv.getPointAt(k/13).toArray());
@@ -10720,7 +10719,7 @@ function kbBau(D,F,H,st){const X=KB.x,Z=KB.z,zf=laubZufall(2212),r_=(a,b)=>zf(a,
  liane(A(1,0.3),A(1,0.93),1.5,0.4);liane(A(2,0.35),A(2,0.9),1.3,2.1);liane(A(0,0.25),A(0,0.68),0.9,4);liane(A(3,0.5),A(2,0.55),1.6,1.2);liane(A(4,0.6),A(1,0.55),1.4,3);
  for(const[i,t,L,ph]of[[1,0.97,2.2,0],[2,0.97,1.8,2],[0,0.96,1.4,4],[3,0.9,2.6,1],[4,0.85,2.4,5]]){const a=A(i,t);liane(a,{x:a.x+0.25,y:a.y-L,z:a.z+0.15},0,ph)}
  /* Farne am Fuß, Orchideen am Stamm, Blümchen auf dem Hügel */
- for(const[a,d]of[[0.6,2.1],[2.2,2.5],[3.5,1.9],[4.7,2.4],[5.8,2.7]]){const x=X+Math.cos(a)*d,z=Z+Math.sin(a)*d;for(let k=0;k<9;k++){const w=k*0.7+a;zfrond(D,[0x3f8a34,0x52a23e,0x66b848][k%3],x,0.3,z,Math.cos(w),0.9,Math.sin(w),r_(0.85,1.25),0.24,0.9)}}
+ for(const[a,d]of[[0.6,2.1],[2.2,2.5],[3.5,1.9],[4.7,2.4],[5.8,2.7]]){const x=X+Math.cos(a)*d,z=Z+Math.sin(a)*d;for(let k=0;k<9;k++){const w=k*0.7+a;zfrond(D,[0x3f8a34,0x52a23e,0x66b848][k%3],x,0.04,z,Math.cos(w),0.9,Math.sin(w),r_(0.85,1.25),0.24,0.9)}}
  for(const[a,y]of[[1.1,2.1],[1.4,2.35],[0.85,1.85],[4.2,3.0],[4.5,2.75]]){const x=X+Math.cos(a)*1.02,z=Z+Math.sin(a)*1.02;for(let k=0;k<5;k++){const w=k*1.257;P(D,'sph',k%2?0xff9ad6:0xf4c2ee,x+Math.cos(w)*0.13,y+Math.sin(w)*0.13,z,0.19,0.19,0.09)}P(D,'sph',0xffd23f,x,y,z+0.05,0.09,0.09,0.07)}
  for(let i=0;i<22;i++){const a=i*2.39996+0.3,q=2.4+(i*5%11)/11*1.7;zflw(D,X+Math.cos(a)*q,Z+Math.sin(a)*q*0.9,[0xffffff,0xffd23f,0xff8ac8,0xc79aff][i%4],0.5)}
  H.sol(X-st.x,Z-st.z,1.35);
@@ -10732,7 +10731,7 @@ function kbBau(D,F,H,st){const X=KB.x,Z=KB.z,zf=laubZufall(2212),r_=(a,b)=>zf(a,
  for(const[key,i,t,len,yaw,a]of[['baum1',1,0.9,3.0,0.4,5.6],['baum2',2,0.91,2.4,-0.3,2.7]]){const q=KB.ast[i](t),y=q.y-q.r*0.5,g=G(a,4.6);st.anim.push({art:'schaukel',key,liane:1,sitz:1,amp:0.2,lx:q.x-st.x,ly:y,lz:q.z-st.z,len,yaw});
   sp(q.x,y-len,q.z,g[0],g[1],['Schimpanse','Äffchen','Binturong'],{act:'play',lift:1,ger:key,seite:-1,spiel:1,em:'🐒'})}
  /* unter dem Baum im Schatten */
- for(const a of[1.9,4.4]){const[x,z]=G(a,3.0),[gx,gz]=G(a,4.8);sp(x,0.3,z,gx,gz,['Mondwölfchen','Panda','Roter Panda','Tiger','Sichuan-Takin','Manul'],{act:'sleep',em:'💤'})}}
+ for(const a of[1.9,4.4]){const[x,z]=G(a,3.0),[gx,gz]=G(a,4.8);sp(x,0,z,gx,gz,['Mondwölfchen','Panda','Roter Panda','Tiger','Sichuan-Takin','Manul'],{act:'sleep',em:'💤'})}}
 /* Laternenplatz oben auf der Terrasse (Steffi 22.12.): Tisch mit Papierlaternen und eine Kette roter Lampions, damit man sieht, was man hier macht */
 function asLaternenplatz(D){const Y=AS_.L.deck.y,HOLZ=0x7a4e2a,GOLD=0xe8b84a;
  /* Tisch an der hinteren Seite, rotes Tuch */
