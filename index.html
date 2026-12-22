@@ -20642,6 +20642,163 @@ function ouRiesenbaum(W,x,z,sp,sol,o){const y0=ouH(x,z),q=new R.Group(),yaw=o?o.
  sp(x+1.5,z+0.9,Y(0.82),x+0.1,z+2.7,{act:'sit',lift:2,nur:'Waran',em:'☀️',spiel:1});
  sp(x+0.05,z+1.75,0.05,x+0.1,z+3.4,{act:'sleep',lift:2,fuer:['Ameisenigel','Bilby'],em:'💤'});
  for(const[dx,dz,gx,gz]of[[-3.1,2.3,-4.2,3.4],[-3.3,-2.0,-4.6,-2.6],[2.9,-2.9,1.8,-4.2]])sp(x+dx,z+dz,0.05,x+gx,z+gz,{act:'sleep',lift:2,em:'💤',fuer:['Känguru','Emu']})}
+/* ---- Zwei Outback-Bäume (22.12., Steffi): Holz aus einem Guss mit Rinde, die der Wuchsrichtung folgt ---- */
+/* Kurve als Kette aus [x,y,z,Dicke]; t(0..1) gibt Punkt und Dicke */
+function ouKette(pts,dick,n=14){const cv=new R.CatmullRomCurve3(pts.map(p=>new R.Vector3(...p))),f=t=>{const v=cv.getPointAt(t);return{x:v.x,y:v.y,z:v.z,r:dick(t)}};
+ f.k=Array.from({length:n+1},(_,i)=>{const m=f(i/n);return[m.x,m.y,m.z,m.r]});return f}
+/* Verschmilzt Ketten weich zu EINEM Netz und malt danach Furchen, Platten, Flecken und Moos entlang jeder Kette.
+   art 'rauh' = braune, tief gefurchte Rinde; 'euka' = helle, glatte Rinde, die in Platten abschält. loch(X,Y,Z) < 0 wird ausgehöhlt */
+function ouHolz(q,ketten,art,h,loch,knoten){
+ const K=ketten.map((P_,ki)=>{const S=[],lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];let len=0,nx=0.31,ny=0.05,nz=0.95,rs=0,rm=0;
+  for(let i=0;i<P_.length-1;i++){const a=P_[i],b=P_[i+1],v=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L=Math.hypot(...v)||1e-6,t=v.map(c=>c/L),d=nx*t[0]+ny*t[1]+nz*t[2];
+   nx-=d*t[0];ny-=d*t[1];nz-=d*t[2];const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;const rr=Math.max(a[3],b[3])+0.46,bl=[0,1,2].map(c=>Math.min(a[c],b[c])-rr),bh=[0,1,2].map(c=>Math.max(a[c],b[c])+rr);
+   for(let c=0;c<3;c++){lo[c]=Math.min(lo[c],bl[c]);hi[c]=Math.max(hi[c],bh[c])}
+   S.push({a,v,L2:L*L,L,len,ra:a[3],rb:b[3],bl,bh,n:[nx,ny,nz],m:[t[1]*nz-t[2]*ny,t[2]*nx-t[0]*nz,t[0]*ny-t[1]*nx]});len+=L;rs+=a[3];rm=Math.max(rm,a[3])}
+  return{S,lo,hi,k:Math.min(0.36,rm*0.5),furchen:Math.max(4,Math.round(rs/(P_.length-1)*6.283/(art==='rauh'?0.56:0.62))),sd:ki*2.37}});
+ const mn=[0,1,2].map(c=>Math.min(...K.map(k=>k.lo[c]))+0.25),mx=[0,1,2].map(c=>Math.max(...K.map(k=>k.hi[c]))-0.25),RZ=0.55,rn=[0,1,2].map(c=>Math.ceil((mx[c]-mn[c])/RZ)+2),R_=[];
+ const zi=(v,c)=>clamp(Math.floor((v-mn[c])/RZ),0,rn[c]-1);
+ for(const k of K)for(const g of k.S){g.k=k;[g.x0,g.y0,g.z0]=g.bl;[g.x1,g.y1,g.z1]=g.bh;[g.ax,g.ay,g.az]=g.a;[g.vx,g.vy,g.vz]=g.v;g.iL=1/g.L2;g.dr=g.rb-g.ra;
+  for(let i=zi(g.bl[0],0);i<=zi(g.bh[0],0);i++)for(let j=zi(g.bl[1],1);j<=zi(g.bh[1],1);j++)for(let l=zi(g.bl[2],2);l<=zi(g.bh[2],2);l++){const c=i+rn[0]*(j+rn[1]*l);(R_[c]||(R_[c]=[])).push(g)}}
+ /* je Kette der nächste Abschnitt an diesem Punkt */
+ const nahe=(X,Y,Z,aus)=>{const L=R_[zi(X,0)+rn[0]*(zi(Y,1)+rn[1]*zi(Z,2))];if(!L)return;let k=null,d=9,bg=null,bt=0;
+  for(const g of L){if(g.k!==k){if(bg)aus(k,d,bg,bt);k=g.k;d=9;bg=null}const{a,v,bl,bh}=g;if(X<bl[0]||X>bh[0]||Y<bl[1]||Y>bh[1]||Z<bl[2]||Z>bh[2])continue;
+   const t=clamp(((X-a[0])*v[0]+(Y-a[1])*v[1]+(Z-a[2])*v[2])/g.L2,0,1),e=Math.hypot(X-a[0]-v[0]*t,Y-a[1]-v[1]*t,Z-a[2]-v[2]*t)-(g.ra+(g.rb-g.ra)*t);if(e<d){d=e;bg=g;bt=t}}
+  if(bg)aus(k,d,bg,bt)};
+ /* Abstandsfeld: läuft sehr oft, darum ohne Hilfsaufrufe */
+ const f=(X,Y,Z)=>{const L=R_[zi(X,0)+rn[0]*(zi(Y,1)+rn[1]*zi(Z,2))];if(!L)return 2;let d=2,e=9,k=null;
+   for(let i=0,n=L.length;i<=n;i++){const g=i<n?L[i]:null;if(!g||g.k!==k){if(e<9){let m=k.k-Math.abs(d-e);m=m>0?m/k.k:0;d=(d<e?d:e)-m*m*k.k*0.25}if(!g)break;k=g.k;e=9}
+    if(X<g.x0||X>g.x1||Y<g.y0||Y>g.y1||Z<g.z0||Z>g.z1)continue;let t=((X-g.ax)*g.vx+(Y-g.ay)*g.vy+(Z-g.az)*g.vz)*g.iL;t=t<0?0:t>1?1:t;
+    const x=X-g.ax-g.vx*t,y=Y-g.ay-g.vy*t,z=Z-g.az-g.vz*t,v=Math.sqrt(x*x+y*y+z*z)-g.ra-g.dr*t;if(v<e)e=v}
+   if(d<1){d+=0.022*Math.sin(X*4.1+Z*3.3)*Math.sin(Y*1.9+X);if(loch)d=Math.max(d,-loch(X,Y,Z))}return d};
+ /* Astlöcher: [Richtung um die Hochachse, Höhe, Größe], sitzen außen auf dem Holz */
+ const KN=(knoten||[]).map(([w,y,r])=>{let d=3;while(d>0.1&&f(Math.cos(w)*d,y,Math.sin(w)*d)>0)d-=0.02;return[Math.cos(w)*d,y,Math.sin(w)*d,r]});
+ const ge=hairMesh(f,mn,mx,h),A=ge.attributes.position,N=ge.attributes.normal,C=[],c=new R.Color(),c2=new R.Color(),tief=new Float32Array(A.count),
+  F=art==='rauh'?[0x8d654a,0xb59470,0x46291b,0x9b8b7c,0x6f4a36,0x6c8a3e,0x86a250]:[0xeaddc6,0xfaf0dc,0xa07c62,0xa89684,0xcfa888,0x8a644a,0xb9a58c].slice(0);
+ for(let i=0;i<A.count;i++){const X=A.getX(i),Y=A.getY(i),Z=A.getZ(i),ny=N.getY(i);
+  let dm=9;const tr=[];nahe(X,Y,Z,(k,d,g,t)=>{if(d>dm+0.25)return;const px=X-g.a[0]-g.v[0]*t,py=Y-g.a[1]-g.v[1]*t,pz=Z-g.a[2]-g.v[2]*t;
+    tr.push({d,k,s:g.len+g.L*t,w:Math.atan2(px*g.m[0]+py*g.m[1]+pz*g.m[2],px*g.n[0]+py*g.n[1]+pz*g.n[2])});dm=Math.min(dm,d)});
+  /* Furchen, Risse und Schälplatten aus allen Ketten an dieser Stelle gemischt, damit an den Ansätzen nichts springt */
+  let fu=0,ri=0,pl=0,rand=0,ws=0;for(const{d,k,s,w}of tr){const gw=Math.pow(Math.max(0,1-(d-dm)/0.25),2);if(!gw)continue;ws+=gw;
+   const wl=art==='rauh'?0.55:1,u=w/6.2832*k.furchen+wl*(0.55*Math.sin(s*1.5+k.sd)+0.28*Math.sin(s*3.4+2*w+k.sd*2)),g=Math.abs(Math.sin(Math.PI*u)),nr=((Math.floor(u)%k.furchen)+k.furchen)%k.furchen;
+   fu+=gw*wuSm(0,1,((art==='rauh'?0.44:0.5)-g)/0.44);ri+=gw*clamp((Math.sin(s*(art==='rauh'?2.9:2.2)+nr*2.4+k.sd)-(art==='rauh'?0.93:0.86))*9,0,1);
+   const p=Math.sin(s*1.7+2*w+k.sd)*Math.sin(s*0.9-3*w+k.sd*1.7)+0.4*Math.sin(s*3.1+w*5);pl+=gw*wuSm(0.2,0.34,p);rand+=gw*Math.max(0,1-Math.abs(p-0.2)/0.11)}
+  if(ws){fu/=ws;ri/=ws;pl/=ws;rand/=ws}
+  const n1=Math.sin(X*2.1+Y*0.7+1)*Math.sin(Z*2.3-Y*1.1)+0.4*Math.sin(Y*2.6+X*1.3);
+  if(art==='rauh'){c.set(F[0]);c.lerp(c2.set(F[3]),clamp((n1-0.3)*2,0,0.85));c.lerp(c2.set(F[4]),clamp((-n1-0.3)*2,0,0.9));
+   c.lerp(c2.set(F[1]),(1-fu)*clamp(0.45+0.55*Math.sin(X*3.1+Y*4.3+Z*2.2),0,1)*0.85);c.lerp(c2.set(F[2]),Math.max(fu,ri*0.75));c.lerp(c2.set(F[2]),0.22*Math.max(0,Math.sin(X*11.3+Z*7.1)*Math.sin(Y*9.7-X*5.3)*Math.sin(Z*10.9+Y*4.1)));
+   const moos=0.85*wuSm(0.62,0.9,ny)*wuSm(0.2,0.6,Math.sin(X*1.6+Z*0.7+1)*Math.sin(Z*1.8-X*0.9)+0.25*Math.sin(X*6+Z*5));
+   c.lerp(c2.set(Math.sin(X*7.3)*Math.sin(Z*6.1)>0?F[5]:F[6]),moos);tief[i]=(fu*0.055+ri*0.03)*(1-moos*0.8)}
+  else{c.set(F[0]);c.lerp(c2.set(F[4]),pl*0.9);c.lerp(c2.set(F[3]),clamp((-n1-0.35)*2.4,0,1)*(1-pl));c.lerp(c2.set(F[1]),clamp((Math.sin(X*3.3-Y*1.7)*Math.sin(Z*2.9+Y)-0.45)*3,0,1));
+   c.lerp(c2.set(F[2]),Math.max(rand*0.75,fu*0.42,ri*0.7));c.lerp(c2.set(F[5]),clamp(1-Y/1.9,0,0.75));c.lerp(c2.set(F[6]),clamp((-ny-0.35)*1.6,0,0.7));tief[i]=fu*0.03+ri*0.02+rand*0.028-pl*0.012}
+  for(const[kx,ky,kz,kr]of KN){const e=Math.hypot(X-kx,(Y-ky)*0.6,Z-kz)/kr+0.12*Math.sin(Y*13+X*9);if(e>1.5)continue;
+   if(e<0.55){c.set(0x3f2517);tief[i]+=0.09}else if(e<1){c.set(art==='rauh'?0xb59470:0xd9bd9c);tief[i]-=0.035}else c.lerp(c2.set(art==='rauh'?0x46291b:0x9a735a),0.75)}
+  C.push(c.r,c.g,c.b)}
+ for(let i=0;i<A.count;i++){const t=tief[i];A.setXYZ(i,A.getX(i)-N.getX(i)*t,A.getY(i)-N.getY(i)*t,A.getZ(i)-N.getZ(i)*t)}
+ ge.computeVertexNormals();ge.setAttribute('color',new R.Float32BufferAttribute(C,3));const m=new R.Mesh(ge,WM);m.castShadow=true;m.receiveShadow=true;m.userData.weich=1;q.add(m);return f}
+/* Laubpolster wie beim Dschungelbaum: dichter weicher Kern, einzelne Blätter obenauf. E = [x,y,z,rx,ry,rz] */
+function ouPolster(q,E,seed,kern,blaetter,o){const zf=laubZufall(seed);
+ /* jedes Polster einzeln, die drei obersten zusammen: ein großes Netz über die ganze Krone würde das Laden bremsen */
+ const Ei=E.map(([a,b,c,d,e,f])=>[a,b,c,d*0.8,e*0.8,f*0.8]);for(const[i,G_]of[...Ei.slice(0,-3).map(e=>[e]),Ei.slice(-3)].entries())wm(q,laubGe(G_,0,laubZufall(seed+1+i),{s:0.4,dicht:0.8,hang:o.hang,farben:kern}),0,0,0,1,1,1,0,BM);
+ E.forEach(([cx,cy,cz,rx,ry,rz],e)=>{const n=Math.round(rx*18);for(let k=0;k<n;k++){const a=k*2.39996+e,d=Math.sqrt((k+0.5)/n),nx=Math.cos(a)*d,nz=Math.sin(a)*d,ny=Math.sqrt(Math.max(0,1-d*d));
+  zfrond(q,blaetter[(k+(ny>0.7?2:0))%4],cx+nx*rx*0.92,cy+ny*ry*0.92,cz+nz*rz*0.92,nx+Math.sin(a*3)*0.4,0.15+ny*0.35,nz+Math.cos(a*5)*0.4,zf(o.l+0.08,o.l+0.42),zf(o.w+0.05,o.w+0.13),o.fall)}})}
+/* Liane: hängt von a nach b durch (oder frei herunter), mit kleinen Blättern */
+function ouLiane(q,a,b,tief,ph,cols){const L=Array.from({length:12},(_,k)=>{const t=k/11;return[lerp(a.x,b.x,t)+Math.sin(t*9+ph)*0.07,lerp(a.y,b.y,t)-Math.sin(Math.PI*t)*tief,lerp(a.z,b.z,t)+Math.cos(t*8+ph)*0.07]});zschlauch(q,L,L.map(()=>0.05),cols[0],36,6);
+ for(let k=1;k<11;k+=2){const[x,y,z]=L[k];for(const e of[-1,1])zfrond(q,cols[1+(k>>1)%2],x,y,z,e*0.7,-0.5,Math.sin(k+ph),0.4,0.22,0.5)}}
+const ouUnter=(f,t,dy=0.7)=>{const v=f(t);return{x:v.x,y:v.y-v.r*dy,z:v.z}};
+/* Kletterbaum neben dem Berg: nach Steffis Foto, sehr lange ausladende Äste, Wurzeln auf dem Boden und hinab in den See */
+function ouKletterbaum(W,st,x,z,sp,sol){const y0=ouH(x,z),q=new R.Group(),zf=laubZufall(3107),r_=(a,b)=>zf(a,b),Ke=[],NASS=[];q.position.set(x,y0,z);W.add(q);
+ const boden=(lx,lz)=>Math.max(ouH(x+lx,z+lz),ouStrandY(bsAb(x+lx,z+lz)))-y0,kette=(pts,dick,n)=>{const f=ouKette(pts,dick,n);Ke.push(f.k);return f},
+  stufen=R_=>t=>{const i=Math.min(R_.length-2,Math.floor(t*(R_.length-1)));return lerp(R_[i],R_[i+1],t*(R_.length-1)-i)};
+ /* Stamm: drei umeinander gedrehte Stränge */
+ for(let k=0;k<3;k++){const v=k*2.094,pts=Array.from({length:9},(_,i)=>{const t=i/8,w=v+t*2.4,d=0.76*(1-t*0.75);return[Math.cos(w)*d,-0.2+t*5.8,Math.sin(w)*d]});kette(pts,t=>lerp(0.93,0.42,t),11)}
+ kette([[0,3.9,0],[0.2,6.1,-0.1],[-0.1,7.9,0.1],[0.15,9.6,-0.1]],stufen([0.8,0.58,0.38,0.17]),9);
+ /* Wurzeln über den Boden (zum Berg hin kürzer); zum See hin steigen sie noch einmal auf und tauchen ins Wasser */
+ const WASSER={0:[18,0.2],1:[40,0.7],2:[63,0.4],3:[86,0]};
+ for(let i=0;i<11;i++){const w_=WASSER[i],a=w_?w_[0]*Math.PI/180:i*0.571+r_(-0.14,0.14),c=Math.cos(a),n=Math.sin(a),p=(d,dy,w)=>{const X=c*d-n*w,Z=n*d+c*w;return[X,boden(X,Z)+dy,Z]},h_=(d,y,w)=>[c*d-n*w,y,n*d+c*w];
+  if(w_){let dw=2;while(dw<8&&bsAb(x+c*dw,z+n*dw)>0)dw+=0.1;const s_=i%2?0.35:-0.35;
+   const e=dw+w_[1];NASS.push(kette([h_(0.5,2.0,0),h_(1.45,0.85,s_*0.5),p(dw*0.62,0.24,s_),h_(dw+0.1,0.68,s_*0.2),h_(e+0.95,0.55,-s_*0.6),h_(e+1.55,0.08,-s_),h_(e+1.9,-0.85,-s_*0.9)],stufen([0.6,0.44,0.32,0.3,0.27,0.23,0.17]),14))}
+  else{const L=c<-0.3?r_(2.4,2.9):r_(3.6,4.8);
+   kette([h_(0.5,1.95,0),p(1.45,0.62,r_(-0.25,0.25)),p(L*0.62,0.19,r_(-0.55,0.55)),p(L,0.09,r_(-0.7,0.7)),p(L+0.65,-0.14,r_(-0.7,0.7))],stufen([0.55,0.39,0.25,0.17,0.11]),10)}}
+ /* lange Äste: [Richtung in Grad (0 = Osten, 90 = Süden), Höhe, Länge, Dicke] */
+ const AE=[[8,2.6,9.4,0.68],[48,4.3,8.2,0.52],[96,3.0,9.0,0.64],[138,3.9,7.2,0.52],[-38,3.7,5.0,0.48],[-108,5.7,3.3,0.4],[188,6.1,4.4,0.42]],E=[];
+ const AST=AE.map(([w,h,L,r],i)=>{const a=w*Math.PI/180,c=Math.cos(a),n=Math.sin(a),p=(d,y,v)=>[c*d-n*v,y,n*d+c*v],
+   f=kette([p(0.2,h-0.5,0),p(L*0.22,h+0.35,0.35),p(L*0.48,h+0.2,-0.45),p(L*0.75,h+0.4,0.15),p(L,h+1.35,0)],t=>lerp(r,0.17,t*t*0.5+t*0.5),12),e=f(1),gr=i<4?1.75:1.3;
+  E.push([e.x,e.y+0.45,e.z,gr,gr*0.52,gr*0.95]);
+  if(L>6){/* Seitenzweig */const s=f(0.56),d=i%2?1:-1,ex=s.x-n*d*2.1+c*0.9,ez=s.z+c*d*2.1+n*0.9;
+    kette([[s.x,s.y,s.z],[(s.x+ex)/2,s.y+0.35,(s.z+ez)/2],[ex,s.y+1.5,ez]],t=>lerp(s.r*0.62,0.15,t),7);E.push([ex,s.y+1.85,ez,1.15,0.66,1.1])}
+  return f});
+ ouHolz(q,Ke,'rauh',0.12,null,[[1.15,2.3,0.27],[-0.35,4.4,0.2],[2.9,3.4,0.22],[0.6,6.3,0.16]]);
+ /* kleine Wellenringe, wo die Wurzeln ins Wasser tauchen (Seespiegel 0.18) */
+ for(const g of NASS){let t=0.55;while(t<1&&g(t).y>0.18-y0)t+=0.01;const m=g(Math.min(1,t));
+  for(const[rr,d]of[[m.r+0.12,0.035],[m.r+0.38,0.018]]){const pts=Array.from({length:17},(_,i)=>{const a=i/16*Math.PI*2;return[m.x+Math.cos(a)*rr*1.15,0.19-y0,m.z+Math.sin(a)*rr]});zschlauch(q,pts,pts.map(()=>d),0xd8f6f8,32,5)}}
+ E.push([0.1,10.1,-0.1,2.9,1.35,2.7],[1.9,9.0,-1.6,1.8,1.0,1.7],[-2.0,9.1,1.3,2.0,1.1,1.9]);
+ ouPolster(q,E,411,[0x3f7a30,0x579f38,0x8ac44c],[0x4f9436,0x66ac3e,0x80c24a,0x9ad058],{hang:0.45,l:0.55,w:0.26,fall:0.7});
+ /* Lianen */
+ const LI=[0x4f7a2c,0x5aa23a,0x78bc48];
+ ouLiane(q,ouUnter(AST[0],0.25),ouUnter(AST[0],0.68),1.2,0.4,LI);ouLiane(q,ouUnter(AST[2],0.3),ouUnter(AST[2],0.82),1.5,2.1,LI);ouLiane(q,ouUnter(AST[1],0.4),ouUnter(AST[0],0.5),1.3,4,LI);ouLiane(q,ouUnter(AST[3],0.3),ouUnter(AST[2],0.45),1.4,1.2,LI);
+ for(const[i,t,L,ph]of[[0,0.93,1.8,0],[2,0.95,1.7,2],[1,0.9,2.3,4],[3,0.88,1.9,1],[4,0.8,1.7,5]]){const a=ouUnter(AST[i],t);ouLiane(q,a,{x:a.x+0.2,y:a.y-L,z:a.z+0.15},0,ph,LI)}
+ /* Farne und Gras zwischen den Wurzeln */
+ for(const[a,d]of[[0.5,2.2],[1.8,2.6],[2.9,2.0],[4.4,2.2],[5.5,2.7]]){const fx=Math.cos(a)*d,fz=Math.sin(a)*d;for(let k=0;k<8;k++){const w=k*0.79+a;zfrond(q,[0x6a8a34,0x7ea040,0x92b04c][k%3],fx,boden(fx,fz),fz,Math.cos(w),0.9,Math.sin(w),r_(0.8,1.15),0.22,0.9)}zbueschel(q,fx*1.35,fz*1.35,0xb6bd6a,0.9)}
+ sol(x,z,1.6);
+ /* Plätze: t = Stelle auf dem Ast (0 Stamm, 1 Spitze) */
+ const oben=(i,t)=>{const m=AST[i](t);return[x+m.x,y0+m.y+m.r*0.85,z+m.z]};
+ const platz=(i,t,opt)=>{const[px,py,pz]=oben(i,t),a=AE[i][0]*Math.PI/180;sp(px,pz,py,px-Math.sin(a)*2.5,pz+Math.cos(a)*2.5,{lift:2,em:'💤',act:'sleep',...opt});return st.spots[st.spots.length-1]};
+ /* klettern: den langen Ast hinaus und wieder zurück */
+ for(const[i,fuer]of[[0,['Koala','Waran','Kragenechse']],[2,['Koala','Kragenechse','Bilby']]]){const s_=platz(i,0.14,{act:'klettern',fuer,em:'🌿',spiel:1}),p0=oben(i,0.14),dx=s_.x-p0[0],dz=s_.z-p0[2];
+  s_.weg=t=>{const p=oben(i,0.14+t*0.6);return[p[0]+dx,p[1],p[2]+dz]}}
+ platz(0,0.73,{fuer:['Waran','Kragenechse','Dornteufel'],act:'sit',em:'☀️'});
+ platz(1,0.42,{fuer:['Koala','Waran','Vogelspinne']});
+ platz(1,0.72,{fuer:['Koala','Rosakakadu'],spiel:1});
+ platz(2,0.73,{fuer:['Koala','Bilby'],spiel:1});
+ platz(3,0.4,{fuer:['Bilby','Ameisenigel','Kragenechse']});
+ platz(3,0.72,{fuer:['Koala','Kragenechse'],act:'sit',em:'🌿'});
+ platz(4,0.5,{fuer:['Koala','Waran']});
+ platz(5,0.55,{fuer:['Rosakakadu','Zebrafink'],act:'sit',em:'🎵'});
+ platz(6,0.55,{fuer:['Zebrafink','Rosakakadu']});
+ /* unten zwischen den Wurzeln im Schatten */
+ for(const[dx,dz]of[[2.3,-0.3],[-1.9,3.2],[-1.0,4.2]])sp(x+dx,z+dz,y0+boden(dx,dz),x+dx*1.5,z+dz*1.5,{act:'sleep',lift:2,em:'💤',fuer:['Känguru','Emu','Waran','Dornteufel']})}
+/* Flusseukalyptus: der alte Höhlenbaum, jetzt über dem Bach. Dicker Stammfuß auf beiden Ufern, niedriger Bogen, Wurzeln am Boden und im Wasser.
+   Lokal: z = Fließrichtung, x = quer */
+function ouTorbaum(W,x,z,yaw,sp,sol){const y0=ouH(x,z),sk=0.85,sy=0.82,q=new R.Group(),cy=Math.cos(yaw),sn=Math.sin(yaw),Ke=[],
+  T=(a,b)=>[x+sk*(a*cy+b*sn),z+sk*(-a*sn+b*cy)];q.position.set(x,y0,z);q.rotation.y=yaw;q.scale.set(sk,sy,sk);W.add(q);
+ const kette=(pts,R_,n=10)=>{const f=ouKette(pts,t=>{const i=Math.min(R_.length-2,Math.floor(t*(R_.length-1)));return lerp(R_[i],R_[i+1],t*(R_.length-1)-i)},n);Ke.push(f.k);return f};
+ /* Stamm */
+ kette([[0,3.1,0],[0.14,3.9,0.04],[0.3,5.0,0]],[1.12,1.02,0.84],7);
+ /* Stammfüße links und rechts, unterschiedlich dick */
+ kette([[-2.5,-0.45,0.15],[-2.15,0.7,0.1],[-1.6,1.9,0],[-0.65,2.95,0],[0.05,3.6,0]],[0.66,0.56,0.68,0.92,0.88]);
+ kette([[-2.95,-0.5,-1.75],[-2.3,-0.15,-1.22],[-1.85,0.95,-0.85],[-1.25,2.15,-0.45],[-0.4,3.1,-0.2]],[0.3,0.34,0.36,0.46,0.6]);
+ kette([[2.4,-0.45,-0.2],[2.1,0.8,-0.2],[1.68,1.9,-0.1],[0.8,2.9,0],[0.2,3.7,0]],[0.78,0.68,0.78,0.96,0.9]);
+ kette([[2.8,-0.5,1.75],[2.15,-0.15,1.22],[1.8,1.05,0.8],[1.15,2.3,0.4],[0.45,3.2,0.15]],[0.32,0.36,0.4,0.5,0.6]);
+ /* Wurzeln am Boden, je eine pro Seite taucht in den Bach */
+ for(const[pts,r]of[[[[-2.2,0.75,0.45],[-3.0,0.14,1.25],[-3.6,0.07,2.3],[-4.5,-0.05,2.6]],0.4],[[[-2.3,0.6,-0.1],[-3.3,0.14,-0.55],[-3.85,0.07,-1.6],[-4.25,-0.08,-2.6]],0.36],
+   [[[-2.1,0.8,0.55],[-1.6,0.28,1.75],[-1.0,0.06,2.55],[-0.3,-0.4,3.0]],0.38],[[[2.2,0.8,0.45],[2.95,0.16,1.7],[2.75,0.07,2.95],[3.3,-0.08,3.8]],0.4],
+   [[[2.35,0.65,-0.45],[3.45,0.14,-0.9],[4.2,0.08,-0.35],[5.05,-0.08,-0.85]],0.44],[[[1.95,0.8,-0.7],[1.55,0.28,-1.95],[0.95,0.06,-2.65],[0.3,-0.4,-3.15]],0.42],
+   [[[-1.9,0.5,-1.3],[-2.45,0.1,-2.3],[-2.2,-0.08,-3.2]],0.27]])kette(pts,[r,r*0.7,r*0.45,0.11].slice(0,pts.length-1).concat(0.11),8);
+ /* Äste */
+ const AST=[kette([[0,3.9,0.1],[-2.2,4.4,0.6],[-4.3,5.0,0.9]],[0.62,0.44,0.18]),kette([[0.2,4.6,0],[0.1,6.4,-2.0],[0.5,7.1,-4.3]],[0.56,0.36,0.16]),kette([[0.3,4.6,0],[1.1,7.6,0.3],[1.5,10.3,0.2]],[0.72,0.43,0.19]),
+  kette([[0.3,4.4,0],[2.7,6.3,0.9],[5.0,7.3,1.4]],[0.55,0.34,0.16]),kette([[0.3,5.4,0],[-0.7,7.2,-0.3],[-1.8,8.6,-0.6]],[0.46,0.3,0.17])];
+ /* niedriger Durchlass in Bachrichtung */
+ const loch=(X,Y)=>(Math.hypot(X/1.5,Y/2.35)-1)*1.5+0.05*Math.sin(Y*3.1+X*2.3),f=ouHolz(q,Ke,'euka',0.11,loch,[[1.25,4.2,0.25],[1.95,3.0,0.14],[-1.75,3.9,0.22],[2.9,4.8,0.17]]);
+ const KL=[[1.6,11.1,0.2,2.5],[-0.3,11.4,-0.5,1.7],[2.9,10.6,0.7,1.7],[-1.9,9.4,-0.7,2.1],[-3.0,8.5,0.2,1.4],[0.1,10.1,1.4,1.8],[3.1,9.4,-0.9,1.9],[4.0,8.5,0.3,1.4],[5.2,7.9,1.5,1.9],[0.6,7.6,-4.5,1.7],[1.4,8.9,-2.4,1.6],[-1.0,7.9,-2.0,1.4],[2.7,8.2,1.5,1.3],[-4.5,6.0,1.0,1.5]];
+ ouKrone(q,KL,377);
+ /* dünne Zweige in die Krone */
+ for(const[p0,p1,r]of[[[1.5,10.3,0.2],[2.9,10.5,0.7],0.14],[[1.5,10.3,0.2],[-0.3,11.3,-0.5],0.14],[[-1.8,8.6,-0.6],[-3.0,8.4,0.2],0.14],[[1.1,7.6,0.3],[3.0,9.4,-0.9],0.2],[[1.1,7.6,0.3],[0.1,9.9,1.4],0.2],[[2.7,6.3,0.9],[4.0,8.4,0.3],0.18],[[0.1,6.4,-2.0],[1.4,8.8,-2.4],0.16]])zschlauch(q,[p0,p1],[r,0.07],0xeaddc6,6,6);
+ const haut=(a,h)=>{const cx=0.02+0.2*wuSm(3,5,h);let d=3;while(d>0.1&&f(cx+Math.cos(a)*d,h,Math.sin(a)*d)>0)d-=0.03;return[cx,d]};
+ /* Grasnest für die Zebrafinken */
+ const nest=AST[3](0.55),ny_=nest.y+nest.r+0.06;{const n=new R.Group();n.position.set(nest.x,ny_,nest.z);q.add(n);const pts=[];for(let i=0;i<=20;i++){const a=i/20*Math.PI*2;pts.push([Math.cos(a)*0.55,0,Math.sin(a)*0.55])}zschlauch(n,pts,pts.map(()=>0.19),0xd9b766,28,8);wm(n,knubbel(0xc9a24e,1,0.08),0,-0.12,0,0.55,0.22,0.55,0);
+  const zf=laubZufall(911);for(let k=0;k<16;k++){const w=k*0.393,c=Math.cos(w),s_=Math.sin(w),h=zf(0,0.16);zschlauch(n,[[c*0.62-s_*0.3,h-0.08,s_*0.62+c*0.3],[c*0.68,h+0.04,s_*0.68],[c*0.55+s_*0.4,h+zf(0.02,0.2),s_*0.55-c*0.4]],[0.02,0.045,0.01],k%2?0xc4974a:0xe8cc7e,8,5)}}
+ /* nur Stammfüße und dicke Wurzelansätze sind fest, unter dem Bogen kann man durchwaten */
+ for(const[a,b,r]of[[-2.35,0.1,0.55],[-2.15,-1.05,0.4],[2.3,-0.2,0.6],[2.1,1.1,0.4],[-3.1,1.4,0.3],[3.4,-0.8,0.3]]){const[px,pz]=T(a,b);sol(px,pz,r*sk)}
+ for(const[a,b]of[[-3.6,0.7],[-2.9,-1.6],[3.5,0.8],[2.6,-2.0]]){const[px,pz]=T(a,b);zbueschel(W,px,pz,0xb6bd6a,0.85)}
+ const Y=h=>y0+h*sy,P2=(a,h,b,ga,gb,opt)=>{const[px,pz]=T(a,b),[gx,gz]=T(ga,gb);sp(px,pz,h,gx,gz,opt)},
+  auf=(i,t,opt)=>{const m=AST[i](t);P2(m.x,Y(m.y+m.r*0.9),m.z,m.x-m.z*0.4,m.z+2.6,{lift:2,em:'💤',act:'sleep',...opt})};
+ auf(0,0.55,{nur:'Koala',spiel:1});auf(0,0.28,{nur:'Kragenechse',act:'sit',em:'☀️',spiel:1});auf(0,0.86,{fuer:['Zebrafink','Rosakakadu'],act:'sit',em:'🎵'});auf(1,0.55,{nur:'Rosakakadu'});auf(4,0.5,{nur:'Rosakakadu'});
+ {const m=AST[1](0.75);P2(m.x,Y(m.y-m.r*0.7),m.z,m.x,m.z-2.5,{act:'kopfueber',dreh:-Math.PI/2,lift:2,nur:'Rosakakadu',em:'🎶',spiel:1})}
+ P2(nest.x,Y(ny_+0.1),nest.z,nest.x,nest.z+2.6,{act:'sleep',lift:2,nur:'Zebrafink',em:'💤',spiel:1});
+ /* Koala klammert vorn am Stamm */
+ {const[cx,d]=haut(Math.PI/2,4.1);P2(cx,Y(3.7),d+0.12,cx,d+3,{eigen:'Koala',fuer:['Koala'],act:'klammern',em:'💤',dreh:yaw+Math.PI,lift:2})}
+ {const m=AST[3](0.18);P2(m.x,Y(m.y+m.r*0.9),m.z,m.x,m.z+2.6,{act:'sit',lift:2,nur:'Waran',em:'☀️',spiel:1})}
+ for(const[a,b,ga,gb]of[[-3.9,1.0,-5.0,1.6],[4.1,0.9,5.3,1.4],[3.5,-2.0,4.6,-2.8]])P2(a,0.05,b,ga,gb,{act:'sleep',lift:2,em:'💤',fuer:['Känguru','Emu','Waran','Bilby','Ameisenigel']})}
 /* Riff in der flachen Bucht (nach Steffis Foto vom Great Barrier Reef): verästelte Riffplatten mit Sandsaum, türkise Lagunen
    mit dunklen Korallenflecken, kleine Korallen und das Herzriff */
 function riffDrin(x,z){return Math.hypot((x-52.5)/10.5,(z-42)/11.5)<1}
@@ -20700,7 +20857,7 @@ function ouFeinarbeit(W,w){const rd=wuRnd(7741),S=ouSammel(),y=(x,z)=>0.05+ouH(x
  /* Kiesel in vielen Tönen */
  for(let n=0,t=0;n<170&&t<2500;t++){const x=29+rd()*23,z=3.6+rd()*27;if(!frei(x,z,0.15))continue;n++;const q=0.05+rd()*rd()*0.15,col=[0xd8945c,0xb0522a,0xe6c090,0x96431f,0xc87040][Math.floor(rd()*5)];sKugel(W,col,x,y(x,z)+q*0.15,z,q*2.3,q*0.75,q*1.7,0,rd()*3,0)}
  /* trockene Zweige und abgefallene Rinde unter den Bäumen */
- for(const[bx,bz,r,num]of[[45.2,27.9,4.6,46],[30.8,6.4,3.4,20]])for(let n=0,t=0;n<num&&t<400;t++){const a=rd()*6.283,d=1.9+rd()*(r-1.9),x=bx+Math.cos(a)*d,z=bz+Math.sin(a)*d;if(bsAb(x,z)<3.4||x<28||z<3.4)continue;n++;const b=rd()*6.3,l=0.14+rd()*0.22,br=0.028+rd()*0.035,cb=Math.cos(b),sb=Math.sin(b),h=y(x,z)+0.022+rd()*0.008;
+ for(const[bx,bz,r,num]of[[46.75,24.2,4.6,46],[30.8,6.4,3.4,20],[53.4,8.2,4.4,30]])for(let n=0,t=0;n<num&&t<400;t++){const a=rd()*6.283,d=1.9+rd()*(r-1.9),x=bx+Math.cos(a)*d,z=bz+Math.sin(a)*d;if(bsAb(x,z)<3.4||x<28||z<3.4)continue;n++;const b=rd()*6.3,l=0.14+rd()*0.22,br=0.028+rd()*0.035,cb=Math.cos(b),sb=Math.sin(b),h=y(x,z)+0.022+rd()*0.008;
    if(n%3)S.poly([[x-cb*l+sb*br,h,z-sb*l-cb*br],[x+cb*l+sb*br*0.3,h,z+sb*l-cb*br*0.3],[x+cb*l-sb*br*0.3,h,z+sb*l+cb*br*0.3],[x-cb*l-sb*br,h,z-sb*l+cb*br]],[0x8a5a38,0xb8906a,0x6e4428][n%3]);
    else S.fleck(x,h,z,l*0.55,br*1.3,b,[0xc9d09a,0xa9b47c,0xd9b27c][Math.floor(rd()*3)],9,0.06)}
  /* Känguru-Spuren: zwei lange Hinterpfoten mit Schwanzstrich */
@@ -20893,11 +21050,11 @@ function ouNatur(W,st,sp,sol){
  st.anim.push({art:'outback',bau:g_=>ouFallBau(g_)});
  /* trinken an den Becken */
  for(const[x,z,cx,cz]of[[40.9,15.0,42.0,13.4],[44.4,15.2,43.4,13.6],[35.3,16.2,36.8,16.8],[39.8,18.2,38.4,17.4],[41.0,25.0,41.8,23.6],[45.4,20.8,44.0,22.0]])sp(x,z,0.05,cx,cz,{act:'trink',em:'💧',lift:1});
- WEICH++;for(const[x,z,n]of[[39.0,12.6,7],[45.6,12.9,8],[36.2,18.0,6],[44.8,23.9,6],[40.2,21.8,5]])zschilf(W,x,z,n);for(const[x,z,s,c]of[[38.9,11.6,0.85],[46.0,11.9,0.95],[39.4,14.4,0.55],[35.9,15.9,0.6],[45.0,13.9,0.5]])zfern(W,x,z,s,0x4f8a3a);WEICH--;
+ WEICH++;for(const[x,z,n]of[[39.0,12.6,7],[45.6,12.9,8],[36.2,18.0,6],[40.2,21.8,5]])zschilf(W,x,z,n);for(const[x,z,s,c]of[[38.9,11.6,0.85],[46.0,11.9,0.95],[39.4,14.4,0.55],[35.9,15.9,0.6],[45.0,13.9,0.5]])zfern(W,x,z,s,0x4f8a3a);WEICH--;
  /* Trittsteine über den Bach */
  for(const[x,z,dx,dz]of[[37.2,20.0,0.9,0.1],[40.6,22.2,0.25,0.9]])for(const e of[-1,0,1])wm(W,knubbel(0xe0a870,(e+2)%4,0.14),x+dx*e*0.75,0.12,z+dz*e*0.75,0.36,0.11,0.32,e*1.3);
  for(const e of[-1,1])sp(42.6+e*1.5,22.7-0.4,0.28,42.6+e*3.4,21.6,{act:'matsch',lift:2,fuer:['Emu','Känguru','Dornteufel','Waran'],em:'💦',spiel:1});
- WEICH++;for(let k=8,n=0;k<172;k+=4,n++){const[px,pz,nx,nz,br]=ufer[k];if(bsAb(px,pz)<3.2||Math.hypot(px-42.3,pz-12.1)<4||Math.hypot(px-37.6,pz-17)<2.8||Math.hypot(px-42.6,pz-22.7)<3.2)continue;const e=n%2?1:-1,q=br*(1.3+0.15*(n%3)),g=0.3+0.14*((n*5)%4);zfels(W,[0xb85428,0xc87040,0xa6421f,0x943a1e][n%4],px+nx*q*e,0.05+g*0.1,pz+nz*q*e,g*1.7,g*0.6,g*1.25,n*1.7,0.1)}WEICH--;
+ WEICH++;for(let k=8,n=0;k<172;k+=4,n++){const[px,pz,nx,nz,br]=ufer[k];if(bsAb(px,pz)<3.2||Math.hypot(px-46.75,pz-24.2)<3.8||Math.hypot(px-42.3,pz-12.1)<4||Math.hypot(px-37.6,pz-17)<2.8||Math.hypot(px-42.6,pz-22.7)<3.2)continue;const e=n%2?1:-1,q=br*(1.3+0.15*(n%3)),g=0.3+0.14*((n*5)%4);zfels(W,[0xb85428,0xc87040,0xa6421f,0x943a1e][n%4],px+nx*q*e,0.05+g*0.1,pz+nz*q*e,g*1.7,g*0.6,g*1.25,n*1.7,0.1)}WEICH--;
  const echsen=['Waran','Dornteufel','Kragenechse'];
  /* Sonnenplätze auf den Simsen */
  for(const[x,z,gx,gz]of[[48.1,9.0,50.2,10.2],[47.6,12.3,50.0,13.4],[45.8,10.3,46.4,14.6],[39.2,9.4,38.8,12.0]]){const y=ouTop(F_,x,z);if(y!==null)sp(x,z,y+0.02,gx,gz,{act:'sit',lift:2,fuer:echsen,em:'☀️',spiel:1})}
@@ -20906,13 +21063,14 @@ function ouNatur(W,st,sp,sol){
  for(const[x,z,gx,gz]of[[45.6,16.6,45.6,18.6],[43.2,17.2,42.8,19.2],[35.6,13.4,35.6,15.4]])sp(x,z,0.05,gx,gz,{act:'sleep',lift:2,em:'💤',fuer:['Känguru','Emu','Ameisenigel','Waran','Dornteufel']});
  ouFelsbau(W,45.6,20.0,0.15,0.66,5,sp,sol,['Bilby','Ameisenigel']);ouFelsbau(W,31.4,15.4,1.45,0.66,8,sp,sol,['Vogelspinne','Bilby','Dornteufel']);
  /* der große Flusseukalyptus am Wasser */
- ouRiesenbaum(W,45.2,27.9,sp,sol);
+ ouTorbaum(W,46.75,24.2,0.927,sp,sol);
+ ouKletterbaum(W,st,53.4,8.2,sp,sol);
  ouRiesenbaum(W,30.8,6.4,sp,sol,{yaw:-Math.PI/4,s:0.74,sy:1.04});
  ouKathedrale(W,37.6,27.6,1.0);sol(37.6,27.6,0.95);
  for(const[dx,dz]of[[-1.6,0.1],[1.5,-0.4]])sp(37.6+dx,27.6+dz,0.05,37.6,27.6,{act:'ameise',spiel:1,em:'🐜',lift:1,hin:[37.6,27.6],fuer:['Ameisenigel','Dornteufel','Bilby','Waran','Zebrafink']});
- ouBlueten(W,47.6,22.4,'rosa',13);
+ ouBlueten(W,49.0,20.6,'rosa',13);
  for(const[x,z,q,sd]of[[30.0,20.6,1.05,3],[49.0,17.6,0.95,7],[33.0,27.0,1.15,11],[29.6,12.4,0.85,19]])ouGrasbaum(W,x,z,q,sd,sol);
- {const rd=wuRnd(555),S=ouSammel();for(const[x,z,q]of[[34.2,20.2,1.3],[40.4,10.0,0.8],[48.6,15.6,1.0],[34.6,29.0,1.2],[41.4,19.2,1.1],[30.4,24.0,1.0],[46.4,23.2,0.9],[36.0,25.0,0.9]]){const y=ouH(x,z)+0.04;for(let k=0;k<6;k++)ouHorst(S,x+Math.cos(k*1.9)*0.34*q,y,z+Math.sin(k*1.9)*0.34*q,q*1.05,rd,[0xe2cd72,0xcdbc5c,0xb8b052,0xeeda92])}S.bau(W,BM)}
+ {const rd=wuRnd(555),S=ouSammel();for(const[x,z,q]of[[34.2,20.2,1.3],[40.4,10.0,0.8],[48.6,15.6,1.0],[34.6,29.0,1.2],[41.4,19.2,1.1],[30.4,24.0,1.0],[36.0,25.0,0.9]]){const y=ouH(x,z)+0.04;for(let k=0;k<6;k++)ouHorst(S,x+Math.cos(k*1.9)*0.34*q,y,z+Math.sin(k*1.9)*0.34*q,q*1.05,rd,[0xe2cd72,0xcdbc5c,0xb8b052,0xeeda92])}S.bau(W,BM)}
  for(const[x,z,s]of[[29.4,17.6,1],[35.4,25.4,1.1],[48.2,19.6,0.9],[31.6,29.2,0.8],[29.6,6.4,0.8]])ouBuschel(W,x,z,s);
  const nahBach=(x,z)=>ufer.some(u=>Math.hypot(u[0]-x,u[1]-z)<u[4]*1.25),imBecken=(x,z)=>[[42.3,12.1,3.0,2.15],[37.6,17,1.55,1.8],[42.6,22.7,2.35,1.6]].some(([a,b,c,d])=>Math.hypot((x-a)/c,(z-b)/d)<1.2);
  ouPlatten(W,(x,z)=>{if(ouD(x,z)>-0.7||bsAb(x,z)<3.6||nahBach(x,z)||imBecken(x,z))return false;const nah=Math.min(Math.hypot(x-44,(z-11)*0.85)-7.5,Math.hypot(x-34.5,z-11.5)-6.5,Math.hypot(x-37.6,z-17)-3.6,Math.hypot(x-42.6,z-22.7)-3.8);return nah<0.5*Math.sin(x*1.3)*Math.sin(z*1.7)},8127);
@@ -20923,7 +21081,7 @@ function ouNatur(W,st,sp,sol){
 }
 /* ---- Outback-Tiere (22.12., Steffi): jedes hat seine Eigenheit ---- */
 const OU_ARTEN=new Set(['Känguru','Koala','Vogelspinne','Ameisenigel','Dornteufel','Emu','Zebrafink','Waran','Bilby','Kragenechse','Rosakakadu','Fennek','Echse','Kamel','Sphinxkatze','Erdmännchen','Gürteltier','Basilisk','Karakal','Kojote','Pfauenspinne']);
-const OU_ACT={lummel:1,boxen:1,klammern:1,brueten:1,duschen:1,plantschen:1,maennchen:1,trinkfuss:1,buddeln:1,ohren:1,schlecken:1,lauschen:1,liegestuetz:1,knien:1,sphinx:1,wache:1,kullern:1,schlaengeln:1,sprung:1,heulen:1,spinntanz:1};
+const OU_ACT={klettern:1,lummel:1,boxen:1,klammern:1,brueten:1,duschen:1,plantschen:1,maennchen:1,trinkfuss:1,buddeln:1,ohren:1,schlecken:1,lauschen:1,liegestuetz:1,knien:1,sphinx:1,wache:1,kullern:1,schlaengeln:1,sprung:1,heulen:1,spinntanz:1};
 const WT_ACT={lauschen:1,liegestuetz:1,knien:1,sphinx:1,wache:1,kullern:1,schlaengeln:1,sprung:1,heulen:1,spinntanz:1},WT_SAND=[0xe9c27a,0xd2a45c];
 /* die seit „vor“ angehängten Teile werden ein eigenes Gelenk mit Drehpunkt (Arme, Spinnenbeine, Halskrause) */
 function ouGelenk(g,teile,name,wert,pivot){const q=new R.Group();q.userData.keep=1;q.userData[name]=wert;q.position.set(...pivot);g.add(q);for(const m of teile){m.position.sub(q.position);q.add(m)}return q}
@@ -20974,6 +21132,10 @@ function wtPose(o){const u=o.userData,a=u.act,sp=a.sp,Q=o.position,sc=u.sc,t=a.t
 function ouPose(o){const u=o.userData,a=u.act,sp=a.sp,Q=o.position,sc=u.sc,t=a.t,k=Math.min(1,t/0.8),dt=1/60,p=sp.act;u.schaukelt=1;u.ouAn=1;
  if(WT_ACT[p]){o.rotation.order='YXZ';wtPose(o);if(Math.hypot(Q.x-sp.x,Q.z-sp.z)>0.05)Q.y+=(wuBoden(Q.x,Q.z)||0)-(wuBoden(sp.x,sp.z)||0);return}
  ouTeile(o,'ouFlug',(m,s)=>m.rotation.z=u.flattert?s*(0.95+0.75*Math.sin(t*23)):0);o.rotation.order='YXZ';
+ if(p==='klettern'){/* den Ast hinaus, kurz gucken, zurück, ausruhen */const w=t%14,weich=v=>v*v*(3-2*v);let s=0,r=1,geht=0;
+  if(w>=2&&w<6){s=weich((w-2)/4);geht=1}else if(w>=6&&w<9)s=1;else if(w>=9&&w<13){s=1-weich((w-9)/4);r=-1;geht=1}else if(w>=13)r=-1;
+  const P_=sp.weg(s),a=sp.weg(Math.max(0,s-0.05)),b=sp.weg(Math.min(1,s+0.05)),dx=(b[0]-a[0])*r,dy=(b[1]-a[1])*r,dz=(b[2]-a[2])*r;
+  Q.set(P_[0],P_[1]+(geht?Math.abs(Math.sin(t*8))*0.07:0),P_[2]);u.yaw=angLerp(u.yaw,Math.atan2(dx,dz),0.12);o.rotation.set(-Math.atan2(dy,Math.hypot(dx,dz))*0.8,u.yaw,geht?0.09*Math.sin(t*8):0);o.scale.set(sc,sc*(geht?1:1+0.02*Math.sin(t*1.8)),sc);return}
  if(sp.dreh!==undefined&&a.yaw0===undefined){u.yaw=angLerp(u.yaw,sp.dreh,0.14)}
  const dreh=(rx,rz)=>o.rotation.set(rx,u.yaw,rz),atem=1+0.022*Math.sin(t*1.8);
  if(p==='lummel'){/* liegt lässig auf der Seite, kratzt sich ab und zu den Bauch; das Kleine guckt aus dem Beutel */
@@ -21015,7 +21177,6 @@ function ouTierPlaetze(W,st,sp,sol){
  const eig=(art,x,z,y,gx,gz,o)=>sp(x,z,y,gx,gz,{eigen:art,fuer:[art],lift:1,...o});
  eig('Känguru',33.8,18.6,0.05,34.4,20.4,{act:'lummel',em:'💤',dreh:0.5});eig('Känguru',41.0,28.3,0.05,39.6,27.2,{act:'lummel',em:'💤',dreh:-0.6});
  eig('Känguru',43.7,17.6,0.05,43.6,19.3,{act:'boxen',em:'🥊',dreh:Math.PI/2-0.6,paar:'box'});eig('Känguru',46.5,17.6,0.05,47.6,19.0,{act:'boxen',em:'🥊',dreh:-Math.PI/2+0.6,paar:'box'});
- eig('Koala',46.62,28.05,1.6,48.6,29.2,{act:'klammern',em:'💤',dreh:-1.2,lift:2});
  /* Emunest: Kranz aus Zweigen, vier dunkelgrüne Emu-Eier */
  {const nest=(x,z)=>{const y=ouH(x,z)+0.05,rd=wuRnd(Math.round(x*7));for(let k=0;k<22;k++){const a=rd()*6.283,r=0.78+rd()*0.3,a2=a+0.9+rd()*0.5,r2=0.78+rd()*0.3;zschlauch(W,[[x+Math.cos(a)*r,y+0.06+rd()*0.16,z+Math.sin(a)*r],[x+Math.cos((a+a2)/2)*1.02,y+0.1+rd()*0.18,z+Math.sin((a+a2)/2)*1.02],[x+Math.cos(a2)*r2,y+0.05+rd()*0.14,z+Math.sin(a2)*r2]],[0.05,0.045,0.02],[0x8a5a34,0xb98a52,0xd8b878][k%3],6,5)}
     for(const[ex,ez,r]of[[0.3,0.55,1],[-0.34,0.5,2],[0.62,0.1,0.4],[-0.6,0.05,1.3]])wm(W,knubbel(0x1f5650,1,0.03),x+ex,y+0.17,z+ez,0.17,0.14,0.23,r);sol(x,z,0.5)};

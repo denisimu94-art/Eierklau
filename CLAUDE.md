@@ -58,6 +58,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden.
 - **Wüste:** eine Pyramide ohne Eingang (Steffi), keine Blumen/Büsche, keine Steintürme, kein roter Ball, keine Sternschnuppen (nur Kosmos, Nisi). Pyramidensteine: Mittelding aus glatt (Nisi) und rau (Steffi), `WU_PYR_MIX`.
 - **Outback:** kein Bumerang, keine blauen Kristalle, keine Felsmalereien; naturell, nicht mehr Blumen.
+- **Outback-Bäume** (Steffi, 22.12., nach Vorschaubildern freigegeben): Flussbaum niedrig und natürlich, keine Stelzenwurzeln, keine aufgeklebten Rindenstriche. Rinde immer detailliert (`ouHolz`).
 - **Zauberbaum:** geschlossene Augen, keine Zähne, keine Rune, keine Eule, keine Laternen am Boden. Laternen, Kissen, Schaukel sind abgenommen.
 - **Moor:** nur zwei knochige Bäume (keine weiteren), keine runden Bäume am Südrand.
 - **Lavagolem** (Steffis Blatt, 22.12.): Fugen und Risse bewusst weich. Nur in `golemNetze` ändern.
@@ -114,6 +115,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
 - Zauberwald-Wesen (Steffi): 10 von 11 neu (`wichtNetze`, durchsichtige Flügel: Netz `glas`). Lage 2 (wach sitzend) zeigt noch die Stehfigur.
 - Neue Wüste (22.12.): Nisi und Steffi schauen sie im Spiel an, noch nicht abgenommen.
+- Neue Outback-Bäume (`ouKletterbaum`, `ouTorbaum`, 22.12.): noch nie im echten Spiel oder am Handy getestet (Start ohne Fehler, Ladezeit, Klettern).
 - **Handy-Test** steht fast überall aus (Ruckeln, Ladezeit).
 - Idee: tägliche Tierwünsche (Herzen als Belohnung). Erst mit beiden absprechen.
 - Steffi: evtl. noch Export des alten Spielstands aus ihrer alten Version.

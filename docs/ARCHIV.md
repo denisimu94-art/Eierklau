@@ -1440,3 +1440,10 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Runden mit Steffi: erst zu wenig Detail, dann Augen abstehend und Bäckchen fehlten, dann Augen zu weit auseinander und Kopf zu glatt.
 - Ca. 310.000 Dreiecke (andere neue Tiere ca. 190.000), Aufbau in der Vorschau ca. 2 s: am Handy auf Ruckeln achten.
 - Geprüft: Vorschau (wach, liegend, schlafend, Laufen), `node --check`. Nicht geprüft: `tools/ek.py` (node_modules fehlt), laufendes Spiel, Handy.
+
+## Kletterbaum am Berg + Flusseukalyptus über dem Bach (22.12., Steffi)
+- `ouHolz`: Ketten aus [x,y,z,Dicke] werden zu einem Netz verschmolzen, danach Rinde (Furchen, Schälplatten, Moos, Astlöcher) entlang jeder Kette gemalt. Für neue Bäume wiederverwendbar.
+- `ouKletterbaum` bei (53.4, 8.2): Äste bis 9,4 lang (nach Norden kurz wegen Zaun), Wurzeln, vier davon tauchen in den See (Wellenringe), Laubpolster und Lianen wie im Asien-Bereich. Neue Aktivität `klettern` (`sp.weg`, `ouPose`).
+- `ouTorbaum` bei (46.75, 24.2, Drehung 0.927): der alte Höhlenbaum niedrig über dem Bach, Stammfüße auf beiden Ufern. Ersetzt den Baum bei (45.2, 27.9); der kleine bei (30.8, 6.4) ist unverändert. Erste Fassungen (Stelzenwurzeln, hoch) fand Steffi zu ausgedacht.
+- Geprüft: Syntax, Zaunabstand (z min 3.2), Vorschau mit eigenem Renderer (Holz + Laub ca. 52.000 und 125.000 Dreiecke). Nicht geprüft: `ek.py pruefen` (three.js fehlte), Spiel, Klettern in Bewegung, Handy.
+- Steffi hat die Vorschaubilder gesehen und das Hochladen freigegeben (22.12.).
