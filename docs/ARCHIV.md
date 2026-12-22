@@ -1372,3 +1372,10 @@ Falle: `wuSand` baut den Sandboden. Eine zweite Funktion mit dem Namen überschr
 ## Bergseetiere mit eigenen Momenten (22.12., Steffi)
 Beim Schwimmen halten die Tiere kurz an (`seeKunst`, Dauer in `SEEKUNST`): Ente gründelt, Frosch hüpft, Biber trägt Ast und klatscht, Otter auf dem Rücken mit Muschel (gern zu zweit), Seeschlange taucht und zeigt den Kopf, Schildkröte sonnt sich, Kelpie galoppiert, Axolotl wackelt, Krabbe winkt, Schwäne bilden ein Herz. Flamingo döst im Flachen auf einem Bein (`flaRuhe`, Gelenke `flaSteht`/`flaKnick`); Steffi fand das Kopfüber-Fressen komisch.
 Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `flaRuhe` vor dem Abbruch in `wasserPet`.
+
+## Vogelspinne neu nach Zielbild (22.12., mit Steffi, nach Bildern freigegeben, hochgeladen)
+- `NEU['Vogelspinne']`, PETS-Eintrag `neu:1`, alte `CUTE['Vogelspinne']` entfernt. Fell aus einzelnen Strähnen, segmentierte Beine, eigene Liege-/Schlafpose.
+- Zangen: erst als aufgesetzte Form (Steffi: „sehen aufgeklebt aus“). Jetzt Umriss vom Zielbild (`RAND`) und runde Tropfenkette, weich in den Kopf verschmolzen. Seitlich verschwinden sie etwas hinter der Backe.
+- Laufen: eigener `GANG`-Eintrag mit `beine` (`gangBeine`), alle acht Beine abwechselnd, kein Watscheln, kein Hüpfen.
+- Winken: nur ein Vorderbein hoch neben die Backe (Gelenk `ouBein`); beide seitlich sahen wie Ohren aus.
+- Rund 170.000 Dreiecke (Dornteufel 125.000). Offen: Test im Spiel und am Handy, bei Ruckeln Fell ausdünnen.
