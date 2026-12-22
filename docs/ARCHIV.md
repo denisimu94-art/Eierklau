@@ -1345,3 +1345,8 @@ Beim Aufräumen auf Nisis Wunsch gekürzt oder zusammengefasst. Die gültige, ku
 - `golemNetze`, `golemZunge`, `golemFlammen` ohne THREE; rund 27.000 Dreiecke. Teile: body, kiefer, al, ar, bl, br (Kiefer klappt beim Jagen auf, dahinter Glut). `u.h` 14.4.
 - Erste Fassung hatte Steffi zu harte Linien: Fugen und Kantenrisse sind weicher gemacht.
 - Nicht im Spiel und am Handy getestet (Syntax, Aufbau mit Attrappe, eigene Bilder).
+
+## Känguru neu nach Zielbild (22.12., mit Steffi, nach Bildern freigegeben, hochgeladen)
+- Nach Steffis 360°-Rundumbild. `NEU['Känguru']` (`neu:1` in `PETS`): Rumpf, Keulen, Füße, Arme, Kopf, Beutel und Baby je ein eigenes `netz`, lange gemuldete Ohren, eigene Augen mit Iris, Fellhärchen; Arme über `ouGelenk` (`ouArm`, fürs Boxen und Lümmeln). Schlafend/gekuschelt sinkt der Kopf zur Seite, Schwanz nach vorn. Ca. 73.000 Dreiecke.
+- Bewegung unverändert (hüpft). Bei Ruckeln zuerst die Dichte bei `haare` senken.
+- Geprüft: Syntax, keine NaN. Nicht geprüft: `pruefen` und echtes Spiel (three.js in der Umgebung nicht installierbar, Bilder aus eigenem Zeichenprogramm), Handy.
