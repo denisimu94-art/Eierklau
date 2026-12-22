@@ -990,3 +990,11 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Augen: zwei eigene Paare, umgeschaltet in `onBeforeRender`: klein und dunkel, ^^ beim Kuscheln/Füttern/Spielen/Pflegen (`petA`) und sonst alle 7 s kurz. Schlafend geschlossene Bögen.
 - Schläft auch unter dem Kletterbaum. Ei: Perlmutt, rote Zeichen des Wolfs, Strohseil, Jadering, Quasten, Funkelsterne.
 - Geprüft: Skript parst, Worker-Code läuft allein ohne NaN, Ei/Tier/Schlafposen bauen im Stub ohne three.js. Nicht geprüft: im laufenden Spiel, `tools/ek.py`, Handy.
+
+## Greif nach Steffis Zielbild (22.12., Steffis Claude, von Steffi nach Bildern freigegeben, Handy-Test offen)
+- Ersetzt den alten Greif aus zwei Kugeln. Zielbild: weiches 3D-Spielzeug, dazu große Augen mit Wimpern aus ihrem zweiten Bild.
+- `greifNetze(art)` baut eigene Netze (0 sitzt mit Flügeln, 1 schläft, 2 gekuschelt), `greifKind` hängt sie ein. Im Worker geformt, ohne Worker oder mit `SOFORT` direkt. Er ist darum beim allerersten Mal ein paar Sekunden unsichtbar.
+- Flügel: zwei Gruppen mit Drehpunkt in `userData.fw.piv` (links, rechts). Kein allgemeines Einkuscheln, die Liegehaltungen sind eigene Netze.
+- Dreiecke: sitzend ca. 50.000, liegend ca. 40.000.
+- Schnabel: erst als runder Klumpen abgelehnt ("furchtbar"), jetzt aus Längsschnitten (Nasenrücken, Haken, Mundkante, Unterschnabel). Augen berühren den Schnabel nicht.
+- Geprüft: Skript lädt, alle Posen im Ersatz-Test ohne Fehler, Worker-Code allein ohne NaN. Nicht geprüft: laufendes Spiel, `ek.py`, Handy. Bilder aus eigenem Zeichenprogramm, nicht aus three.js.

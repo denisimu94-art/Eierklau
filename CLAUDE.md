@@ -39,6 +39,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Figur:** keine Steigbügel/Riemen am Sattel, keine runden Schulterkugeln. Pony lang genug, Augen frei, nichts Strähniges oder "im Wind", keine Würste, Zöpfe und Gummis am Kopf.
 - **Füttern** ist Werfen und Fangen: Arm nur drehen (`armDreh`), nie strecken, kein Bücken. **Tier-Menü** `#pbar` sitzt fest unten, neue Knöpfe ins Raster.
 - **Tiere:** kein Buckel beim Braunbär, keine Hufe/zu detaillierten Beine, kein Kinnzacken. Nisis eigenen Hermelin-Entwurf nicht hochladen.
+- **Greif:** Kopf, Augen und Schnabel sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel.
 - **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.
@@ -77,6 +78,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - `userData.fw` ist das Flugobjekt der Vögel, nie als Zähler oder Schalter überschreiben.
 - Seltenheit 6 „Magisch“ (`p:0`, `MAGIE_P` in `resetEggs`) ist nur fürs Mondwölfchen und zählt nicht zum Biom-Bonus (`biomVoll`).
 - **Tiere:** neue Art braucht `VIS_STD` (bestimmt allein die Größe). `netz`-Farbfunktion liefert genau `cols.length-1` Werte, frühere Farben gewinnen. In `feld` nie `wert*(bedingung?1:-1)`. Vogel ohne eigenen Zweig wird zum Kometenvogel. Unter Helligkeit 0.12 werden Schlaf-Lidbögen weiß. Große `netz`-Körper brauchen `userData.fest=1` gegen Kopfknicken.
+- Greif: `greifNetze` läuft auch allein im Worker, dort nichts von außen benutzen (ca. 50.000 Dreiecke, für alle Greife geteilt).
 
 ## Offen
 - Beschleunigung (22.12., `kacheln(world,32)` ganz am Ende): große Welt-Netze werden beim Start in Kacheln geteilt. Neue große statische Netze davor anlegen; wer ein so großes Netz später ändern will, muss die Kind-Netze mitdenken. Handy-Test offen.
