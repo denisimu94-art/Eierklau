@@ -1222,3 +1222,9 @@ Nach Steffis Rundum-Blatt „Pilzgeist“, von ihr freigegeben („Wunderschön,
 - Sechstes Zauberwald-Wesen nach Steffis 360°-Blatt (dort „Eichelgeist“), `wichtNetze` art 5: sitzt in seiner Eichelschale mit Zacken und Rissen, Schuppenhut mit krummem Stiel, Pfötchen überm Rand, Lachmund. Schlafend: Kopf schief, Augen zu. Von Steffi freigegeben („Super süß, lad hoch“).
 - Helm, Speer und Blattschild des alten Wächters fallen weg. Ca. 115.000 Dreiecke; im Spiel und am Handy ungetestet.
 - Offen: Der alte Wurzel-Knirps sitzt auch mit Eichelhut in einer Walnussschale; beim Neubau mit Steffi klären, wie er aussehen soll.
+
+## Großer Panda neu nach Zielbild (22.12.)
+Nach Steffis Rundum-Bild, von ihr freigegeben („Das ist perfekt“). Sitzt mit Bambus, schläft auf dem Bauch (Bambus daneben), läuft auf vier Beinen (Steh-Modell, `GANG`-Eintrag). Ersetzt die alte Version aus `NEU._sitz`.
+- Seitenansicht in mehreren Runden nachgezogen. Ihr war wichtig: Nase klein und flach auf der Schnauzenspitze (dünne Schale auf der Kopfform, keine Kugel davor), Nasenrücken flach (kein weißer Huppel über der Nase), Nase nicht zu weit Richtung Augen.
+- Offenes Maul liegt in einer flachen Mulde, die breite Schnauze verdeckt sie: von der Seite sieht man nur das Lächeln (vorher lief eine dunkle Linie übers Kinn).
+- Ca. 91.000 Dreiecke. Geprüft: Syntax, Lauf-Logik, Shader, Vorschaubilder aus eigenem Renderer. `pruefen`, laufendes Spiel und Handy nicht.
