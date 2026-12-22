@@ -1159,3 +1159,8 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Fersenschwung flacher bei Kleid, Tutu, Umhang (`a.ferse`). Reiten behält die alte Schrittfolge.
 - Geprüft: `pruefen` ohne Fehler, Posen mit allen Outfits, Rennen/Bank/Reiten im Spiel. Handy nicht.
 
+
+## Bohlensteg im Moor breiter (22.12., Nisi, hochgeladen)
+- Figur passte kaum drauf: Planken von ca. 2.1 auf 3.0, Geländer von ±1.12 auf ±1.6, Balken, Pfosten und Endsteine mitgewachsen.
+- Zusammen ändern: `uvBohlen` (Maße), `uvFuell` (begehbar < 1.68, Geländer-Wand 1.93 bis 2.88), `uvH` (Matsch flach unter dem Steg), `uvAuf` (keine Deko näher als 2.05).
+- Geprüft: quer über den Steg überall begehbar, Geländer beidseitig dicht, `pruefen` ohne Fehler. Handy-Test offen.
