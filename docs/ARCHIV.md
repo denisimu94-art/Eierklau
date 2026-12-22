@@ -1164,3 +1164,9 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Figur passte kaum drauf: Planken von ca. 2.1 auf 3.0, Geländer von ±1.12 auf ±1.6, Balken, Pfosten und Endsteine mitgewachsen.
 - Zusammen ändern: `uvBohlen` (Maße), `uvFuell` (begehbar < 1.68, Geländer-Wand 1.93 bis 2.88), `uvH` (Matsch flach unter dem Steg), `uvAuf` (keine Deko näher als 2.05).
 - Geprüft: quer über den Steg überall begehbar, Geländer beidseitig dicht, `pruefen` ohne Fehler. Handy-Test offen.
+
+## Schlittschuhe und Breitbeinig-Fehler (22.12., Nisi, hochgeladen)
+- Schlittschuhe (`schSkate`) hängen jetzt am Schuh selbst (gehen mit Knie und Fußwinkel mit); Fee/Klassisch behalten `schKufe`. Figur auf dem Eis um 0.18 angehoben, damit die Kufen auf dem Eis stehen.
+- Nach dem Eis blieb sie breitbeinig: `skateUpdate` setzte `legL/R.rotation.z` und nie zurück. Jetzt wird beim Verlassen nur der eigene Wert zurückgenommen (`c.skZ`).
+- Auf dem Eis läuft der Laufschritt nicht mehr darunter (`eis` in `lebendig`).
+- Geprüft: `pruefen` ohne Fehler, im Spiel Eislauf, Pirouette, danach Stehen/Laufen. Handy nicht.

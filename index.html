@@ -9048,7 +9048,7 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
  /* alle Hautteile bekommen den warmen Schimmer */
  const haut=new Map([[pmat(fur,0.33),hautMat(fur,0.33)],[pmat(limb,0.33),hautMat(limb,0.33)]]);if(dress||A){haut.set(pmat(limb),hautMat(limb,0))}
  g.traverse(m=>{if(m.isMesh&&haut.has(m.material))m.material=haut.get(m.material)});
- castAll(g);head.traverse(m=>{if(m.userData.flach)m.castShadow=m.receiveShadow=false});return{ferse:k.back==='umhang'?0.6:d==='kleid'?0.55:d==='tutu'?0.65:1,g,body,head,wipp,hals,spreiz,locker:dress?0.1:0.28,armL,armR,legL,legR,bat,top:top*HS-1.18,hoch:0.2,mz:0.7,lang:0.9}}
+ castAll(g);head.traverse(m=>{if(m.userData.flach)m.castShadow=m.receiveShadow=false});return{trim:k.pants,ferse:k.back==='umhang'?0.6:d==='kleid'?0.55:d==='tutu'?0.65:1,g,body,head,wipp,hals,spreiz,locker:dress?0.1:0.28,armL,armR,legL,legR,bat,top:top*HS-1.18,hoch:0.2,mz:0.7,lang:0.9}}
 /* Größe der Spielfigur: der ganze Körper wird skaliert */
 const GRO={klein:0.8,mittel:1,gross:1.2,riesig:1.4};
 function avatar(k){const r=avatar0(k),sc=GRO[(k&&k.gro)||'mittel']||1;r.top0=r.top;r.sc=sc;if(sc!==1){r.body.scale.setScalar(sc);r.top=r.top*sc+(sc-1)*5.6}return r}
@@ -12346,6 +12346,14 @@ function skateStep(c,dx,dz,m,dt){const sp=c.ms()*0.85;let ev=c.ev;
  const v=Math.hypot(ev.x,ev.z);c.pos.x+=ev.x*dt;c.pos.z+=ev.z*dt;
  if(v>0.6&&SKT.pi<=0)c.yaw=angLerp(c.yaw,Math.atan2(ev.x,ev.z),Math.min(1,dt*(eingabe>0.05?7:3)));
  c.moving=Math.min(1,v/Math.max(1,sp));SKT.sp=v}
+function schSkate(trim){const k=new R.Group(),weiss=0xfbf7f2,silber=0xc9d5e6,V=(x,y,z)=>new R.Vector3(x,y,z);
+ const fuss=new R.Mesh(chStiefel(),pmat(weiss));fuss.scale.setScalar(1.09);k.add(fuss);
+ const schaft=new R.Mesh(chLathe([[0,0],[0.17,0.02],[0.198,0.1],[0.196,0.2],[0.208,0.31],[0.17,0.32]]),pmat(weiss));schaft.position.z=-0.02;k.add(schaft);
+ k.add(paspel(Array.from({length:24},(_,i)=>{const a=i/24*2*Math.PI;return V(Math.cos(a)*0.2,0.31,Math.sin(a)*0.2-0.02)}),0.038,trim));
+ for(const z of[0.19,0.27,0.35]){const h=0.216*Math.sqrt(1-((z-0.087)/0.372)**2)+0.004;k.add(paspel([V(-0.1,h-0.035,z),V(0,h,z),V(0.1,h-0.035,z)],0.016,trim,false))}
+ k.add(paspel([V(0,-0.24,-0.29),V(0,-0.245,-0.1),V(0,-0.245,0.12),V(0,-0.245,0.34),V(0,-0.215,0.45),V(0,-0.14,0.49),V(0,-0.08,0.44)],0.024,silber,false));
+ for(const z of[-0.18,0.26]){const st=new R.Mesh(G.box,pmat(silber));st.scale.set(0.055,0.11,0.09);st.position.set(0,-0.19,z);k.add(st)}
+ castAll(k);return k}
 function schKufe(){const k=new R.Group(),m=pmat(0xe6edf7),m2=pmat(0xaebdd0);
  const b=new R.Mesh(G.box,m);b.scale.set(0.035,0.075,0.8);b.position.set(0,-0.84,0.08);k.add(b);
  const f=new R.Mesh(G.box,m);f.scale.set(0.035,0.14,0.2);f.position.set(0,-0.81,0.5);f.rotation.x=-0.55;k.add(f);
@@ -12357,17 +12365,17 @@ function skateTrail(c){if(!ICE.cx||!ICE.U)return;const U=ICE.U,N=ICE.N,cs=Math.c
   for(let e=0;e<2;e++){x.beginPath();x.moveTo(ICE.last[e][0],ICE.last[e][1]);x.lineTo(now[e][0],now[e][1]);x.stroke()}ICE.dirty=true}
  ICE.last=now}
 function skateUpdate(c,dt,t){const a=c.av,on=skateOn(c),k0=c.sk||0;c.sk=k0+((on?1:0)-k0)*Math.min(1,dt*8);const k=c.sk;
- for(const L of[a.legL,a.legR]){let b=L.userData.kufe;if(!b){b=L.userData.kufe=schKufe();b.position.y=Math.min(0,L.children[1].position.y+0.64);L.add(b)}b.visible=k>0.3}
- if(!on){SKT.sp=0;if(c.ev)c.ev=null;if(c.skAn){c.skAn=false;SKT.pi=0;SKT.q=0;c.skL=0}ICE.last=null;return}
+ for(const L of[a.legL,a.legR]){let b=L.userData.kufe;if(!b){if(a.wipp){b=schSkate(a.trim);L.children[1].add(b)}else{b=schKufe();b.position.y=Math.min(0,L.children[1].position.y+0.64);L.add(b)}L.userData.kufe=b}b.visible=k>0.3}
+ if(!on){SKT.sp=0;if(c.ev)c.ev=null;if(c.skAn){c.skAn=false;if(c.skZ){[a.legL,a.legR].forEach((L,i)=>{if(L.rotation.z===c.skZ[i])L.rotation.z=0});c.skZ=null}SKT.pi=0;SKT.q=0;c.skL=0}ICE.last=null;return}
  c.skAn=true;const v=SKT.sp,ph=SKT.ph+=dt*(0.8+Math.min(v,9)*0.45),s=Math.sin(ph),push=clamp(v/4,0,1),arm=!c.carrying&&c.swingT<=0;
  c.g.rotation.order='YXZ';c.g.rotation.x=(0.05+Math.min(0.17,v*0.014))*k;
  a.legL.rotation.x=lerp(a.legL.rotation.x,-0.1+s*0.5*push,k);a.legR.rotation.x=lerp(a.legR.rotation.x,-0.1-s*0.5*push,k);
- a.legL.rotation.z=lerp(a.legL.rotation.z,-0.08-0.28*Math.max(0,-s)*push,k);a.legR.rotation.z=lerp(a.legR.rotation.z,0.08+0.28*Math.max(0,s)*push,k);
+ a.legL.rotation.z=lerp(a.legL.rotation.z,-0.08-0.28*Math.max(0,-s)*push,k);a.legR.rotation.z=lerp(a.legR.rotation.z,0.08+0.28*Math.max(0,s)*push,k);c.skZ=[a.legL.rotation.z,a.legR.rotation.z];
  if(arm){a.armL.rotation.x=lerp(a.armL.rotation.x,-0.4-s*0.45*push,k);a.armR.rotation.x=lerp(a.armR.rotation.x,-0.4+s*0.45*push,k);a.armL.rotation.z=lerp(a.armL.rotation.z,-0.8,k);a.armR.rotation.z=lerp(a.armR.rotation.z,0.8,k)}
  /* in der Kurve legt sich der Oberkörper zur Seite */
  const dy=(((c.yaw-(c.yawV??c.yaw)+Math.PI)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)-Math.PI;c.yawV=c.yaw;
  c.skL=lerp(c.skL||0,clamp(-dy/Math.max(dt,0.001)*0.07*Math.min(1,v/4),-0.32,0.32),Math.min(1,dt*6));a.body.rotation.z=c.skL*k;
- a.body.position.y=(0.04+Math.sin(ph*2)*0.02*push)*k;c.g.position.y+=0.07*k;
+ a.body.position.y=(0.04+Math.sin(ph*2)*0.02*push)*k;c.g.position.y+=(a.wipp?0.18:0.07)*k;/* die Kufen stehen auf dem Eis, nicht darin */
  if(SKT.pi>0){SKT.pi-=dt;const p=1-Math.max(0,SKT.pi)/SKT.pit,e=p*p*(3-2*p),h=Math.sin(Math.min(1,p*1.15)*Math.PI);c.g.rotation.y=c.yaw+e*Math.PI*4;
   if(arm){a.armL.rotation.x=-2.9*h+a.armL.rotation.x*(1-h);a.armR.rotation.x=-2.9*h+a.armR.rotation.x*(1-h);a.armL.rotation.z=-0.2*h+a.armL.rotation.z*(1-h);a.armR.rotation.z=0.2*h+a.armR.rotation.z*(1-h)}
   a.legR.rotation.x=lerp(a.legR.rotation.x,0.9,h);a.legL.rotation.x=lerp(a.legL.rotation.x,-0.05,h);c.g.position.y+=h*0.18;
@@ -17153,13 +17161,13 @@ const LF_D=0.24,LF_A=0.72,fussH=(th,kn)=>1.15-0.55*Math.cos(th)-0.6*Math.cos(th+
 function laufBein(u,fe=1){if(u<LF_D){const k=u/LF_D,th=-LF_A+2*LF_A*k,h=0.19+0.09*Math.sin(Math.PI*k),kn=clamp(Math.acos(clamp((1.15-0.55*Math.cos(th)-h)/0.6,-1,1))-th,0,1.3);return[th,kn]}
  const k=(u-LF_D)/(1-LF_D),e=k*k*(3-2*k),th=LF_A*Math.cos(Math.PI*e)+(k<0.3?0.2*Math.sin(Math.PI*k/0.3):0),kn=0.1*(1-k)+0.2*k+1.75*fe*Math.pow(Math.sin(Math.PI*Math.pow(k,0.75)),2);return[th,kn]}
 function lebendig(c,dt,t,run){const a=c.av,ich=c===Pl,weich=(v,z,r)=>v+(z-v)*Math.min(1,dt*r),boden=c.pos.y<=(c.floor||0)+0.06;
- const flug=ich&&!!(VOG.flug||SCHWEB||KOS.mode),frei=c.rag<=0&&c.trapped<=0&&!c.sitz&&!c.swAn&&!c.boot&&!c.rut&&!c.hupf&&!flug&&!(ich&&(rideOn()||schauk||KL.an));
+ const flug=ich&&!!(VOG.flug||SCHWEB||KOS.mode),eis=ich&&!!c.skAn,frei=!eis&&c.rag<=0&&c.trapped<=0&&!c.sitz&&!c.swAn&&!c.boot&&!c.rut&&!c.hupf&&!flug&&!(ich&&(rideOn()||schauk||KL.an));
  const arme=!c.carrying&&c.swingT<=0&&!(ich&&WUE.floete>0&&WUE.fl),luft=frei&&!boden;
  c.gang=frei?weich(c.gang||0,run&&!luft?1:0,9):0;
  const G=c.gang,w=c.walk,sw=Math.sin(w),cw=Math.cos(w),R_=1-G,RL=c.renn||0;
  /* Arme: hängen locker und schwingen leicht versetzt */
  const wp=(c.idle-1.2)%7,winkt=c.idle>1.2&&wp>4&&wp<6.2;
- c.lk=weich(c.lk??a.locker,frei&&arme&&!winkt?a.locker:0,10);
+ c.lk=weich(c.lk??a.locker,(frei||eis)&&arme&&!winkt?a.locker:0,10);
  for(const[m,s]of[[a.armL,-1],[a.armR,1]])m.children[0].rotation.z=s*(a.spreiz-c.lk+(frei?0.022*Math.sin(t*2.1+0.6)*R_:0));
  if(frei&&arme&&!winkt){const v=Math.sin(w-0.45)*(0.6+0.45*RL)*G;a.armL.rotation.x=-v-0.2*RL*G;a.armR.rotation.x=v-0.2*RL*G;a.armL.rotation.z=-0.05*G;a.armR.rotation.z=0.05*G
   if(luft){a.armL.rotation.x=a.armR.rotation.x=-0.3;a.armL.rotation.z=-0.55;a.armR.rotation.z=0.55}}
@@ -17172,12 +17180,13 @@ function lebendig(c,dt,t,run){const a=c.av,ich=c===Pl,weich=(v,z,r)=>v+(z-v)*Mat
  for(const[l,s]of[[a.legL,-1],[a.legR,1]]){let th=l.rotation.x,kn=0;
   if(luft&&!c.tread){th=s<0?-0.55:0.12;kn=s<0?1:0.65;l.rotation.x=th}
   else if(frei){kn=G*(0.1+1.05*Math.max(0,s<0?-cw:cw));if(RL>0){const u=((w+Math.PI/2)/(2*Math.PI)+(s<0?0:0.5))%1,[lt,lk]=laufBein(u,a.ferse);th=lerp(th,lt*G,RL);kn=lerp(kn,lk*G,RL)}kn+=0.75*platt;th-=0.38*platt;l.rotation.x=th}
+  if(eis)kn=(0.16+0.4*Math.max(0,-th))*(c.sk||0);
   l.position.set(s*0.29,1.3,0);l.rotation.y=frei?s*0.09*(1-G):0;if(l.userData.knie)l.userData.knie(kn);
   hoeher=Math.min(hoeher,fussH(th,kn))}
  /* Laufen: in der Stütze steht der Fuß am Boden, dazwischen fliegt sie einen kleinen Bogen */
  let hopp=-hoeher*0.8;if(RL>0){const u=((w+Math.PI/2)/(2*Math.PI))%0.5,fh=u_=>-fussH(...laufBein(u_));
   const y=u<LF_D?fh(u):(q=>lerp(fh(LF_D-0.001),fh(0),q)+0.3*Math.sin(Math.PI*q))((u-LF_D)/(0.5-LF_D));hopp=lerp(hopp,y*G,RL)}
- if(!frei){W.position.set(0,0,0);W.rotation.set(0,0,0);W.scale.set(1,1,1)}
+ if(!frei){W.position.set(0,eis?-hoeher*0.8*(c.sk||0):0,0);W.rotation.set(0,0,0);W.scale.set(1,1,1)}
  else{W.position.y=luft?0:hopp;
   W.rotation.set((0.09+0.12*RL)*G,sw*0.1*G*(1-0.6*RL),cw*0.045*G*(1-RL)-c.kurve*G+Math.sin(t*0.9)*0.025*R_);
   const hoch=1+0.013*Math.sin(t*2.1)*R_+0.022*Math.cos(2*w)*G*(1-RL)-0.12*platt+(luft&&c.vy>0?0.05:0),breit=1+0.07*platt-(luft&&c.vy>0?0.02:0);W.scale.set(breit,hoch,breit)}
