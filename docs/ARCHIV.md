@@ -1006,3 +1006,11 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 
 ## Kletterbaum ohne Hügel (22.12., mit Steffi)
 - Hügel und Randsteine entfernt, der Baum wurzelt direkt im Boden (Wurzeln, Farne, Schlafplätze abgesenkt). Von Steffi nach Bildern freigegeben. `ek.py pruefen` ohne Fehler, Handy-Test offen.
+
+## Elefant neu nach Zielbild (22.12., mit Steffi)
+- `NEU['Elefant']` neu: Rumpf, Kopf, Ohren als weiche Netze, Rüssel als glatte Kurve mit Falten, Nasenlöchern und rosa Spitze, Zehennägel, Schwanzquaste. PETS-Farben 0xa2a8b4/0xeeb4b6.
+- Mund: aufgesetzte kleine Fläche nur zwischen den Stoßzähnen, Konstante `MUND` ('B' klein offen, gewählt; 'A' zu).
+- Abgelehnt: braune Striche und huppeliger Rüssel; offener Mund mit Vertiefung (sah erstaunt/ängstlich aus); breites Grinsen ("Riesenmund").
+- Dusche: `ruesselSpritz` an die neue Rüsselspitze angepasst.
+- Netz-Dreiecke: wach ca. 42.000, schlafend ca. 40.000.
+- Geprüft: `node --check`, wach und schlafend im Ersatz-Test ohne Fehler/NaN. Nicht geprüft: laufendes Spiel, `ek.py pruefen`, Dusche, Handy. Bilder aus eigenem Zeichenprogramm, nicht aus three.js.
