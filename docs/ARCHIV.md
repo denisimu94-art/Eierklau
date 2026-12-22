@@ -1430,3 +1430,13 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Fackeln: Sockel, drei geschwungene Füße, Lotusschale, Feuerzungen (`wuZunge`), Funken, dünner Rauch (`wuRauchTex`).
 - Pyramidenspitze: `wuSpitze` (Platte, Türkisband, Schlussstein mit Sonnen).
 - Test: pruefen ohne Fehler, Laufen/Springen, Tierlauf Tag und Nacht, Hängematte und Flöte. Dreiecke 12,29 → 12,59 Mio. Handy ungetestet.
+
+## Zebrafink neu nach Steffis Zielbild (22.12., Steffi „perfekt“)
+- `NEU['Zebrafink']`, ersetzt den alten Vogel-Zweig; `neu:1` in `PETS`, eigener Eintrag in `GANG`. Rosakakadu nutzt den alten Code weiter.
+- Flügel: glatte Schicht plus einzeln nachgezeichnete Federn (flattern über `ouGelenk`). Schwanz: fünf Federn mit weißen Binden.
+- Gesicht und Brust: feine gemalte Haut (Vielecke/Pinselstriche aus dem Zielbild) knapp über dem Körper.
+- Augen: flache Wölbung direkt auf der Kopffläche (kein aufgesetzter Augapfel). Pausbäckchen sind echte Wölbungen im Kopfkörper.
+- Kopf: kleine Federchen, Bäckchen mit feinen Härchen. Stirn und Schnabel leicht vorgezogen, damit das Auge von der Seite im Gesicht sitzt.
+- Runden mit Steffi: erst zu wenig Detail, dann Augen abstehend und Bäckchen fehlten, dann Augen zu weit auseinander und Kopf zu glatt.
+- Ca. 310.000 Dreiecke (andere neue Tiere ca. 190.000), Aufbau in der Vorschau ca. 2 s: am Handy auf Ruckeln achten.
+- Geprüft: Vorschau (wach, liegend, schlafend, Laufen), `node --check`. Nicht geprüft: `tools/ek.py` (node_modules fehlt), laufendes Spiel, Handy.
