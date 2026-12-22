@@ -1112,3 +1112,10 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Ausdruck Variante B abgenommen: Brauen innen hoch (`BU`/`BO`), große Kulleraugen, kleines Lächeln, Kopf leicht schief. Steffi wollte „armer Kerl, helft mir“, nicht traurig.
 - Ca. 89.000 Dreiecke wach, 102.000 schlafend. Bei Ruckeln hier abspecken (Moos, Steinplatten). `golemInit` läuft an einer Stelle, die mehrfach aufgerufen wird (Wächter `if(GOLEM.o)return`).
 - Geprüft: `pruefen`, Aufwachen/Einschlafen und Kollision im laufenden Spiel. Nicht geprüft: Handy (Ruckeln, Ladezeit).
+
+## Borken-Kerl neu nach Rundum-Blatt (22.12., mit Steffi, hochgeladen)
+- Erster von 11 Zauberwald-Wesen, neu nach Steffis 360°-Blatt (dort „Baumgeist“): glatter Stamm mit Bauch, gemalte Maserung und Astringe, Lachmund, Astarme, Blätterkrone aus gelappten Blättern, Eichel.
+- `wichtNetze(art,lage)` (läuft allein auch im Worker) + `wichtKind(art,lage)` wie beim Wolf: Netze einmal je Art und Lage, alle Borken-Kerle teilen sie. `art 0` = Borken-Kerl; weitere Wesen als eigene Zweige.
+- Ca. 41.000 Dreiecke, Formen dauert im Test ca. 1,4 bis 3,5 s (im Worker, das Spiel läuft weiter).
+- Schlaf- und Liegepose: noch nicht abgenommen, deshalb steht er vorerst in allen Lagen wie wach (`SCHLAF=null`). `lage 1/2` ist in `wichtNetze` schon angelegt.
+- Geprüft: Syntax, Netze (kein NaN), Bau über `wichtKind` mit Attrappen statt three.js. Nicht geprüft: im laufenden Spiel, `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).
