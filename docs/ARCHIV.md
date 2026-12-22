@@ -1271,3 +1271,7 @@ Nach Steffis Rundum-Blatt „Wächter-Eichel“, von ihr freigegeben („Der ist
 ## Outback-Tierverhalten (22.12., Steffi, nach Bildern freigegeben, Handy-Test offen)
 Alle elf haben eine eigene Stelle und Haltung (`ouPose`, `ouTierFx`, `ouTierPlaetze`, Spots mit `eigen`): Känguru lümmelt/boxt, Koala klammert, Emu brütet (Nest mit Eiern), Rosakakadu duscht (Stein im Sprühnebel), Zebrafink plantscht, Waran macht Männchen, Dornteufel trinkt mit den Füßen, Bilby buddelt/schläft mit Ohren raus, Ameisenigel schleckt Termiten. Bei Nähe: Kragenechse klappt den Kragen auf, Vogelspinne winkt, Ameisenigel rollt sich ein (nicht beim Lieblingstier oder beim Streicheln). Dafür sind Arme (Känguru, Koala), vorderes Spinnenbeinpaar, Halskrause und Flügel (Fink, Kakadu) eigene Gelenke (`ouGelenk`), Aussehen unverändert. Nebenbei: Paar-Plätze holen nur noch passende Arten dazu.
 Geprüft: `pruefen` ohne Fehler, 10 Spielminuten Simulation; nicht am Handy.
+
+## Kletterbaum ans Ufer (22.12., Steffi, nach Bildern freigegeben, Handy-Test offen)
+`KB` jetzt 76.5/50 (vorher 79/55): mehr Platz zur Brücke, die Wurzeln über dem See tauchen ein. Anlaufpunkte der Tiere werden an Land geschoben, ein Schattenplatz liegt jetzt östlich statt im Wasser.
+
