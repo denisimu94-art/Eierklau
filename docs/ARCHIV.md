@@ -1339,3 +1339,9 @@ Beim Aufräumen auf Nisis Wunsch gekürzt oder zusammengefasst. Die gültige, ku
 - `eiNetze` (ohne THREE): Bild 512×256 plus Zierrat als Geometrie, 7.000 bis 16.000 Dreiecke, rund 0,1 s je Sorte am Rechner. `eiSorte` cached Netze und Material (zwei Zeichenaufrufe je Ei), dazu Funkelsterne ab Selten.
 - Der Bodenring ab Mythisch ist weg, jedes Ei hat Nest oder Sockel.
 - Nicht im Spiel und am Handy getestet (nur Syntax, Netze, eigene Bilder).
+
+## Lavagolem neu nach Steffis Rundum-Blatt (22.12., Steffis Claude, von Steffi nach Bildern freigegeben)
+- Kantige Felsbrocken (`brocken`: Schnittkörper aus Ebenen), Lavaherz, Y-Riss auf dem Rücken, Knie-Sechsecke, Vulkankopf mit Flammen, Funken und Rauchschwaden (Sprites, keine Kugeln). Ersetzt den alten `golemWaechter`.
+- `golemNetze`, `golemZunge`, `golemFlammen` ohne THREE; rund 27.000 Dreiecke. Teile: body, kiefer, al, ar, bl, br (Kiefer klappt beim Jagen auf, dahinter Glut). `u.h` 14.4.
+- Erste Fassung hatte Steffi zu harte Linien: Fugen und Kantenrisse sind weicher gemacht.
+- Nicht im Spiel und am Handy getestet (Syntax, Aufbau mit Attrappe, eigene Bilder).
