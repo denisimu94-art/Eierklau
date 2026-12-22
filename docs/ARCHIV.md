@@ -1098,3 +1098,9 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - `NEU['Nashorn']` komplett neu: Panzernashorn-Baby, Körper als ein `netz`, Panzerfalten als Rillen plus feine Linien (Tabellen `HALS`, `HALS2`, `SCHULTER`, `HUEFTE`, `PLATTE`, `AERMEL`, `HOSE`), zwei Hörner mit Hautwulst, Trichterohren mit Haarspitzen, Kulleraugen, rosige Backen, Lächeln als Linie auf der Haut, schräge Nasenlöcher, Zehennägel, Quastenschwanz, Schlafpose. Ca. 65.000 Dreiecke wach, 53.000 schlafend.
 - Erste Fassung nicht abgenommen: Striche wirkten zufällig, er wirkte älter. Danach Gesicht neben dem Zielbild nachgezeichnet; die feinen Stirn- und Schnutenfalten aus dem Bild bewusst weggelassen.
 - Geprüft: Syntax, Netze (wach und schlafend), Hauptnetz ohne offene Kanten. Nicht geprüft: im laufenden Spiel, `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).
+
+## Indischer Riesenflughund neu nach Zielbild (22.12., mit Steffi, hochgeladen)
+- `NEU['Indischer Riesenflughund']` komplett neu: Körper und Kragenwulst als ein `netz` (`grund`, `kragen`, `leib`), Flauschkragen aus Zotteln und Strähnen, Wangenzacken als flache Linsen mit Kopf-Normalen (im `netz` wären so feine Spitzen zerbröselt), Kulleraugen mit Iris, zwei Zähnchen, Spitzohren, Flügel als Umhang mit Fingerknochen und Daumenkrallen, Füße mit drei Zehen. Schlafpose: in die Flügel gewickelt, Daumen halten die „Decke“.
+- Flügelhaut richtet sich nach `grund` (ohne Kragen), damit sie unter dem Kragen verschwindet statt durch ihn durchzustechen.
+- Ca. 70.000 Dreiecke wach, 59.000 schlafend. Hängt an drei Stellen in `asienBau` (`act:'kopfueber'`): bei Ruckeln hier abspecken.
+- Geprüft: Syntax, Netze (wach und schlafend). Nicht geprüft: im laufenden Spiel, Kopfüberhängen (Fußposition nur gerechnet), `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).

@@ -47,6 +47,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Sichuan-Takin:** neu nach Zielbild, von Steffi freigegeben (22.12.), mit kleinen runden Klauen wie im Bild. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
 - **Binturong:** neu nach Zielbild, von Steffi freigegeben (22.12.). Eigene Methode mit Zottelfell, nicht auf die alte `_sitz`-Version zurückbauen.
 - **Nashorn:** neu nach Zielbild als Babynashorn, von Steffi freigegeben (22.12., „perfekt“). Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien (wirkten zufällig und alt).
+- **Indischer Riesenflughund:** neu nach Zielbild als Flughund-Baby, von Steffi freigegeben (22.12., „das behalten wir so“). Schlafend in die Flügel gewickelt. Er wird am Ende um 0.16 nach hinten geschoben, damit die Füße beim Kopfüberhängen am Ast bleiben.
 - **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.
