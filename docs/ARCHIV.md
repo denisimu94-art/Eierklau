@@ -1061,3 +1061,9 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 ## Hinlegen gestaffelt, Testversion (22.12., Steffi und Nisi)
 - Gegen kurze Haker: `petPoseSpar` baut ein neues Liege-/Schlafmodell nur im Umkreis `POSE_NAH`=30 um den Spieler und höchstens alle `POSE_PAUSE`=600 ms; weiter weg bleibt das Tier stehen, fertige Modelle schalten wie bisher um.
 - Abschalten: `POSE_SPAR=false`. Handy-Test offen.
+
+## Sichuan-Takin neu nach Zielbild (22.12., mit Steffi, hochgeladen)
+- `NEU['Sichuan-Takin']` komplett neu: Kopf, Hals, Rumpf, Beine und Schwanz als ein `netz`, eigene Fellsträhnen (`haare`, je ein Dreieck), Kuhohren, geriffelte Hörner, je Fuß zwei runde Klauen, stehend und liegend schlafend. Ca. 45.000 Dreiecke stehend, 40.000 schlafend.
+- Kinnbart: `bartF` (voller Kern plus Zottelspitzen `ZOTTEL`, am Kopf angewachsen), zweite Fellschicht darauf. Farbe leicht Richtung `schatten`, nach unten zeigende Normalen vorn etwas angehoben (sonst dunkle Fleckchen).
+- Runden: glatter Latz mit Bogenkante wirkte wie ein Kragen (abgelehnt). Gewollt war das haarige Kinn wie zuerst, nur ohne Löcher. Danach war der Bart zu hell, an die Fellfarbe angeglichen.
+- Geprüft: Syntax, Netze ohne NaN (wach und schlafend). Nicht geprüft: im laufenden Spiel, `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).

@@ -4162,21 +4162,145 @@ Object.assign(NEU,{
    for(const s of[-1,1]){zug([[s*0.17,By-0.5,0.0],[s*0.18,0.06,0.05]],[[0,0.05],[1,0.04]],0x8a8a94,8,10);for(const dz of[-0.08,0,0.08])A('s',0x8a8a94,s*0.18+dz*0.4,0.04,0.2+dz*0.2,0.05,0.04,0.2)}}
   zug(zf?[[0,0.3,-1.2],[0.3,0.2,-1.6]]:[[0,0.25,-0.9],[0,0.1,-1.4]],[[0,0.13],[1,0.03]],0x2f9a30,8,10);
   if(zf)SCHLAF.tief=0},
- 'Sichuan-Takin'(H){const{A,ell,smin,kegel,netz,augen,backen,linie,ohren,zug,c1}=H,zf=!!SCHLAF,D=0x2a1a16,V3=R.Vector3,up=new V3(0,1,0);
-  /* Neu (21.12., nach Steffis Bild): Takin, goldgelbes zotteliges Fell, dunkle breite Schnauze, geschwungene dunkle Hörner, kräftiger Schulterbuckel */
-  const dk=0x5a4a40,horn=0x5e5650,Hy=zf?0.66:1.22,Hz=zf?1.2:1.1,By=zf?0.56:1.12,Bt=zf?0.5:0.66;
-  const LG=zf?[]:[[[0.36,1.0,0.62],[0.34,0.14,0.7],0.19,0.13],[[0.4,1.0,-0.62],[0.37,0.14,-0.7],0.2,0.135]];
-  const f=(x,y,z)=>{const ax=Math.abs(x);let d=ell(x,y-By,z,0.68,Bt,0.98);d=smin(d,ell(x,y-By-0.1,z-0.42,0.66,Bt+0.12,0.58),0.25);
-   d=smin(d,ell(x,y-Hy,z-Hz,0.46,0.44,0.5),0.26);d=smin(d,ell(x,y-Hy+0.14,z-Hz-0.5,0.3,0.28,0.4),0.16);
-   for(const[a,b,ra,rb]of LG)d=smin(d,kegel(ax,y,z,a,b,ra,rb),0.12);return d};
-  const K=netz(f,[-1,0,-1.3],[1,Hy+0.9,Hz+1.1],0.046,[c1,dk],(x,y,z)=>{const sn=Math.min((z-(Hz+0.4))*5,0.45-Math.abs(x)*1.0,0.5-Math.abs(y-(Hy-0.1))*1.3);return[sn]});
-  augen(K,0.26,Hy+0.12,0.75);backen(K,0.4,Hy-0.12,0.85);
-  {const p=[0,Hy-0.08,Hz+0.9];A('s',0x3a3030,0,p[1]-0.02,p[2],0.34,0.28,0.12);for(const s of[-1,1])A('s',D,s*0.08,p[1]-0.01,p[2]+0.05,0.07,0.09,0.05)}
-  linie(K,[[-0.2,Hy-0.28],[-0.1,Hy-0.33],[0,Hy-0.34],[0.1,Hy-0.33],[0.2,Hy-0.28]],0.011,D);
-  for(const s of[-1,1])zug([[s*0.24,Hy+0.38,Hz-0.15],[s*0.5,Hy+0.5,Hz-0.12],[s*0.72,Hy+0.78,Hz-0.1],[s*0.62,Hy+1.1,Hz-0.05]],[[0,0.1],[0.6,0.07],[1,0.015]],horn,10,22);
-  ohren(0,{typ:'blatt',b:[0.42,Hy+0.18,Hz-0.2],d:[1,0.2,-0.2],L:0.34,W:0.26,T:0.14,innen:0xe0b8a0,col:c1,dreh:0.2});
-  if(!zf)for(let i=0;i<12;i++){const az=hs(i)*6.28,el=(-45+hs(i+40)*40)*Math.PI/180,x=0.68*Math.cos(el)*Math.sin(az),y=By+Bt*Math.sin(el),z=0.0+0.98*Math.cos(el)*Math.cos(az)*(z0=>1)(0),n=new V3(x/0.68**2,(y-By)/Bt**2,z/0.98**2).normalize(),dr=n.clone().add(new V3(0,-0.7,-0.1)).normalize(),m=A('k',c1,x+dr.x*0.1,y+dr.y*0.1,z+dr.z*0.1,0.14,0.26,0.14);m.quaternion.setFromUnitVectors(up,dr)}
-  zug(zf?[[0,0.5,-0.95],[0.05,0.4,-1.1]]:[[0,0.98,-0.98],[0,0.8,-1.15]],[[0,0.07],[1,0.04]],c1,8,12);
+ 'Sichuan-Takin'(H){const{A,ell,smin,kegel,netz,zug,c1}=H,zf=!!SCHLAF,zu=zf&&!SCHLAF.wach,F3=R.Vector3;
+  /* Neu (22.12., nach Steffis Zielbild "Rundum-Ansicht"): zotteliges Honigfell, Schopf, geriffelte Hoerner, dunkles Schnaeuzchen, rosa Baeckchen, kurze Beine mit runden Klauen */
+  const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},F=h=>new R.Color(h),
+   gold=F(0xe2ad62),hell=F(0xf3cd8a),schatten=F(0xc08443),bein=F(0x8a643f),grau=F(0x8a7260),graud=F(0x66534a),rosa=F(0xf6948a);
+  const Hy=zf?0.85:1.68,Hz=zf?1.18:1.02,hs3=(i,j,k)=>{const q=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return q-Math.floor(q)},fell=(x,y,z)=>{const X=x*7,Y=y*5,Z=z*7,i=Math.floor(X),j=Math.floor(Y),k=Math.floor(Z),u=ss(0,1,X-i),v=ss(0,1,Y-j),w=ss(0,1,Z-k),l=(a,b,t)=>a+(b-a)*t,e=(dj,dk)=>l(hs3(i,j+dj,k+dk),hs3(i+1,j+dj,k+dk),u);return l(l(e(0,0),e(1,0),v),l(e(0,1),e(1,1),v),w)*2-1};
+  const nHaut=(f,x,y,z)=>new F3(f(x+0.004,y,z)-f(x-0.004,y,z),f(x,y+0.004,z)-f(x,y-0.004,z),f(x,y,z+0.004)-f(x,y,z-0.004)).normalize(),
+   vornZ=(f,x,y,z1,z0)=>{let z=z1;while(z>z0&&f(x,y,z)>0)z-=0.02;let a=z,b=z+0.02;for(let i=0;i<12;i++){const m=(a+b)/2;if(f(x,y,m)>0)b=m;else a=m}return(a+b)/2};
+  /* Dreiecke immer nach aussen drehen (passend zu den Normalen) */
+  const richte=(P,N,I)=>{for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],w=P[c+2]-P[a+2];
+     if((uy*w-uz*vy)*(N[a]+N[b]+N[c])+(uz*vx-ux*w)*(N[a+1]+N[b+1]+N[c+1])+(ux*vy-uy*vx)*(N[a+2]+N[b+2]+N[c+2])<0){const h=I[t+1];I[t+1]=I[t+2];I[t+2]=h}}};
+  const eigen=(P,N,C,I)=>{const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P,3));ge.setAttribute('normal',new R.Float32BufferAttribute(N,3));ge.setAttribute('color',new R.Float32BufferAttribute(C,3));ge.setIndex(I);const m=A('s',NEU._vm(),0,0,0,1,1,1);m.geometry=ge;m.userData.fest=1;return m};
+  const faerbe=(m,farbe)=>{const p=m.geometry.attributes.position.array,C=new Float32Array(p.length),c=new R.Color();for(let i=0;i<p.length;i+=3){farbe(c,p[i],p[i+1],p[i+2]);C[i]=c.r;C[i+1]=c.g;C[i+2]=c.b}m.geometry.setAttribute('color',new R.Float32BufferAttribute(C,3));m.material=NEU._vm();m.userData.fest=1};
+  /* Zotteln: je ein schmales Dreieck in der Farbe des Untergrunds, Spitze heller */
+  let saat=11;const zuf=()=>(saat=saat*16807%2147483647)/2147483647;
+  const haare=(quellen,dichte,wuchs,laenge)=>{const P=[],N=[],C=[],I=[];let rest=0;
+    for(const m of quellen){const g_=m.geometry,p=g_.attributes.position.array,n=g_.attributes.normal.array,c=g_.attributes.color.array,idx=g_.index.array||g_.index;
+     for(let t=0;t<idx.length;t+=3){const a=idx[t]*3,b=idx[t+1]*3,d=idx[t+2]*3,ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[d]-p[a],vy=p[d+1]-p[a+1],vz_=p[d+2]-p[a+2];
+      rest+=0.5*Math.hypot(uy*vz_-uz*vy,uz*vx-ux*vz_,ux*vy-uy*vx)*dichte;
+      while(rest>=1){rest-=1;let r1=zuf(),r2=zuf();if(r1+r2>1){r1=1-r1;r2=1-r2}const r0=1-r1-r2,mix=(A_,o)=>A_[a+o]*r0+A_[b+o]*r1+A_[d+o]*r2,q=new F3(mix(p,0),mix(p,1),mix(p,2)),nn=new F3(mix(n,0),mix(n,1),mix(n,2)).normalize(),far=[mix(c,0),mix(c,1),mix(c,2)];
+        const L=laenge(q.x,q.y,q.z)*(0.7+0.6*zuf());if(L<0.012)continue;const dir=wuchs(q.x,q.y,q.z);dir.addScaledVector(nn,-dir.dot(nn));if(dir.length()<1e-4)continue;dir.normalize();
+        const seite=new F3(nn.x,nn.y,nn.z).cross(dir).addScaledVector(nn,(zuf()-0.5)*0.6).addScaledVector(dir,(zuf()-0.5)*0.35).normalize(),br=0.008+L*0.1;
+        const b1=q.clone().addScaledVector(seite,-br).addScaledVector(nn,0.002),b2=q.clone().addScaledVector(seite,br).addScaledVector(nn,0.002),sp_=q.clone().addScaledVector(dir,L).addScaledVector(nn,0.005+L*0.16);
+        const i0=P.length/3,hf=1.13+0.2*zuf();for(const v of[b1,b2,sp_]){P.push(v.x,v.y,v.z);N.push(nn.x,nn.y,nn.z)}C.push(...far,...far,Math.min(1,far[0]*hf),Math.min(1,far[1]*hf),Math.min(1,far[2]*hf));I.push(i0,i0+1,i0+2)}}}
+    richte(P,N,I);return eigen(P,N,C,I)};
+
+  /* ---------- Form: Kopf, Hals, Rumpf und Beine aus einem Guss ---------- */
+  /* Kinnbart: voller Kern und darunter runde Zottelspitzen, alles aus einem Guss */
+  const ZOTTEL=[[0,-0.54,0.24,0,-0.8,0.24,0.14,0.05],[0.13,-0.51,0.22,0.19,-0.74,0.22,0.13,0.048],[0.24,-0.44,0.16,0.34,-0.66,0.15,0.13,0.045],[0.31,-0.33,0.07,0.45,-0.54,0.05,0.13,0.042]],
+   bartF=(x,y,z)=>{const X=Math.abs(x),Y=y-Hy,Z=z-Hz;let d=kegel(x,Y,Z,[0,-0.38,0.19],[0,-0.6,0.22],0.27,0.15);
+    for(const[a,b,c,e,f,g,r,q]of ZOTTEL)d=smin(d,kegel(X,Y,Z,[a,b,c],[e,f,g],r,q),0.06);return d};
+  const kopfF=(x,y,z)=>{const X=Math.abs(x),Y=y-Hy,Z=z-Hz;let d=ell(x,Y-0.03,Z,0.46,0.46,0.43);
+   d=smin(d,kegel(x,Y,Z,[0,0.02,0.08],[0,-0.27,0.46],0.37,0.245),0.14);
+   d=smin(d,ell(x,Y+0.31,Z-0.47,0.3,0.245,0.265),0.09);
+   d=smin(d,ell(X-0.23,Y+0.18,Z-0.04,0.31,0.34,0.32),0.14);
+   d=smin(d,kegel(X,Y,Z,[0.36,-0.2,-0.02],[0.5,-0.46,-0.05],0.19,0.08),0.1);
+   d=smin(d,bartF(x,y,z),0.09);
+   /* Schopf: weiches Puschel mit Pony */
+   d=smin(d,ell(x,Y-0.45,Z-0.1,0.27,0.17,0.25),0.1);
+   d=smin(d,ell(X-0.13,Y-0.4,Z-0.27,0.15,0.11,0.16),0.07);
+   d=smin(d,ell(x,Y-0.38,Z-0.34,0.11,0.12,0.13),0.06);
+   return d};
+  const VB=zf?[[0.36,0.24,0.5],[0.43,0.14,1.12],0.18,0.12]:[[0.33,0.86,0.46],[0.31,0.17,0.52],0.22,0.135],
+   HB=zf?[[0.55,0.28,-0.62],[0.67,0.14,-0.04],0.22,0.12]:[[0.37,0.92,-0.66],[0.38,0.17,-0.73],0.25,0.14];
+  const beinF=(x,y,z)=>{const X=Math.abs(x);return Math.min(kegel(X,y,z,...VB),kegel(X,y,z,...HB))};
+  const rumpfF=(x,y,z)=>{const X=Math.abs(x);let d;
+   if(zf){d=ell(x,y-0.56,z+0.18,0.69,0.54,0.8);d=smin(d,ell(x,y-0.6,z+0.6,0.66,0.55,0.5),0.18);d=smin(d,ell(x,y-0.68,z-0.26,0.65,0.57,0.55),0.18);d=smin(d,ell(x,y-0.48,z-0.56,0.5,0.42,0.4),0.14);
+     d=smin(d,kegel(x,y,z,[0,0.62,0.45],[0,Hy-0.06,Hz-0.22],0.43,0.34),0.16);d=smin(d,kegel(x,y,z,[0,0.84,-1.02],[0.1,0.34,-1.2],0.15,0.035),0.08)}
+   else{d=ell(x,y-1.0,z+0.18,0.65,0.56,0.78);d=smin(d,ell(x,y-1.06,z+0.62,0.65,0.59,0.5),0.18);d=smin(d,ell(x,y-1.2,z-0.24,0.62,0.62,0.54),0.18);d=smin(d,ell(x,y-0.96,z-0.52,0.51,0.46,0.4),0.14);
+     d=smin(d,kegel(x,y,z,[0,0.86,0.68],[0,0.48,0.76],0.25,0.045),0.14);d=smin(d,kegel(x,y,z,[0,1.28,0.5],[0,Hy-0.1,Hz-0.22],0.45,0.35),0.15);
+     d=smin(d,kegel(x,y,z,[0,1.4,-1.06],[0,1.16,-1.27],0.11,0.115),0.05);d=smin(d,kegel(x,y,z,[0,1.16,-1.27],[0,0.76,-1.3],0.115,0.03),0.04)}
+   return smin(d,beinF(x,y,z),0.09)};
+  const formF=(x,y,z)=>smin(kopfF(x,y,z),rumpfF(x,y,z),0.09);
+  const K=netz(formF,[-1.02,-0.02,-1.5],[1.02,Hy+0.8,Hz+0.86],0.052,[c1]);
+  const maul=(X,Y,Z)=>Math.max(ss(1.18,0.72,Math.hypot(X/0.31,(Y+0.34)/0.27))*ss(0.2,0.42,Z),ss(1.2,0.2,Math.hypot(X/0.2,(Y+0.1)/0.3))*ss(0.26,0.46,Z)*0.55);
+  const mg=(X,Y,Z)=>maul(X,Y,Z)*ss(-0.56,-0.49,Y);
+  for(const m of K)faerbe(m,(c,x,y,z)=>{const X=Math.abs(x),Y=y-Hy,Z=z-Hz,n=fell(x,y,z),b=beinF(x,y,z);
+    c.copy(gold).lerp(hell,ss(zf?0.6:1.1,zf?1.15:1.85,y)*0.6);c.lerp(schatten,ss(zf?0.45:0.95,zf?0.05:0.42,y)*0.75);
+    c.lerp(hell,ss(0.05,0.3,Z)*ss(-0.2,0.25,Y)*ss(0.5,0.15,X)*0.6);c.lerp(hell,ss(0.34,0.56,Y)*0.5);
+    if(!zf&&b<0.06){c.lerp(bein,ss(0.5,0.38,y)*ss(0.22,0.33,y)*0.85*ss(0.06,0.01,b));c.lerp(schatten,ss(0.24,0.12,y)*0.6)}
+    {const bd=bartF(x,y,z),u=ss(-0.34,-0.52,Y);c.lerp(schatten,ss(0.07,0.01,bd)*u*0.4);c.lerp(schatten,ss(0.015,0.05,bd)*ss(0.17,0.07,bd)*u*0.22)}
+    c.multiplyScalar(1+0.07*n);
+    const m_=mg(X,Y,Z);c.lerp(grau,m_);c.lerp(graud,ss(0.55,1,m_)*ss(-0.2,-0.34,Y)*0.55);
+    c.lerp(rosa,ss(1.25,0.3,Math.hypot((X-0.4)/0.14,(Y+0.13)/0.11))*ss(0.02,0.2,Z)*0.72)});
+
+  /* ---------- Augen ---------- */
+  const irisM=F(0x3d1d10),irisH=F(0x9a5426),irisR=F(0x1c0c08),pupille=F(0x0c0707),weiss=F(0xfff6ee),augen_=[];
+  for(const s of[-1,1]){const d=0.245,{p,n}=NEU._treff(H,K,s*0.305,Hy+0.075),nb=n.clone().lerp(new F3(0,0,1),0.3).normalize(),c=p.clone().addScaledVector(n,-d*0.12),rx=-Math.asin(nb.y),ry=Math.atan2(nb.x,nb.z),rt=new F3(0,1,0).cross(nb).normalize(),up=nb.clone().cross(rt).normalize(),ha=d/2,hb=d*0.54,hc=d*0.3;augen_.push(c);
+   const ort=(u,v,ab)=>c.clone().addScaledVector(rt,u).addScaledVector(up,v).addScaledVector(nb,hc*Math.sqrt(Math.max(0,1-(u/ha)**2-(v/hb)**2))+ab),glanz=(u,v,gr)=>{const q=ort(u,v,0.008);A('s',hiM,q.x,q.y,q.z,gr,gr,gr*0.3).rotation.set(rx,ry,0,'YXZ')};
+   A('s',eyeM,c.x,c.y,c.z,d,d*1.08,d*0.6).rotation.set(rx,ry,0,'YXZ');
+   if(!zu){const Rr=8,J=28,P=[],N=[],C=[],I=[],k=new R.Color();for(let i=0;i<=Rr;i++)for(let j=0;j<=J;j++){const q=i/Rr,a=j/J*Math.PI*2,u=Math.cos(a)*q*d*0.47,v=Math.sin(a)*q*d*0.505,pos=ort(u,v,0.003);P.push(pos.x,pos.y,pos.z);N.push(nb.x,nb.y,nb.z);
+        const h=Math.sin(a)*q;k.copy(irisM).lerp(irisH,ss(0.0,-0.75,h)*ss(0.38,0.62,q)).lerp(irisR,Math.max(ss(0.74,0.9,q),ss(0.1,0.9,h)*0.7));k.lerp(pupille,ss(0.035,-0.035,Math.hypot(u,v-d*0.04)/d-0.25));
+        k.lerp(weiss,ss(0.84,0.9,q)*ss(0.55,0.85,Math.cos(a)*s)*ss(0.75,0.35,Math.abs(Math.sin(a)+0.15)));C.push(k.r,k.g,k.b)}
+      for(let i=0;i<Rr;i++)for(let j=0;j<J;j++){const a=i*(J+1)+j,b=a+J+1;I.push(a,b,b+1,a,b+1,a+1)}richte(P,N,I);eigen(P,N,C,I);
+      const bogen=[24,55,90,125,156].map(w=>{const r=w*Math.PI/180,q=c.clone().addScaledVector(rt,Math.cos(r)*ha*1.03).addScaledVector(up,Math.sin(r)*hb*1.03).addScaledVector(nb,hc*0.42);return[q.x,q.y,q.z]});zug(bogen,[[0,0.005],[0.5,0.015],[1,0.005]],0x3a2012,8,20)}
+   glanz(-d*0.15,d*0.19,d*0.27);glanz(d*0.17,-d*0.19,d*0.11);
+   /* kleine Braue */
+   zug([[0.2,0.282],[0.29,0.316],[0.38,0.29]].map(([u,v])=>{const x=s*u,y=Hy+v,z=vornZ(formF,x,y,Hz+1,Hz-0.3);return[x,y,z+0.03]}),[[0,0.004],[0.5,0.011],[1,0.004]],0xa9783f,6,12)}
+
+  /* ---------- Nase ---------- */
+  {const ny=Hy-0.255,nz=vornZ(formF,0,ny,Hz+1.1,Hz)-0.012;
+   const nase=(x,y,z)=>smin(ell(x,y-ny-0.014,z-nz,0.165,0.078,0.07),ell(x,y-ny+0.038,z-nz,0.07,0.075,0.066),0.06);
+   for(const m of netz(nase,[-0.22,ny-0.15,nz-0.1],[0.22,ny+0.12,nz+0.1],0.022,[0x58473f]))m.userData.fest=1;
+   for(const s of[-1,1]){const x=s*0.086,y=ny+0.006,z=vornZ(nase,x,y,nz+0.2,nz-0.05);A('s',0x241a18,x,y,z-0.006,0.07,0.042,0.03).rotation.set(0,s*0.35,s*0.5,'YXZ')}
+   A('s',0x9a847a,0,ny+0.058,vornZ(nase,0,ny+0.058,nz+0.2,nz-0.05)-0.002,0.1,0.02,0.02)}
+
+  /* ---------- Laecheln ---------- */
+  {const linie=(pts,r)=>zug(pts.map(([x,v])=>{const y=Hy+v,z=vornZ(formF,x,y,Hz+1.1,Hz-0.1),n=nHaut(formF,x,y,z);return[x+n.x*0.006,y+n.y*0.006,z+n.z*0.006]}),[[0,r*0.6],[0.5,r],[1,r*0.6]],0x3a2620,8,pts.length*6);
+   linie([[0,-0.33],[0,-0.39],[0,-0.442]],0.011);
+   linie([[-0.235,-0.375],[-0.19,-0.418],[-0.1,-0.45],[0,-0.447],[0.1,-0.45],[0.19,-0.418],[0.235,-0.375]],0.013)}
+
+  /* ---------- Zotteln ---------- */
+  const nah=(x,y,z)=>augen_.some(e=>Math.hypot(x-e.x,y-e.y,z-e.z)<0.2);
+  const teil=(x,y,z)=>kopfF(x,y,z)<rumpfF(x,y,z);
+  const aufBart=(x,y,z)=>y-Hy<-0.3&&bartF(x,y,z)<0.035,bartWuchs=(x,y,z)=>{const X=Math.abs(x);let t=0;for(const v of[0.19,0.34,0.45])if(Math.abs(X-v)<Math.abs(X-t))t=v;return new F3((Math.sign(x)*t-x)*1.1+x*0.2,-1,0)},
+   bartLang=(x,y,z)=>{const X=Math.abs(x),Y=y-Hy;return y<0.2?0.03:(0.085+0.03*ss(-0.55,-0.4,Y))*(1-0.6*ss(0.24,0.1,X)*ss(-0.64,-0.52,Y)*ss(0.3,0.4,z-Hz))};
+  const fellK=haare(K,560,(x,y,z)=>{const X=Math.abs(x),Y=y-Hy,Z=z-Hz;
+     if(aufBart(x,y,z))return bartWuchs(x,y,z);
+     if(teil(x,y,z)){if(Y>0.3&&X<0.34&&Z>-0.12)return new F3(x*1.3,Z>0.2?-0.55:0.45,(Z-0.02)*2.2);if(Y<-0.42)return new F3(x*0.4,-1,0);if(Math.abs(x)>0.34&&Y<-0.12&&Z>-0.2)return new F3(x*0.35,-1,-0.35);return new F3(x,(Y+0.22)*0.9,Z-0.75)}
+     return new F3(x*0.25,-1,y>(zf?0.95:1.45)?-1.8:-0.3)},
+    (x,y,z)=>{const X=Math.abs(x),Y=y-Hy,Z=z-Hz;
+     if(nah(x,y,z)||mg(X,Y,Z)>0.12||(Z>0.3&&Y<-0.2&&Y>-0.5&&X<0.33))return 0;
+     if(X<0.11&&Y>-0.62&&Y<-0.46&&Z>0.3)return 0;
+     if(aufBart(x,y,z))return bartLang(x,y,z);
+     if(y<0.24)return 0.03;
+     if(teil(x,y,z))return Y>0.33&&X<0.34&&Z>-0.12?0.14:Y<-0.44?0.15:Z>0.22?0.036:X>0.38&&Y<-0.1?0.095:0.06;
+     if(beinF(x,y,z)<0.035&&y<(zf?0.3:0.56))return y<0.3?0.035:0.075;
+     return y<(zf?0.3:0.68)?0.16:0.115});
+
+  const fellB=haare(K,520,bartWuchs,(x,y,z)=>{const X=Math.abs(x),Y=y-Hy;return!aufBart(x,y,z)||mg(X,Y,z-Hz)>0.12||(X<0.11&&Y>-0.62&&Y<-0.46&&z-Hz>0.3)?0:bartLang(x,y,z)*0.75});
+
+  for(const m of[...K,fellK,fellB]){const p=m.geometry.attributes.position.array,n=m.geometry.attributes.normal.array,v=new F3();
+    for(let i=0;i<p.length;i+=3){const Y=p[i+1]-Hy;if(Y>-0.3)continue;if(Y>-0.95&&p[i+2]>Hz-0.4&&Math.abs(p[i])<0.75&&(n[i+1]<-0.12||n[i+2]<0.2)){v.set(n[i],Math.max(n[i+1],-0.12),Math.max(n[i+2],0.2)).normalize();n[i]=v.x;n[i+1]=v.y;n[i+2]=v.z}const w=ss(0.09,0.02,bartF(p[i],p[i+1],p[i+2]))*ss(-0.3,-0.48,Y);if(w<=0)continue;
+      v.set(n[i],n[i+1]+Math.max(0,-0.15-n[i+1])*w,n[i+2]+Math.max(0,0.1-n[i+2])*w).normalize();n[i]=v.x;n[i+1]=v.y;n[i+2]=v.z}}
+
+  /* ---------- Ohren: breit zur Seite, innen rosigbraun ---------- */
+  {const innen=F(0xc9876c),tiefi=F(0x96604a);
+  for(const s of[-1,1]){const ax=new F3(s,0.08,-0.45).normalize(),n=new F3(s*0.85,-0.1,1);n.addScaledVector(ax,-n.dot(ax)).normalize();const e=n.clone().cross(ax).normalize();if(e.y<0)e.multiplyScalar(-1);
+   const B=new F3(s*0.38,Hy+0.2,Hz-0.12),L=0.56,W=0.185,U=22,V=20,k=new R.Color(),dick=t=>Math.sqrt(Math.max(0,1-Math.max(0,t)**5)),hw=t=>W*Math.pow(Math.max(0,1-Math.max(0,t)**2),0.75)*(0.6+0.4*ss(-0.2,0.42,t));
+   for(const front of[1,0]){const P=[],C=[],I=[],Nn=[];for(let i=0;i<=U;i++)for(let j=0;j<=V;j++){const u=-Math.cos(i/U*Math.PI),t=-0.2+1.2*Math.sin(j/V*Math.PI/2),
+        z=front?(0.055*Math.sqrt(Math.max(0,1-u**4))-0.075*Math.exp(-((u/0.56)**2))*ss(0.05,0.35,t))*dick(t):-0.068*Math.pow(Math.max(0,1-u*u),0.6)*dick(t),
+        p=B.clone().addScaledVector(ax,t*L).addScaledVector(e,u*hw(t)).addScaledVector(n,z);P.push(p.x,p.y,p.z);Nn.push(front?n.x:-n.x,front?n.y:-n.y,front?n.z:-n.z);
+        if(front){const q=Math.max(Math.abs(u)/0.66,(t-0.8)*6+1,(0.2-t)*5+1);k.copy(innen).lerp(tiefi,ss(0.7,0.1,Math.hypot(u*1.4,(t-0.3)*2))).lerp(gold,ss(0.86,1.08,q))}else k.copy(gold).lerp(hell,ss(0.5,1,t)*0.6);
+        C.push(k.r,k.g,k.b)}
+      for(let i=0;i<U;i++)for(let j=0;j<V;j++){const a=i*(V+1)+j,b=a+V+1;I.push(a,b,a+1,b,b+1,a+1)}richte(P,Nn,I);
+      const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P,3));ge.setAttribute('color',new R.Float32BufferAttribute(C,3));ge.setIndex(I);ge.computeVertexNormals();const m=A('s',NEU._vm(),0,0,0,1,1,1);m.geometry=ge;m.userData.fest=1;
+      haare([m],front?150:300,()=>new F3(s,0.2,-0.1),(x,y,z)=>{const r=(x-B.x)*ax.x+(y-B.y)*ax.y+(z-B.z)*ax.z,q=Math.abs((x-B.x)*e.x+(y-B.y)*e.y+(z-B.z)*e.z);return front&&q<0.1&&r<0.42?0:0.04})}}}
+
+  /* ---------- Hoerner mit Rillen ---------- */
+  {const hf=F(0x87765f),hr=F(0x564839),hs=F(0x2e251f);
+  for(const s of[-1,1]){const cv=new R.CatmullRomCurve3([[s*0.17,0.34,0.0],[s*0.44,0.43,-0.12],[s*0.63,0.55,-0.3],[s*0.68,0.77,-0.39],[s*0.54,1.0,-0.31]].map(([x,y,z])=>new F3(x,Hy+y,Hz+z))),N=64,M=16,P=[],Nn=[],C=[],I=[],k=new R.Color();let nv=new F3(0,0,1);
+   for(let i=0;i<=N;i++){const t=i/N,m=cv.getPoint(t),T=cv.getPoint(Math.min(1,t+0.01)).sub(cv.getPoint(Math.max(0,t-0.01))).normalize();nv=nv.addScaledVector(T,-nv.dot(T)).normalize();const bi=T.clone().cross(nv),
+     rille=Math.pow(Math.abs(Math.sin(t*34)),0.35),stark=ss(0.78,0.5,t),r=(0.128*Math.pow(1-t,0.6)+0.006)*(1+stark*0.09*(rille-0.7))*(i===N?0.05:1);
+    for(let j=0;j<=M;j++){const a=j/M*Math.PI*2,dir=nv.clone().multiplyScalar(Math.cos(a)).addScaledVector(bi,Math.sin(a)),q=m.clone().addScaledVector(dir,r);P.push(q.x,q.y,q.z);Nn.push(dir.x,dir.y,dir.z);
+     k.copy(hf).lerp(hr,(1-rille)*stark*0.9+ss(0.2,0.0,t)*0.35).lerp(hs,ss(0.66,0.95,t));C.push(k.r,k.g,k.b)}}
+   for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;I.push(a,b,a+1,a+1,b,b+1)}richte(P,Nn,I);eigen(P,Nn,C,I)}}
+
+  /* ---------- Klauen: je Fuss zwei runde Haelften ---------- */
+  for(const s of[-1,1])for(const[x,z]of zf?[[0.43,1.14],[0.68,0.0]]:[[0.31,0.53],[0.38,-0.72]])for(const d of[-0.054,0.054]){
+    A('s',0x5f4e42,s*x+d,0.076,z+0.045,0.138,0.155,0.23)}
   if(zf)SCHLAF.tief=0},
  'Elefant'(H){const{A,ell,smin,kegel,netz,linie,zug,c1}=H,zf=!!SCHLAF,V3=R.Vector3,F3=R.Color;
   /* Neu (22.12., nach Steffis Rundum-Bild): runder Babykopf, weite weiche Ohren, glatter Rüssel mit feinen Fältchen und rosa Spitze,
