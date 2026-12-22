@@ -1406,3 +1406,13 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - `chArmHaut`: Unterarm und Hand sind ein Profil mit weichem Handgelenk, gleiche Normalen und gleiches Hautmaterial (vorher war die Hand heller und eine aufgesetzte Kugel). Gilt für alle Kleider; unter Ärmeln schaut nur die Hand heraus. Mit Handschuhen bleibt die alte runde Hand darunter.
 - Wonyoung-Rock (`wonyKleid`) rundum etwa 15 % schmaler, Umhang dazu näher am Rücken.
 - Fehler behoben: Der Marshmallow-Stock begann bei vielen Kleidern an der Schulter statt in der Hand.
+
+## Wüste neu (22.12., Nisi, nach Bildern hochgeladen zum Anschauen im Spiel)
+- Aufbau (`WUD`, `wuBau`): Block-Pyramide mit goldener Spitze, Sandsteinfelsen mit Quelle und kleinem Wasserfall, Oasenteich mit eigenem Rand, begehbare Dünen mit Windrippeln (`wuH`, `wuMat`), Kakteen, Grün in Gruppen, Fackelschalen, Teppich, bemalte Tontöpfe (`wuTopf`, 3 Formen).
+- Pyramide ohne Eingang (Wunsch Steffi). Nisi mochte die glatten Steine, Steffi die raue Textur mit bunten Lagen: eingebaut ist das Mittelding (`WU_PYR_MIX`=0.5; 0 glatt, 1 rau), nach Vergleichsbild A/B/C.
+- Palmen: Stamm mit versetzten spitzen Schuppen (Netz läuft an den Kanten), gefiederte Wedel (`wuWedel`), zwei trockene Wedel, drei Datteltrauben.
+- Hängematte samt ihren zwei Palmen näher an den See gerückt (x 40,6/40,8).
+- Schlangenkorb (`wKorb`, vorher Steffis glatter Korb, auf Nisis Wunsch neu): geflochten, gemaltes Band wie bei den Töpfen, gedrehte Ränder, zwei Henkel. Flöte und Schlange unverändert.
+- Keine Sternschnuppen (Nisi: nur Kosmos); neue Mitmach-Sachen bewusst weggelassen (Hängematte und Schlange gibt es schon).
+- Fehler behoben: Tiere sanken bei Beschäftigungen in Dünen (Dünenhöhe in die Plätze), bei hohem Tempo lief man durch Dünen, grüner Streifen zwischen Wüstensand und Strand (`wuStrand`).
+- Geprüft: `ek.py pruefen` ohne Fehler, Laufen/Springen, Tierlauf Tag und Nacht ohne NaN, Hängematte und Flöte; rund 12,2 Mio. Dreiecke in der Welt (vorher rund 12,0). Handy-Test offen.

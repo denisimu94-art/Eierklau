@@ -56,7 +56,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.
 - **Vulkan:** Alte Versionen (zu roh) nicht zurückholen. Die neue gefällt Nisi sehr: keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter. Quellenablauf ist ein kurzer Fall von Becken zu Becken, kein langes Band übers Wasser.
 - **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden.
-- **Wüste:** eine Pyramide, keine Blumen/Büsche, keine Steintürme, kein roter Ball.
+- **Wüste:** eine Pyramide ohne Eingang (Steffi), keine Blumen/Büsche, keine Steintürme, kein roter Ball, keine Sternschnuppen (nur Kosmos, Nisi). Pyramidensteine: Mittelding aus glatt (Nisi) und rau (Steffi), `WU_PYR_MIX`.
 - **Outback:** kein Bumerang, keine blauen Kristalle, keine Felsmalereien; naturell, nicht mehr Blumen.
 - **Zauberbaum:** geschlossene Augen, keine Zähne, keine Rune, keine Eule, keine Laternen am Boden. Laternen, Kissen, Schaukel sind abgenommen.
 - **Moor:** nur zwei knochige Bäume (keine weiteren), keine runden Bäume am Südrand.
@@ -73,7 +73,7 @@ Draufsicht: rechts = +x, oben = Mauer (kleines z).
 | (`moor`) | Vulkangebiet auf dem Moor-Plateau: Vulkane, Höhle, Leiter-Plattform, heiße Quelle, Geysire | x -122..-77, z 3..35, Höhe 3, `VU`, Station `lava` | `vuBau`, `vuFxBau`/`vuFx` in `ZB.moor` |
 | `urzeit` | Urzeit-Land (Dinos) rechts vom Vulkan, zwei Ebenen, Seilrutsche | x -76..-26, z 3..23, `DI`, `SEIL` | `ZB.urzeit`, `di…` |
 | `outback` | Rote Schlucht, Bach, Riff im See | x 28..55, z 3..31, `ouD`, `ouNatur` | `ZB.outback` |
-| `oase` | Wüste | `WWZ` (24, 44), `WUD` | `ZB.oase` |
+| `oase` | Wüste | `WWZ` (24, 44), `WUD` | `wuBau` in `ZB.oase` |
 | `teich`, `berg` | Bergsee mit Seearm | `BS` (82, 28), `BSI` Insel | `ZB.teich`, `ZB.berg` |
 | `berg` (Ostseite) | Asien-Berg (Tempel, Treppen) und Japan-Garten (Koi-Teich, Mondbrücke, Kirschen, Wunschbaum) | `ASD`, `GA` | `asBau`, `gaBau` in `ZB.berg` |
 | `schnee` | Schneeland | `SN` (47, 85) | `ZB.schnee` |
@@ -102,6 +102,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Der Seilrutschen-Start (Vulkan-Plattform) zählt zur Zone `moor`, nicht `lava`.
 - Greif: `greifNetze` läuft auch allein im Worker, dort nichts von außen benutzen (ca. 50.000 Dreiecke, für alle Greife geteilt).
 - `kacheln(world,32)` (ganz am Ende) teilt große Welt-Netze beim Start in Kacheln: neue große statische Netze davor anlegen, spätere Änderungen müssen die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` statt aller `PSOL`.
+- Wüste: Dünenhöhe aus `wuBoden` (Plätze und Posen mitrechnen). Korbprofil `KORBR` gilt auch für Korbboden und Schlange.
 - Wasserfall-Terrassen (`wfTerrassen`): Grundriss in `wfBecken`/`wfDrin` mitpflegen (Wassertiere außen herum).
 
 ## Offen
@@ -112,6 +113,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Falls es ruckelt: Asien-Garten Blumen/Bäume schlanker, Urzeit abspecken, Regenbogenschlange Schuppen gröber, Zauberwald-Wesen Dreiecke gröber.
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
 - Zauberwald-Wesen (Steffi): 10 von 11 neu (`wichtNetze`, durchsichtige Flügel: Netz `glas`). Lage 2 (wach sitzend) zeigt noch die Stehfigur.
+- Neue Wüste (22.12.): Nisi und Steffi schauen sie im Spiel an, noch nicht abgenommen.
 - **Handy-Test** steht fast überall aus (Ruckeln, Ladezeit).
 - Idee: tägliche Tierwünsche (Herzen als Belohnung). Erst mit beiden absprechen.
 - Steffi: evtl. noch Export des alten Spielstands aus ihrer alten Version.
