@@ -50,7 +50,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Sichuan-Takin:** neu nach Zielbild, von Steffi freigegeben (22.12.), mit kleinen runden Klauen wie im Bild. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
 - **Nashorn** (Baby nach Zielbild, abgenommen): Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien.
 - **Indischer Riesenflughund** (Baby nach Zielbild, abgenommen): Schlafend in die Flügel gewickelt. Er ist um 0.16 nach hinten geschoben (Füße am Ast).
-- **Tiere bewegen sich passend** (Steffi, 22.12., gilt für jedes neue): Asien-Tiere laufen auf vier Beinen statt zu hüpfen, Vögel tippeln und schlagen beim Fliegen mit den Flügeln, der Flughund flattert.
+- **Jedes neue Tier** (Steffi, 22.12.) bewegt sich passend (Vögel tippeln/flattern, Vierbeiner laufen, kein Hüpfen) und bekommt 1–2 arttypische Beschäftigungen (Vorbild `OU_ACT`).
 - **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.
