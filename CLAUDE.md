@@ -45,6 +45,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.
 - **Vulkan:** Die alten Versionen wurden als zu roh abgelehnt, nicht aus der Git-Geschichte zurückholen. Die neue (21.12.) gefällt Nisi sehr: keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter.
+- **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden (sah wie extra erhöht aus).
 - **Wüste:** eine Pyramide, keine Blumen/Büsche, keine Steintürme, kein roter Ball.
 - **Outback:** kein Bumerang, keine blauen Kristalle, keine Felsmalereien.
 - **Zauberbaum:** geschlossene Augen, keine Zähne, keine Rune, keine Eule, keine Laternen am Boden. Laternen, Kissen, Schaukel sind abgenommen.
@@ -58,6 +59,7 @@ Draufsicht: rechts = +x, oben = Mauer (kleines z).
 | `zauberbaum` | Zauberbaum mit Korbschaukel | `ZBM` (-107.5, 60) | `zauberbaum` |
 | `moor` | Moor mit Plateau | `UVO` (-88, 26), `UV`, `uvH` | `ZB.moor` |
 | (`moor`) | Vulkangebiet auf dem Moor-Plateau: Vulkane, Höhle, Leiter-Plattform, heiße Quelle, Geysire | x -122..-77, z 3..35, Höhe 3, `VU`, Station `lava` | `vuBau`, `vuFxBau`/`vuFx` in `ZB.moor` |
+| `urzeit` | Urzeit-Land (Dinos) rechts vom Vulkan, zwei Ebenen: Langhals mit Rutschschwanz, Rippenhöhle, Nest mit Baby, Flugsaurier-Fels, Seilrutsche | x -76..-26, z 3..23, `DI`, `SEIL` | `ZB.urzeit`, `di…` |
 | `outback` | Outback | ca. x 12..45, z 32..60, `OU`, `ouD` | `ZB.outback` |
 | `oase` | Wüste | `WWZ` (35, 19), `WUD` | `ZB.oase` |
 | `teich`, `berg` | Bergsee mit Seearm | `BS` (82, 28), `BSI` Insel | `ZB.teich`, `ZB.berg` |
@@ -79,13 +81,15 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - `userData.fw` ist das Flugobjekt der Vögel, nie als Zähler oder Schalter überschreiben.
 - Seltenheit 6 „Magisch“ (`p:0`, `MAGIE_P` in `resetEggs`) ist nur fürs Mondwölfchen und zählt nicht zum Biom-Bonus (`biomVoll`).
 - **Tiere:** neue Art braucht `VIS_STD` (bestimmt allein die Größe). `netz`-Farbfunktion liefert genau `cols.length-1` Werte, frühere Farben gewinnen. In `feld` nie `wert*(bedingung?1:-1)`. Vogel ohne eigenen Zweig wird zum Kometenvogel. Unter Helligkeit 0.12 werden Schlaf-Lidbögen weiß. Große `netz`-Körper brauchen `userData.fest=1` gegen Kopfknicken.
+- Kleine Kugeln: nicht `zbBall` (über 900 Dreiecke), sondern `diBall` (Auflösung nach Größe).
+- Die Seilrutsche startet auf der Vulkan-Aussichtsplattform, die gehört zur Zone `moor` (nicht `lava`).
 - Greif: `greifNetze` läuft auch allein im Worker, dort nichts von außen benutzen (ca. 50.000 Dreiecke, für alle Greife geteilt).
 
 ## Offen
 - Beschleunigung (22.12., `kacheln(world,32)` ganz am Ende): große Welt-Netze werden beim Start in Kacheln geteilt. Neue große statische Netze davor anlegen; wer ein so großes Netz später ändern will, muss die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` (Zellenliste) statt aller `PSOL`. Handy-Test offen.
 - Asien-Garten (Steffi): am 22.12. Feigenbaum mit Seil, Bambus, Tierbereich (11 Asien-Tiere), Brücke, Laternenplatz hochgeladen. Handy-Test offen (bei Ruckeln Blumen/Bäume schlanker). Danach auch See-Insel und Kletterbaum hochgeladen. Noch in Arbeit, erst Bilder zeigen: Wasserfall-Terrassen (nur Test, ca. 6 % mehr Dreiecke).
-- Vulkangebiet: Handy-Test offen (Ruckeln, Ladezeit). Danach rechts daneben das Dino-Gebiet (Nisi), gehört nicht in den Vulkan.
-- Urzeit: Spielplatz entfernt, Nisi und Steffi planen das neu.
+- Vulkangebiet: Handy-Test offen (Ruckeln, Ladezeit).
+- Urzeit (22.12., Nisi): hochgeladen, Handy-Test offen (bei Ruckeln weiter abspecken).
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
 - **Handy-Test** steht fast überall aus (Ruckeln, Ladezeit).
 - Idee, nicht gebaut: Tierwünsche (tägliche Wünsche, Herzen als Belohnung). Vorher mit beiden absprechen.

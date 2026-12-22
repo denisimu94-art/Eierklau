@@ -1014,3 +1014,9 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Dusche: `ruesselSpritz` an die neue Rüsselspitze angepasst.
 - Netz-Dreiecke: wach ca. 42.000, schlafend ca. 40.000.
 - Geprüft: `node --check`, wach und schlafend im Ersatz-Test ohne Fehler/NaN. Nicht geprüft: laufendes Spiel, `ek.py pruefen`, Dusche, Handy. Bilder aus eigenem Zeichenprogramm, nicht aus three.js.
+
+## Urzeit-Land mit Seilrutsche (22.12., Nisi)
+- Rechts vom Vulkan auf zwei Ebenen: glatter Langhals auf dem Plateau (Leiter, Schwanz als Rutsche), Rippenhöhle mit Schädel und Farnbetten, Nest mit Eiern und Baby unten, Felsen mit Nestern für Flugsaurier (nur fliegende Tiere) unten rechts in der Ecke, Stufen, Felswand an der Kante, Bernstein, Pflanzen, gemalter Boden.
+- Seilrutsche von der Vulkan-Aussichtsplattform (Geländer dort nach Osten offen), Figur und Tiere. Flugsaurier sind vom Bergsee hierher umgezogen, die alte Moor-Plateau-Deko im Gebiet ist raus.
+- Abspecken auf Nisis Sorge: Untergrund kostet wenig (Bild plus ca. 21.000 Dreiecke), teuer waren die kleinen Kugeln. Mit `diBall` kommen ca. 385.000 statt 620.000 Dreiecke dazu. Blick aufs Gebiet ca. 1,38 statt 1,03 Mio. Dreiecke pro Bild.
+- `ek.py pruefen` ohne Fehler. Handy-Test offen.
