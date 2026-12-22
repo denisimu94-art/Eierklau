@@ -1372,11 +1372,11 @@ const flicken=(B,f,m,w,h,lift,bauch,farbe,R=10,M=36,dreh=0)=>{const n=normale(f,
  for(let r=0;r<=R;r++)for(let j=0;j<=M;j++){const k=r*(M+1)+j,[p,u,v,rho]=G[k],nn=nor(add(n,add(mul(a,u*bauch/w*1.6),mul(b,v*bauch/h*1.6))));punkt(B,p,nn,farbe(u,v,rho))}
  for(let r=0;r<R;r++)for(let j=0;j<M;j++){const k=off+r*(M+1)+j,o=k+M+1;B.i.push(k,o,o+1,k,o+1,k+1)}};
 /* Gitterfläche: P[i][j] mit Farben, Normalen aus den Nachbarn, außen = weg von innen(i,j) */
-const gitter=(B,P,C,innen,glatte)=>{const N=P.length-1,M=P[0].length-1,off=B.p.length/3;let dreh=0;const Nn=[];
+const gitter=(B,P,C,innen,glatte,SS)=>{const N=P.length-1,M=P[0].length-1,off=B.p.length/3;let dreh=0;const Nn=[];
  for(let i=0;i<=N;i++){Nn.push([]);for(let j=0;j<=M;j++){const a=P[Math.min(N,i+1)][j],b=P[Math.max(0,i-1)][j],c=P[i][Math.min(M,j+1)],d=P[i][Math.max(0,j-1)];let n=nor(kreuz(sub(a,b),sub(c,d)));const q=sub(P[i][j],innen(i,j));
    Nn[i].push(n);dreh+=Math.sign(dot(n,q))}}
  const sg=dreh<0?-1:1;
- for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){let n=mul(Nn[i][j],sg);if(glatte)n=glatte(i,j,n);punkt(B,P[i][j],n,C[i][j])}
+ for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){let n=mul(Nn[i][j],sg);if(glatte)n=glatte(i,j,n);const k=punkt(B,P[i][j],n,C[i][j]);if(SS){(B.s||(B.s=[]))[k]=SS[i][j]}}
  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=off+i*(M+1)+j,b=a+M+1;if(sg>0)B.i.push(a,b,a+1,a+1,b,b+1);else B.i.push(a,a+1,b,a+1,b+1,b)}};
 const kugel=(B,c,r,farbe,nu=12,nv=8,A)=>{const P=[],C=[];for(let i=0;i<=nv;i++){const t=-Math.PI/2+Math.PI*i/nv;P.push([]);C.push([]);for(let j=0;j<=nu;j++){const w=j/nu*Math.PI*2;let q=[r[0]*Math.cos(t)*Math.cos(w),r[1]*Math.sin(t),r[2]*Math.cos(t)*Math.sin(w)];
    if(A)q=add(add(mul(A[0],q[0]),mul(A[1],q[1])),mul(A[2],q[2]));P[i].push(add(c,q));C[i].push(typeof farbe==='function'?farbe(Math.sin(t),w):farbe)}}
@@ -1406,39 +1406,39 @@ const haut=(s,d,h=0)=>{const m=an(s),n=add(mul(m.b,-Math.cos(d)),mul(m.q,Math.si
 const VERLAUF=[[0,[240,226,166]],[16,[180,232,176]],[32,[130,214,224]],[48,[138,180,244]],[66,[178,154,238]],[86,[226,154,222]],[104,[250,170,198]],[124,[208,170,234]],[180,[212,176,236]]];
 const bunt=(deg)=>{const d=klemm(Math.abs(deg),0,180);let i=1;while(VERLAUF[i][0]<d)i++;const a=VERLAUF[i-1],b=VERLAUF[i],t=(d-a[0])/(b[0]-a[0]);return[0,1,2].map(k=>(a[1][k]+(b[1][k]-a[1][k])*t)/255)};
 /* Schuppen: Rautengitter, jede Zelle ein kleines Kissen, hinten etwas angehoben */
-{const B=buf('body'),NU=12,dD=Math.PI*2/NU,ds=0.175,FEIN=[0,0.2,0.8,1],kissen=(u,v)=>Math.pow(Math.max(0,1-Math.pow(Math.abs(2*u-1),3.2)),0.55)*Math.pow(Math.max(0,1-Math.pow(Math.abs(2*v-1),3.2)),0.55);
+{const B=buf('leib'),NU=12,dD=Math.PI*2/NU,ds=0.175,FEIN=[0,0.2,0.8,1],kissen=(u,v)=>Math.pow(Math.max(0,1-Math.pow(Math.abs(2*u-1),3.2)),0.55)*Math.pow(Math.max(0,1-Math.pow(Math.abs(2*v-1),3.2)),0.55);
  for(let m=-1;m*ds/2<LEN;m++)for(let k=-NU;k<NU;k++){if((m-k)&1)continue;
   const sc=(m+1)*ds/2,dc=k*dD/2;if(sc<0.05||sc>LEN-0.03)continue;const mi=an(sc);if(Math.abs(dc)>Math.PI-mi.be+dD*0.3)continue;
-  const hoch=0.021*klemm(mi.r/0.25,0.35,1),P=[],C=[],I=[],grob=haut(sc,dc).n[1]<-0.3||mi.r<0.09,UV=grob?[0,0.5,1]:FEIN,E=UV.length-1;
-  for(let i=0;i<UV.length;i++){P.push([]);C.push([]);I.push([]);const u=UV[i];for(let j=0;j<UV.length;j++){const v=UV[j],s=klemm(sc+(u+v-1)*ds/2,0,LEN),grenze=Math.PI-an(s).be+0.09,d=klemm(dc+(u-v)*dD/2,-grenze,grenze),w=(u+v)/2,
-     h=hoch*kissen(u,v)*(1.45-0.9*w),o=haut(s,d,h);P[i].push(o.p);I[i].push(o.n);
+  const hoch=0.021*klemm(mi.r/0.25,0.35,1),P=[],C=[],I=[],grob=haut(sc,dc).n[1]<-0.3||mi.r<0.09,UV=grob?[0,0.5,1]:FEIN,E=UV.length-1,SS=[];
+  for(let i=0;i<UV.length;i++){P.push([]);C.push([]);I.push([]);SS.push([]);const u=UV[i];for(let j=0;j<UV.length;j++){const v=UV[j],s=klemm(sc+(u+v-1)*ds/2,0,LEN),grenze=Math.PI-an(s).be+0.09,d=klemm(dc+(u-v)*dD/2,-grenze,grenze),w=(u+v)/2,
+     h=hoch*kissen(u,v)*(1.45-0.9*w),o=haut(s,d,h);P[i].push(o.p);I[i].push(o.n);SS[i].push(s);
      const deg=((d/RG+180+360)%360)-180;let c=bunt(Math.abs(deg)+7*Math.sin(s*3.3)+4*Math.sin(s*9+deg*0.05));
      const rand=(i===0||i===E||j===0||j===E);
      if(rand)c=misch(c,[c[0]*0.82,c[1]*0.74,c[2]*0.92],0.85);
      else{const hell=klemm(1-w*1.3)*0.55+(i===1&&j===1?0.22:0);c=misch(c,[1,0.99,0.97],hell)}
      C[i].push(c)}}
-  gitter(B,P,C,(i,j)=>sub(P[i][j],I[i][j]),(i,j,n)=>nor(misch(I[i][j],n,(i===0||i===E||j===0||j===E)?0.35:0.8)))}
+  gitter(B,P,C,(i,j)=>sub(P[i][j],I[i][j]),(i,j,n)=>nor(misch(I[i][j],n,(i===0||i===E||j===0||j===E)?0.35:0.8)),SS)}
 }
 /* Bauchplatten: quer liegende, leicht überlappende Bänder in Creme */
-{const B=buf('body'),pl=0.125,TS=[0,0.13,0.6,1];
- for(let k=0;k*pl<LEN-0.05;k++){const s0=k*pl,P=[],C=[],I=[],M=10;
-  for(let i=0;i<TS.length;i++){const t=TS[i],s=Math.min(LEN,s0+t*pl*1.04),m=an(s),ha=m.be+0.16;P.push([]);C.push([]);I.push([]);
-   for(let j=0;j<=M;j++){const v=j/M*2-1,d=Math.PI+v*ha,h=(0.004+0.013*Math.sin(Math.PI*klemm(t*0.82+0.04))*(1.25-0.5*t))*klemm(m.r/0.25,0.3,1)*(1-0.7*Math.pow(Math.abs(v),4))-0.012*glatt(0.72,1,Math.abs(v)),o=haut(s,d,h);P[i].push(o.p);I[i].push(o.n);
+{const B=buf('leib'),pl=0.125,TS=[0,0.13,0.6,1];
+ for(let k=0;k*pl<LEN-0.05;k++){const s0=k*pl,P=[],C=[],I=[],M=10,SS=[];
+  for(let i=0;i<TS.length;i++){const t=TS[i],s=Math.min(LEN,s0+t*pl*1.04),m=an(s),ha=m.be+0.16;P.push([]);C.push([]);I.push([]);SS.push([]);
+   for(let j=0;j<=M;j++){const v=j/M*2-1,d=Math.PI+v*ha,h=(0.004+0.013*Math.sin(Math.PI*klemm(t*0.82+0.04))*(1.25-0.5*t))*klemm(m.r/0.25,0.3,1)*(1-0.7*Math.pow(Math.abs(v),4))-0.012*glatt(0.72,1,Math.abs(v)),o=haut(s,d,h);P[i].push(o.p);I[i].push(o.n);SS[i].push(s);
      let c=misch(rgb(0xfff4e2),rgb(0xf8dccc),glatt(0.35,1,Math.abs(v)));c=misch(c,rgb(0xfffaea),glatt(0.6,0,Math.abs(v))*0.5*glatt(0.1,0.5,t));
      c=misch(c,rgb(0xe6b8a4),glatt(0.16,0,t)*0.55+glatt(0.9,1,t)*0.25);C[i].push(c)}}
-  gitter(B,P,C,(i,j)=>sub(P[i][j],I[i][j]),(i,j,n)=>nor(misch(I[i][j],n,0.6)))}
+  gitter(B,P,C,(i,j)=>sub(P[i][j],I[i][j]),(i,j,n)=>nor(misch(I[i][j],n,0.6)),SS)}
  /* Schwanzspitze schließen */
  const sp=MITTE[0];kugel(B,sp.p,[0.015,0.015,0.015],rgb(0xf4c4da),8,6)}
 /* Rückenflosse am Hals: fliederfarbene Zacken, nach unten geschwungen */
-{const B=buf('body'),s0=(()=>{for(const q of MITTE)if(q.p[1]>1.56&&q.p[2]>0.3)return q.s;return LEN*0.7})(),s1=LEN-0.1,N=Math.round((s1-s0)/0.02);
- for(const seite of[-1,1]){const P=[],C=[],I=[];for(let i=0;i<=N;i++){const s=s0+(s1-s0)*i/N,o=haut(s,0,-0.012),fr=((s1-s)/0.2)%1,zack=fr<0.72?Math.pow(fr/0.72,1.5):1-Math.pow((fr-0.72)/0.28,0.8),
-    H=(0.05+0.095*zack)*glatt(s0,s0+0.35,s),q=o.m.q;P.push([]);C.push([]);I.push([]);
-    for(const[a,dk]of[[0,0.03],[0.35,0.022],[0.7,0.012],[1,0.002]]){P[i].push(add(add(o.p,add(mul(o.n,H*a),mul(o.m.t,-H*a*a*0.85))),mul(q,seite*dk)));I[i].push(q);
+{const B=buf('leib'),s0=(()=>{for(const q of MITTE)if(q.p[1]>1.56&&q.p[2]>0.3)return q.s;return LEN*0.7})(),s1=LEN-0.1,N=Math.round((s1-s0)/0.02);
+ for(const seite of[-1,1]){const P=[],C=[],I=[],SS=[];for(let i=0;i<=N;i++){const s=s0+(s1-s0)*i/N,o=haut(s,0,-0.012),fr=((s1-s)/0.2)%1,zack=fr<0.72?Math.pow(fr/0.72,1.5):1-Math.pow((fr-0.72)/0.28,0.8),
+    H=(0.05+0.095*zack)*glatt(s0,s0+0.35,s),q=o.m.q;P.push([]);C.push([]);I.push([]);SS.push([]);
+    for(const[a,dk]of[[0,0.03],[0.35,0.022],[0.7,0.012],[1,0.002]]){P[i].push(add(add(o.p,add(mul(o.n,H*a),mul(o.m.t,-H*a*a*0.85))),mul(q,seite*dk)));I[i].push(q);SS[i].push(s);
      C[i].push(misch(misch(rgb(0xc2b4f0),rgb(0xd8b0ec),a),rgb(0xfbd4ec),glatt(0.65,1,a)*zack))}}
-  gitter(B,P,C,(i,j)=>sub(P[i][j],mul(I[i][j],seite*0.05)),(i,j,n)=>nor(add(mul(I[i][j],seite),mul(n,0.35))))}}
+  gitter(B,P,C,(i,j)=>sub(P[i][j],mul(I[i][j],seite*0.05)),(i,j,n)=>nor(add(mul(I[i][j],seite),mul(n,0.35))),SS)}}
 
 /* ================= Ketten ================= */
-{const B=buf('body'),G=buf('body','glanz'),sBei=y=>{let s=LEN*0.8,best=9;for(const q of MITTE)if(q.p[1]>1.6&&q.p[2]>-0.2&&Math.abs(q.p[1]-y)<best&&q.s>LEN*0.7){best=Math.abs(q.p[1]-y);s=q.s}return s};
+{const B=buf('leib'),G=buf('leib','glanz'),sBei=y=>{let s=LEN*0.8,best=9;for(const q of MITTE)if(q.p[1]>1.6&&q.p[2]>-0.2&&Math.abs(q.p[1]-y)<best&&q.s>LEN*0.7){best=Math.abs(q.p[1]-y);s=q.s}return s};
  const ring=(s0,dip,d,h=0.04)=>haut(s0-dip*(1-Math.cos(d))/2,d,h);
  const kette=(s0,dip,dick,perlen)=>{const pts=[];for(let i=0;i<=40;i++)pts.push(ring(s0,dip,-Math.PI+i/40*Math.PI*2).p);rohr(B,pts,()=>dick,(t)=>Math.floor(t*60)%2?rgb(0xb98a4e):rgb(0x9a6c38),56,7);
    for(let i=0;i<perlen;i++){const d=-Math.PI+(i+0.5)/perlen*Math.PI*2,o=ring(s0,dip,d,0.055),f=i%3===0?0x5fd0cc:i%3===1?0xb5713c:0xd08f58,r=i%3===0?0.04:0.027;kugel(B,o.p,[r,r,r],rgb(f),8,5);if(i%3===0)kugel(G,add(o.p,mul(o.n,r*0.9)),[0.009,0.009,0.009],[1,1,1],6,4)}};
@@ -1456,7 +1456,7 @@ const bunt=(deg)=>{const d=klemm(Math.abs(deg),0,180);let i=1;while(VERLAUF[i][0
  for(const s of[-1,1]){stein(Math.PI+s*0.62,0.044,0.056,0xcfe8f8,0xd9a94f,0.11);stein(Math.PI+s*1.15,0.03,0.04,0x8fe0d0,0xd9a94f,0.085)}}
 
 /* ================= Felsen ================= */
-{const B=buf('body'),FELS=[0xb8552f,0x9f4526,0xc4633a,0x933e22,0xcb7046];let z=7;const zf=()=>(z=(z*16807)%2147483647)/2147483647;
+{const B=buf('fels'),FELS=[0xb8552f,0x9f4526,0xc4633a,0x933e22,0xcb7046];let z=7;const zf=()=>(z=(z*16807)%2147483647)/2147483647;
  const block=(c,a,yaw,f,rau=0.07,N=6,M=13,kant=0.3)=>{const P=[],C=[],co=Math.cos(yaw),si=Math.sin(yaw),ph=zf()*9,grund=rgb(FELS[f%FELS.length]),pot=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
   for(let i=0;i<=N;i++){const t=-Math.PI/2+Math.PI*i/N;P.push([]);C.push([]);for(let j=0;j<=M;j++){const w=j/M*Math.PI*2+Math.PI/M,
      x=a[0]*pot(Math.cos(t),kant)*pot(Math.cos(w),kant),y=a[1]*pot(Math.sin(t),kant),zz=a[2]*pot(Math.cos(t),kant)*pot(Math.sin(w),kant),
@@ -1582,23 +1582,138 @@ for(const s of[-1,1]){const B=buf(s<0?'flosseL':'flosseR'),w=[s*0.34,0.02,-0.13]
 const HC=[-0.17,3.58,0.36],HS=0.95,NEIG=0.05,cn=Math.cos(NEIG),sn=Math.sin(NEIG);
 const dreh=a=>[a[0],cn*a[1]-sn*a[2],sn*a[1]+cn*a[2]],welt=a=>add(HC,mul(dreh(a),HS));
 const DREH={head:[-0.04,3.3,0.06],flosseL:welt([-0.34,0.02,-0.13]),flosseR:welt([0.34,0.02,-0.13]),zunge:welt([0,-0.135,0.74])};
+/* jede Ecke des Leibs bekommt ihre Stelle s (für das Losschlängeln) */
+for(const m in T.leib){const B=T.leib[m],nv=B.p.length/3;B.s||(B.s=[]);for(let i=0;i<nv;i++)if(B.s[i]===undefined){const p=[B.p[3*i],B.p[3*i+1],B.p[3*i+2]];let best=1e9,s=0;/* Schmuck gehört an den Hals, nicht an eine Windung, die zufällig darunter liegt */const spitze=Math.hypot(...sub(p,MITTE[0].p))<0.1;for(let k=spitze?0:Math.floor(LEN*0.75/DS);k<(spitze?20:MITTE.length);k+=2){const q=MITTE[k].p,d=(q[0]-p[0])**2+(q[1]-p[1])**2+(q[2]-p[2])**2;if(d<best){best=d;s=MITTE[k].s}}B.s[i]=s}}
+const KN=Math.round(LEN/0.21)+1,KD=LEN/(KN-1),kn={n:KN,ds:KD,len:LEN,p:[],t:[],b:[],r:[],kopf:DREH.head};
+for(let i=0;i<KN;i++){const q=an(i*KD);kn.p.push(q.p);kn.t.push(q.t);kn.b.push(nor(sub(q.b,mul(q.t,dot(q.b,q.t)))));kn.r.push(q.r)}
+{let best=1e9;for(const q of MITTE){const d=Math.hypot(...sub(q.p,DREH.head));if(d<best){best=d;kn.sKopf=q.s}}}
 for(const n in DREH){const t=T[n];for(const m in t){const B=t[m];for(let i=0;i<B.p.length;i+=3){const p=sub(welt([B.p[i],B.p[i+1],B.p[i+2]]),DREH[n]),q=dreh([B.n[i],B.n[i+1],B.n[i+2]]);B.p[i]=p[0];B.p[i+1]=p[1];B.p[i+2]=p[2];B.n[i]=q[0];B.n[i+1]=q[1];B.n[i+2]=q[2]}}t.dreh=DREH[n]}
+T.knochen=kn;
 return T}
+/* Losschlängeln: reine Rechnung (ohne three.js). Einheiten: Modell, Nullpunkt = Fels, Blick +z. K = Knochen aus schlangeNetze.
+   schritt(st,qx,qz,yaw,dt) liefert je Knochen Lage P und Drehung M (3x3, Zeilen) aus der Sitzhaltung, dazu den Kopf. */
+function schlangeWeg(K){
+ const N=K.n,S=K.ds,sK=K.sKopf,H=K.kopf,kl=(v,a=0,b=1)=>v<a?a:v>b?b:v,gl=v=>{v=kl(v);return v*v*(3-2*v)},wk=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ const V=(a,b,c)=>[a,b,c],ad=(a,b)=>V(a[0]+b[0],a[1]+b[1],a[2]+b[2]),su=(a,b)=>V(a[0]-b[0],a[1]-b[1],a[2]-b[2]),sk=(a,s)=>V(a[0]*s,a[1]*s,a[2]*s),
+  dt_=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],kr=(a,b)=>V(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]),no=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return sk(a,1/l)},mi=(a,b,t)=>V(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t),
+  ry=(v,a)=>{const c=Math.cos(a),s=Math.sin(a);return V(c*v[0]+s*v[2],v[1],c*v[2]-s*v[0])};
+ const bei=(A,s)=>{const x=kl(s/S,0,N-1.001),i=Math.floor(x);return mi(A[i],A[i+1],x-i)},rad=s=>{const x=kl(s/S,0,N-1.001),i=Math.floor(x);return K.r[i]+(K.r[i+1]-K.r[i])*(x-i)};
+ /* Hals beim Laufen: oberes Stück wie im Sitzen, nur tiefer; darunter ein Bogen bis zum Boden */
+ let sN=sK;{let best=9;for(let s=sK;s>sK-4;s-=0.02){const d=Math.hypot(...su(bei(K.p,s),[-0.47,1.52,0.33]));if(d<best){best=d;sN=s}}}
+ const pn=bei(K.p,sN),D=V(-H[0],rad(sN)+0.2-pn[1],0.9-pn[2]),oben=s=>{const p=bei(K.p,s);return V((p[0]-H[0])*0.5,p[1]+D[1],p[2]+D[2])};
+ const Pn=oben(sN),tn=no(su(oben(sN+0.12),oben(sN-0.02))),G=V(0,0.3,0),B1=ad(G,[0,0,0.42]),B2=su(Pn,sk(tn,0.42)),bez=u=>{const v=1-u;return V(...[0,1,2].map(k=>v*v*v*G[k]+3*v*v*u*B1[k]+3*v*u*u*B2[k]+u*u*u*Pn[k]))};
+ const tab=[[0,0]];{let l=0,a=bez(0);for(let i=1;i<=40;i++){const b=bez(i/40);l+=Math.hypot(...su(b,a));a=b;tab.push([l,i/40])}}
+ const LB=tab[40][0],sE=sN-LB,bezS=l=>{let i=1;while(i<40&&tab[i][0]<l)i++;const a=tab[i-1],b=tab[i];return bez(a[1]+(b[1]-a[1])*kl((l-a[0])/(b[0]-a[0]||1)))};
+ const hals=s=>s>=sN?oben(s):bezS(s-sE),kopfLauf=V(0,H[1]+D[1],H[2]+D[2]);
+ /* Boden: auf dem Fels oben, daneben unten; um die Felsnadel herum */
+ const boden=(x,z)=>Math.max(0.98*(1-gl((Math.hypot(x,z)-1.35)/0.75)),/* Treppe vorn */z>1.2?kl((2.3-z)*0.9,0,0.75)*(1-gl((Math.abs(x-0.06)-0.3)/1.4)):0),nadel=p=>{const dx=p[0]-0.18,dz=p[2]+0.35,d=Math.hypot(dx,dz);if(d<0.72&&d>0.001){p[0]=0.18+dx/d*0.72;p[2]=-0.35+dz/d*0.72}return p};
+ /* Weg: Punkte {p, f (0 = genau wie im Sitzen, 1 = am Boden), l = Länge ab Anfang, o = Ausweichen nach rechts, w = Schlängeln} */
+ let weg=[],modus='sitz',von=null,ut=9,letzt=null,ziel=0,lq=[0,0],ox=0,oz=0,weit_=0,gier=0,jetzt=null;
+ const an=(p,f,o=[0,0],w=f,rp=rad(0))=>{const v=weg[weg.length-1],l=v?v.l+Math.hypot(p[0]-v.p[0],p[2]-v.p[2],f||v.f?0:p[1]-v.p[1]):0;weg.push({p,f,l,o,w,rp})};
+ const sitzWeg=bis=>{for(let s=0;s<bis;s+=S/2)an(bei(K.p,s),0,[0,0],0,rad(s));an(bei(K.p,bis),0,[0,0],0,rad(bis))};
+ const linie=(a,b,n,o)=>{for(let i=1;i<=n;i++)an(mi(a,b,i/n),1,o?o:[0,0],0)};
+ const such=L=>{let a=0,b=weg.length-1;while(b-a>1){const m=a+b>>1;if(weg[m].l>L)b=m;else a=m}const A=weg[a],Z=weg[b]||A,u=kl((L-A.l)/(Z.l-A.l||1));
+  return{p:mi(A.p,Z.p,u),f:A.f+(Z.f-A.f)*u,o:[A.o[0]+(Z.o[0]-A.o[0])*u,A.o[1]+(Z.o[1]-A.o[1])*u],w:A.w+(Z.w-A.w)*u,rp:A.rp+(Z.rp-A.rp)*u,t:no(V(Z.p[0]-A.p[0],0,Z.p[2]-A.p[2]))}};
+ /* Ruhehaltung: genau die modellierte, der Hals dreht sich zum Dieb */
+ const sitz=a=>{const P=[],bauch=[];for(let i=0;i<N;i++){const s=i*S,w=a*gl((s-sN)/(sK-sN)),p=K.p[i],ax=V(H[0],p[1],H[2]);P.push(ad(ax,ry(su(p,ax),w)));bauch.push(ry(K.b[i],w))}
+  return{P,bauch,kopf:{p:H.slice(),g:a}}};
+ /* unterwegs: Kopf und Hals vor dem Nullpunkt (px,pz), der Rest folgt dem Weg ab Länge L0 rückwärts.
+    Die Knochen werden im immer gleichen Abstand auf den Weg gesetzt, damit sich nichts dehnt. */
+ const unten=[0,-1,0];
+ const ort=(L,d,s)=>{const c=such(L),rein=gl(d/1.6),w=0.45*gl(d/2.4)*c.w*Math.sin(2*Math.PI*L/4.6);
+  /* am Boden Ecken rund ziehen, damit sich in Kurven nichts verknotet */
+  if(c.f>0.01){const v=such(L-1.1),h=such(L+1.1),va=such(L-0.55),ha=such(L+0.55),g=c.f*gl(d/1.2);
+   for(const k of[0,2])c.p[k]+=((v.p[k]+2*va.p[k]+2*c.p[k]+2*ha.p[k]+h.p[k])/8-c.p[k])*g;
+   for(const k of[0,1])c.o[k]=(v.o[k]+2*va.o[k]+2*c.o[k]+2*ha.o[k]+h.o[k])/8;
+   c.t=no(V(h.p[0]-v.p[0],0,h.p[2]-v.p[2]))}
+  const n=V(-c.t[2],0,c.t[0]);
+  let p=V(c.p[0]+n[0]*w+c.o[0]*rein,0,c.p[2]+n[2]*w+c.o[1]*rein);if(c.f>0.01)p=mi(p,nadel(p.slice()),c.f*gl(d/0.9));
+  /* am Boden aufliegen; auf den Windungen: dickere Teile liegen höher als das dünne Ende, das dort sonst liegt */
+  const yb=boden(p[0],p[2])+rad(s),yc=Math.max(c.p[1]+Math.max(0,rad(s)-c.rp),yb-0.03);p[1]=yc+(yb-yc)*c.f;return{p,f:c.f}};
+ const lauf=(px,pz,y0,g,L0)=>{const P=[],bauch=[];let L=L0,vor=V(px,y0+G[1],pz),sv=sE;
+  for(let i=N-1;i>=0;i--){const s=i*S;
+   if(s>=sE){const p=ry(hals(Math.min(s,sK)),g);let q=V(px+p[0],y0+p[1],pz+p[2]),b=no(mi(unten,ry(K.b[i],g),gl((s-sE)/LB)));
+    if(s>sK){q=ad(V(px,y0,pz),ry(ad(kopfLauf,su(K.p[i],H)),g));b=ry(K.b[i],g)}P[i]=q;bauch[i]=b}
+   else{const soll=sv-s,h=soll/3;let La=L,da=0,o,Lb=L,db=0,pb=vor;
+     /* in kleinen Schritten zurückgehen, bis der Abstand stimmt */
+     for(let n=1;n<=24;n++){Lb=Math.max(0,L-n*h);o=ort(Lb,sE-s,s);db=Math.hypot(...su(o.p,vor));if(db>=soll||Lb<=0)break;La=Lb;da=db;pb=o.p}
+     const u=db>da?kl((soll-da)/(db-da)):1,p=mi(pb,o.p,u);L=La+(Lb-La)*u;P[i]=p;bauch[i]=no(mi(K.b[i],unten,o.f));vor=p;sv=s}}
+  return{P,bauch,kopf:{p:ad(V(px,y0,pz),ry(kopfLauf,g)),g}}};
+ const misch=(A,B,zeit,auf)=>{const P=[],bauch=[];let fertig=true;for(let i=0;i<N;i++){const d=Math.max(0,sK-i*S),k=gl((zeit-0.012*d)/0.45);if(k<1)fertig=false;const p=mi(A.P[i],B.P[i],k);p[1]+=Math.sin(Math.PI*k)*auf;P.push(p);bauch.push(no(mi(A.bauch[i],B.bauch[i],k)))}
+  const k=gl(zeit/0.45),p=mi(A.kopf.p,B.kopf.p,k);p[1]+=Math.sin(Math.PI*k)*auf;return{P,bauch,kopf:{p,g:A.kopf.g+wk(B.kopf.g-A.kopf.g)*k},fertig}};
+ /* aus Lagen und Bauchrichtungen die Drehung jedes Knochens */
+ const rahmen=(P,bauch,i)=>{const t=no(su(P[Math.min(N-1,i+1)],P[Math.max(0,i-1)]));let b=su(bauch[i],sk(t,dt_(bauch[i],t)));if(Math.hypot(...b)<0.05)b=su([0,0,1],sk(t,t[2]));b=no(b);return[t,b,kr(t,b)]};
+ const R0=[];for(let i=0;i<N;i++)R0.push(rahmen(K.p,K.b,i));
+ const dreh=Z=>{const M=[];for(let i=0;i<N;i++){const a=R0[i],b=rahmen(Z.P,Z.bauch,i),m=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)m.push(b[0][r]*a[0][c]+b[1][r]*a[1][c]+b[2][r]*a[2][c]);M.push(m)}return M};
+ function schritt(st,qx,qz,yaw,dt){
+  dt=Math.min(dt,0.1);const spr=Math.hypot(qx-lq[0],qz-lq[1]);lq=[qx,qz];
+  if(spr>2.5){modus='sitz';von=null;ut=9}
+  const weit=Math.hypot(qx,qz),jagt=st==='chase'||(st==='home'&&weit>3.2),a=kl(wk(yaw),-1.9,1.9);
+  if(modus!=='lauf'&&jagt){von=jetzt;ut=0;modus='lauf';weg=[];weit_=0;sitzWeg(sE);const e=bei(K.p,sE);linie(e,[qx,0.3,qz],8);letzt=[qx,qz];ox=oz=0;gier=yaw}
+  else if(modus==='lauf'&&!jagt){modus='heim';von=null;ut=9;
+   /* rückwärts abgewickelt: vom jetzigen Ort zum Schwanzanfang und wieder um den Fels herum */
+   const e=weg[weg.length-1],h=such(Math.max(0,e.l-1));an(V(qx,0.3,qz),1,[ox,oz],weit_);
+   /* in weichem Bogen an die Schwanzstelle auf dem Fels, in Richtung der Windung */
+   const t0=bei(K.p,0),tt=su(bei(K.p,0.4),t0),r0=no(V(tt[0],0,tt[2])),a0=V(qx,0.3,qz),v0=su(a0,h.p),r1=Math.hypot(v0[0],v0[2])>0.05?no(V(v0[0],0,v0[2])):no(su(t0,a0)),arm=Math.max(0.3,Math.hypot(t0[0]-a0[0],t0[2]-a0[2])*0.36),b1=ad(a0,sk(r1,arm)),b2=su(t0,sk(r0,arm));
+   let vor=a0;for(let i=1;i<=18;i++){const u=i/18,w=1-u,p=V(...[0,1,2].map(k=>w*w*w*a0[k]+3*w*w*u*b1[k]+3*w*u*u*b2[k]+u*u*u*t0[k]));an(p,1,[ox*w,oz*w],weit_*w);vor=p}
+   const L1=weg[weg.length-1].l;sitzWeg(sN);ziel=L1+sE;letzt={L:e.l,v:Math.max(10,(ziel-e.l)/1.5)};gier=yaw}
+  let Z;
+  if(modus==='lauf'){
+   const dx=qx-letzt[0],dz=qz-letzt[1],d=Math.hypot(dx,dz);gier+=wk(yaw-gier)*Math.min(1,dt*9);
+   if(d>0.15){const zx=-dz/d*0.5,zz=dx/d*0.5,vx=zx-ox,vz=zz-oz,l=Math.hypot(vx,vz),m=Math.min(1,0.45*d/(l||1));ox+=vx*m;oz+=vz*m;weit_=Math.min(1,weit_+d/2.5);an(V(qx,0.3,qz),1,[ox,oz],weit_);letzt=[qx,qz]}
+   an(V(qx,0.3,qz),1,[ox,oz],weit_);const L0=weg[weg.length-1].l;Z=lauf(qx,qz,boden(qx,qz),gier,L0);weg.pop();
+   while(weg.length>2&&weg[1].l<L0-sE-1.5)weg.shift();
+  }else if(modus==='heim'){
+   letzt.L=Math.min(ziel,letzt.L+letzt.v*dt);const L0=letzt.L,c=such(L0),rest=ziel-L0,h=such(Math.min(ziel,L0+0.3)),k=su(h.p,such(Math.max(0,L0-0.3)).p);
+   const g=Math.atan2(k[0],k[2]);gier+=wk(g-gier)*Math.min(1,dt*9);
+   const y0=boden(c.p[0],c.p[2])*c.f+(c.p[1]-rad(sE))*(1-c.f);
+   Z=lauf(c.p[0],c.p[2],y0,gier,L0);
+   const m=gl(1-rest/3.2);if(m>0){const Y=sitz(a),p=[],b=[];for(let i=0;i<N;i++){p.push(mi(Z.P[i],Y.P[i],m));b.push(no(mi(Z.bauch[i],Y.bauch[i],m)))}
+    Z={P:p,bauch:b,kopf:{p:mi(Z.kopf.p,Y.kopf.p,m),g:Z.kopf.g+wk(Y.kopf.g-Z.kopf.g)*m}}}
+   if(rest<=0.001){modus='sitz';von=null}
+  }else Z=sitz(a);
+  if(von&&ut<1){ut+=dt;const M=misch(von,Z,ut,0.35);Z=M;if(M.fertig)von=null}
+  jetzt=Z;
+  return{P:Z.P,M:dreh(Z),kopf:Z.kopf,modus}}
+ jetzt=sitz(0);
+ return{schritt,sN,sE,LB}}
+let SL_M=null;
 function regenWaechter(){
  const g=new R.Group(),GK=3,M=wolfMats(),gr=ziel=>{const q=new R.Group();q.userData.keep=1;ziel.add(q);return q};
- const kopf=gr(g),flossen=[gr(kopf),gr(kopf)],innen=flossen.map(gr),zunge=gr(kopf),teil={body:g,head:kopf,flosseL:innen[0],flosseR:innen[1],zunge};
+ /* eigene Kopien der Materialien: nur der Leib hier hat Knochen */
+ if(!SL_M){SL_M={};for(const k in M){const a=M[k],b=a.clone();b.onBeforeCompile=a.onBeforeCompile;b.customProgramCacheKey=a.customProgramCacheKey;SL_M[k]=b}}
+ /* anker: bleibt am Heimplatz, auch wenn der Wächter läuft. Fels, Leib und Kopf hängen daran */
+ const anker=gr(g),kopf=gr(anker),flossen=[gr(kopf),gr(kopf)],innen=flossen.map(gr),zunge=gr(kopf),teil={fels:anker,head:kopf,flosseL:innen[0],flosseR:innen[1],zunge};
  innen.forEach((p,i)=>{p.rotation.z=(i?1:-1)*0.15}) /* gleicht die Ruhestellung aus, die das Spiel den Flügeln gibt */;
  const zu=v=>{zunge.scale.z=Math.max(0.01,v);zunge.visible=v>0.03};zu(0);
- const fuellen=T=>{const an=n=>T[n].dreh.map(v=>v*GK),h=an('head');kopf.position.set(...h);
+ let weg=null,knochen=null,schwenk=0,neige=0;
+ const fuellen=T=>{const K=T.knochen,an=n=>T[n].dreh.map(v=>v*GK),h=an('head');kopf.position.set(...h);
   for(const[p,n]of[[flossen[0],'flosseL'],[flossen[1],'flosseR'],[zunge,'zunge']]){const q=an(n);p.position.set(q[0]-h[0],q[1]-h[1],q[2]-h[2])}
-  for(const n in T)for(const m in T[n]){if(m==='dreh'||!T[n][m].p.length)continue;const o=new R.Mesh(wkGeo(T[n][m],GK),M[m]);o.castShadow=m!=='glanz';teil[n].add(o)}};
+  for(const n in teil)for(const m in T[n]){if(m==='dreh'||!T[n][m].p.length)continue;const o=new R.Mesh(wkGeo(T[n][m],GK),M[m]);o.castShadow=m!=='glanz';teil[n].add(o)}
+  /* der Leib hängt an Knochen entlang der Mittellinie, so kann er sich abwickeln */
+  knochen=K.p.map(p=>{const b=new R.Bone();b.position.set(p[0]*GK,p[1]*GK,p[2]*GK);anker.add(b);return b});
+  const skelett=new R.Skeleton(knochen,K.p.map(p=>new R.Matrix4().makeTranslation(-p[0]*GK,-p[1]*GK,-p[2]*GK)));
+  for(const m in T.leib){const B=T.leib[m];if(!B.p.length)continue;const q=wkGeo(B,GK),n=B.p.length/3,si=new Uint16Array(n*4),sw=new Float32Array(n*4);
+   for(let i=0;i<n;i++){const x=Math.max(0,Math.min(K.n-1.001,B.s[i]/K.ds)),a=Math.floor(x);si[4*i]=a;si[4*i+1]=a+1;sw[4*i]=1-(x-a);sw[4*i+1]=x-a}
+   q.setAttribute('skinIndex',new R.BufferAttribute(si,4));q.setAttribute('skinWeight',new R.BufferAttribute(sw,4));
+   const o=new R.SkinnedMesh(q,SL_M[m]);o.bind(skelett,new R.Matrix4());o.frustumCulled=false;o.castShadow=m!=='glanz';anker.add(o)}
+  weg=schlangeWeg(K)};
  /* Die Schuppen zu formen dauert einen Moment: im Hintergrund, damit das Spiel nicht hängt */
  const sofort=()=>fuellen(schlangeNetze());
  if(typeof Worker==='undefined'||navigator.webdriver||globalThis.SOFORT)sofort();
  else try{const url=URL.createObjectURL(new Blob([schlangeNetze+'\nonmessage=()=>postMessage(schlangeNetze())'],{type:'text/javascript'})),w=new Worker(url),ende=()=>{w.terminate();URL.revokeObjectURL(url)};
    w.onmessage=e=>{ende();fuellen(e.data)};w.onerror=e=>{e.preventDefault();ende();sofort()};w.postMessage(0)}catch(e){sofort()}
- const u=g.userData;u.head=kopf;u.jaw=new R.Object3D();u.rachen=v=>zu(v*1.8);u.wings=flossen;u.r=5.4;u.h=13.6;
- u.show=k=>{if(k<0){kopf.rotation.y=0;kopf.rotation.z=0;zu(0);return}const e=Math.min(1,k*5,(1-k)*5);kopf.rotation.y=Math.sin(k*Math.PI*4)*0.3*e;kopf.rotation.z=Math.sin(k*Math.PI*2)*0.09*e;zu(Math.max(0,Math.sin(k*Math.PI*11))*e)};
+ const u=g.userData;u.fest=true;u.head=kopf;u.jaw=new R.Object3D();u.rachen=v=>zu(v*1.8);u.wings=flossen;u.r=5.4;u.h=13.6;
+ const mm=new R.Matrix4();
+ u.gang=(mv,ph,dt,st)=>{const h=u.heim;if(!h)return;
+  const yaw=g.rotation.y,c=Math.cos(yaw),s=Math.sin(yaw),dx=h.x-g.position.x,dz=h.z-g.position.z;
+  /* der Anker hebt die Bewegung des Wächters wieder auf: Fels und Windungen bleiben am Heimplatz */
+  anker.position.set(c*dx-s*dz,0,s*dx+c*dz);anker.rotation.y=-yaw;anker.scale.y=1/(g.scale.y||1);
+  if(!weg)return;
+  const r=weg.schritt(st||'idle',-dx/GK,-dz/GK,yaw,dt);
+  for(let i=0;i<knochen.length;i++){const p=r.P[i],m=r.M[i],b=knochen[i];b.position.set(p[0]*GK,p[1]*GK,p[2]*GK);b.quaternion.setFromRotationMatrix(mm.set(m[0],m[1],m[2],0,m[3],m[4],m[5],0,m[6],m[7],m[8],0,0,0,0,1))}
+  kopf.position.set(r.kopf.p[0]*GK,r.kopf.p[1]*GK,r.kopf.p[2]*GK);kopf.rotation.set(0,r.kopf.g+schwenk,neige)};
+ u.show=k=>{if(k<0){schwenk=neige=0;zu(0);return}const e=Math.min(1,k*5,(1-k)*5);schwenk=Math.sin(k*Math.PI*4)*0.3*e;neige=Math.sin(k*Math.PI*2)*0.09*e;zu(Math.max(0,Math.sin(k*Math.PI*11))*e)};
  return g}
 /* Moor-Wächter: Netze als reine Dreieckslisten, darunter der Umbau nach three.js */
 function moorNetze(){
@@ -7169,7 +7284,9 @@ const GF=[0.85,0.95,0.95,0.95,0.95,0.95,0.95,0.95,0.95,0.95,0.95,0.95,0.95];
 function gSpeed(b){return moveSpeed(BIOMES[b].req)*GF[b]}
 class Guardian{constructor(b){const z0=-b*BL;this.b=b;this.home=new R.Vector3(0,0,z0-60);this.pos=this.home.clone();this.wp=this.home.clone();this.g=castAll(smooth(GUARD[BIOMES[b].gd]()));this.g.position.copy(this.pos);world.add(this.g);
   this.state='idle';this.t=rand(1,4);this.sleep=b===6||b===8;this.spd=gSpeed(b);this.watch=false;this.r=this.g.userData.r;this.h=this.g.userData.h;this.ph=rand(0,6);this.mv=0;this.yaw=Math.PI;
-  this.sign=label(128,128,3.6);this.sign.position.y=this.h+2.6;this.g.add(this.sign);this.setSign()}
+  this.sign=label(128,128,3.6);this.sign.position.y=this.h+2.6;this.g.add(this.sign);this.setSign();
+  /* ortsfest (Schlange auf ihrem Fels): bleibt daheim, bis ein Ei geklaut wird */
+  if(this.g.userData.fest){this.g.userData.heim=this.home;this.yaw=0}}
  setSign(){const s=this.state;if(s==='alert'||s==='chase')drawLabel(this.sign,[['!','#ff3b4e',110]]);else if(this.watch&&s==='idle')drawLabel(this.sign,[['?','#ffd23f',96]]);else if(this.sleep&&s==='idle'&&!this.watch)drawLabel(this.sign,[['Zzz','#bfe6ff',60]]);else drawLabel(this.sign,[['','#fff',10]])}
  alert(c,kind,egg){if(this.state==='chase'||this.state==='alert'){if(this.kind==='thief'&&kind!=='thief')return;if(this.kind==='thief'&&this.tgt!==c&&this.tgt.carrying===this.egg)return}this.tgt=c;this.kind=kind;this.egg=egg;this.state='alert';this.t=this.sleep&&!this.watch?0.5:0.35;this.dashCd=1.2;this.dashT=0;this.setSign()}
  moveTo(tx,tz,sp,dt){const dx=tx-this.pos.x,dz=tz-this.pos.z,d=Math.hypot(dx,dz);if(d<0.2){this.mv=0;return d}const st=Math.min(d,sp*dt);this.pos.x+=dx/d*st;this.pos.z+=dz/d*st;this.yaw=angLerp(this.yaw,Math.atan2(dx,dz),Math.min(1,dt*8));this.mv=sp;return d}
@@ -7179,7 +7296,7 @@ class Guardian{constructor(b){const z0=-b*BL;this.b=b;this.home=new R.Vector3(0,
   /* ab und zu eine kleine Einlage (Trommeln, Feuer), nur wenn er nicht gerade jemanden jagt */
   if(this.g.userData.show){if(this.state==='idle'&&!(this.sleep&&!this.watch)){if(this.showT>0){this.showT-=dt;if(this.showT<=0)this.showT=0}else{this.showIn=(this.showIn??rand(2,5))-dt;if(this.showIn<=0){this.showT=2.6;this.showIn=rand(6,13)}}}else this.showT=0}
   switch(this.state){
-   case'idle':if(this.showT>0){if(this.watch)this.yaw=angLerp(this.yaw,Math.atan2(Pl.pos.x-this.pos.x,Pl.pos.z-this.pos.z),Math.min(1,dt*5))}else if(!this.sleep||this.watch){if(this.watch){const tx=clamp(Pl.pos.x,-(TW-4),TW-4),tz=Math.max(-(this.b+1)*BL+4,Pl.pos.z-8);if(Math.hypot(tx-this.pos.x,tz-this.pos.z)>0.6)this.moveTo(tx,tz,this.spd*0.42,dt);this.yaw=angLerp(this.yaw,Math.atan2(Pl.pos.x-this.pos.x,Pl.pos.z-this.pos.z),Math.min(1,dt*5));this.t=rand(1,3)}else{this.t-=dt;if(this.t<=0){this.t=rand(2,5);this.wp.set(this.home.x+rand(-11,11),0,this.home.z+rand(-4,4))}this.moveTo(this.wp.x,this.wp.z,this.spd*0.22,dt)}}break;
+   case'idle':if(this.g.userData.fest){this.yaw=angLerp(this.yaw,this.watch?Math.atan2(Pl.pos.x-this.pos.x,Pl.pos.z-this.pos.z):0,Math.min(1,dt*5))}else if(this.showT>0){if(this.watch)this.yaw=angLerp(this.yaw,Math.atan2(Pl.pos.x-this.pos.x,Pl.pos.z-this.pos.z),Math.min(1,dt*5))}else if(!this.sleep||this.watch){if(this.watch){const tx=clamp(Pl.pos.x,-(TW-4),TW-4),tz=Math.max(-(this.b+1)*BL+4,Pl.pos.z-8);if(Math.hypot(tx-this.pos.x,tz-this.pos.z)>0.6)this.moveTo(tx,tz,this.spd*0.42,dt);this.yaw=angLerp(this.yaw,Math.atan2(Pl.pos.x-this.pos.x,Pl.pos.z-this.pos.z),Math.min(1,dt*5));this.t=rand(1,3)}else{this.t-=dt;if(this.t<=0){this.t=rand(2,5);this.wp.set(this.home.x+rand(-11,11),0,this.home.z+rand(-4,4))}this.moveTo(this.wp.x,this.wp.z,this.spd*0.22,dt)}}break;
    case'alert':this.t-=dt;{const c=this.tgt;this.yaw=angLerp(this.yaw,Math.atan2(c.pos.x-this.pos.x,c.pos.z-this.pos.z),Math.min(1,dt*8))}if(this.t<=0)this.state='chase';break;
    case'chase':{const c=this.tgt;const stop=this.kind==='thief'?(c.carrying!==this.egg||c.pos.z>=-0.5):(biomeOf(c.pos.z)!==this.b||c.eff()>=B.req||c.rag>0);if(stop){this.state='home';this.setSign();break}
     {const d=Math.hypot(c.pos.x-this.pos.x,c.pos.z-this.pos.z);this.dashCd=(this.dashCd||0)-dt;if(this.dashT>0)this.dashT-=dt;else if(d<12&&d>this.r+2&&this.dashCd<=0){this.dashT=0.35;this.dashCd=rand(2.4,3.4)}}
@@ -7189,7 +7306,7 @@ class Guardian{constructor(b){const z0=-b*BL;this.b=b;this.home=new R.Vector3(0,
   const u=this.g.userData,mv=this.mv>0.1;this.ph+=dt*(mv?Math.min(14,4+this.mv*0.4):1.5);
   this.g.position.set(this.pos.x,0,this.pos.z);this.g.rotation.y=this.yaw;this.g.visible=Math.abs(this.pos.z-camera.position.z)<230;
   if(u.legs)u.legs.forEach((l,i)=>{l.rotation.x=mv?Math.sin(this.ph+(i%2?Math.PI:0)+(i>1?Math.PI:0))*0.55*(l.userData.amp||1):0});
-  if(u.gang)u.gang(mv,this.ph,dt);
+  if(u.gang)u.gang(mv,this.ph,dt,this.state);
   if(u.hop&&u.body)u.body.position.y=mv?Math.abs(Math.sin(this.ph*0.7))*2.2:0;if(u.sprung)u.sprung(u.body.position.y);
   if(u.tent)u.tent.forEach((q,i)=>{q.rotation.x=-0.9+Math.sin(t*(mv?6:1.6)+i)*0.28});
   const zz=this.sleep&&this.state==='idle'&&!this.watch;if(u.lids)u.lids.forEach(l=>l.visible=zz);

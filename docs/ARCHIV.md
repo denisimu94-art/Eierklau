@@ -1078,3 +1078,10 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - `NEU['Binturong']` komplett neu, nutzt `_sitz` nicht mehr: sitzend, Kopf und Rumpf je ein `netz`, eigene Zotteln (`haare`, jede sechste Strähne hell), helle Brauen, runde Ohren mit cremefarbenen Büscheln, Bernsteinaugen, Schnurrhaare, Krallen, buschiger Schwanz. Schläft eingerollt, Schwanz um die Pfoten. Ca. 62.000 Dreiecke wach, 56.000 schlafend (etwa wie Roter Panda).
 - Gegenüber dem Bild: Fell wirkt strähniger, Ohren von der Seite schmaler (Steffi so freigegeben).
 - Geprüft: Syntax, Netze ohne NaN (wach und schlafend). Nicht geprüft: im laufenden Spiel, `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).
+
+## Regenbogenschlange schlängelt sich vom Felsen los (22.12., mit Steffi, nach Testvideo freigegeben)
+- Wunsch: beim Eierklau nicht mehr samt Stein hinterherlaufen, sondern sich losschlängeln.
+- `userData.fest`: der Wächter bleibt daheim (kein Entgegenlaufen/Patrouillieren), schaut nur mit Kopf und Hals zum Spieler. Die Klasse setzt `userData.heim` und gibt `u.gang` den Zustand mit.
+- `anker` hebt die Bewegung des Wächters auf: Fels und Windungen bleiben am Heimplatz. Leib = `SkinnedMesh` mit 78 Knochen entlang der Mittellinie (`knochen` und je Ecke `s` aus `schlangeNetze`).
+- `schlangeWeg` (reine Rechnung): Ruhe = genau die modellierte Haltung; Jagd = der Leib folgt der Spur des Kopfs, Knochenabstand bleibt gleich; Heimkehr = er legt sich wieder in die Windungen. Boden-Höhe kennt Fels, Treppe und Felsnadel (`boden`, `nadel`): bei Änderungen am Sockel mitpflegen.
+- Geprüft: Syntax, alle 13 Wächter im Ersatz-Test, Ablauf sitzen/jagen/heim/zweiter Klau/Zurücksetzen mit der echten `Guardian`-Klasse (Ersatz für three.js). Nicht geprüft: Handy, `pruefen`.
