@@ -1423,3 +1423,10 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Emu: heller graubrauner V-Kragen, cremefarbene Brust; Augen nach vorn gedreht (wirkten schielend).
 - Tipp für weitere Tiere: Modell ohne Perspektive halb durchsichtig über das Zielbild legen und Umrisse abmessen.
 - `ek.py pruefen` lief nicht (kein `tools/node_modules`, keine Paketinstallation); Syntax-Check und Vorschau-Renderings ohne NaN. Spiel- und Handy-Test offen.
+
+## Wüste Feinschliff (22.12., Nisi)
+- Quellfall als Kaskade: Spalt im Fels, zwei Wasserschalen (in `wuFels` eingeschnitten: `schalen`, `hoehlen`), Teich. Lage in `WUD.becken`. Flacher Schaum statt Kugeln. Ein zusätzlicher Kollisionskreis an den Schalen.
+- Pflanzen neu aus eigenen Netzen (`wuBlatt`, `wuHalme`, `wuBluete`, `wuGruen`, `wuSchilf`, `wuSeerose`, `wuRanke`): Agave, Aloe (manche mit Blütenstab), Echeveria, Feigenkaktus, Säulen- und Kugelkakteen, Gras, Totholz. Palmen unverändert. Grün auf dem Quellfels sitzt per Strahl auf der Oberfläche.
+- Fackeln: Sockel, drei geschwungene Füße, Lotusschale, Feuerzungen (`wuZunge`), Funken, dünner Rauch (`wuRauchTex`).
+- Pyramidenspitze: `wuSpitze` (Platte, Türkisband, Schlussstein mit Sonnen).
+- Test: pruefen ohne Fehler, Laufen/Springen, Tierlauf Tag und Nacht, Hängematte und Flöte. Dreiecke 12,29 → 12,59 Mio. Handy ungetestet.

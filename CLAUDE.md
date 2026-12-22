@@ -4,7 +4,7 @@ Browser-Spiel (three.js r160), komplett in `index.html`. Zwei Freundinnen bauen 
 Live: https://denisimu94-art.github.io/Eierklau/
 
 ## Was in diese Datei gehört (vor jedem Eintrag lesen)
-Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter **15.000 Zeichen** bleiben.
+Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter **20.000 Zeichen** bleiben (Nisi, 22.12.). Nicht lange abwägen: Regel oder Stolperfalle kurz rein, Erzählung ins Archiv.
 - **Hierher:** nur was man wissen muss, bevor man irgendetwas anfasst: Regeln, Wünsche zum Stil, "nicht wieder einbauen", Karte der Gebiete, Stolperfallen, offene Punkte. Ein bis zwei Zeilen pro Punkt.
 - **Ins Archiv** (`docs/ARCHIV.md`, unten anhängen, mit `## Titel (Datum)`): alles, was erzählt, was passiert ist. Protokolle, Maße, Koordinaten im Detail, Runden und Varianten, Testergebnisse, Dreieckszahlen.
 - Nach einem fertigen Feature: Protokoll ins Archiv. Hier nur ergänzen, wenn eine neue Regel, Entscheidung, Stolperfalle oder ein offener Punkt dazukommt.
@@ -102,7 +102,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Der Seilrutschen-Start (Vulkan-Plattform) zählt zur Zone `moor`, nicht `lava`.
 - Greif: `greifNetze` läuft auch allein im Worker, dort nichts von außen benutzen (ca. 50.000 Dreiecke, für alle Greife geteilt).
 - `kacheln(world,32)` (ganz am Ende) teilt große Welt-Netze beim Start in Kacheln: neue große statische Netze davor anlegen, spätere Änderungen müssen die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` statt aller `PSOL`.
-- Wüste: Dünenhöhe aus `wuBoden` (Plätze und Posen mitrechnen). Korbprofil `KORBR` gilt auch für Korbboden und Schlange.
+- Wüste: Dünenhöhe aus `wuBoden` (Plätze und Posen mitrechnen). Korbprofil `KORBR` gilt auch für Korbboden und Schlange. Quellfall: `WUD.becken` steuert die Schalen im Fels (`wuFels`) und die Wasserbahnen (`wuFxBau`) zugleich.
 - Wasserfall-Terrassen (`wfTerrassen`): Grundriss in `wfBecken`/`wfDrin` mitpflegen (Wassertiere außen herum).
 
 ## Offen
