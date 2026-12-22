@@ -1196,3 +1196,9 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Augen: erster Entwurf schielte nach außen (Schichten entlang der Flächennormale gestapelt). Jetzt fast flache Scheiben, Iris und Pupille leicht nach innen versetzt, Lichtpunkte auf derselben Seite, kein Brauenstrich.
 - Bewegung: in `FLUGV`, `GANG` mit `zwei:1,luft:1`; Tippeln mit eigener Shader-Variante (`tippel|`), Flügelschlag nur in der Luft (Lage 3).
 - Geprüft: Syntax, Lauf-/Flug-Logik mit Testskript, Shader übersetzen ohne Fehler, Bilder wach, schlafend, tippelnd, fliegend. `pruefen`, laufendes Spiel und Handy nicht.
+
+## Tiger neu nach Zielbild, läuft auf vier Beinen (22.12., Steffi, hochgeladen)
+- Neue `NEU['Tiger']` nach Steffis Rundum-Bild (rund 110.000 Dreiecke), ersetzt die `_sitz`-Version.
+- Streifen: Punkte aus Vorne-, Seiten- und Hintenbild abgezeichnet und auf die Oberfläche gehoben (`strich`/`sDist`). Schwanz liegt wie in der Vorderansicht (das Hintenbild widerspricht dort).
+- Sitzend und schlafend Beine und Rumpf als eigene Netze mit Falte, zum Laufen Steh-Modell (Lage 3), `GANG` wie beim Manul.
+- Geprüft: Syntax, Gang-Logik mit Testskript, Shader übersetzen, Bilder sitzend, schlafend, laufend. `pruefen`, laufendes Spiel und Handy nicht.
