@@ -10801,7 +10801,7 @@ const OUTFITS=[
  {n:'Engel',k:{skin:0xffd6b4,shirt:0xffffff,pants:0xf0c040,hair:'wellig',hairC:0xc8642a,hat:'engelsring',face:'smile',back:'fluegel',kleid:'engel'}},
  {n:'Teufelchen',k:{skin:0xffd6b4,shirt:0xe84a4a,pants:0x222228,hair:'wellig',hairC:0xc8642a,hat:'hoerner',face:'smile',back:'fledermaus',kleid:'teufel'}},
  {n:'Partygast',k:{skin:0xe8b48a,shirt:0xffd23f,pants:0x2f7cf6,hair:'locken',hairC:0x5a3a1a,hat:'party',face:'grin',back:'keiner'}}];
-const SK_OPTS={gro:[['klein','Klein'],['mittel','Mittel'],['gross','Groß'],['riesig','Riesig']],kleid:[['kleid','Kleid'],['tutu','Tutu'],['latz','Latzhose'],['hoodie','Hoodie'],['wony','Schleifen-Set'],['engel','Engelskleid'],['teufel','Teufelskleid']],augen:[['lila','Lila'],['braun','Braun']],schuh:[['passend','Passend zur Kleidung'],['sneaker','Sneaker'],['riemchen','Schick'],['ballerina','Ballerinas'],['stiefel','Stiefel'],['fell','Fellboots']],schuhC:[['auto','Passend'],0xfbf7f2,0x2a2630,0x8a5a3c,0xff9ac8,0xe84a5a,0x4aa8ff,0x9a5aff,0x4ab870,0xffd23f],figur:[['fee','Fee'],['klassisch','Klassisch']],face:[['smile','Lächeln'],['grin','Grinsen'],['happy','Fröhlich'],['wink','Zwinkern'],['cool','Cool'],['wow','Staunen'],['cat','Katze']],
+const SK_OPTS={gro:[['klein','Klein'],['mittel','Mittel'],['gross','Groß'],['riesig','Riesig']],kleid:[['kleid','Kleid'],['tutu','Tutu'],['latz','Latzhose'],['hoodie','Hoodie'],['wony','Schleifen-Set'],['engel','Engelskleid'],['teufel','Teufelskleid']],augen:[['lila','Lila'],['braun','Braun'],['blau','Blau'],['gruen','Grün'],['tuerkis','Türkis'],['grau','Grau'],['honig','Honig'],['rosa','Rosa']],schuh:[['passend','Passend zur Kleidung'],['sneaker','Sneaker'],['riemchen','Schick'],['ballerina','Ballerinas'],['stiefel','Stiefel'],['fell','Fellboots']],schuhC:[['auto','Passend'],0xfbf7f2,0x2a2630,0x8a5a3c,0xff9ac8,0xe84a5a,0x4aa8ff,0x9a5aff,0x4ab870,0xffd23f],figur:[['fee','Fee'],['klassisch','Klassisch']],face:[['smile','Lächeln'],['grin','Grinsen'],['happy','Fröhlich'],['wink','Zwinkern'],['cool','Cool'],['wow','Staunen'],['cat','Katze']],
  skin:[0xffd6b4,0xffd93b,0xf9d7b8,0xe8b48a,0xc68a5a,0x8d5a3a,0x5a3a26,0x8ad0ff,0x9be07a],
  hair:[['wellig','Wellig'],['lang','Lang'],['halb','Halb hoch'],['bob','Bob'],['pixie','Pixie'],['kurz','Kurz'],['pferd','Pferdeschwanz'],['seite','Seitenzopf'],['twin','Hohe Zöpfe'],['zopf','Zöpfe'],['wony','Schleifenzöpfe'],['buns','Space Buns'],['puffs','Puffs'],['dutt','Dutt'],['locken','Locken'],['stachel','Stachelig'],['keine','Keine']],
  hairC:[0x724233,0x3a2a1a,0x1a1a1a,0xf0c040,0xc8642a,0xffffff,0xff7ac0,0x4aa8ff,0x2ec46a,0x9a5aff],shirt:[0x4ab870,...COLS],pants:[0x2f7a4a,...COLS],
@@ -10940,7 +10940,7 @@ function hDruck(P,i,hut){let x=P[i],y=P[i+1],z=P[i+2];
 /* wie hoch die Frisur trägt (für das Namensschild) */
 const HTOP={wellig:0.15,lang:0.12,halb:0.15,bob:0.15,pixie:0.2,kurz:0.12,pferd:0.15,seite:0.12,twin:0.2,wony:0.2,zopf:0.12,buns:0.45,puffs:0.6,dutt:0.5,locken:0.18,stachel:0.25};
 /* Zöpfe, Dutts und Gummis: wo sie am Kopf sitzen ([Winkel, Höhe]). Dorthin sind auch die Haare gekämmt. */
-const HTIE={pferd:[[180,44]],seite:[[118,-8]],twin:[[108,42],[-108,42]],wony:[[122,40],[-122,40]],zopf:[[112,-14],[-112,-14]],buns:[[97,53],[-97,53]],puffs:[[101,52],[-101,52]],dutt:[[180,60]]};
+const HTIE={pferd:[[180,44]],seite:[[118,-8]],twin:[[108,42],[-108,42]],wony:[[83,43],[-83,43]],zopf:[[112,-14],[-112,-14]],buns:[[97,53],[-97,53]],puffs:[[101,52],[-101,52]],dutt:[[180,60]]};
 const hNorm=p=>new R.Vector3(p.x/(HRX*HRX),p.y/(HRY*HRY),p.z/(HRZ*HRZ)).normalize();
 const hAuf=(q,m)=>q.multiplyScalar(m/Math.hypot(q.x/HRX,q.y/HRY,q.z/HRZ));
 const hOrt=(az,s,m)=>hP(az,s,m,true).toArray();
@@ -11041,14 +11041,14 @@ function haarBau(st,hc,hut){const B={pos:[],col:[],hs:[],idx:[],naht:[],frei:[],
       schwanz(HSCHWANZ.twin(s),1.05,0.11,0.09,new R.Vector3(0,0,-s),[[0,0,0.19],[-1,0.2,0.15],[1,0.2,0.15],[-1.7,0.9,0.11],[1.7,0.9,0.11],[0,1,0.14]]);hGummiKopf(B,s*108,42,0.18,0.058,rosa)}fein(48)}break;
   case'wony':{for(const s of[-1,1]){
       /* hohe Zöpfe mit weichen S-Wellen: alle Strähnen schwingen fast gleich und trennen sich an den eingerollten Spitzen */
-      const mitte=new R.CatmullRomCurve3([hOrt(s*122,40,0.85),hOrt(s*122,40,1.1),hOrt(s*120,37,1.33),hOrt(s*114,18,1.44),[s*1.05,-0.16,-0.52],[s*1.04,-0.6,-0.42],[s*1.07,-1.0,-0.37],[s*1.13,-1.36,-0.31]].map(p=>new R.Vector3(...p)),false,'centripetal'),
+      const mitte=new R.CatmullRomCurve3([hOrt(s*83,43,0.85),hOrt(s*83,43,1.1),hOrt(s*88,39,1.33),hOrt(s*110,19,1.44),[s*1.05,-0.16,-0.52],[s*1.04,-0.6,-0.42],[s*1.07,-1.0,-0.37],[s*1.13,-1.36,-0.31]].map(p=>new R.Vector3(...p)),false,'centripetal'),
         N=80,M=mitte.getSpacedPoints(N),breit=new R.Vector3(0,0,-s),v0=B.pos.length/3;
       for(const[th,rad,w,ende,ver]of[[0,0,0.2,1,0],[0,0.15,0.15,0.96,0.25],[1.05,0.17,0.14,0.89,-0.2],[2.1,0.15,0.15,1,0.15],[3.14,0.17,0.14,0.93,-0.3],[4.2,0.15,0.15,0.86,0.3],[5.25,0.17,0.12,0.99,-0.15]]){const C=[];
         for(let k=0;k<=Math.round(N*ende);k++){const t=k/N,p=M[k],welle=hSm(0.05,-0.5,p.y),ph=(p.y+0.74)/0.62*Math.PI*2+ver*welle,auf=hSm(0.05,0.34,t)*(1-0.5*hSm(0.66,1,t)),quer=mitte.getTangentAt(t).cross(breit).normalize(),
             spitze=hSm(ende-0.2,ende,t),q=p.clone().addScaledVector(breit,Math.cos(th)*rad*auf).addScaledVector(quer,Math.sin(th)*rad*auf);
           q.x+=s*(0.082*Math.cos(ph)*welle+0.17*spitze*spitze);q.z-=0.045*Math.cos(ph)*welle;q.y+=0.15*spitze*spitze*spitze;C.push(q)}
         S(C,{w:w*1.2,th:w*0.85,rille:0.08,quer:breit,prof:t=>(0.2+0.8*hSm(0,0.24,t))*(t<0.6?1:Math.max(0,1-Math.pow((t-0.6)/0.4,1.5)))+0.03})}
-      B.frei.push([v0,B.pos.length/3]);{const g0=B.pos.length/3;hGummiKopf(B,s*122,40,0.18,0.058,0xf59ab8);if(hut==='zylinder')B.frei.push([g0,B.pos.length/3])}
+      B.frei.push([v0,B.pos.length/3]);{const g0=B.pos.length/3;hGummiKopf(B,s*83,43,0.18,0.058,0xf59ab8,undefined,1.15);if(hut==='zylinder')B.frei.push([g0,B.pos.length/3])}
       /* sanft gewellte Strähne vor dem Ohr */
       Sw([[s*50,62,1.1],[s*70,30,1.13],[s*78,-4,1.125],[s*76,-26,1.125],[s*79,-45,1.11],[s*76,-62,1.09]],{w:0.11,th:0.04,spitz:0.55},false,48)}}break;
   case'zopf':{for(const s of[-1,1]){
@@ -11121,22 +11121,38 @@ function stoffBand(h,huelle,punkte,c,seit=0.6,hub=0.14){const V=R.Vector3,kurve=
  for(let i=0;i<=N;i++){let hoch=0;for(const v of[-1,0,1]){const{p}=grund(i/N,v);hoch=Math.max(hoch,huelle(p.x,p.y,p.z)+0.035-Math.hypot(p.x,p.z))}H.push(Math.min(hoch,hub))}
  const glatt=H.map((_,i)=>{let a=0,n=0;for(let j=Math.max(0,i-2);j<=Math.min(N,i+2);j++){a+=H[j];n++}return a/n});
  bandKoerper(h,(u,v)=>{const w=u*(1-0.17*(1-Math.abs(v))*Math.pow(u,5)),x=w*N,i=Math.min(N-1,Math.floor(x)),{p,aus}=grund(w,v);return p.addScaledVector(aus,lerp(glatt[i],glatt[i+1],x-i)*hSm(0,0.2,w))},0.03,c,30,16)}
-/* die Schleifen an den Haargummis (je zwei Bänder) und zwei schmale Spangen, eine mit Herzchen */
+/* wie weit die Haare vom Kopf abstehen (in Kopf-Radien, die Zöpfe gedeckelt), weich über alle Richtungen; einmal je Haar-Netz */
+function haarRund(ge){if(ge.userData.rund)return ge.userData.rund;const P=ge.attributes.position,NA=60,NE=30,M=new Float32Array(NA*NE).fill(1),
+ wo=(x,y,z)=>{x/=HRX;y/=HRY;z/=HRZ;const m=Math.hypot(x,y,z)||1;return[(Math.atan2(x,z)/(2*Math.PI)+1)*NA,(Math.asin(clamp(y/m,-1,1))/Math.PI+0.5)*NE-0.5,m]};
+ for(let i=0;i<P.count;i++){const[a,e,m]=wo(P.getX(i),P.getY(i),P.getZ(i)),k=clamp(Math.round(e),0,NE-1)*NA+Math.round(a)%NA;M[k]=Math.max(M[k],Math.min(m,1.2))}
+ const G=M.map((_,k)=>{const a=k%NA,e=(k-a)/NA;let t=0,w=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const g=(3-Math.abs(i))*(3-Math.abs(j));t+=g*M[clamp(e+j,0,NE-1)*NA+(a+i+NA)%NA];w+=g}return t/w});
+ return ge.userData.rund=p=>{const[a,e]=wo(p.x,p.y,p.z),i=Math.floor(a),j=clamp(Math.floor(e),0,NE-2),u=a-i,v=clamp(e-j,0,1),at=(i,j)=>G[j*NA+(i%NA)];return lerp(lerp(at(i,j),at(i+1,j),u),lerp(at(i,j+1),at(i+1,j+1),u),v)}}
+/* die Schleifen am Ansatz der Zöpfe (je zwei Bänder) und zwei schmale Spangen, eine mit Herzchen */
 function wonySchmuck(h,haare,hut){const rosa=0xf59ab8,hellrosa=0xffe3ec,V=(x,y,z)=>new R.Vector3(x,y,z),haar=new R.Mesh(haare),huelle=haarHuelle(haare);haar.updateMatrixWorld();
  /* Punkt außen auf den Haaren (einmal je Haar-Netz und Richtung gesucht) */
  const auf=(az,hh)=>{const M=haare.userData.spange||(haare.userData.spange={}),k=az+'/'+hh;if(!M[k]){const d=hP(az,hh,1,true).normalize(),ray=new R.Raycaster(d.clone().multiplyScalar(2.2),d.clone().negate()),tr=ray.intersectObject(haar)[0];M[k]=tr?tr.point.addScaledVector(d,0.012):hP(az,hh,1.2,true)}return M[k].clone()};
  /* unter Hüten, die oben aufsitzen, gibt es keine großen Schleifen (sie stächen durch), unter Kappe und Kopftuch auch keine Spangen */
- if(!['kappe','zylinder','pirat','pharao','krone','katze','hoerner'].includes(hut))for(const s of[-1,1]){const ort=V(s*0.7,0.73,-0.16),z=V(s*0.38,0.3,0.87).normalize(),x=V(0.72,-s*0.7,0);x.addScaledVector(z,-x.dot(z)).normalize();const y=z.clone().cross(x),g=new R.Group();
-  g.position.copy(ort);g.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(x,y,z));h.add(g);g.scale.setScalar(1.08);stoffSchleife(g,rosa);
-  /* der Knoten bleibt am Gummi, nur die Schlaufen biegen sich nach vorn, soweit sie sonst in den Haaren steckten */
+ const vorSchleifen=h.children.length;
+ if(!['kappe','zylinder','pirat','pharao','krone','katze','hoerner'].includes(hut))for(const s of[-1,1]){const gr=0.84,w=15*Math.PI/180,ort=V(s*0.73,0.625,0.28),z=V(s*0.42,0.3,0.856).normalize(),x=V(Math.cos(w),-s*Math.sin(w),0);x.addScaledVector(z,-x.dot(z)).normalize();const y=z.clone().cross(x),g=new R.Group();
+  g.position.copy(ort);g.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(x,y,z));h.add(g);g.scale.setScalar(gr);stoffSchleife(g,rosa);
+  /* Die Schleife schmiegt sich an den Kopf: jeder Punkt rückt ein Stück zur Kopfmitte, die obere Schlaufe mehr, die äußere weniger (sonst sähe man sie von vorn nur als Kante) */
+  const rund=haarRund(haare),rueck=g.quaternion.clone().invert(),
+   flach=(lx,ly)=>[ly*lerp(1,1.2,clamp(Math.abs(lx)/0.3,0,1)),-0.1*gr*(lx*lx+0.4*ly*ly)],/* etwas höhere Schlaufen, leicht gewölbt */
+   punkt=(lx,ly)=>ort.clone().addScaledVector(x,lx*gr).addScaledVector(y,ly*gr),
+   heran=(lx,ly)=>{const p=punkt(lx,ly),m=Math.hypot(p.x/HRX,p.y/HRY,p.z/HRZ);return p.multiplyScalar(-Math.max(0,m-rund(p)-0.1)*lerp(0.55,0.18,hSm(-0.15,0.15,s*lx))/m)};
+  g.traverse(m=>{if(!m.isMesh)return;const P=m.geometry.attributes.position,o=m.position;for(let i=0;i<P.count;i++){const lx=P.getX(i)+o.x,[ly,wz]=flach(lx,P.getY(i)+o.y),d=heran(lx,ly).applyQuaternion(rueck).divideScalar(gr);P.setXYZ(i,P.getX(i)+d.x,ly-o.y+d.y,P.getZ(i)+wz+d.z)}});
+  /* wo eine Schlaufe in Haar tauchte, biegt sie sich nach vorn darüber */
   const M=haare.userData.bogen||(haare.userData.bogen={}),vor=[-1,1].map(d=>{const key=s+'/'+d;if(M[key]===undefined){let v=0;const ray=new R.Raycaster();
-    for(const[lx,ly]of[[0.3,0],[0.46,0.1],[0.46,-0.1]]){const q=ort.clone().addScaledVector(x,d*lx).addScaledVector(y,ly);ray.set(q.clone().addScaledVector(z,1.2),z.clone().negate());const tr=ray.intersectObject(haar)[0];if(tr)v=Math.max(v,1.2-tr.distance+0.04)}M[key]=clamp(v,0,0.24)}return M[key]});
-  g.traverse(m=>{if(!m.isMesh)return;const P=m.geometry.attributes.position;let bog=false;for(let i=0;i<P.count;i++){const lx=P.getX(i);if(Math.abs(lx)<0.07)continue;const t=Math.min(1,(Math.abs(lx)-0.07)/0.4);P.setZ(i,P.getZ(i)+vor[lx<0?0:1]*t*t*(3-2*t));bog=true}if(bog)m.geometry.computeVertexNormals()});
-  const k=ort.clone().addScaledVector(z,-0.01);
-  stoffBand(h,huelle,[k,auf(s*61,32),auf(s*54,20),auf(s*51,7)],rosa,0.5);
-  stoffBand(h,huelle,[k,auf(s*79,30),auf(s*75,15),auf(s*73,0)],rosa,0.7,0.2)}
+    for(const[lx,ly0]of[[0.22,0],[0.36,0.08],[0.36,-0.1],[0.47,0.12],[0.47,-0.12]]){const[ly,wz]=flach(d*lx,ly0),q=punkt(d*lx,ly).addScaledVector(z,wz*gr).add(heran(d*lx,ly));ray.set(q.addScaledVector(z,0.8),z.clone().negate());const tr=ray.intersectObject(haar)[0];if(tr)v=Math.max(v,0.82-tr.distance)}M[key]=clamp(v,0,0.12)/gr}return M[key]});
+  g.traverse(m=>{if(!m.isMesh)return;const P=m.geometry.attributes.position;for(let i=0;i<P.count;i++){const lx=P.getX(i)+m.position.x,t=clamp((Math.abs(lx)-0.05)/0.35,0,1);P.setZ(i,P.getZ(i)+vor[lx<0?0:1]*t*t*(3-2*t))}m.geometry.computeVertexNormals()});
+  const k=ort.clone().add(heran(0,0)).addScaledVector(z,-0.01);
+  stoffBand(h,huelle,[k,auf(s*58,33),auf(s*49,22),auf(s*46,9)],rosa,0.5);
+  stoffBand(h,huelle,[k,auf(s*68,28),auf(s*63,16),auf(s*61,3)],rosa,0.7,0.14)}
+ /* im Astronautenhelm bleiben die Schleifen unter dem Glas */
+ if(hut==='astro'){h.updateMatrixWorld(true);const zuKopf=h.matrixWorld.clone().invert(),M4=new R.Matrix4(),q=V(0,0,0);for(const c of h.children.slice(vorSchleifen))c.traverse(m=>{if(!m.isMesh)return;M4.multiplyMatrices(zuKopf,m.matrixWorld);const zurueck=M4.clone().invert(),P=m.geometry.attributes.position;
+   for(let i=0;i<P.count;i++){q.fromBufferAttribute(P,i).applyMatrix4(M4);const l=q.length();if(l<=1.065)continue;q.multiplyScalar((1.065+(l-1.065)*0.1)/l).applyMatrix4(zurueck);P.setXYZ(i,q.x,q.y,q.z)}m.geometry.computeVertexNormals()})}
  /* Spangen: flach und rund auslaufend, eine mit Herzchen */
- if(hut!=='kappe'&&hut!=='pharao'&&hut!=='blumen')[[[34,37,56,45],0xfff6f8],[[37,27,59,35],hellrosa]].forEach(([[a0,h0,a1,h1],farbe],n)=>{const P=[auf(a0,h0),auf(a1,h1)],
+ if(hut!=='kappe'&&hut!=='pharao'&&hut!=='blumen')[[[30,29,51,38],0xfff6f8],[[33,20,54,28],hellrosa]].forEach(([[a0,h0,a1,h1],farbe],n)=>{const P=[auf(a0,h0),auf(a1,h1)],
    Q=[0,1,2,3,4].map(i=>hP(a0+(a1-a0)*i/4,h0+(h1-h0)*i/4,1,true).setLength((P[0].length()+P[1].length())/2+0.02+0.018*Math.sin(i/4*Math.PI)));
   h.add(paspel(Q,0.033,farbe,false));for(const e of[Q[0],Q[4]])AM(h,PG.s,farbe,e.x,e.y,e.z,0.066,0.066,0.066);
   if(!n){const m=Q[1],nz=hNorm(m),g=new R.Group();g.position.copy(m).addScaledVector(nz,0.035);const gx=V(0,1,0).cross(nz).normalize();g.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(gx,nz.clone().cross(gx),nz));h.add(g);
@@ -11511,7 +11527,9 @@ function flicken(par,mat,cx,cy,w,h,z,ab=0.008,bauch=0){const N=14,P=[],U=[],I=[]
  const m=new R.Mesh(g,mat);m.position.set(cx,cy,z0);m.userData.flach=1;m.renderOrder=1;par.add(m);return m}
 const LID='#2c1730';
 /* Auge nach Zielbild, gezeichnet für das linke Auge (außen = links), 704x672 */
-function augeMat(art,s,braun){return malMat('auge_'+art+s+(braun?'b':''),352,336,x=>{
+/* Augenfarben: Verlauf oben, Mitte, unten und der helle Halbmond */
+const AUGF={lila:['#27123f','#351c55','#44206f','#8a55a9'],braun:['#220d07','#3d1c10','#5a2c18','#b06a3c'],blau:['#071a3a','#0d2e66','#164a94','#4f9ce4'],gruen:['#08230f','#0e3b1d','#175a2b','#54b56b'],tuerkis:['#04222a','#093e49','#0f5e68','#36bcc0'],grau:['#141820','#262e3b','#394657','#93a5bb'],honig:['#2b1704','#553206','#85520b','#e4a632'],rosa:['#380c28','#611646','#8a2264','#e86cab']};
+function augeMat(art,s,farbe){const F=AUGF[farbe]||AUGF.lila,braun=farbe==='braun';return malMat('auge_'+art+s+farbe,352,336,x=>{
  x.scale(0.5,0.5);x.save();if(s>0){x.translate(704,0);x.scale(-1,1)}
  const form=p=>{x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=6)x.bezierCurveTo(...p.slice(i,i+6));x.closePath()},
   oval=(cx,cy,rx,ry,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill()},
@@ -11522,10 +11540,10 @@ function augeMat(art,s,braun){return malMat('auge_'+art+s+(braun?'b':''),352,336
  /* Augapfel mit dem weißen Halbmond außen */
  form([430,99, 258,100,128,240,128,410, 128,556,272,660,450,656, 570,652,665,530,665,377, 665,226,568,99,430,99]);x.fillStyle='#fbf8f7';x.fill();
  const q=art==='wow'?0.9:1,ix=448,iy=377;
- const g=x.createLinearGradient(0,iy-278*q,0,iy+278*q);g.addColorStop(0,braun?'#220d07':'#27123f');g.addColorStop(0.62,braun?'#3d1c10':'#351c55');g.addColorStop(1,braun?'#5a2c18':'#44206f');
+ const g=x.createLinearGradient(0,iy-278*q,0,iy+278*q);g.addColorStop(0,F[0]);g.addColorStop(0.62,F[1]);g.addColorStop(1,F[2]);
  oval(ix,iy,217*q,278*q,g);
  x.save();x.translate(ix,iy);x.scale(q,q);x.translate(-ix,-iy);
- form([330,420, 296,446,276,490,292,528, 322,590,388,616,450,616, 522,616,580,580,600,522, 614,478,602,440,574,420, 552,482,510,512,450,512, 390,512,346,482,330,420]);x.fillStyle=braun?'#b06a3c':'#8a55a9';x.fill();x.restore();
+ form([330,420, 296,446,276,490,292,528, 322,590,388,616,450,616, 522,616,580,580,600,522, 614,478,602,440,574,420, 552,482,510,512,450,512, 390,512,346,482,330,420]);x.fillStyle=F[3];x.fill();x.restore();
  /* Lid mit zwei Wimpernspitzen */
  form([126,442, 114,392,100,346,80,318, 60,286,36,258,10,232, 40,224,70,226,100,232, 86,188,66,140,50,92, 88,102,122,122,154,136, 208,58,292,20,392,20, 534,20,654,128,670,260, 678,270,684,280,690,290, 674,284,658,276,644,264, 608,170,522,101,424,101, 280,104,150,232,126,442]);x.fillStyle=LID;x.fill();
  x.restore();
@@ -11559,7 +11577,7 @@ function chBrille(h,zs){const V=(x,y,ab)=>new R.Vector3(x,y,zs(x,y)+ab),gestell=
   rohr([V(s*0.645,-0.09,0.056),V(s*0.745,-0.085,0.045),new R.Vector3(s*0.815,-0.1,0.24),new R.Vector3(s*0.83,-0.15,0.02)],0.024,false)}
  rohr([V(-0.165,-0.09,0.056),V(-0.08,-0.06,0.065),V(0,-0.05,0.07),V(0.08,-0.06,0.065),V(0.165,-0.09,0.056)],0.024,false)}
 function chibiFace(h,f,mz,o){const rund=o.tier,zs=(x,y)=>kopfZ(x,y,rund),ab=o.panda?0.045:0.008,AW=0.451,AH=0.431;h.userData.eyes=[];
- for(const s of[-1,1]){const x=s*0.423,y=-0.165,auge=(par,art,g=1)=>flicken(par,augeMat(art,s,o.braun),x,y,AW*g,AH*g,zs,ab),froh=f==='happy'||(f==='wink'&&s<0);
+ for(const s of[-1,1]){const x=s*0.423,y=-0.165,auge=(par,art,g=1)=>flicken(par,augeMat(art,s,o.augen),x,y,AW*g,AH*g,zs,ab),froh=f==='happy'||(f==='wink'&&s<0);
   if(froh)auge(h,'froh');
   else{const g=new R.Group();h.add(g);g.userData.auf=auge(g,f==='wow'?'wow':'auf',f==='wow'?1.08:1);g.userData.zu=auge(g,'zu');g.userData.zu.visible=false;h.userData.eyes.push(g)}
   flicken(h,wangeMat(),s*0.52,-0.447,0.24,0.18,zs,ab+0.002)}
@@ -11878,7 +11896,7 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
   if(t==='katze')AM(body,PG.s,fur,0.3,1.38,-0.6,0.26,0.26,1,0.6);
   else if(t==='fuchs'){const um=k.back==='umhang',y=um?1.16:1.38,y2=um?1.05:1.67,w=um?-0.26:0.6;AM(body,PG.s,fur,0.34,y,-0.62,0.55,0.55,1.1,w);AM(body,PG.s,0xffffff,0.34,y2,-1.04,0.38,0.38,0.45,w)}
   else if(t!=='frosch')AM(body,PG.s,t==='hase'?0xffffff:limb,0,1.34,-0.45,0.45,0.45,0.45)}
- chibiFace(head,k.face,mz,{tier:!!A,panda,haut:k.skin,hairC:k.hairC,braun:k.augen==='braun'});top=Math.max(top,hatOn(head,k.hat,k.shirt,k.hairC,k.hair));
+ chibiFace(head,k.face,mz,{tier:!!A,panda,haut:k.skin,hairC:k.hairC,augen:k.augen});top=Math.max(top,hatOn(head,k.hat,k.shirt,k.hairC,k.hair));
  if(k.back==='umhang')chUmhang(body,form,k.pants,()=>[legL,legR],d==='kleid'?0.34:d==='tutu'||wony?0.46:DES?0.42:0,!!A&&t!=='frosch');
  else if(FLUEGEL[k.back]){const fee=k.back==='feen',fy=fee?2.17:2.02;{const x0=k.back==='fluegel'?0.14:0.08;chFluegel(body,k.back,x0,fy,aufRumpf(form,[x0+0.03,fy,0],[0,0,-1],0).z-0.015,fee?1.3:k.back==='fluegel'?1.28:1.05)}}
  else{const bk=new R.Group();bk.position.set(0,-0.1,-0.05);bk.scale.setScalar(0.65);bk.name='ruecken';body.add(bk);backOn(bk,k.back,k.pants)}

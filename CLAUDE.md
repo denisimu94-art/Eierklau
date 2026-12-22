@@ -87,7 +87,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - `mergeGroup` verliert UVs und `weich` und kann keine Material-Arrays.
 - `lookAt` rechnet in Weltkoordinaten. Für Neigungen an `Pl.g` gilt Rotationsreihenfolge 'YXZ'.
 - Neue hohe Bauten: Höhen der Rundflug-Route (`rundStart`) anpassen.
-- Was zusammen geändert werden muss: `bsSteg` + `stegFuell`, Vogelbaum-Treppe + Laufstreifen + Geländer, `armForm`-Radius an beiden Stellen, Hüte + `hDruck`.
+- Was zusammen geändert werden muss: `bsSteg` + `stegFuell`, Vogelbaum-Treppe + Laufstreifen + Geländer, `armForm`-Radius an beiden Stellen, Hüte + `hDruck`, Wonyoung-Schleife auf dem Gummi (abgenommen): `HTIE.wony`, Zopfpunkte, `ort`.
 - `userData.fw` ist das Flugobjekt der Vögel, nie als Zähler oder Schalter überschreiben.
 - Seltenheit 6 „Magisch“ (`p:0`, `MAGIE_P` in `resetEggs`) ist nur fürs Mondwölfchen (Asien) und den Sternenkeim (Zauberwald, `wichtNetze` 11; Art 10 = Zweig-Hüpfer) und zählt nicht zum Biom-Bonus (`biomVoll`).
 - **Tiere:** neue Art braucht `VIS_STD` (bestimmt allein die Größe). `netz`-Farbfunktion liefert genau `cols.length-1` Werte, frühere Farben gewinnen. In `feld` nie `wert*(bedingung?1:-1)`. Vogel ohne eigenen Zweig wird zum Kometenvogel. Unter Helligkeit 0.12 werden Schlaf-Lidbögen weiß. Große `netz`-Körper brauchen `userData.fest=1` gegen Kopfknicken.
@@ -102,7 +102,6 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Wasserfall-Terrassen (`wfTerrassen`): Grundriss in `wfBecken`/`wfDrin` mitpflegen (Wassertiere außen herum).
 
 ## Offen
-- Wonyoung-Schleifen: laut Nisi noch nicht perfekt, Feinschliff offen.
 - Lange Haare + Flügel (Ansätze verdeckt, Flügel gehen durch): erst mit Nisi besprechen.
 - Hüte noch aufzuhübschen: Krone, Katzenohren, Kopfhörer, Astronautenhelm, Ninja-Band, Piratenhut, Pharao.
 - Laufen auf vier Beinen und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel und am Handy offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.

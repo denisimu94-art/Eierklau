@@ -1325,3 +1325,11 @@ Beim Aufräumen auf Nisis Wunsch gekürzt oder zusammengefasst. Die gültige, ku
 - `wichtNetze` art 11 (10 bleibt für den Zweig-Hüpfer). Extra-Netze `aufS`/`aufG` (wach) und `frohS`/`frohG` (^^, lacht, Blüte offen), Umschalten in `wichtKind` wie beim Mondwölfchen. Rund 130.000 Dreiecke.
 - Am Ende von `PETS[12]` angehängt (r:6). Magisches Ei taucht jetzt in Asien oder im Zauberwald auf (`resetEggs`), Gesamtchance weiter `MAGIE_P`. Ei-Muster ist für beide gleich (`magieEi`).
 - Nicht im Spiel und am Handy getestet (nur Syntax und Netze).
+
+## Wonyoung-Schleifen anliegend, 8 Augenfarben (22.12., Nisi)
+- Nisi: Schleifen zu groß, standen zu sehr ab. Jetzt kleiner (`gr` 0.84) und an den Kopf geschmiegt (`haarRund`: wie weit die Haare je Richtung abstehen); wo eine Schlaufe ins Haar tauchte, biegt sie sich nach vorn.
+- Nisi: Schleife muss AM Haargummi sitzen. Gelöst, indem Gummi und Zopfansatz nach vorn gewandert sind (`HTIE.wony`, az 83 statt 122, Gummi auf m 1.15), nicht die Schleife nach hinten. Der untere Zopf ist unverändert.
+- Unter dem Astronautenhelm werden die Schleifen an das Glas angepasst. Spangen: Form gleich, etwas tiefer, damit die Schleife sie nicht verdeckt.
+- Augenfarbe bei „Anpassen“: Lila, Braun, Blau, Grün, Türkis, Grau, Honig, Rosa (`AUGF`, `augeMat`).
+- Von Nisi nach Bildern freigegeben. Handy-Test offen.
+
