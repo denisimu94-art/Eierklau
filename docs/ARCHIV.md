@@ -1361,3 +1361,10 @@ Falle: `wuSand` baut den Sandboden. Eine zweite Funktion mit dem Namen überschr
 - Ohren: wenige weiche Büschel am Rand, innen oben rosig, unten cremige gemalte Locken (keine aufgesetzten Zipfel, die sahen wie Zähne aus).
 - `klammern`: Arme rechnen `userData.ruhe` (0.9) dazu, weil sie in Ruhe schon auf dem Bauch liegen.
 - Geprüft nur mit eigener Vorschau (ca. 86.000 Dreiecke wach, kein NaN) und `node --check`. `ek.py pruefen`, echtes Spiel, Klammern am Baum, Laufen und Handy nicht getestet.
+
+## Dornteufel neu nach Zielbild (22.12., mit Steffi, nach Bildern freigegeben, hochgeladen)
+- `NEU['Dornteufel']`, PETS-Eintrag `neu:1`, `GANG` v[0.69,0.46] h[0.89,-0.53] hy 0.6 r 0.23 (stehend, läuft auf allen Vieren). Eigene Liege-/Schlafpose (`SCHLAF=null`).
+- Runde 1: Stacheln als aufgesetzte Kegel, Steffi: „wie draufgeklebt“. Runde 2: `dorn()` mit Kragen, unten auf die Haut projiziert (Hautfarbe und Hautnormale), dazu dunkle Höfe (`hof`) und kleine Noppen (`noppen`).
+- Kopf- und Rückenstacheln aus der Seitenansicht des Zielbilds abgenommen (`nachzeichnen`), Flanken in Reihen (Beine würden die unteren verdecken).
+- Rund 125.000 Dreiecke (Koala 86.000). Vorhandene Beschäftigungen `trinkfuss`/`ameise` bleiben, mit neuer Form noch nicht angesehen.
+- Offen: Test im Spiel und am Handy; gelbe Streifen etwas weicher als im Bild.

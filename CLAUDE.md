@@ -30,7 +30,7 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 
 ## Arbeitsweise und Testen
 - Vor dem Zeigen rendern: mehrere Winkel, Gesichter nah, Tiere wach und schlafend.
-- `python3 tools/ek.py pruefen` nach Änderungen, muss `'fehler': []` melden. Einmalig einrichten: `cd tools && npm i`, `pip install playwright pillow`, `playwright install chromium`. (`Page.goto: Timeout` heißt meist: `tools/node_modules` fehlt.) `node_modules` nicht committen.
+- `python3 tools/ek.py pruefen` nach Änderungen, muss `'fehler': []` melden. Einmalig einrichten: `cd tools && npm i`, `pip install playwright pillow`, `playwright install chromium`. (`Page.goto: Timeout`: `tools/node_modules` fehlt.) `node_modules` nicht committen.
 - Weitere Befehle stehen oben in `tools/ek.py` (`tier`, `schlaf`, `liegt`, `waechter`, `spiel`).
 - Nach Umbauten im Gehege: Zäune, Laufen/Springen gegen Hindernisse und ein Tier-Lauf (alle Arten, Tag und Nacht, kein Fehler/NaN). Handy kann Claude nicht testen, das sagen.
 
@@ -44,12 +44,12 @@ Vor dem Wiedereinbauen immer fragen.
 - **Tiere:** kein Buckel beim Braunbär, keine Hufe/zu detaillierten Beine, kein Kinnzacken. Nisis eigenen Hermelin-Entwurf nicht hochladen.
 - **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn.
 - **Regenbogenschlange:** Aussehen und Losschlängeln sind abgenommen (22.12., Steffi „perfekt“), nicht ohne Wunsch ändern. Ihr Fels läuft nie mit (`userData.fest`); Sockel-Änderungen auch in `schlangeWeg` (`boden`, `nadel`).
-- **Engel und Teufel** (neu nach Rundum-Blatt, von Nisi freigegeben, 22.12.). **Flügel** hängen bei allen am Körper. Der Engelsring schwebt absichtlich.
+- **Engel und Teufel** (von Nisi freigegeben). **Flügel** hängen bei allen am Körper. Der Engelsring schwebt absichtlich.
 - **Elefant** (abgenommen): Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
-- **Neu nach Zielbild oder Rundum-Blatt, von Steffi freigegeben (22.12.), nicht auf alte Versionen (`_sitz`, `_wicht`) zurückbauen:** Tiger, Schimpanse (strubbelig), Panda, Roter Panda, Binturong, Borken-Kerl, Blüten-Spross, Zapfen-Wesen, Moos-Kerlchen, Pilz-Knirps, Herbst-Späher, Eichel-Wächter, Ranken-Zwerg, Zauber-Spross und Wurzel-Knirps (Eichel in der Schale; alle samt Schlafpose), Sternenkeim (12. Wichtel), Manul (ruhige Mandelaugen, feiner Kajal), Schönlori (nie schielen), Känguru, Koala (Arme nachgezeichnet, ohne Zeichenstriche).
-- **Sichuan-Takin:** neu nach Zielbild, von Steffi freigegeben (22.12.), mit kleinen runden Klauen wie im Bild. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
+- **Von Steffi freigegeben (neu nach Bild, 22.12.), nicht auf `_sitz`/`_wicht` zurückbauen:** Tiger, Schimpanse (strubbelig), Panda, Roter Panda, Binturong, Borken-Kerl, Blüten-Spross, Zapfen-Wesen, Moos-Kerlchen, Pilz-Knirps, Herbst-Späher, Eichel-Wächter, Ranken-Zwerg, Zauber-Spross und Wurzel-Knirps (Eichel in der Schale; alle samt Schlafpose), Sternenkeim (12. Wichtel), Manul (ruhige Mandelaugen, feiner Kajal), Schönlori (nie schielen), Känguru, Koala (ohne Zeichenstriche), Dornteufel (Stacheln wachsen aus der Haut, nie draufgeklebt).
+- **Sichuan-Takin** (von Steffi freigegeben): kleine runde Klauen. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
 - **Nashorn** (Baby, abgenommen): Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien.
-- **Indischer Riesenflughund** (Baby, abgenommen): Schlafend in die Flügel gewickelt. Er ist um 0.16 nach hinten geschoben (Füße am Ast).
+- **Indischer Riesenflughund** (Baby, abgenommen): Schlafend in die Flügel gewickelt.
 - **Jedes neue Tier** (Steffi, 22.12.) bewegt sich passend (Vögel tippeln/flattern, Vierbeiner laufen, kein Hüpfen) und bekommt 1–2 arttypische Beschäftigungen (Vorbild `OU_ACT`).
 - **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
@@ -107,10 +107,10 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Lange Haare + Flügel (Ansätze verdeckt, Flügel gehen durch): erst mit Nisi besprechen.
 - Hüte noch aufzuhübschen: Krone, Katzenohren, Kopfhörer, Astronautenhelm, Ninja-Band, Piratenhut, Pharao.
 - Laufen auf vier Beinen, Koala-Klammern und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel und am Handy offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
-- Golem Claude (22.12.): bisher nur „Hallo sagen“. Rätsel/Aufgaben mit Kleidung als Belohnung besprechen Steffi und Nisi erst, noch nicht bauen.
+- Golem Claude: nur „Hallo sagen“. Rätsel mit Kleidung als Belohnung erst mit Steffi und Nisi besprechen.
 - Falls es ruckelt: Asien-Garten Blumen/Bäume schlanker, Urzeit abspecken, Regenbogenschlange Schuppen gröber, Zauberwald-Wesen Dreiecke gröber.
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
 - Zauberwald-Wesen (Steffi): 10 von 11 neu (`wichtNetze`, durchsichtige Flügel: Netz `glas`). Lage 2 (wach sitzend) zeigt noch die Stehfigur.
 - **Handy-Test** steht fast überall aus (Ruckeln, Ladezeit).
-- Idee, nicht gebaut: Tierwünsche (tägliche Wünsche, Herzen als Belohnung). Vorher mit beiden absprechen.
-- Steffi braucht für ihren alten Spielstand evtl. noch einen Export aus ihrer alten Version.
+- Idee: tägliche Tierwünsche (Herzen als Belohnung). Erst mit beiden absprechen.
+- Steffi: evtl. noch Export des alten Spielstands aus ihrer alten Version.
