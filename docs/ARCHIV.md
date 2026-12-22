@@ -1447,3 +1447,10 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - `ouTorbaum` bei (46.75, 24.2, Drehung 0.927): der alte Höhlenbaum niedrig über dem Bach, Stammfüße auf beiden Ufern. Ersetzt den Baum bei (45.2, 27.9); der kleine bei (30.8, 6.4) ist unverändert. Erste Fassungen (Stelzenwurzeln, hoch) fand Steffi zu ausgedacht.
 - Geprüft: Syntax, Zaunabstand (z min 3.2), Vorschau mit eigenem Renderer (Holz + Laub ca. 52.000 und 125.000 Dreiecke). Nicht geprüft: `ek.py pruefen` (three.js fehlte), Spiel, Klettern in Bewegung, Handy.
 - Steffi hat die Vorschaubilder gesehen und das Hochladen freigegeben (22.12.).
+
+## Waran neu (22.12., Steffi)
+- `NEU['Waran']` nach Steffis Rundum-Ansicht, ersetzt den alten Echsen-Zweig; `neu:1` und neue Farben in `PETS`, `GANG['Waran']`.
+- Bewegung: läuft auf allen Vieren. `maennchen` passt zur neuen Form (Kopf bleibt gerade, Arme hängen, Hinterbeine und Schwanz am Boden, Lift 0,9). Züngelt alle paar Sekunden (`ouZunge`).
+- Ca. 200.000 Dreiecke, Aufbau in der Vorschau ca. 1,5 s (erste Fassung 286.000 / 3 s; abgespeckt durch gröbere Grundnetze und fünfeckige Schüppchen).
+- Geprüft: Vorschau (wach, liegend, schlafend, Laufen, Männchen), `node --check`. Nicht geprüft: `ek.py`, laufendes Spiel, Handy, Klettern auf dem neuen Baum (`klettern` bewegt die Beine nicht).
+- Steffi hat die Bilder gesehen und das Hochladen freigegeben.
