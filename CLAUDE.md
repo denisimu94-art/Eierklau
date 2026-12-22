@@ -44,7 +44,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn (sah aus wie Schuppen).
 - **Regenbogenschlange:** Aussehen und Losschlängeln sind abgenommen (22.12., Steffi „perfekt“), nicht ohne Wunsch ändern. Ihr Fels läuft nie mit (`userData.fest`); Sockel-Änderungen auch in `schlangeWeg` (`boden`, `nadel`).
 - **Elefant** (nach Zielbild, abgenommen): Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
-- **Neu nach Zielbild oder Rundum-Blatt, von Steffi freigegeben (22.12.), nicht auf alte Versionen (`_sitz`, `_wicht`) zurückbauen:** Tiger, Schimpanse (strubbelig), Roter Panda (flauschiges Baby), Binturong (Zottelfell, eigene Methode), Borken-Kerl, Blüten-Spross, Zapfen-Wesen, Moos-Kerlchen/Buschgeist und Pilz-Knirps/Pilzgeist (samt Schlafpose), Manul (ruhige Mandelaugen, ein Glanzpunkt, feiner Kajal), Schönlori (Schnabel vom Seitenbild abgezeichnet, Augen gucken geradeaus, nie schielen).
+- **Neu nach Zielbild oder Rundum-Blatt, von Steffi freigegeben (22.12.), nicht auf alte Versionen (`_sitz`, `_wicht`) zurückbauen:** Tiger, Schimpanse (strubbelig), Roter Panda (flauschiges Baby), Binturong (Zottelfell, eigene Methode), Borken-Kerl, Blüten-Spross, Zapfen-Wesen, Moos-Kerlchen, Pilz-Knirps und Eichel-Wächter (samt Schlafpose), Manul (ruhige Mandelaugen, ein Glanzpunkt, feiner Kajal), Schönlori (Schnabel vom Seitenbild abgezeichnet, Augen gucken geradeaus, nie schielen).
 - **Sichuan-Takin:** neu nach Zielbild, von Steffi freigegeben (22.12.), mit kleinen runden Klauen wie im Bild. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
 - **Nashorn** (Baby nach Zielbild, abgenommen): Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien (wirkten zufällig und alt).
 - **Indischer Riesenflughund** (Baby nach Zielbild, abgenommen): Schlafend in die Flügel gewickelt. Er wird am Ende um 0.16 nach hinten geschoben, damit die Füße beim Kopfüberhängen am Ast bleiben.
@@ -104,7 +104,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Urzeit (22.12., Nisi): hochgeladen; bei Ruckeln weiter abspecken.
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
 - Regenbogenschlange schlängelt beim Eierklau los (22.12., hochgeladen): bei Ruckeln Schuppen gröber.
-- Zauberwald-Wesen (22.12., Steffi): einzeln neu nach Rundum-Blättern (`wichtNetze`), 5 von 11 fertig (Zapfen-Wesen und Pilz-Knirps je ca. 110.000 Dreiecke, bei Ruckeln gröber). Wach sitzend (Lage 2) zeigen sie noch die Stehfigur.
+- Zauberwald-Wesen (22.12., Steffi): einzeln neu nach Rundum-Blättern (`wichtNetze`), 6 von 11 fertig (Zapfen, Pilz, Eichel je ca. 110.000 Dreiecke, bei Ruckeln gröber). Wach sitzend (Lage 2) zeigen sie noch die Stehfigur.
 - **Handy-Test** steht fast überall aus (Ruckeln, Ladezeit).
 - Idee, nicht gebaut: Tierwünsche (tägliche Wünsche, Herzen als Belohnung). Vorher mit beiden absprechen.
 - Steffi braucht für ihren alten Spielstand evtl. noch einen Export aus ihrer alten Version.

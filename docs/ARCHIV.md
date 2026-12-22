@@ -1217,3 +1217,8 @@ Nach Steffis Rundum-Bild, von ihr freigegeben („Perfekt, lad ihn hoch“). Sit
 
 ## Pilz-Knirps neu als Pilzgeist (22.12.)
 Nach Steffis Rundum-Blatt „Pilzgeist“, von ihr freigegeben („Wunderschön, lad hoch“). `wichtNetze(4,lage)`: Fliegenpilzhut mit fünf Kerben und glatten Tupfen (Lagen aus den Ansichten der Zeichnung), Lamellen (an den Seiten tiefer, damit man sie von der Seite sieht), Kopf mit offenem Lachen, Blätterkragen mit Adern, Beine weich aus dem Bauch, Pilzchen in der Hand. Schläft im Sitzen mit dem Pilzchen. Ca. 113.000 Dreiecke. Nicht im Spiel und am Handy getestet.
+
+## Eichel-Wächter neu als Eichelgeist (22.12.)
+- Sechstes Zauberwald-Wesen nach Steffis 360°-Blatt (dort „Eichelgeist“), `wichtNetze` art 5: sitzt in seiner Eichelschale mit Zacken und Rissen, Schuppenhut mit krummem Stiel, Pfötchen überm Rand, Lachmund. Schlafend: Kopf schief, Augen zu. Von Steffi freigegeben („Super süß, lad hoch“).
+- Helm, Speer und Blattschild des alten Wächters fallen weg. Ca. 115.000 Dreiecke; im Spiel und am Handy ungetestet.
+- Offen: Der alte Wurzel-Knirps sitzt auch mit Eichelhut in einer Walnussschale; beim Neubau mit Steffi klären, wie er aussehen soll.
