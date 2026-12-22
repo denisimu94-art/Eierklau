@@ -1355,3 +1355,9 @@ Beim Aufräumen auf Nisis Wunsch gekürzt oder zusammengefasst. Die gültige, ku
 Elf Arten: lauschen, Liegestütze, Kamel legt sich hin, Sphinxkatze putzt sich, Erdmännchen Wache/buddeln, Gürteltier kugelt, Basilisk, Karakal-Sprung, Kojote heult, Spinnentanz, Geier sonnt die Flügel (`WT_ACT`, `wtPose`, Plätze in `ZB.oase`).
 Falle: `wuSand` baut den Sandboden. Eine zweite Funktion mit dem Namen überschreibt ihn still, `node --check` merkt das nicht.
 
+## Koala neu nach Zielbild (22.12., mit Steffi, nach Bildern freigegeben, hochgeladen)
+- `NEU['Koala']`, `neu:1`: sitzt mit den Sohlen nach vorn, Plüschohren, heller Latz, eigene Schlafpose. Läuft auf allen Vieren (neuer `GANG`-Eintrag, `steh:1`), hüpft nicht mehr.
+- Arme und Pfoten in einem Stück: Umriss vom Zielbild abgezeichnet (`umriss` in Zehntel-Pixeln) und rund aufgepolstert. Kegel/Kugeln sahen Steffi zu knubbelig aus. Dunkle Konturlinien wie in der Zeichnung wollte sie nicht, Krallen bleiben.
+- Ohren: wenige weiche Büschel am Rand, innen oben rosig, unten cremige gemalte Locken (keine aufgesetzten Zipfel, die sahen wie Zähne aus).
+- `klammern`: Arme rechnen `userData.ruhe` (0.9) dazu, weil sie in Ruhe schon auf dem Bauch liegen.
+- Geprüft nur mit eigener Vorschau (ca. 86.000 Dreiecke wach, kein NaN) und `node --check`. `ek.py pruefen`, echtes Spiel, Klammern am Baum, Laufen und Handy nicht getestet.

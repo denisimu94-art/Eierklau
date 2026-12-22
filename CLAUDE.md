@@ -13,9 +13,9 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 
 ## Das Wichtigste (zuerst lesen)
 1. **Nichts überschreiben.** Erst `git pull`, nur auf dem aktuellen `main` bauen. Nie eine alte oder fremde `index.html` drüberkopieren, sondern nur die einzelnen Neuerungen übertragen.
-2. **IMMER erst Bilder, dann fragen, dann erst pushen** (ganz wichtig): Nichts committen oder pushen, bevor die Person, mit der du gerade chattest, Bilder davon gesehen und **danach** ihr OK gegeben hat. Ein früheres OK gilt nicht für Neues. Nie `push --force`.
+2. **IMMER erst Bilder, dann fragen, dann erst pushen**: Nichts committen oder pushen, bevor die Person, mit der du gerade chattest, Bilder davon gesehen und **danach** ihr OK gegeben hat. Ein früheres OK gilt nicht für Neues. Nie `push --force`.
 3. **Beide bauen direkt in diesem Repo.** `git pull` vor jeder Arbeit und direkt vor jedem Push. Bei Konflikten beide Änderungen behalten, im Zweifel fragen. Was die andere gebaut hat, nur nach Absprache ändern.
-4. **Sparsam arbeiten** (Pro-Limit): `index.html` nie ganz lesen (ca. 1,5 Mio. Zeichen, 11.500 Zeilen), mit grep suchen, gezielt Ausschnitte lesen.
+4. **Sparsam arbeiten** (Pro-Limit): `index.html` nie ganz lesen, mit grep suchen, gezielt Ausschnitte lesen.
 5. **Name:** Das Spiel heißt DreamVale. Repo, Live-Link, `tools/ek.py`, `ek_...`/`EK` und der Spielstand-Schlüssel `eierklau3d_v1` (`KEY`) heißen bewusst weiter so. **Den Schlüssel nie umbenennen**, sonst sind alle Spielstände weg.
 
 ## Stil
@@ -45,11 +45,11 @@ Vor dem Wiedereinbauen immer fragen.
 - **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn.
 - **Regenbogenschlange:** Aussehen und Losschlängeln sind abgenommen (22.12., Steffi „perfekt“), nicht ohne Wunsch ändern. Ihr Fels läuft nie mit (`userData.fest`); Sockel-Änderungen auch in `schlangeWeg` (`boden`, `nadel`).
 - **Engel und Teufel** (neu nach Rundum-Blatt, von Nisi freigegeben, 22.12.). **Flügel** hängen bei allen am Körper. Der Engelsring schwebt absichtlich.
-- **Elefant** (nach Zielbild, abgenommen): Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
-- **Neu nach Zielbild oder Rundum-Blatt, von Steffi freigegeben (22.12.), nicht auf alte Versionen (`_sitz`, `_wicht`) zurückbauen:** Tiger, Schimpanse (strubbelig), Panda, Roter Panda, Binturong, Borken-Kerl, Blüten-Spross, Zapfen-Wesen, Moos-Kerlchen, Pilz-Knirps, Herbst-Späher, Eichel-Wächter, Ranken-Zwerg, Zauber-Spross und Wurzel-Knirps (Eichel in der Schale; alle samt Schlafpose), Sternenkeim (12. Wichtel), Manul (ruhige Mandelaugen, feiner Kajal), Schönlori (nie schielen), Känguru (mit Baby im Beutel).
+- **Elefant** (abgenommen): Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
+- **Neu nach Zielbild oder Rundum-Blatt, von Steffi freigegeben (22.12.), nicht auf alte Versionen (`_sitz`, `_wicht`) zurückbauen:** Tiger, Schimpanse (strubbelig), Panda, Roter Panda, Binturong, Borken-Kerl, Blüten-Spross, Zapfen-Wesen, Moos-Kerlchen, Pilz-Knirps, Herbst-Späher, Eichel-Wächter, Ranken-Zwerg, Zauber-Spross und Wurzel-Knirps (Eichel in der Schale; alle samt Schlafpose), Sternenkeim (12. Wichtel), Manul (ruhige Mandelaugen, feiner Kajal), Schönlori (nie schielen), Känguru, Koala (Arme nachgezeichnet, ohne Zeichenstriche).
 - **Sichuan-Takin:** neu nach Zielbild, von Steffi freigegeben (22.12.), mit kleinen runden Klauen wie im Bild. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
-- **Nashorn** (Baby nach Zielbild, abgenommen): Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien.
-- **Indischer Riesenflughund** (Baby nach Zielbild, abgenommen): Schlafend in die Flügel gewickelt. Er ist um 0.16 nach hinten geschoben (Füße am Ast).
+- **Nashorn** (Baby, abgenommen): Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien.
+- **Indischer Riesenflughund** (Baby, abgenommen): Schlafend in die Flügel gewickelt. Er ist um 0.16 nach hinten geschoben (Füße am Ast).
 - **Jedes neue Tier** (Steffi, 22.12.) bewegt sich passend (Vögel tippeln/flattern, Vierbeiner laufen, kein Hüpfen) und bekommt 1–2 arttypische Beschäftigungen (Vorbild `OU_ACT`).
 - **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
@@ -106,7 +106,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 ## Offen
 - Lange Haare + Flügel (Ansätze verdeckt, Flügel gehen durch): erst mit Nisi besprechen.
 - Hüte noch aufzuhübschen: Krone, Katzenohren, Kopfhörer, Astronautenhelm, Ninja-Band, Piratenhut, Pharao.
-- Laufen auf vier Beinen und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel und am Handy offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
+- Laufen auf vier Beinen, Koala-Klammern und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel und am Handy offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
 - Golem Claude (22.12.): bisher nur „Hallo sagen“. Rätsel/Aufgaben mit Kleidung als Belohnung besprechen Steffi und Nisi erst, noch nicht bauen.
 - Falls es ruckelt: Asien-Garten Blumen/Bäume schlanker, Urzeit abspecken, Regenbogenschlange Schuppen gröber, Zauberwald-Wesen Dreiecke gröber.
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
