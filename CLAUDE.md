@@ -22,6 +22,7 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 - Cute bleibt: rund, weich, fein. Details ins Gesicht, Hände und Füße simpel. Ein bisschen frech ja, griesgrämig nein.
 - Keine "Bubbles" (Kugelketten, Scheibenstapel), nichts Schwebendes, keine sichtbaren Bein-Oberkanten, keine komischen Knicke, keine Leuchtblasen um Figuren (Schimmern mit Funkelsternchen).
 - Zähne nie über der Mundlinie, kein Fell im offenen Maul, keine "Schwimmhäute" in den Mundwinkeln. Heller Bauch trifft die Mundlinie. Mund berührt weder Augen noch Tentakel.
+- **Klare Formen, nicht zusammenmorphen (22.12., Nisi):** Kopf, Beine, Rumpf, Schwanz mit sichtbarer Falte (je eigenes `netz`), nichts wie Knete verschmolzen. Stehend Beine oben weich ansetzen.
 - **Alles hängt zusammen:** Teile berühren sich und das, worauf sie stehen. Nichts schaut durch etwas anderes durch.
 - **Nie über einen Zaun bauen.** Zäune: links x -122, rechts x 122 (`PEN_HW`), oben an der Mauer z 2.5, unten ca. z 106.
 - Mit Zielbild von ihnen kommt man viel schneller ans Ziel. Danach genau an das Bild halten.
@@ -42,7 +43,6 @@ Vor dem Wiedereinbauen immer fragen.
 - **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn (sah aus wie Schuppen).
 - **Regenbogenschlange:** Aussehen und Losschlängeln sind abgenommen (22.12., Steffi „perfekt“), nicht ohne Wunsch ändern. Ihr Fels läuft nie mit (`userData.fest`); Sockel-Änderungen auch in `schlangeWeg` (`boden`, `nadel`).
 - **Elefant:** neu nach Zielbild, von Steffi freigegeben (22.12.). Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
-- **Moor-Tiere (22.12., Nisi):** eigener Entwurf im Stil der alten Lieblinge (aus einem Guss, Kulleraugen), Zielbild nur als Anregung, nicht 1:1 abbauen. Alligator und Flusspferd abgenommen.
 - **Roter Panda:** neu nach Zielbild (flauschiges Baby, feine Fellhärchen), von Steffi freigegeben (22.12.). Nicht auf die alte `_sitz`-Version zurückbauen.
 - **Sichuan-Takin:** neu nach Zielbild, von Steffi freigegeben (22.12.), mit kleinen runden Klauen wie im Bild. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
 - **Binturong:** neu nach Zielbild, von Steffi freigegeben (22.12.). Eigene Methode mit Zottelfell, nicht auf die alte `_sitz`-Version zurückbauen.

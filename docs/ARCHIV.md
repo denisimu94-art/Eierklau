@@ -1144,3 +1144,10 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Ca. 65.000 Dreiecke (Borken-Kerl ca. 41.000).
 - Geprüft: Syntax, Netze (kein NaN, auch wie im Worker), Bau mit Attrappen statt three.js. Nicht geprüft: im laufenden Spiel, `pruefen`, Handy.
 
+
+## Tapir, Flusspferd, Alligator, Stinktier neu, klare Formen (22.12., Nisi, hochgeladen)
+- Ersetzt „Alligator und Flusspferd neu, eigener Entwurf“: das weiche Verschmelzen (alles aus einem `netz`, „wie Knete“) gefiel Nisi nicht, ihr OK damals war vorschnell. Regel steht jetzt in CLAUDE.md unter Stil.
+- Tapir, Flusspferd, Alligator: Kopf, Rumpf, liegend auch Beine (beim Alligator auch der eingerollte Schwanz) sind eigene `netz`-Teile. Stehend wachsen die Beine mit kleinem `smin` aus dem Rumpf, damit keine Bein-Oberkanten zu sehen sind.
+- Alligator: runder Hinterkopf-Ellipsoid lässt die gelbe Backe rund enden; weichere Oberlippenkante (sonst gezackte Schatten); Zähne am Unterkiefer-Netz.
+- Stinktier: neu mit Fell, Kopf und Schwanz waren schon getrennt. Neue Farben in `PETS` für alle vier.
+- Geprüft: `pruefen` ohne Fehler, Tier-Lauf (alle Varianten und Lagen) ohne kaputte Zahlen, ca. 50.000 bis 84.000 Dreiecke je Tier. Handy-Test offen.
