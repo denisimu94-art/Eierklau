@@ -1257,3 +1257,7 @@ Nach Steffis Rundum-Blatt „Wächter-Eichel“, von ihr freigegeben („Der ist
 - `chBrille` (Gesicht `cool`: Hacker, Ninja, Galaxie): Gestell mit Bügeln, Verlaufsgläser, die Augen schimmern durch.
 - Feenflügel (nach Nisis Rückmeldung): größer, höher, kräftiger; das untere Paar ist eigene Gruppe `feeUnten` und biegt sich hinten über den Rock, auf der Bank klappen sie flach nach vorn.
 - Geprüft: `pruefen` ohne Fehler; Handy-Test offen.
+
+## Avatare aussortiert (22.12., Nisi)
+- Raus: Tier-Avatare Katze, Hase, Fuchs, Bär, Panda, Frosch (samt Auswahl „Tier-Avatar“) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen.
+- Alte Spielstände werden beim Laden auf Mensch / neue Figur gestellt. Der Zeichencode (Tierköpfe, klassische Figur) liegt noch ungenutzt in `index.html`.
