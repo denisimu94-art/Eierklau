@@ -56,6 +56,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.
 - **Vulkan:** Alte Versionen (zu roh) nicht zurückholen. Die neue gefällt Nisi sehr: keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter. Quellenablauf ist ein kurzer Fall von Becken zu Becken, kein langes Band übers Wasser.
 - **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden.
+- **Schneeland** (Nisi, 23.12. freigegeben): kein gefrorener Wasserfall (sah aus wie Würmer), See mit Buchten statt Oval, Rodelhügel (`ROD`, Pinguine rutschen auf dem Bauch aufs Eis), Schlitten nur Deko.
 - **Wüste:** eine Pyramide ohne Eingang (Steffi), keine Blumen/Büsche, keine Steintürme, kein roter Ball, keine Sternschnuppen (nur Kosmos, Nisi). Pyramidensteine: Mittelding aus glatt (Nisi) und rau (Steffi), `WU_PYR_MIX`.
 - **Outback:** kein Bumerang, keine blauen Kristalle, keine Felsmalereien; naturell, nicht mehr Blumen.
 - **Outback-Bäume** (Steffi, 22.12., nach Vorschaubildern freigegeben): Flussbaum niedrig und natürlich, keine Stelzenwurzeln, keine aufgeklebten Rindenstriche. Rinde immer detailliert (`ouHolz`).
@@ -117,6 +118,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Hüte noch aufzuhübschen: Krone, Katzenohren, Kopfhörer, Astronautenhelm, Piratenhut, Pharao.
 - Laufen auf vier Beinen, Koala-Klammern und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
 - Golem Claude: nur „Hallo sagen“. Rätsel mit Kleidung als Belohnung erst mit Steffi und Nisi besprechen.
+- Schneeland: Rutsch-Bewegung und Handy noch ungetestet.
 - Falls es ruckelt: Asien-Garten Blumen/Bäume schlanker, Urzeit abspecken, Regenbogenschlange Schuppen gröber, Zauberwald-Wesen Dreiecke gröber.
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
 - Zauberwald-Wesen (Steffi): 10 von 11 neu (`wichtNetze`, durchsichtige Flügel: Netz `glas`). Lage 2 (wach sitzend) zeigt noch die Stehfigur.

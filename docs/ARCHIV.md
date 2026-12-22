@@ -1468,3 +1468,12 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Bewegung: aufrecht auf zwei Beinen (`GANG` `zweibein`, `zweiGang`), winkt, wenn man nah ist, funkt ab und zu mit den Antennen.
 - Geprüft: eigene Vorschau (Rundum, Laufen, Sitzen, Schlafen, Winken), `node --check`. Nicht geprüft: `ek.py`, laufendes Spiel, Handy, Shader in echtem three.js.
 - Steffi hat die Bilder gesehen und das Hochladen freigegeben.
+
+## Schneeland neu gestaltet (22./23.12., Nisi)
+- Iglu neu (unregelmäßige Schneeblöcke, Kappen, Eiszapfen, Fenster, eingerichtet; Körbchen nur für kleine Tiere), Kranz auf dem Schlussstein, echte Lichterketten (`snKette`, `IGKETTE`, am Eingang und unter der Schneekappe).
+- Eisfläche und Eisloch neu, Schneeboden mit Wehen und Spuren, neue Tannen, Bänke, Laternen, Schneemänner. Schlittschuhbude (`schGestell`) und Deko-Schlitten (`schSchlitten`).
+- Seeform: Buchten und Landzunge über `SNP.see.bu` (`snSee`), Schilf.
+- Erst ein gefrorener Wasserfall als Blickfang: sah aus wie Würmer, raus. Stattdessen Rodelhügel (`ROD`, `snRodel`).
+- Haustier-Aktivität `rodeln` (`rodelPose`, 4 Plätze, einer nur für den Pinguin): Stufen hoch, rutschen, auf dem Eis ausdrehen, zurück. `RODAUF` liegen auf dem Bauch, die anderen bleiben waagerecht und sinken um `RODTIEF` in den Schnee.
+- Geprüft: `ek.py pruefen`, Tier-Lauf Tag/Nacht (kein NaN, Pinguine rutschen von selbst), Laufen/Springen. Nicht geprüft: Bewegung im echten Spiel, Handy. Springen über den hinteren Zaunrand (bis z 107) ging schon vorher.
+- Nisi hat die Bilder gesehen und das Hochladen freigegeben.
