@@ -42,6 +42,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn (sah aus wie Schuppen).
 - **Elefant:** neu nach Zielbild, von Steffi freigegeben (22.12.). Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
 - **Moor-Tiere (22.12., Nisi):** eigener Entwurf im Stil der alten Lieblinge (aus einem Guss, Kulleraugen), Zielbild nur als Anregung, nicht 1:1 abbauen. Alligator und Flusspferd abgenommen.
+- **Roter Panda:** neu nach Zielbild (flauschiges Baby, feine Fellhärchen), von Steffi freigegeben (22.12.). Nicht auf die alte `_sitz`-Version zurückbauen.
 - **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.

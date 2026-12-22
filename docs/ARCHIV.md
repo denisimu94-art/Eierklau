@@ -1041,3 +1041,9 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Schlaf: flach auf dem Bauch, Kinn am Boden, Pfoten nach vorn, geschlossene Lidbögen, `userData.fest=1`.
 - Neue Farben in `PETS`. Dreiecke: Alligator ca. 44.000, Flusspferd ca. 49.000. `pruefen` ohne Fehler, Handy-Test offen.
 - Nächste Schritte: die übrigen Moor-Tiere nach demselben Rezept, immer ein paar auf einmal.
+
+## Roter Panda neu nach Zielbild (22.12., mit Steffi)
+- Nach Steffis 360°-Rundumbild (sitzendes, flauschiges Baby). Runde 1 wirkte ihr „verwaschen“, Runde 2 (schärfer, feiner) hat sie nach Bildern freigegeben.
+- Bauweise (`NEU['Roter Panda']`, eigenständig, ohne `NEU._sitz`): Kopf und Körper als `netz`, an den Farbkanten verfeinert (`scharf`); Fellhärchen als einzelne Dreiecke (`haare`); Ohren aus eigenen Gittern; Bernstein-Iris vor den `eyeM`-Augen; eigener Ringelschwanz; schlafend eingerollt.
+- Dreiecke ca. 62.000 wach, 49.000 schlafend. Bei Ruckeln zuerst die Dichte bei `haare` senken.
+- Geprüft: Syntax, keine NaN, Normalen und Farben vorhanden. Nicht geprüft: im Spiel, `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).
