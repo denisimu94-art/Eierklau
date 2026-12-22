@@ -1250,3 +1250,10 @@ Nach Steffis Rundum-Blatt „Wächter-Eichel“, von ihr freigegeben („Der ist
 - Art 5 (Eichel in der Schale, vorher auf dem Eichel-Wächter) gehört jetzt zum `Wurzel-Knirps`: Der saß schon immer mit Eichelhut in einer Walnussschale, die Zuordnung davor war ein Fehler. Damit ist die offene Frage zum Wurzel-Knirps erledigt.
 - Von der Seite verdeckt das Schild die Flanke (auf Steffis Seitenbild ist keins gezeichnet).
 - Geprüft: Syntax, `wichtNetze` Art 0–7 ohne NaN, Vorschaubilder aus eigenem Renderer. Laufendes Spiel und Handy nicht.
+
+## Flügel und Sonnenbrille (22.12.)
+- `chFluegel`: „Flügel“ sind drei Lagen mit runden Federspitzen, „Feenflügel“ Farbverlauf mit Rand, Adern und Funkelsternchen. Beide wippen leicht, auf der Bank halten sie still.
+- `fluegelAnlegen` setzt die Wurzel an den Rücken: schmaler Zopf fällt zwischen den Flügeln durch, lange Haare liegen darunter.
+- `chBrille` (Gesicht `cool`: Hacker, Ninja, Galaxie): Gestell mit Bügeln, Verlaufsgläser, die Augen schimmern durch.
+- Feenflügel (nach Nisis Rückmeldung): größer, höher, kräftiger; das untere Paar ist eigene Gruppe `feeUnten` und biegt sich hinten über den Rock, auf der Bank klappen sie flach nach vorn.
+- Geprüft: `pruefen` ohne Fehler; Handy-Test offen.

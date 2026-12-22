@@ -10537,11 +10537,62 @@ function hatOn(h,t,col,hc){switch(t){
  case'blumen':AM(h,thinTor,0x4ab870,0,0.63,0,1.38,1.3,1.4,Math.PI/2,0,0);for(let i=0;i<11;i++){const a=i/11*Math.PI*2;AM(h,PG.s,[0xffffff,0xffd23f,0xff9ad0][i%3],Math.sin(a)*0.69,0.64,Math.cos(a)*0.65,0.25,0.22,0.25)}return 0.2;
  case'pirat':AM(h,PG.s,0x1a1a1a,0,0.78,0,2.1,0.5,1.35);AM(h,PG.s,0x1a1a1a,0,0.98,0,1.1,0.55,1.0);AM(h,PG.s,0xffffff,0,1.0,0.5,0.24,0.24,0.1);return 0.45;
  default:return 0}}
-const wingMats=[0xbfe8ff,0xe0c8ff].map(c=>new R.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:0.25,transparent:true,opacity:0.65,depthWrite:false}));
+/* Flügel: federig (drei Lagen mit runden Federspitzen) oder Feenflügel (Farbverlauf, Rand und Adern). Wurzel am Rücken, sie wippen leicht */
+const feenMat=new R.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.86,depthWrite:false,side:R.DoubleSide});
+function chFluegel(par,art,x0,y0,z0,sc){const g=new R.Group();g.name='ruecken';g.position.set(0,y0,z0);g.scale.setScalar(sc);par.add(g);
+ const V=(x,y,z=0)=>new R.Vector3(x,y,z),fee=art==='feen';
+ for(const s of[-1,1]){const f=new R.Group();f.position.x=s*x0/sc;f.scale.x=s;f.rotation.y=s*0.3;g.add(f);
+  let erstes;
+  if(!fee){
+   /* Umriss: oben ein weicher Bogen bis zur Spitze, unten zurück in runden Federspitzen */
+   const lage=(kx,ky,c,z,em)=>{const h=new R.Shape(),y=v=>0.04+(v-0.04)*ky;h.moveTo(0,y(0.08));h.bezierCurveTo(0.16*kx,y(0.6),0.62*kx,y(0.98),1.08*kx,y(0.86));
+     const feder=[[1.08,0.86],[1.0,0.46],[0.83,0.14],[0.61,-0.11],[0.36,-0.27],[0.12,-0.27],[0,-0.08]];
+     for(let i=1;i<feder.length;i++){const[ax,ay]=feder[i-1],[bx,by]=feder[i],dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,q=i<feder.length-1?l*0.55:0;
+      /* (nx,ny) zeigt nach außen */
+      h.bezierCurveTo((ax+nx*q)*kx,y(ay+ny*q),(bx+nx*q*0.9-dx*0.05)*kx,y(by+ny*q*0.9-dy*0.05),bx*kx,y(by))}
+     const m=new R.Mesh(new R.ExtrudeGeometry(h,{depth:0.012,bevelEnabled:true,bevelThickness:0.026,bevelSize:0.016,bevelSegments:4,curveSegments:14}),pmat(c,em));m.position.z=z;f.add(m);return m};
+   erstes=lage(1,1,0xf0e4ff,-0.01,0.55);lage(0.76,0.78,0xf2f7ff,-0.055,0.62);lage(0.5,0.56,0xffffff,-0.1,0.68)}
+  else{
+   const farbe=[[0,new R.Color(0xff9fd6)],[0.55,new R.Color(0xcdb0ff)],[1,new R.Color(0xa6e4ff)]],misch=t=>{const i=t<0.55?0:1,[a,A]=farbe[i],[b,B]=farbe[i+1];return A.clone().lerp(B,(t-a)/(b-a))};
+   /* das untere Flügelpaar ist eine eigene Gruppe: es biegt sich nach hinten über den Rock */
+   const unten=new R.Group();unten.name='feeUnten';f.add(unten);let ziel=f;
+   const blatt=(kurven,z)=>{const h=new R.Shape();h.moveTo(0,0);for(const k of kurven)h.bezierCurveTo(...k);const rand=h.getPoints(20),P=[],C=[],I=[],N=8,M=rand.length;
+     for(let j=0;j<=N;j++){const t=j/N,c=misch(t).lerp(new R.Color(0xffffff),j===N?0.25:0);for(const q of rand){P.push(q.x*t,q.y*t,z-0.07*t*t);C.push(c.r,c.g,c.b)}}
+     for(let j=0;j<N;j++)for(let i=0;i<M-1;i++){const a=j*M+i,b=a+M;I.push(a,b,a+1,a+1,b,b+1)}
+     const geo=new R.BufferGeometry();geo.setAttribute('position',new R.Float32BufferAttribute(P,3));geo.setAttribute('color',new R.Float32BufferAttribute(C,3));geo.setIndex(I);
+     const m=new R.Mesh(geo,feenMat);ziel.add(m);
+     ziel.add(new R.Mesh(new R.TubeGeometry(new R.CatmullRomCurve3(rand.slice(0,-1).map(q=>{const t=1;return V(q.x,q.y,z-0.07*t)}),true,'centripetal'),90,0.026,6,true),pmat(0xfff2fc,0.62)));
+     return m};
+   const ader=(p,r)=>ziel.add(new R.Mesh(new R.TubeGeometry(new R.CatmullRomCurve3(p.map(([x,y,t])=>V(x,y,-0.01-0.07*t*t))),16,r,5,false),pmat(0xfff2fc,0.5)));
+   const stern=(x,y,r,t)=>{const h=new R.Shape();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*0.28:r;h[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}const m=new R.Mesh(new R.ShapeGeometry(h),sparkMat(0xffffff));m.position.set(x,y,-0.025-0.07*t*t);m.rotation.y=Math.PI;ziel.add(m)};
+   erstes=blatt([[0.1,0.72,0.72,1.3,1.14,1.1],[1.46,0.93,1.1,0.16,0,0]],0);
+   ader([[0,0,0],[0.34,0.42,0.3],[0.78,0.86,0.75]],0.012);ader([[0,0,0],[0.45,0.27,0.35],[0.95,0.5,0.8]],0.01);
+   stern(0.86,0.84,0.1,0.75);stern(1.02,0.58,0.055,0.85);
+   ziel=unten;blatt([[0.56,0.1,0.98,-0.14,0.82,-0.44],[0.62,-0.72,0.12,-0.46,0,0]],-0.012);
+   ader([[0,0,0],[0.36,-0.1,0.4],[0.66,-0.34,0.75]],0.01);stern(0.6,-0.27,0.06,0.7)}
+  erstes.onBeforeRender=()=>{const t=performance.now(),ruht=t-(g.userData.ruht||0)<300,u=f.getObjectByName('feeUnten');f.rotation.y=s*(ruht?(u?-0.2:0.08):0.3+0.13*Math.sin(t*(fee?0.0042:0.0024)));
+   if(u)u.rotation.x=ruht?-g.rotation.x-0.22:u.userData.a||0} /* auf der Bank hängt das untere Paar gerade, sonst ginge es durch die Lehne */}
+ return g}
+/* Flügel docken mit der Wurzel am Rücken an. Hängt ein schmaler Zopf davor, rücken sie auseinander und er fällt dazwischen;
+   ein breiter Haarvorhang liegt darunter, die Flügel obendrauf. Oben lehnen sie sich so weit zurück, dass der Kopf nicht durchstößt. */
+function fluegelAnlegen(body){const w=body.getObjectByName('ruecken');if(!w)return;body.updateWorldMatrix(true,true);const inv=body.matrixWorld.clone().invert(),M=new R.Matrix4(),p=new R.Vector3(),y0=w.position.y,Q=[],fee=!!w.getObjectByName('feeUnten'),k=fee?w.scale.x:1;
+ const such=o=>{if(o===w)return;if(o.isMesh){const P=o.geometry.attributes.position;M.multiplyMatrices(inv,o.matrixWorld);
+   for(let i=0;i<P.count;i++){p.fromBufferAttribute(P,i).applyMatrix4(M);if(p.z<-0.1&&p.y-y0>(fee?-0.8:-0.3)&&p.y-y0<0.95*k&&Math.abs(p.x)<1.1*k)Q.push(Math.abs(p.x),p.y-y0,p.z)}}
+  o.children.forEach(such)};such(body);
+ let z=w.position.z,breit=0;for(let i=0;i<Q.length;i+=3)if(Q[i+2]<z-0.1&&y0+Q[i+1]>1.7&&y0+Q[i+1]<2.55)breit=Math.max(breit,Q[i]);
+ const zopf=breit<0.36,x0=zopf?Math.max(0.08,breit+0.02):0.08;for(const f of w.children)f.position.x=f.scale.x*x0/w.scale.x;
+ /* nur, was wirklich hinter einem Flügel liegt */
+ const hinter=i=>{const u=Q[i]-x0,h=Q[i+1];return u>=-0.01&&u<k&&h>-0.08-0.5*u&&h<k*(0.12+1.05*Math.sqrt(Math.max(0,u/k)))};
+ let m=0;for(let n=0;n<3;n++){if(!zopf)for(let i=0;i<Q.length;i+=3)if(Q[i+1]<0.18&&hinter(i))z=Math.min(z,Q[i+2]+(Q[i]-x0)*0.17+Q[i+1]*m-0.035);
+  for(let i=0;i<Q.length;i+=3)if(Q[i+1]>=0.18&&hinter(i))m=Math.max(m,Math.min(0.6,(z-(Q[i]-x0)*0.17-Q[i+2]+0.035)/Q[i+1]))}
+ w.position.z=z;w.rotation.x=-Math.atan(m);
+ /* unteres Feenpaar: so weit nach hinten biegen, dass nichts im Rock verschwindet */
+ if(fee){let t=0;for(let i=0;i<Q.length;i+=3){const u=Q[i]-x0,h=Q[i+1];if(h<-0.12&&u>=0&&u<0.82*k&&h>-k*(0.14+0.6*u/k))t=Math.max(t,(z-u*0.17-Q[i+2]+0.05)/-h)}
+  const a=Math.min(0.8,Math.atan(m)+Math.atan(t));for(const f of w.children){const g=f.getObjectByName('feeUnten');g.rotation.x=g.userData.a=a}}}
 function backOn(b,t,col){switch(t){
- case'feen':for(const s of[-1,1])for(const[i,x,y,w,h]of[[0,1.2,3.96,1.5,2.25],[1,1,2.58,0.95,1.3]]){const m=new R.Mesh(PG.s,wingMats[i]);m.position.set(s*x,y,-0.57);m.scale.set(w,h,0.1);m.rotation.z=(i?1:-1)*s*0.55;b.add(m)}break;
+ case'feen':chFluegel(b,'feen',0.16,3.05,-0.72,1.65);break;
  case'umhang':AM(b,PG.b,col,0,2.35,-0.74,2.0,3.0,0.12,0.12,0,0);AM(b,PG.y,col,0,3.85,-0.2,1.5,0.25,1.3);break;
- case'fluegel':for(const s of[-1,1])AM(b,PG.s,0xffffff,s*1.1,3.3,-0.88,1.5,2.4,0.25,0,s*0.45,s*0.3,0.35);break;
+ case'fluegel':chFluegel(b,'fluegel',0.16,2.9,-0.72,1.3);break;
  case'rucksack':AM(b,PG.s,col===0x1a1a1e?0x3a6aff:col,0,2.95,-0.84,1.6,1.8,0.9);AM(b,PG.s,0xffd23f,0,2.55,-1.24,0.9,0.5,0.2);break;
  case'jetpack':for(const s of[-1,1]){AM(b,PG.y,0xb0b8c8,s*0.45,3.0,-0.98,0.7,1.7,0.7);AM(b,PG.c,0xff8a1a,s*0.45,1.9,-0.98,0.5,0.6,0.5,Math.PI,0,0,1)}AM(b,PG.b,0x6a7a8a,0,3.1,-0.7,1.3,1.1,0.3);break}}
 /* Spielfigur: Kind mit großem Kopf, Kulleraugen und weicher Glockenform */
@@ -10626,13 +10677,28 @@ const wangeMat=()=>{const m=malMat('wange',128,96,x=>{x.translate(64,48);x.scale
 function lider(h,zu){for(const e of(h&&h.userData.eyes)||[]){e.userData.auf.visible=!zu;e.userData.zu.visible=zu}}
 /* Haut mit warmem Schimmer von unten: sonst wird der Kinnschatten vom grünlichen Bodenlicht graubraun */
 const HAUT={};function hautMat(c,em){const k=c+'|'+em;if(HAUT[k])return HAUT[k];const m=pmat(c,em).clone();m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n diffuseColor.rgb*=vec3(0.962,0.945,1.015);\n float unten=clamp((0.55-dot(normal,normalize((viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz)))*0.85,0.0,1.0);totalEmissiveRadiance+=diffuseColor.rgb*vec3(0.17,0.05,0.115)*unten;')};m.customProgramCacheKey=()=>'haut';return HAUT[k]=m}
+/* Sonnenbrille: runde Gläser mit Verlauf (die Augen schimmern unten durch), Gestell, Steg und Bügel; alles liegt dem Gesicht an */
+const glasMat=new R.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,roughness:0.16,metalness:0.1});
+function chBrille(h,zs){const V=(x,y,ab)=>new R.Vector3(x,y,zs(x,y)+ab),gestell=0x22202c,MX=0.405,MY=-0.16,rohr=(p,r,zu)=>{const m=new R.Mesh(new R.TubeGeometry(new R.CatmullRomCurve3(p,zu,'centripetal'),p.length*4,r,8,zu),pmat(gestell));h.add(m);return m};
+ const oben=new R.Color(0x14102a),unten=new R.Color(0x6a5ac8);
+ for(const s of[-1,1]){
+  /* Umriss: oben gerader, unten rund */
+  const um=(t,k)=>{const c=Math.cos(t),q=Math.sin(t),n=q>0?3.6:2.3;return[s*MX+Math.sign(c)*Math.pow(Math.abs(c),2/n)*0.25*k,MY+Math.sign(q)*Math.pow(Math.abs(q),2/n)*(q>0?0.17:0.2)*k]};
+  const M=40,N=7,P=[],C=[],I=[];for(let j=0;j<=N;j++)for(let i=0;i<=M;i++){const[x,y]=um(i/M*Math.PI*2,j/N),z=zs(x,y)+0.052,u=clamp((MY+0.15-y)/0.33,0,1),c=oben.clone().lerp(unten,u);P.push(x,y,z);C.push(c.r,c.g,c.b,0.97-0.42*u)}
+  for(let j=0;j<N;j++)for(let i=0;i<M;i++){const a=j*(M+1)+i,b=a+M+1;I.push(a,b,a+1,a+1,b,b+1)}
+  const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setAttribute('color',new R.Float32BufferAttribute(C,4));g.setIndex(I);g.computeVertexNormals();const glas=new R.Mesh(g,glasMat);glas.renderOrder=2;glas.userData.flach=1;h.add(glas);
+  rohr(Array.from({length:28},(_,i)=>V(...um(i/28*Math.PI*2,1),0.056)),0.027,true);
+  /* zwei schräge Glanzstriche */
+  for(const[dx,dy,l,r]of[[-0.1,0.055,0.11,0.019],[-0.03,0.075,0.035,0.014]]){const x=s*MX+dx,y=MY+dy,p=[V(x,y-l*0.45,0.068),V(x+l*0.25,y,0.068),V(x+l*0.5,y+l*0.3,0.068)];h.add(new R.Mesh(new R.TubeGeometry(new R.CatmullRomCurve3(p),8,r,6,false),sparkMat(0xffffff)))}
+  /* Bügel: vom oberen äußeren Eck nach hinten ins Haar */
+  rohr([V(s*0.645,-0.09,0.056),V(s*0.745,-0.085,0.045),new R.Vector3(s*0.815,-0.1,0.24),new R.Vector3(s*0.83,-0.15,0.02)],0.024,false)}
+ rohr([V(-0.165,-0.09,0.056),V(-0.08,-0.06,0.065),V(0,-0.05,0.07),V(0.08,-0.06,0.065),V(0.165,-0.09,0.056)],0.024,false)}
 function chibiFace(h,f,mz,o){const rund=o.tier,zs=(x,y)=>kopfZ(x,y,rund),ab=o.panda?0.045:0.008,AW=0.451,AH=0.431;h.userData.eyes=[];
  for(const s of[-1,1]){const x=s*0.423,y=-0.165,auge=(par,art,g=1)=>flicken(par,augeMat(art,s),x,y,AW*g,AH*g,zs,ab),froh=f==='happy'||(f==='wink'&&s<0);
-  if(f==='cool'){const xc=s*0.36,z=zs(xc,-0.19);AM(h,PG.s,0x1a1a22,xc,-0.17,z+0.01,0.42,0.3,0.14,0,s*0.42,0);AM(h,PG.s,0xffffff,xc-0.09,-0.11,z+0.09,0.1,0.06,0.04)}
-  else if(froh)auge(h,'froh');
+  if(froh)auge(h,'froh');
   else{const g=new R.Group();h.add(g);g.userData.auf=auge(g,f==='wow'?'wow':'auf',f==='wow'?1.08:1);g.userData.zu=auge(g,'zu');g.userData.zu.visible=false;h.userData.eyes.push(g)}
   flicken(h,wangeMat(),s*0.52,-0.447,0.24,0.18,zs,ab+0.002)}
- if(f==='cool')AM(h,PG.b,0x1a1a22,0,-0.14,zs(0,-0.14)+0.04,0.3,0.05,0.05);
+ if(f==='cool')chBrille(h,zs);
  const mundZ=mz?(x,y)=>0.61+0.15*Math.sqrt(Math.max(0,1-(x/0.28)**2-((y+0.43)/0.18)**2)):zs;
  flicken(h,mundMat(f,!o.tier&&new R.Color(o.haut).getHSL({}).l<0.3),0,mz?-0.505:-0.49,mz?0.24:0.52,mz?0.15:0.325,mundZ,o.panda?0.02:0.008)}
 /* Oberkörper aus einem Guss: Bauch, Rock und Schulterschrägen verschmelzen zu einer Form (hairMesh). Die Arme drehen sich um die Schultermitte und sind dort genauso rund wie die Schulter, so bleibt der Übergang bei jeder Bewegung glatt */
@@ -10848,7 +10914,8 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
   else if(t!=='frosch')AM(body,PG.s,t==='hase'?0xffffff:limb,0,1.34,-0.45,0.45,0.45,0.45)}
  chibiFace(head,k.face,mz,{tier:!!A,panda,haut:k.skin,hairC:k.hairC});top=Math.max(top,hatOn(head,k.hat,k.shirt,k.hairC));
  if(k.back==='umhang')chUmhang(body,form,k.pants,()=>[legL,legR],d==='kleid'?0.34:d==='tutu'?0.46:0,!!A&&t!=='frosch');
- else{const feen=k.back==='feen',bk=new R.Group();bk.position.set(0,feen?-0.95:-0.1,-0.05);bk.scale.setScalar(feen?0.85:0.65);bk.name='ruecken';body.add(bk);backOn(bk,k.back,k.pants)}
+ else if(k.back==='fluegel'||k.back==='feen'){const fee=k.back==='feen',fy=fee?2.17:2.0;chFluegel(body,k.back,0.08,fy,aufRumpf(form,[0.12,fy,0],[0,0,-1],0).z-0.015,fee?1.3:1.12)}
+ else{const bk=new R.Group();bk.position.set(0,-0.1,-0.05);bk.scale.setScalar(0.65);bk.name='ruecken';body.add(bk);backOn(bk,k.back,k.pants)}
  const arm=s=>{const p=new R.Group();p.position.set(s*SX,SY,0);body.add(p);const q=new R.Group();q.rotation.z=s*spreiz;p.add(q);q.add(new R.Mesh(A?chArmFell:chArm,pmat(A?limb:k.shirt)));
   const[hy,hz]=chEllbogen(-0.82,0);AM(q,PG.s,limb,0,hy,hz,0.34,0.38,0.32,0,0,0,0.33);if(d==='kleid')chBuendchen(q,0xfff6f0,0.028);if(hood)chBuendchen(q,chTon(k.shirt,0.12,0x000000),0.035);return p};
  const leg=s=>{const p=new R.Group();p.position.set(s*0.29,1.3,0);body.add(p);AM(p,dress||A?chBein:d==='latz'?chLatzbein:chHose,dress||A?limb:k.pants,0,0,0).userData.r=0.23;AM(p,chStiefel(),A?limb:dress?k.pants:0x5a4a60,0,-1.15,0.02);return p};
@@ -10858,7 +10925,7 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
  /* alle Hautteile bekommen den warmen Schimmer */
  const haut=new Map([[pmat(fur,0.33),hautMat(fur,0.33)],[pmat(limb,0.33),hautMat(limb,0.33)]]);if(dress||A){haut.set(pmat(limb),hautMat(limb,0))}
  g.traverse(m=>{if(m.isMesh&&haut.has(m.material))m.material=haut.get(m.material)});
- castAll(g);head.traverse(m=>{if(m.userData.flach)m.castShadow=m.receiveShadow=false});const av={trim:k.pants,ferse:k.back==='umhang'?0.6:d==='kleid'?0.55:d==='tutu'?0.65:1,g,body,head,wipp,hals,spreiz,locker:dress?0.1:0.28,armL,armR,legL,legR,bat,top:top*HS-1.18,hoch:0.2,mz:0.7,lang:0.9};rockFaellt(av);return av}
+ castAll(g);head.traverse(m=>{if(m.userData.flach)m.castShadow=m.receiveShadow=false});if(k.back==='fluegel'||k.back==='feen')fluegelAnlegen(body);const av={trim:k.pants,ferse:k.back==='umhang'?0.6:d==='kleid'?0.55:d==='tutu'?0.65:1,g,body,head,wipp,hals,spreiz,locker:dress?0.1:0.28,armL,armR,legL,legR,bat,top:top*HS-1.18,hoch:0.2,mz:0.7,lang:0.9};rockFaellt(av);return av}
 /* Größe der Spielfigur: der ganze Körper wird skaliert */
 const GRO={klein:0.8,mittel:1,gross:1.2,riesig:1.4};
 function avatar(k){const r=avatar0(k),sc=GRO[(k&&k.gro)||'mittel']||1;r.top0=r.top;r.sc=sc;if(sc!==1){r.body.scale.setScalar(sc);r.top=r.top*sc+(sc-1)*5.6}return r}
@@ -16342,7 +16409,7 @@ function badRaus(dx,dz){const q=Pl.sitz,Q=VU.Q;aufstehen();const a=Math.hypot(dx
 function sitzUpdate(dt){const q=Pl.sitz;if(!q)return;const a=Pl.av;if(Pl.rag>0||Pl.trapped>0||Pl.carrying||(q.decke&&!S.deco.some(e=>e.id==='picknick'&&e.x===q.x&&e.z===q.z))){aufstehen();return}
  sitzZ.t+=dt;sitzen(a,true);const nass=q.bad?0.75*(Pl.g.scale.y||1)+Math.sin(sitzZ.t*2)*0.06:0;for(const[l,s_]of[[a.legL,-1],[a.legR,1]]){l.rotation.z=s_*(q.decke||q.rost?0.34:0.12);l.rotation.x=q.decke||q.rost?-1.5:-1.4}if(a.unten===undefined)a.unten=unten(a);if(!q.decke&&!q.rost&&!q.bad)sitzBeine(a);
  const k=Math.min(1,sitzZ.t*4),x=q.x+Math.sin(q.yaw)*q.vor,z=q.z+Math.cos(q.yaw)*q.vor;Pl.g.position.set(lerp(Pl.pos.x,x,k),lerp(Pl.pos.y,q.y-a.unten-nass,k)+Math.sin(k*Math.PI)*0.7,lerp(Pl.pos.z,z,k));Pl.yaw=angLerp(Pl.yaw,q.yaw,Math.min(1,dt*10));Pl.g.rotation.y=Pl.yaw;
- a.body.rotation.x=-0.06;a.armL.rotation.x=a.armR.rotation.x=0.06;a.armL.rotation.z=a.armR.rotation.z=0;Pl.sh.scale.setScalar(0.01)}
+ a.body.rotation.x=-0.06;a.armL.rotation.x=a.armR.rotation.x=0.06;a.armL.rotation.z=a.armR.rotation.z=0;Pl.sh.scale.setScalar(0.01);{const r=a.body.getObjectByName('ruecken');if(r)r.userData.ruht=performance.now()} /* Flügel an der Lehne stillhalten */}
 const GEBIETSWASSER=[];
 function stWasser(){for(const m of GEBIETSWASSER){world.remove(m);if(m.userData.gruppe)m.traverse(o=>{if(o.isMesh&&o.userData.merged)o.geometry.dispose()});else{m.geometry.dispose();m.material.dispose()}}GEBIETSWASSER.length=0;
  for(const st of ST)for(const w of st.wasser||[]){const W3=([x,z])=>[st.x+x*st.s*st.r,st.z+z*st.s*st.r],c=W3(w.c),W=wasserNetz();W.fleck(c[0],c[1],t=>W3(w.rand(t)),w.y*st.s,w.o);const m=W.mesh(w.f,null,w.ruhe);world.add(m);GEBIETSWASSER.push(m)}}
