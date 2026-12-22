@@ -1020,3 +1020,12 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Seilrutsche von der Vulkan-Aussichtsplattform (Geländer dort nach Osten offen), Figur und Tiere. Flugsaurier sind vom Bergsee hierher umgezogen, die alte Moor-Plateau-Deko im Gebiet ist raus.
 - Abspecken auf Nisis Sorge: Untergrund kostet wenig (Bild plus ca. 21.000 Dreiecke), teuer waren die kleinen Kugeln. Mit `diBall` kommen ca. 385.000 statt 620.000 Dreiecke dazu. Blick aufs Gebiet ca. 1,38 statt 1,03 Mio. Dreiecke pro Bild.
 - `ek.py pruefen` ohne Fehler. Handy-Test offen.
+
+## Greif: Kinn und Halskrause mit fließendem Übergang (22.12., Steffis Claude, von Steffi nach Bildern freigegeben, Handy-Test offen)
+- Kinn: zusätzliche Ellipse in `kopf` (y 1.99, z 0.6).
+- Halskrause neu als ein Höhenfeld um die Hochachse (216 x 36): zwei Reihen spitzer Federzungen (`OBEN`, `UNTEN`), Kerben, feine Strähnen (`STR`), leichter Schwung zur Mitte.
+- Übergang: nah am Kopf übernimmt der Kragen Normale und Farbe des Kopfes (auch liegend, über `zuKopf`), dadurch keine sichtbare Naht.
+- Büschel an Wangen, Ohren und Schopf als breit angewachsene Zacken (`zacke`), nach hinten geschwungen; Nacken weiß.
+- Verworfen: einzeln aufgelegte Federn (Schuppen), dritte Federreihe (Tannenzapfen).
+- Dreiecke: sitzend ca. 53.000, schlafend 45.000, gekuschelt 47.000.
+- Geprüft: Skript-Check, Ersatz-Test `makePet` (alle 3 Posen, Mutation), Worker-Code allein ohne Fehler/NaN. Nicht geprüft: `ek.py pruefen`, laufendes Spiel, Handy. Bilder aus eigenem Zeichenprogramm, nicht aus three.js.

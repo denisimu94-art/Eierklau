@@ -4197,19 +4197,75 @@ netz(buf('body'),koerper,[-1.0,-0.06,-1.15],[1.0,liegt?1.34:2.18,liegt?1.45:1.05
  /* Zehenfugen: feine dunklere Rillen zwischen den Zehen */
  for(const[x,z,w]of PFOTEN)for(const k of[-0.28,0.28]){const dx=(p[0]-x-k*w)/(w*0.085);if(p[1]<0.24&&p[2]>z+w*0.5&&Math.abs(dx)<1)c=misch(c,GOLD2,(1-Math.abs(dx))*0.9)}
  const weiss=glatt(-0.06,0.1,p[1]-brustY(p[0]))*glatt(-0.12,0.12,p[2]-(liegt?0.35:0.12));
- return misch(c,SCHATTEN,weiss)});
+ c=misch(c,SCHATTEN,weiss);
+ /* Nacken weiß, damit hinten über der Krawatte nichts Gelbes blitzt */
+ return liegt?c:misch(c,misch(SCHATTEN,WEISS,glatt(-0.5,0.4,n[1])),glatt(1.48,1.62,p[1]))});
 /* Krallen */
 for(const[x,y,z,w]of zehen){const z0=z+w*0.36;rohr(buf('body'),[[x,y-0.005,z0-0.03],[x,y,z0+0.055],[x,y-0.055,z0+0.115]],t=>0.043*(1-t*0.92),()=>KRALLE,10,8)}
 
-/* ---- Halskrause: drei Lagen aus einem Guss, jede mit spitz gezacktem Saum ---- */
-{/* [Höhe vorn, Anstieg zur Seite, Zackentiefe, Versatz, Dicke] von unten nach oben */
- const LAGEN=liegt?[[0.6,0.16,0.17,0,0.07],[0.79,0.09,0.17,1,0.12],[1.0,0.04,0.16,0,0.17]]:[[1.15,0.2,0.24,0,0.07],[1.46,0.11,0.25,1,0.14],[1.78,0.04,0.23,0,0.215]];
- const winkel=p=>Math.atan2(p[0],p[2]-0.1),saum=(l,a)=>l[0]+l[1]*a*a-l[2]*(1-Math.pow(Math.abs(Math.sin(a*3.6+l[3]*Math.PI/2)),0.95))+(Math.abs(a)>2.25?(Math.abs(a)-2.25)*1.4:0);
- const bausch=liegt?[[0,0.88,0.36],[0.6,0.4,0.5]]:[[0,1.66,0.14],[0.62,0.46,0.52]];const kragen=p=>{const k=smin(koerper(p),ell(p,bausch[0],bausch[1]),0.2),a=winkel(p);let d=9;for(const l of LAGEN){const h=saum(l,a),dick=l[4]*(0.42+0.58*glatt(0,0.2,p[1]-h));d=smin(d,-smin(-(k-dick),-(h-p[1])*0.75,0.06),0.028)}
-   return Math.max(d,-(k+0.07),p[1]-(liegt?1.4:2.14))};
- netz(buf('body'),kragen,[-1.02,liegt?0.3:0.8,-0.75],[1.02,liegt?1.46:2.2,liegt?1.15:1.12],0.027,(p,n)=>{const a=winkel(p);let tief=0;
-   for(const l of LAGEN){const u=saum(l,a)-p[1];if(u>-0.03&&u<0.15)tief=Math.max(tief,glatt(-0.03,0.015,u)*(1-glatt(0.015,0.15,u)))}
-   return misch(misch(WEISS,SCHATTEN,glatt(0.2,-0.6,n[1])*0.5),rgb(0xede3d6),tief*0.55)})}
+const HC=[0,2.34,0.3];
+const kopf=p=>{const q=[Math.abs(p[0]),p[1],p[2]];let d=ell(p,HC,[0.82,0.69,0.68]);d=smin(d,ell(q,[0.4,2.08,0.5],[0.41,0.31,0.36]),0.2);d=smin(d,ell(p,[0,1.99,0.6],[0.55,0.34,0.42]),0.2);return smin(d,ell(p,[0,2.5,0.42],[0.55,0.5,0.52]),0.2)};
+const ziel=art===1?[0.02,1.1,0.88]:[0,1.6,0.6],nx=art===1?0.2:0.04,rz=art===1?0.13:0,cx=Math.cos(nx),sx=Math.sin(nx),cz=Math.cos(rz),sz=Math.sin(rz);
+const dreh=v=>{const y=v[1]*cx-v[2]*sx,z=v[1]*sx+v[2]*cx;return[v[0]*cz-y*sz,v[0]*sz+y*cz,z]};
+/* Punkt zurück in die Koordinaten des ungeneigten Kopfes */
+const zuKopf=p=>{if(!liegt)return p;const v=sub(p,ziel),x=v[0]*cz+v[1]*sz,y=v[1]*cz-v[0]*sz;return add([x,y*cx+v[2]*sx,v[2]*cx-y*sx],HC)};
+/* ---- Halskrause nach dem Zielbild: aus einem Guss, zwei Reihen weicher Federzungen und feine Strähnen ---- */
+{const tief=liegt?y=>0.6+(y-1.15)*0.62:y=>y,az=liegt?0.36:0.12;
+ const bausch=liegt?[[0,0.86,0.34],[0.6,0.38,0.52]]:[[0,1.4,0.14],[0.62,0.42,0.55]];
+ /* Grundform ohne Beine, damit die Federn glatt liegen */
+ const brust=liegt?p=>smin(smin(ell(p,[0,0.66,0.3],[0.52,0.46,0.5]),ell(p,[0,0.56,-0.15],[0.62,0.5,0.6]),0.25),ell(p,[0,0.9,0.46],[0.4,0.34,0.36]),0.2)
+  :p=>smin(smin(ell(p,[0,1.33,0.14],[0.5,0.58,0.46]),ell(p,[0,0.92,-0.14],[0.55,0.62,0.55]),0.25),ell(p,[0,1.74,0.18],[0.45,0.38,0.43]),0.16);
+ const grund=p=>smin(brust(p),ell(p,bausch[0],bausch[1]),0.2)-0.045;
+ /* Aus einem Guss: ein Gitter um die Hochachse, dessen Reihen genau den Federlinien aus dem Zielbild folgen.
+    [Richtung (0 = vorn), Höhe der Spitze, halbe Breite] */
+ const beide=L=>L.flatMap(f=>f[0]>0.01&&f[0]<3.1?[f,[-f[0],f[1],f[2]]]:[f]);
+ const OBEN=beide([[0.44,1.15,0.46],[1.12,1.19,0.43],[1.82,1.35,0.42],[2.5,1.46,0.4],[3.1416,1.5,0.36]]);
+ const UNTEN=beide([[0,0.81,0.36],[0.56,0.93,0.36],[1.18,1.08,0.37],[1.82,1.23,0.37],[2.48,1.34,0.37],[3.1416,1.38,0.34]]);
+ /* untere Kante einer Federreihe in Richtung th: spitze Zungen */
+ const kante=(R,hoch,th)=>{let y=9;for(const[t0,yt,w]of R){const d=Math.abs(Math.atan2(Math.sin(th-t0),Math.cos(th-t0)))/w;y=Math.min(y,yt+hoch*Math.pow(d,1.7))}return y};
+ const HELL=rgb(0xfffbf2),MATT=rgb(0xede4d8),FUGE=rgb(0xbcaa9a);
+ const kerben=(R,hoch)=>{const S=[...R].sort((a,b)=>a[0]-b[0]),K=[];for(let i=0;i<S.length;i++){const[t0,y0,w0]=S[i],[t1,y1,w1]=S[(i+1)%S.length],t2=i+1<S.length?t1:t1+2*Math.PI;if(t2-t0<0.05)continue;
+   let a=t0,b=t2;for(let n=0;n<24;n++){const m=(a+b)/2;if(y0+hoch*Math.pow((m-t0)/w0,1.7)<y1+hoch*Math.pow((t2-m)/w1,1.7))a=m;else b=m}K.push([a,y0+hoch*Math.pow((a-t0)/w0,1.7)])}return K};
+ const KA=kerben(OBEN,0.19),KB=kerben(UNTEN,0.2);
+ const rille=(K,th,y,k)=>{let v=0;for(const[t,yk]of K){const u=(y-yk)/(0.23*k);if(u<-0.05||u>1)continue;const d=Math.atan2(Math.sin(th-t),Math.cos(th-t))*0.66/0.028;v=Math.max(v,Math.exp(-d*d)*(1-Math.max(0,u)))}return v};
+ const radius=(th,y)=>{const dx=Math.sin(th),dz=Math.cos(th),f=r=>grund([dx*r,y,az+dz*r]);let r=1.4;while(r>0.06&&f(r)>0)r-=0.03;let p=r,q=r+0.03;for(let k=0;k<9;k++){const m=(p+q)/2;if(f(m)<0)p=m;else q=m}return p};
+ const kradius=(th,y)=>{const dx=Math.sin(th),dz=Math.cos(th),f=r=>kopf([dx*r,y,az+dz*r]);let r=1.4;while(r>0.06&&f(r)>0)r-=0.03;let p=r,q=r+0.03;for(let k=0;k<9;k++){const m=(p+q)/2;if(f(m)<0)p=m;else q=m}return p};
+ /* runde Lippe: an der Kante steil, dann flach */
+ const lippe=(u,h,b)=>u<=0?0:h*Math.sqrt(1-Math.pow(1-Math.min(1,u/b),2));
+ /* Wölbung jeder Zunge, damit sie einzeln Licht fängt */
+ const buckel=(R,hoch,th,y)=>{let best=9,v=0;for(const[t0,yt,w]of R){const d=Math.abs(Math.atan2(Math.sin(th-t0),Math.cos(th-t0)))/w,k=yt+hoch*Math.pow(d,1.7);if(k<best){best=k;v=Math.max(0,1-d*d)}}return v*glatt(best,best+0.09,y)*glatt(best+0.36,best+0.12,y)};
+ /* feine Fellsträhnen oben: [Richtung, unteres Ende, Länge] */
+ const STR=beide([[0.14,1.38,0.34],[0.66,1.33,0.38],[1.0,1.5,0.3],[1.46,1.42,0.36],[1.9,1.58,0.28],[2.3,1.54,0.3]]);
+ const straehne=(th,y)=>{let v=0;for(const[t,y0,l]of STR){const u=(y-y0)/l;if(u<=0||u>=1)continue;const d=Math.atan2(Math.sin(th-t),Math.cos(th-t))*0.66/0.028+(u-0.5)*(u-0.5)*3*(t>0?1:-1);v=Math.max(v,Math.exp(-d*d)*Math.pow(Math.sin(Math.PI*Math.pow(u,0.55)),1.4))}return v};
+ const NS=216,NR=36,P=[],F=[],oben=tief(1.86);
+ for(let i=0;i<=NS;i++){const th=-Math.PI+i/NS*2*Math.PI,kA=kante(OBEN,0.19,th),kB=Math.min(kante(UNTEN,0.2,th),kA-0.03),ya=tief(kA),yb=tief(kB),k=liegt?0.65:1;
+  const ys=[yb+0.012,yb,yb+0.005*k,yb+0.016*k,yb+0.034*k,yb+0.062*k,(yb+ya)/2-0.03*k,(yb+ya)/2,ya-0.11*k,ya-0.07*k,ya-0.04*k,ya-0.02*k,ya-0.008*k,ya,ya+0.005*k,ya+0.016*k,ya+0.034*k,ya+0.062*k,ya+0.1*k];
+  let m=yb;for(let j=1;j<ys.length;j++){m=Math.max(m,Math.min(oben,ys[j]));ys[j]=m}
+  const letzt=ys[ys.length-1],rest=NR+1-ys.length;for(let j=1;j<=rest;j++)ys.push(letzt+(oben-letzt)*j/rest);
+  const ring=[],far=[],rTop=liegt?9:Math.max(0.3,kradius(th,1.93)-0.07);
+  for(let j=0;j<=NR;j++){const y=ys[j],th2=th+0.3*((liegt?1.15+(y-0.6)/0.62:y)-1.25)*Math.sin(th),r0=radius(th2,y),aus=glatt(oben,tief(1.6),y);
+   let h=Math.max(lippe(y-yb,0.062,0.07*k),lippe(y-ya,0.135,0.085*k))+0.022*buckel(OBEN,0.19,th,kA+(y-ya)/k)+0.012*buckel(UNTEN,0.2,th,kB+(y-yb)/k);
+   const ra=rille(KA,th,kA+(y-ya)/k,1),rb=y<ya-0.01?rille(KB,th,kB+(y-yb)/k,1):0;const fs=straehne(th,liegt?1.15+(y-0.6)/0.62:y);h=(h-0.04*ra-0.032*rb-0.012*fs)*aus*(liegt?0.75:1);if(j===0)h=-0.035;
+   let r=r0+h;if(!liegt&&y>1.45){const t=glatt(1.45,1.86,y);r+=(Math.min(r,rTop)-r)*t*t}ring.push([Math.sin(th2)*r,y,az+Math.cos(th2)*r]);
+   let c=misch(MATT,HELL,glatt(yb,yb+0.3*k,y)*0.6+0.4);
+   if(y<ya-0.001)c=misch(c,FUGE,glatt(ya-0.13*k,ya-0.006,y)*0.85*glatt(yb-0.02,yb+0.06,y));
+   c=misch(c,FUGE,fs*0.6);
+   c=misch(c,MATT,(1-glatt(0,0.04*k,y-yb))*0.8);
+   c=misch(c,FUGE,Math.min(1,Math.max(ra,rb)*1.05));
+   if(j<2)c=misch(c,FUGE,j===0?1:0.55);
+   if(!liegt)c=misch(c,FUGE,glatt(1.5,1.76,y)*glatt(0.1,0.55,ring[j][2])*0.7);
+   far.push(c)}
+  P.push(ring);F.push(far)}
+ {const B=buf('body'),off=B.p.length/3;
+  for(let i=0;i<=NS;i++)for(let j=0;j<=NR;j++){const i0=(i+NS-1)%NS,i1=(i+1)%NS;let du=sub(P[i1][j],P[i0][j]),j0=Math.max(1,j-1),j1=Math.min(NR,j+1),dv=sub(P[i][j1],P[i][j0]),n;
+   for(let w=1;dot(dv,dv)<1e-7&&w<6;w++)dv=sub(P[i][Math.min(NR,j+1+w)],P[i][Math.max(1,j-1-w)]);
+   n=nor(kreuz(du,dv));if(dot(n,[P[i][j][0],0.15,P[i][j][2]-az])<0)n=mul(n,-1);if(j===0)n=nor([P[i][j][0],-1.2,P[i][j][2]-az]);
+   /* Übergang: nah am Kopf dasselbe Licht und dieselbe Farbe wie dort, so sieht man keine Naht */
+   let c=F[i][j];const q=zuKopf(P[i][j]),m=j<2?0:1-glatt(0,liegt?0.16:0.21,kopf(q));
+   if(m>0){let nk=normale(kopf,q);const hc=misch(SCHATTEN,WEISS,glatt(-0.75,0.15,(liegt?dreh(nk):nk)[1]));if(liegt)nk=dreh(nk);const mn=Math.pow(m,1.5);n=nor(add(mul(n,1-mn),mul(nk,mn)));c=misch(c,hc,mn)}
+   punkt(B,P[i][j],n,c)}
+  let umlauf=0;for(let i=0;i<NS;i+=9){const a=P[i][20],b=P[i+1][20],c=P[i][24];umlauf+=dot(kreuz(sub(b,a),sub(c,a)),[a[0],0,a[2]-az])}
+  for(let i=0;i<NS;i++)for(let j=0;j<NR;j++){const a=off+i*(NR+1)+j,b=a+NR+1;if(umlauf>0)B.i.push(a,b,a+1,a+1,b,b+1);else B.i.push(a,a+1,b,a+1,b+1,b)}}}
 
 /* ================= Löwenschwanz ================= */
 const SW=liegt?[[-0.1,0.4,-0.95],[-0.62,0.13,-1.17],[-1.06,0.12,-0.68],[-1.08,0.12,0.02],[-0.82,0.13,0.5]]:[[-0.06,0.46,-0.86],[-0.46,0.17,-1.22],[-0.98,0.22,-1.14],[-1.27,0.64,-0.98],[-1.2,1.06,-0.9]];
@@ -4247,22 +4303,21 @@ else{/* angelegt: die Federn folgen der Flanke nach hinten */
    anliegend(B,koerper,q,[0,fall,-1],L*0.34,w*0.9,{auf:0.125+i*0.004,ab:0.03,dicke:0.03,weich:0.3,farbe:t=>misch(GOLD,HELLGOLD,glatt(0.6,1,t)*0.8)})})}}
 
 /* ================= Kopf ================= */
-const HC=[0,2.34,0.3];
-const kopf=p=>{const q=[Math.abs(p[0]),p[1],p[2]];let d=ell(p,HC,[0.82,0.69,0.68]);d=smin(d,ell(q,[0.4,2.08,0.5],[0.41,0.31,0.36]),0.2);return smin(d,ell(p,[0,2.5,0.42],[0.55,0.5,0.52]),0.2)};
-const wange=(p,c)=>{const d=Math.hypot((Math.abs(p[0])-0.6)/0.15,(p[1]-2.07)/0.095);return p[2]>0.45?misch(c,ROSA,(1-glatt(0.45,1.15,d))*0.92):c};
-netz(buf('head'),kopf,[-1.0,1.6,-0.48],[1.0,3.1,1.1],0.044,(p,n)=>wange(p,misch(SCHATTEN,WEISS,glatt(-0.75,0.15,n[1]))));
+const wange=(p,c)=>{const d=Math.hypot((Math.abs(p[0])-0.6)/0.15,(p[1]-2.11)/0.095);return p[2]>0.45?misch(c,ROSA,(1-glatt(0.45,1.15,d))*0.92):c};
+netz(buf('head'),kopf,[-1.0,1.5,-0.48],[1.0,3.1,1.1],0.044,(p,n)=>wange(p,misch(SCHATTEN,WEISS,glatt(-0.75,0.15,n[1]))));
 /* Flaum: flache, spitze Büschel, beleuchtet wie der Kopf selbst, damit nichts aufgeklebt wirkt */
-const flaum=(a,b,w,dk,sack,hinten)=>{const B=buf('head'),von=B.n.length;feder(B,a,b,nor([a[0]*0.25,0.15,hinten?-1:1]),w,dk,()=>WEISS,{sack,spitz:1.05,N:11,M:12});
- for(let i=von;i<B.n.length;i+=3){const p=[B.p[i],B.p[i+1],B.p[i+2]],k=normale(kopf,p),n=nor(add(mul([B.n[i],B.n[i+1],B.n[i+2]],0.35),mul(k,0.65)));B.n[i]=n[0];B.n[i+1]=n[1];B.n[i+2]=n[2];
-   const c=misch(SCHATTEN,WEISS,glatt(-0.75,0.15,k[1]));B.c[i]=c[0];B.c[i+1]=c[1];B.c[i+2]=c[2]}};
-for(const s of[-1,1]){for(const[y,z,x,ty,tz,w]of[[2.31,0.36,1.01,2.17,0.3,0.15],[2.15,0.42,1.06,1.9,0.34,0.17],[2.0,0.45,0.85,1.66,0.42,0.15],[2.22,0.06,1.02,2.02,-0.12,0.18],[2.02,0.05,0.82,1.72,-0.08,0.16]])
-  flaum([s*0.52,y,z],[s*x,ty,tz],w,0.11,[s*0.02,0.07,0])}
-/* Nackenfedern: zwei versetzte Reihen, damit der Hinterkopf weich in die Halskrause übergeht */
-for(const[y,xs,len,raus,w]of[[2.3,[-0.42,-0.14,0.14,0.42],0.36,0.1,0.17],[2.06,[-0.5,-0.27,0,0.27,0.5],0.34,0.08,0.17]])for(const x of xs){
-  const q=strahl(kopf,[x,y,-1.3],[0,0,1])||[x,y,-0.2],t=strahl(kopf,[x*1.12,y-len,-1.3],[0,0,1])||[x*1.12,y-len,-0.1],n0=normale(kopf,q),n1=normale(kopf,t);
-  flaum(sub(q,mul(n0,0.04)),[t[0]+n1[0]*0.02,y-len,Math.min(t[2],q[2]+0.12)-raus],w,0.09,[0,0,-0.07],1)}
-for(const s of[-1,1]){flaum([s*0.56,2.86,0.16],[s*0.98,3.04,0.1],0.11,0.07,[0,0.05,0]);flaum([s*0.6,2.68,0.18],[s*1.01,2.69,0.12],0.12,0.075,[0,0.06,0])}
-for(const[x,len,h,dx]of[[-0.14,0,3.17,-0.17],[0.01,0,3.29,0.05],[0.15,0,3.14,0.19]])flaum([x*0.7,2.8,0.38],[x+dx,h,0.32],0.13,0.09,[-dx*0.3,0,0.05]);
+/* Büschel: breit angewachsene, spitze Zacken; am Ansatz beleuchtet wie der Kopf, damit es aus einem Guss wirkt */
+const zacke=(a,b,w,dk)=>{const B=buf('head'),von=B.p.length,d=sub(b,a),ll=dot(d,d),r=nor([a[0]*0.95,0.05,1]),n=nor(sub(r,mul(nor(d),dot(r,nor(d))))),q=nor(kreuz(n,d)),N=12,pts=[],S=[],Nn=[],W=[],D=[];
+ for(let i=0;i<=N;i++){const t=i/N;pts.push(add(add(a,mul(d,t)),[0,-0.028*Math.sin(Math.PI*t),0]));S.push(q);Nn.push(n);W.push(w*(Math.pow(1-Math.pow(t,1.5),0.85)+0.22*Math.pow(1-t,4))+0.012);D.push(dk*Math.pow(1-t*t,0.6)+0.009)}
+ huelle(B,pts,S,Nn,W,D,()=>WEISS,18);
+ for(let i=von;i<B.p.length;i+=3){const p=[B.p[i],B.p[i+1],B.p[i+2]],t=klemm(dot(sub(p,a),d)/ll),k=normale(kopf,p),m=0.82-0.5*t,nn=nor(add(mul([B.n[i],B.n[i+1],B.n[i+2]],1-m),mul(k,m)));B.n[i]=nn[0];B.n[i+1]=nn[1];B.n[i+2]=nn[2];
+  const c=misch(SCHATTEN,WEISS,glatt(-0.75,0.15,nn[1]));B.c[i]=c[0];B.c[i+1]=c[1];B.c[i+2]=c[2]}};
+for(const s of[-1,1])for(const[x,y,z,tx,ty,tz,w]of[
+  /* Wange */[0.64,2.27,0.36,1.0,2.09,0.13,0.17],[0.64,2.08,0.38,0.96,1.89,0.15,0.16],[0.6,1.93,0.36,0.83,1.75,0.17,0.13],[0.5,1.84,0.3,0.73,1.62,0.14,0.13],
+  /* am Ohr */[0.6,2.77,0.21,0.96,2.97,-0.02,0.14],[0.63,2.65,0.21,0.98,2.75,-0.02,0.14]])
+  zacke([s*x,y,z],[s*tx,ty,tz],w,w*0.66);
+/* Schopf */
+for(const[x,y,tx,ty,w]of[[-0.12,2.9,-0.25,3.12,0.13],[0.0,2.92,-0.04,3.2,0.14],[0.12,2.9,0.16,3.09,0.12]])zacke([x,y,0.36],[tx,ty,0.31],w,w*0.6);
 const vorn=(x,y,f=kopf)=>strahl(f,[x,y,2.4],[0,0,-1])||[x,y,0.6];
 /* Flicken auf der Oberfläche: Mitte m, halbe Achsen w,h, Wölbung */
 const flicken=(B,f,m,w,h,lift,bauch,farbe,R=10,M=36,dreh=0)=>{const n=normale(f,m),e1=nor(kreuz([0,1,0],n)),e2=kreuz(n,e1),c=Math.cos(dreh),s=Math.sin(dreh),a=add(mul(e1,c),mul(e2,s)),b=sub(mul(e2,c),mul(e1,s)),off=B.p.length/3,G=[];
@@ -4321,13 +4376,11 @@ const z0=vorn(0,2.14)[2];
   for(let j=0;j<14;j++){const a1=off+1+j,b1=off+2+j,q=dot(kreuz(mul(e1,1),mul(e2,1)),n)>0;if(q)B.i.push(off,a1,b1);else B.i.push(off,b1,a1)}}}
 /* Ohrfedern: weiß, innen golden, außen zwei kleine Zacken */
 for(const s of[-1,1]){const a=[s*0.45,2.8,0.24],b=[s*0.8,3.4,0.12],n=nor([s*0.1,-0.06,1]);
- feder(buf('head'),[a[0]-s*0.03,a[1]-0.12,a[2]],b,n,0.255,0.095,(t,c,sn)=>misch(WEISS,CREME,glatt(0.75,1,t)*0.6),{sack:[s*0.05,0,0],spitz:0.62,M:14,N:14});
- feder(buf('head'),[a[0]+s*0.01,a[1]-0.04,a[2]+0.07],[b[0]-s*0.07,b[1]-0.14,b[2]+0.1],n,0.14,0.05,(t,c)=>misch(misch(HELLGOLD,GOLD,glatt(0.1,0.55,t)),GOLD2,glatt(0.7,1,t)),{sack:[s*0.03,0,0.012],spitz:0.62});
+ feder(buf('head'),[a[0]-s*0.03,a[1]-0.12,a[2]],b,n,0.225,0.09,(t,c,sn)=>misch(WEISS,CREME,glatt(0.75,1,t)*0.6),{sack:[s*0.05,0,0],spitz:0.62,M:14,N:14});
+ feder(buf('head'),[a[0]+s*0.01,a[1]-0.04,a[2]+0.07],[b[0]-s*0.07,b[1]-0.14,b[2]+0.1],n,0.122,0.05,(t,c)=>misch(misch(HELLGOLD,GOLD,glatt(0.1,0.55,t)),GOLD2,glatt(0.7,1,t)),{sack:[s*0.03,0,0.012],spitz:0.62});
 }
 /* Kopfhaltung beim Liegen: neigen und absenken */
-if(liegt){const ziel=art===1?[0.02,1.1,0.88]:[0,1.6,0.6],nx=art===1?0.2:0.04,rz=art===1?0.13:0,cx=Math.cos(nx),sx=Math.sin(nx),cz=Math.cos(rz),sz=Math.sin(rz);
- const dreh=v=>{const y=v[1]*cx-v[2]*sx,z=v[1]*sx+v[2]*cx;return[v[0]*cz-y*sz,v[0]*sz+y*cz,z]};
- for(const m in T.head){const B=T.head[m];for(let i=0;i<B.p.length;i+=3){const p=add(dreh([B.p[i]-HC[0],B.p[i+1]-HC[1],B.p[i+2]-HC[2]]),ziel),n=dreh([B.n[i],B.n[i+1],B.n[i+2]]);B.p[i]=p[0];B.p[i+1]=p[1];B.p[i+2]=p[2];B.n[i]=n[0];B.n[i+1]=n[1];B.n[i+2]=n[2]}}}
+if(liegt)for(const m in T.head){const B=T.head[m];for(let i=0;i<B.p.length;i+=3){const p=add(dreh([B.p[i]-HC[0],B.p[i+1]-HC[1],B.p[i+2]-HC[2]]),ziel),n=dreh([B.n[i],B.n[i+1],B.n[i+2]]);B.p[i]=p[0];B.p[i+1]=p[1];B.p[i+2]=p[2];B.n[i]=n[0];B.n[i+1]=n[1];B.n[i+2]=n[2]}}
 return T}
 /* Die Netze werden einmal im Hintergrund geformt und von allen Greifen geteilt. art 0 sitzt, 1 schläft, 2 gekuschelt */
 const GR_GEO=[null,null,null],GR_WARTE=[[],[],[]],GR_K=0.94;let GR_LAEUFT=0;
