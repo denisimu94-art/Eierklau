@@ -1202,3 +1202,9 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Streifen: Punkte aus Vorne-, Seiten- und Hintenbild abgezeichnet und auf die Oberfläche gehoben (`strich`/`sDist`). Schwanz liegt wie in der Vorderansicht (das Hintenbild widerspricht dort).
 - Sitzend und schlafend Beine und Rumpf als eigene Netze mit Falte, zum Laufen Steh-Modell (Lage 3), `GANG` wie beim Manul.
 - Geprüft: Syntax, Gang-Logik mit Testskript, Shader übersetzen, Bilder sitzend, schlafend, laufend. `pruefen`, laufendes Spiel und Handy nicht.
+
+## Zapfen-Wesen neu nach Rundum-Blatt (22.12.)
+Steffi: „Zapfengeist“, von ihr freigegeben („Richtig, richtig schön“). Art 2 in `wichtNetze`, Schlafpose wie bei Borken-Kerl und Blüten-Spross.
+- Gesicht und Profil in der Seitenansicht deckungsgleich über die Zeichnung gelegt und nachgezeichnet. Ihr war wichtig: Mund steht nicht ab (flacher Strich auf der Haut, kein Schlauch), von vorne nichts verändern.
+- Blattkragen an den Seiten als Girlande (untere Blätter hängen nach vorn, oben kleine nach hinten).
+- Offen: von der Seite ist der Mundbogen etwas kürzer und die vorderen Blätter zackiger als gezeichnet. Ca. 110.000 Dreiecke, Handy-Test offen.
