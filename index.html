@@ -8913,11 +8913,28 @@ function chSchleife(body,f,y,c){const M=aufRumpf(f,[0,y,0],[0,0,1],0.06),P_=(x,d
  for(const s of[-1,1]){body.add(paspel([P_(s*0.02,0),P_(s*0.11,0.075,0.012),P_(s*0.19,0.035,0.004),P_(s*0.17,-0.045,0.004),P_(s*0.09,-0.035,0.012)],0.03,c));
   body.add(paspel([P_(s*0.02,-0.02,0.01),P_(s*0.07,-0.13,0.045),P_(s*0.1,-0.24,0.07)],0.027,c,false))}
  const k=AM(body,PG.s,c,M.x,M.y,M.z+0.015,0.1,0.1,0.09)}
+/* Rock-Teile merken: je höher die Lage, desto weiter außen liegen sie beim Sitzen */
+const rockTeil=(body,n,lage)=>{for(let i=n;i<body.children.length;i++)body.children[i].userData.rock=lage};
+/* Beim Sitzen und Reiten legt sich der Rock über die Oberschenkel: alles, was darunter hinge, wandert obendrauf */
+function rockFaellt(a){const M=a.body.children.filter(m=>m.userData.rock!==undefined);if(!M.length)return;
+ for(const m of M){const g=m.geometry;g.computeBoundingBox();m.userData.p0=g.attributes.position.array.slice();m.userData.n0=g.attributes.normal.array.slice()}
+ let alt='';const v=new R.Vector3();
+ M[0].frustumCulled=false;M[0].onBeforeRender=()=>{let C=[];
+  if(a.rb&&a.rb.visible)C=a.rbCap;
+  else if(a.sb&&a.sb.visible)C=a.sbCap;
+  else if(a.legL.rotation.x+a.legR.rotation.x<-1.4)C=[a.legL,a.legR].map(l=>{v.set(0,-1.15*l.scale.y,0).applyQuaternion(l.quaternion);const q=l.position;return[q.x,q.y,q.z,q.x+v.x,q.y+v.y,q.z+v.z,0.25]});
+  const key=C.map(c=>c.map(n=>n.toFixed(2))).join();if(key===alt)return;alt=key;
+  for(const m of M){const g=m.geometry,P_=g.attributes.position,p0=m.userData.p0;
+   for(let i=0;i<P_.count;i++){const x=p0[3*i],z=p0[3*i+2];let y=p0[3*i+1];
+    for(const[ax,ay,az,bx,by,bz,r0]of C){const hx=bx-ax,hz=bz-az,t=clamp(((x-ax)*hx+(z-az)*hz)/(hx*hx+hz*hz||1),0,1),d=Math.hypot(x-ax-hx*t,z-az-hz*t),r=r0+m.userData.rock;
+     if(d<r+0.24){const q=clamp(1-(d-r)/0.24,0,1),ziel=ay+(by-ay)*t+Math.sqrt(Math.max(0,r*r-d*d));if(y<ziel)y+=(ziel-y)*q*q*(3-2*q)}}
+    P_.array[3*i+1]=y}
+   P_.needsUpdate=true;if(C.length)g.computeVertexNormals();else{g.attributes.normal.array.set(m.userData.n0);g.attributes.normal.needsUpdate=true}}}}
 function chKleid(body,f,c,akzent){const y0=1.8,hell=chTon(c,0.12),weiss=0xfff6f0;
  const pt=(th,v,innen)=>{const dx=Math.sin(th),dz=Math.cos(th),o=aufRumpf(f,[0,y0,0],[dx,0,dz],0.012),falte=Math.cos(th*11),t=Math.pow(v,0.8),m=1+0.085*falte*v-innen;
    return new R.Vector3(o.x+(dx*0.9*m-o.x)*t,y0+(0.93+0.028*falte-y0)*v,o.z+(dz*0.76*m-o.z)*t)};
- chBahn(body,132,14,pt,c,chTon(c,0.25,0x000000));
- body.add(paspel(Array.from({length:88},(_,i)=>pt(i/88*2*Math.PI,1,-0.008)),0.03,weiss));
+ const n0=body.children.length;chBahn(body,132,14,pt,c,chTon(c,0.25,0x000000));rockTeil(body,n0,0.035);body.children[n0+1].userData.rock=0.012;/* die Innenseite bleibt darunter */
+ const n1=body.children.length;body.add(paspel(Array.from({length:88},(_,i)=>pt(i/88*2*Math.PI,1,-0.008)),0.03,weiss));rockTeil(body,n1,0.06);
  body.add(paspel(chRing(f,y0,0.022),0.045,akzent));chSchleife(body,f,y0,akzent);
  /* runder Bubikragen: zwei Blätter vorn am Hals */
  for(const s of[-1,1]){const pk=(u,v)=>{const a=s*(0.04+u*1.15),oben=2.33-0.015*u,unten=2.33-0.21*Math.pow(Math.sin(Math.PI*(0.1+0.82*u)),0.7),y=oben+(unten-oben)*v;return aufRumpf(f,[0,y,0],[Math.sin(a),0,Math.cos(a)],0.022)};
@@ -8928,8 +8945,8 @@ function chTutu(body,f,c){const y0=1.66;
   const pt=(th,v,innen)=>{const dx=Math.sin(th),dz=Math.cos(th),o=aufRumpf(f,[0,y0,0],[dx,0,dz],0.012+0.004*stufe),
      u=v*lang*(1+0.085*v*v*Math.abs(Math.sin(th*7+ph))),t=Math.pow(u,0.55),m=1+0.05*Math.cos(th*14)*Math.min(1,u)+0.03*stufe*v-innen;
     return new R.Vector3(o.x+(dx*0.95*m-o.x)*t,y0-0.5*Math.pow(u,1.55),o.z+(dz*0.82*m-o.z)*t)};
-  chBahn(body,168,12,pt,farbe,chTon(farbe,0.12,0x000000));
-  body.add(paspel(Array.from({length:168},(_,i)=>pt(i/168*2*Math.PI,1,-0.003)),0.016,chTon(farbe,0.25)))});
+  const n0=body.children.length;chBahn(body,168,12,pt,farbe,chTon(farbe,0.12,0x000000));rockTeil(body,n0,0.035+0.035*stufe);body.children[n0+1].userData.rock=0.012+0.035*stufe;
+  const n1=body.children.length;body.add(paspel(Array.from({length:168},(_,i)=>pt(i/168*2*Math.PI,1,-0.003)),0.016,chTon(farbe,0.25)));rockTeil(body,n1,0.055+0.035*stufe)});
  body.add(paspel(chRing(f,y0,0.026),0.05,c));chSchleife(body,f,y0,c)}
 /* Hoodie: Kapuze liegt weich auf dem Rücken, dicker Kragen, Kordeln, Bündchen */
 function chKapuze(body,f,c,akzent,back){const PI_=Math.PI,dunkel=chTon(c,0.12,0x000000),hinten=(x,y,ab)=>aufRumpf(f,[x,y,0],[0,0,-1],ab);
@@ -9048,7 +9065,7 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
  /* alle Hautteile bekommen den warmen Schimmer */
  const haut=new Map([[pmat(fur,0.33),hautMat(fur,0.33)],[pmat(limb,0.33),hautMat(limb,0.33)]]);if(dress||A){haut.set(pmat(limb),hautMat(limb,0))}
  g.traverse(m=>{if(m.isMesh&&haut.has(m.material))m.material=haut.get(m.material)});
- castAll(g);head.traverse(m=>{if(m.userData.flach)m.castShadow=m.receiveShadow=false});return{trim:k.pants,ferse:k.back==='umhang'?0.6:d==='kleid'?0.55:d==='tutu'?0.65:1,g,body,head,wipp,hals,spreiz,locker:dress?0.1:0.28,armL,armR,legL,legR,bat,top:top*HS-1.18,hoch:0.2,mz:0.7,lang:0.9}}
+ castAll(g);head.traverse(m=>{if(m.userData.flach)m.castShadow=m.receiveShadow=false});const av={trim:k.pants,ferse:k.back==='umhang'?0.6:d==='kleid'?0.55:d==='tutu'?0.65:1,g,body,head,wipp,hals,spreiz,locker:dress?0.1:0.28,armL,armR,legL,legR,bat,top:top*HS-1.18,hoch:0.2,mz:0.7,lang:0.9};rockFaellt(av);return av}
 /* Größe der Spielfigur: der ganze Körper wird skaliert */
 const GRO={klein:0.8,mittel:1,gross:1.2,riesig:1.4};
 function avatar(k){const r=avatar0(k),sc=GRO[(k&&k.gro)||'mittel']||1;r.top0=r.top;r.sc=sc;if(sc!==1){r.body.scale.setScalar(sc);r.top=r.top*sc+(sc-1)*5.6}return r}
@@ -17081,7 +17098,7 @@ function rideToggle(){if(VOG.flug)return;if(!S.saddle){chat('Sattel gibt es im S
 /* Unterkante des Körpers ohne Beine (in der Sitzpose): damit sitzt jedes Outfit auf dem Sattel auf. Runde Bäuche sinken etwas ein, sonst sieht man darunter durch */
 function unten(a){let y=a.legL.position.y+0.08;for(const o of a.body.children)if(o.isMesh&&o.visible){o.geometry.boundingBox||o.geometry.computeBoundingBox();o.updateMatrix();y=Math.min(y,o.geometry.boundingBox.clone().applyMatrix4(o.matrix).min.y+(o.geometry.type==='SphereGeometry'||o.geometry.userData.rund?0.12:0))}return y*(a.sc||1)}
 /* Sitzpose: Beinchen gespreizt nach vorn und etwas länger, damit die Schuhe neben dem Kleid rausschauen (um den Bauch reichen sie nicht). Der Saum-Ring vom Kleid stünde dabei ab wie ein Schwimmring */
-function sitzen(a,an){if(!an&&a.sb){a.sb.visible=false;a.legL.visible=a.legR.visible=true}for(const[l,s]of[[a.legL,-1],[a.legR,1]]){if(l.userData.knie)l.userData.knie(0);const sh=l.children[1],k=an?Math.max(1,1.02/-sh.position.y):1;sh.userData.sy=sh.userData.sy||sh.scale.y;l.scale.y=k;sh.scale.y=sh.userData.sy/k;l.rotation.z=an?s*0.95:0;if(an)l.rotation.x=-1.25}
+function sitzen(a,an){if(a.rb&&a.rb.visible){a.rb.visible=false;a.legL.visible=a.legR.visible=true}if(!an&&a.sb){a.sb.visible=false;a.legL.visible=a.legR.visible=true}for(const[l,s]of[[a.legL,-1],[a.legR,1]]){if(l.userData.knie)l.userData.knie(0);const sh=l.children[1],k=an?Math.max(1,1.02/-sh.position.y):1;sh.userData.sy=sh.userData.sy||sh.scale.y;l.scale.y=k;sh.scale.y=sh.userData.sy/k;l.rotation.z=an?s*0.95:0;if(an)l.rotation.x=-1.25}
  for(const o of a.body.children)if(o.geometry===PG.t)o.visible=!an}
 /* Auf der Bank: die Beinchen knicken über die Sitzkante und baumeln vorne runter (die geraden Beine verschwanden unter Bauch oder Rock) */
 function sitzBeine(a){
@@ -17090,9 +17107,18 @@ function sitzBeine(a){
   for(const l of[a.legL,a.legR]){const x=l.position.x,lm=l.children[0],sh=l.children[1],r=lm.userData.r||(lm.geometry===avLegGeo?0.17:0.5*lm.scale.x),y=sitz+r*0.8,h=(a.lang||1)/sc;
    zschlauch(g,[[x,y,0],[x,y,kz*0.6],[x*1.08,y-0.06,kz],[x*1.12,sitz-0.3*h,kz+0.08],[x*1.12,sitz-0.66*h,kz+0.06]],[r*1.1,r*1.05,r,r*0.92,r*0.86],0xffffff);g.children[g.children.length-1].material=lm.material;
    const f=sh.clone();f.scale.y=sh.userData.sy||sh.scale.y;f.position.set(x*1.12,sitz-0.72*h,kz+0.13);f.rotation.set(0.12,0,0);g.add(f)}
-  castAll(g);a.body.add(g);a.sb=g;a.sbkz=kz}
- a.sb.visible=true;a.legL.visible=a.legR.visible=false}
-function haende(a,ry){a.g.updateMatrixWorld(true);return[a.armL,a.armR].map(arm=>{const h=arm.children[0].children.filter(o=>o.isMesh),v=a.g.worldToLocal(h[h.length-1].getWorldPosition(new R.Vector3()));return[v.x/RIDE_SC,(v.y+ry)/RIDE_SC,(v.z-1.08)/RIDE_SC]})}
+  castAll(g);a.body.add(g);a.sb=g;a.sbkz=kz;a.sbCap=[a.legL,a.legR].map(l=>{const lm=l.children[0],x=l.position.x,r=lm.userData.r||0.23,y=sitz+r*0.8;return[x,y,0,x*1.08,y-0.04,kz,r*1.12]})}
+ if(a.rb)a.rb.visible=false;a.sb.visible=true;a.legL.visible=a.legR.visible=false}
+/* Beim Reiten: Oberschenkel nach vorn und außen über den Sattel, am Knie weich abgewinkelt, die Füße hängen seitlich runter */
+function reitBeine(a){
+ if(!a.rb){const u=a.unten,g=new R.Group();a.rbCap=[];
+  for(const[l,s]of[[a.legL,-1],[a.legR,1]]){const lm=l.children[0],sh=l.children[1],r=lm.userData.r||0.21,P_=(x,y,z)=>[s*x,u+y,z];
+   zschlauch(g,[P_(0.27,0.3,0),P_(0.6,0.25,0.3),P_(0.9,0.12,0.5),P_(1.08,-0.14,0.52),P_(1.15,-0.42,0.46),P_(1.17,-0.62,0.42)],[r*1.08,r*1.05,r,r*0.94,r*0.88,r*0.82],0xffffff);g.children[g.children.length-1].material=lm.material;
+   const f=sh.clone();f.scale.y=sh.userData.sy||sh.scale.y;f.position.set(s*1.18,u-0.72,0.47);f.rotation.set(0.08,s*0.12,0);g.add(f);
+   a.rbCap.push([s*0.27,u+0.3,0,s*0.92,u+0.12,0.5,r*1.12])}
+  castAll(g);a.body.add(g);a.rb=g}
+ a.rb.visible=true;a.legL.visible=a.legR.visible=false}
+function haende(a,ry){a.g.updateMatrixWorld(true);return[a.armL,a.armR].map(arm=>{const m=arm.children[0].children.filter(o=>o.isMesh),h=a.wipp?m[1]:m[m.length-1],v=a.g.worldToLocal(h.getWorldPosition(new R.Vector3()));return[v.x/RIDE_SC,(v.y+ry)/RIDE_SC,(v.z-1.08)/RIDE_SC]})}
 function rideUpdate(dt){const b=$('bRide');if(b){b.style.display=S.saddle?'grid':'none';b.style.opacity=S.riding?1:0.55}
  const on=rideOn()&&!Pl.tread&&!Pl.sitz&&!schauk&&!Pl.boot&&!(modalOpen()&&MS.kind==='skins'),a=Pl.av;
  if(!on){if(mnt)mnt.g.visible=false;if(wasRide){wasRide=false;sitzen(a,false);a.body.rotation.x=0;Pl.sh.scale.setScalar(1)}return}
@@ -17101,11 +17127,11 @@ function rideUpdate(dt){const b=$('bRide');if(b){b.style.display=S.saddle?'grid'
  const lg=mnt.u.userData.legs;if(lg)lg.forEach((l,i)=>{l.rotation.x=air?(i<2?-0.55:0.45):mv?Math.sin(mntPh+(i%2?Math.PI:0)+(i>1?Math.PI:0))*0.65:0});
  const bob=mv&&!air?Math.abs(Math.sin(mntPh))*0.1*RIDE_SC:0;
  mnt.g.visible=true;mnt.g.position.set(Pl.pos.x,Pl.pos.y,Pl.pos.z);mnt.g.rotation.y=Pl.yaw;mnt.u.position.y=bob;mnt.u.rotation.x=mv&&!air?Math.sin(mntPh*2)*0.03:0;
- sitzen(a,true);if(a.unten===undefined)a.unten=unten(a);
+ sitzen(a,true);if(a.unten===undefined)a.unten=unten(a);if(a.wipp)reitBeine(a);
  const ry=1.98*RIDE_SC-a.unten;Pl.g.position.y=Pl.pos.y+ry+bob;Pl.g.position.x-=Math.sin(Pl.yaw)*1.08;Pl.g.position.z-=Math.cos(Pl.yaw)*1.08;
  a.body.rotation.x=mv?0.1:0.02;
  if(!Pl.carrying){a.armL.rotation.x=a.armR.rotation.x=-0.95;a.armL.rotation.z=0.12;a.armR.rotation.z=-0.12}
- {const k=a.g.uuid+(Pl.carrying?'c':mv?'m':'s');if(mnt.zk!==k){mnt.zk=k;mnt.sd.userData.zuegel(Pl.carrying?null:haende(a,ry))}}
+ {const k=a.g.uuid+(Pl.carrying?'c':mv?'m':'s')+Math.round((Pl.lk||0)*25);if(mnt.zk!==k){mnt.zk=k;mnt.sd.userData.zuegel(Pl.carrying?null:haende(a,ry))}}
  Pl.sh.scale.setScalar(2.4)}
 /* ---------- Bewegung ---------- */
 /* Höhe dessen, worauf man unter einem Punkt steht (0 = Boden) */
@@ -17167,7 +17193,7 @@ function lebendig(c,dt,t,run){const a=c.av,ich=c===Pl,weich=(v,z,r)=>v+(z-v)*Mat
  const G=c.gang,w=c.walk,sw=Math.sin(w),cw=Math.cos(w),R_=1-G,RL=c.renn||0;
  /* Arme: hängen locker und schwingen leicht versetzt */
  const wp=(c.idle-1.2)%7,winkt=c.idle>1.2&&wp>4&&wp<6.2;
- c.lk=weich(c.lk??a.locker,(frei||eis)&&arme&&!winkt?a.locker:0,10);
+ c.lk=weich(c.lk??a.locker,(frei||eis||(ich&&rideOn()))&&arme&&!winkt?a.locker:0,10);
  for(const[m,s]of[[a.armL,-1],[a.armR,1]])m.children[0].rotation.z=s*(a.spreiz-c.lk+(frei?0.022*Math.sin(t*2.1+0.6)*R_:0));
  if(frei&&arme&&!winkt){const v=Math.sin(w-0.45)*(0.6+0.45*RL)*G;a.armL.rotation.x=-v-0.2*RL*G;a.armR.rotation.x=v-0.2*RL*G;a.armL.rotation.z=-0.05*G;a.armR.rotation.z=0.05*G
   if(luft){a.armL.rotation.x=a.armR.rotation.x=-0.3;a.armL.rotation.z=-0.55;a.armR.rotation.z=0.55}}

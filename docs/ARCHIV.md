@@ -1170,3 +1170,9 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Nach dem Eis blieb sie breitbeinig: `skateUpdate` setzte `legL/R.rotation.z` und nie zurück. Jetzt wird beim Verlassen nur der eigene Wert zurückgenommen (`c.skZ`).
 - Auf dem Eis läuft der Laufschritt nicht mehr darunter (`eis` in `lebendig`).
 - Geprüft: `pruefen` ohne Fehler, im Spiel Eislauf, Pirouette, danach Stehen/Laufen. Handy nicht.
+
+## Reiten: Zügel und Reitbeine (22.12., Nisi, hochgeladen)
+- Zügel endeten an der Schulter, weil `haende` das letzte Netz im Arm nahm (seit den Ärmelbündchen). Chibi-Hand ist `arm.children[0].children[1]`.
+- `reitBeine(a)` (nur Chibi): eigene Schläuche mit Knie über den Sattel, Füße seitlich; `sitzen()` räumt sie weg.
+- `rockFaellt(a)`: Rockteile mit `userData.rock` legen sich beim Sitzen und Reiten über die Oberschenkel (`rbCap`/`sbCap`).
+- Handy-Test offen.
