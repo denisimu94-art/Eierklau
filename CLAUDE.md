@@ -46,6 +46,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Roter Panda:** neu nach Zielbild (flauschiges Baby, feine Fellhärchen), von Steffi freigegeben (22.12.). Nicht auf die alte `_sitz`-Version zurückbauen.
 - **Sichuan-Takin:** neu nach Zielbild, von Steffi freigegeben (22.12.), mit kleinen runden Klauen wie im Bild. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
 - **Binturong:** neu nach Zielbild, von Steffi freigegeben (22.12.). Eigene Methode mit Zottelfell, nicht auf die alte `_sitz`-Version zurückbauen.
+- **Nashorn:** neu nach Zielbild als Babynashorn, von Steffi freigegeben (22.12., „perfekt“). Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien (wirkten zufällig und alt).
 - **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.

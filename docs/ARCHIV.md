@@ -1093,3 +1093,8 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - **Abgelehnt:** eckiger Kopf, Kinn nach hinten, runder Unterkörper ("Windel"), Bauch vorne statt Po hinten, Knick/Deckel am Beinansatz, Querwulst an der Taille (wirkt dick).
 - **Bewusst anders als die Vorlage:** Bauch von der Seite flacher, Taille etwas schmaler, Haare hinten kürzer.
 - **Offen:** restliche Kleidung aufhübschen.
+
+## Nashorn neu nach Zielbild (22.12., mit Steffi, hochgeladen)
+- `NEU['Nashorn']` komplett neu: Panzernashorn-Baby, Körper als ein `netz`, Panzerfalten als Rillen plus feine Linien (Tabellen `HALS`, `HALS2`, `SCHULTER`, `HUEFTE`, `PLATTE`, `AERMEL`, `HOSE`), zwei Hörner mit Hautwulst, Trichterohren mit Haarspitzen, Kulleraugen, rosige Backen, Lächeln als Linie auf der Haut, schräge Nasenlöcher, Zehennägel, Quastenschwanz, Schlafpose. Ca. 65.000 Dreiecke wach, 53.000 schlafend.
+- Erste Fassung nicht abgenommen: Striche wirkten zufällig, er wirkte älter. Danach Gesicht neben dem Zielbild nachgezeichnet; die feinen Stirn- und Schnutenfalten aus dem Bild bewusst weggelassen.
+- Geprüft: Syntax, Netze (wach und schlafend), Hauptnetz ohne offene Kanten. Nicht geprüft: im laufenden Spiel, `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).
