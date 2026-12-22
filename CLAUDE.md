@@ -55,7 +55,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Vulkan:** Die alten Versionen wurden als zu roh abgelehnt, nicht aus der Git-Geschichte zurückholen. Die neue (21.12.) gefällt Nisi sehr: keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter. Quellenablauf ist ein kurzer Fall von Becken zu Becken, kein langes Band übers Wasser.
 - **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden (sah wie extra erhöht aus).
 - **Wüste:** eine Pyramide, keine Blumen/Büsche, keine Steintürme, kein roter Ball.
-- **Outback:** kein Bumerang, keine blauen Kristalle, keine Felsmalereien.
+- **Outback:** kein Bumerang, keine blauen Kristalle, keine Felsmalereien; naturell, nicht mehr Blumen.
 - **Zauberbaum:** geschlossene Augen, keine Zähne, keine Rune, keine Eule, keine Laternen am Boden. Laternen, Kissen, Schaukel sind abgenommen.
 - **Moor:** nur zwei knochige Bäume (keine weiteren), keine runden Bäume am Südrand.
 
@@ -68,8 +68,8 @@ Draufsicht: rechts = +x, oben = Mauer (kleines z).
 | `moor` | Moor mit Plateau | `UVO` (-88, 26), `UV`, `uvH` | `ZB.moor` |
 | (`moor`) | Vulkangebiet auf dem Moor-Plateau: Vulkane, Höhle, Leiter-Plattform, heiße Quelle, Geysire | x -122..-77, z 3..35, Höhe 3, `VU`, Station `lava` | `vuBau`, `vuFxBau`/`vuFx` in `ZB.moor` |
 | `urzeit` | Urzeit-Land (Dinos) rechts vom Vulkan, zwei Ebenen: Langhals mit Rutschschwanz, Rippenhöhle, Nest mit Baby, Flugsaurier-Fels, Seilrutsche | x -76..-26, z 3..23, `DI`, `SEIL` | `ZB.urzeit`, `di…` |
-| `outback` | Outback | ca. x 12..45, z 32..60, `OU`, `ouD` | `ZB.outback` |
-| `oase` | Wüste | `WWZ` (35, 19), `WUD` | `ZB.oase` |
+| `outback` | Rote Schlucht, Bach, Riff im See | x 28..55, z 3..31, `ouD`, `ouNatur` | `ZB.outback` |
+| `oase` | Wüste | `WWZ` (24, 44), `WUD` | `ZB.oase` |
 | `teich`, `berg` | Bergsee mit Seearm | `BS` (82, 28), `BSI` Insel | `ZB.teich`, `ZB.berg` |
 | `berg` (Ostseite) | Asien-Berg (Tempel, Treppen) und Japan-Garten (Koi-Teich, Mondbrücke, Kirschen, Wunschbaum) | `ASD`, `GA` | `asBau`, `gaBau` in `ZB.berg` |
 | `schnee` | Schneeland | `SN` (47, 85) | `ZB.schnee` |
@@ -105,6 +105,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
 - Regenbogenschlange schlängelt beim Eierklau los (22.12., hochgeladen): bei Ruckeln Schuppen gröber.
 - Zauberwald-Wesen (22.12., Steffi): einzeln neu nach Rundum-Blättern (`wichtNetze`), 6 von 11 fertig (Zapfen, Pilz, Eichel je ca. 110.000 Dreiecke, bei Ruckeln gröber). Wach sitzend (Lage 2) zeigen sie noch die Stehfigur.
+- Outback-Tierverhalten (22.12., Steffi): Ideen zugesagt, erst Bilder zeigen (Archiv).
 - **Handy-Test** steht fast überall aus (Ruckeln, Ladezeit).
 - Idee, nicht gebaut: Tierwünsche (tägliche Wünsche, Herzen als Belohnung). Vorher mit beiden absprechen.
 - Steffi braucht für ihren alten Spielstand evtl. noch einen Export aus ihrer alten Version.

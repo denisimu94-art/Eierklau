@@ -1228,3 +1228,12 @@ Nach Steffis Rundum-Bild, von ihr freigegeben („Das ist perfekt“). Sitzt mit
 - Seitenansicht in mehreren Runden nachgezogen. Ihr war wichtig: Nase klein und flach auf der Schnauzenspitze (dünne Schale auf der Kopfform, keine Kugel davor), Nasenrücken flach (kein weißer Huppel über der Nase), Nase nicht zu weit Richtung Augen.
 - Offenes Maul liegt in einer flachen Mulde, die breite Schnauze verdeckt sie: von der Seite sieht man nur das Lächeln (vorher lief eine dunkle Linie übers Kinn).
 - Ca. 91.000 Dreiecke. Geprüft: Syntax, Lauf-Logik, Shader, Vorschaubilder aus eigenem Renderer. `pruefen`, laufendes Spiel und Handy nicht.
+
+## Outback neu: Rote Schlucht, Tausch mit der Wüste, Riff (22.12., Steffi, nach Bildern freigegeben, Handy-Test offen)
+- **Tausch:** Wüste und Outback haben die Plätze gewechselt (Idee von Steffi und Nisi): Outback hinten an der Mauer, Wüste vorne. Flächen in `flNord`/`flSued`.
+- **Seeufer West** nach Steffis roter Linie, natürlich aufgefüllt.
+- **Outback-Gehege komplett neu** (`ouNatur`), ersetzt Nisis Gehege vom 21.12. (Steffi hat die Rückfrage, ob Nisi einverstanden ist, mit Ja beantwortet). Steffi wollte es naturell, ohne Menschengemachtes. Rote Schlucht mit Felsbogen (`ouSdf`, `ouSchluchtBau`), Wasserfall (`ouFallBau`), Felsbecken (`ouFelsbecken`, `ouKante`), fließender Bach (`ouFliessen`), rissiger Boden (`ouPlatten`), zwei große Eukalypten, Grasbäume, Felshöhlen, Termitenhügel, Riff als Ausläufer des Sees (`ouRiff`).
+- **Raus:** Windmühle, Trog, Lagerfeuer (auch aus `feuerOrt`).
+- **Aufwand:** ca. 134.000 Dreiecke mehr (gut 1 %). Bei Ruckeln zuerst die Schlucht (`hairMesh`-Schritt 0.21) und das Riff gröber.
+- **Getestet:** `ek.py pruefen` ohne Fehler, 41 Tierplätze trocken und erreichbar. Nicht getestet: Handy, Nacht.
+- **Offen, Tier-Verhalten (Steffi am 22.12. zugesagt, vor dem Hochladen zeigen):** Känguru lümmelt mit Joey im Beutel, zu zweit boxen; Koala klammert am Baum, pennt, knabbert; Emu brütet auf Nest; Rosakakadu duscht im Sprühnebel; Zebrafink plantscht; Kragenechse stellt den Kragen auf, wenn man nah kommt; Waran auf den Hinterbeinen; Dornteufel trinkt mit den Füßen in der Pfütze; Bilby buddelt, beim Schlafen nur Ohren zu sehen; Ameisenigel am Termitenhügel, rollt sich ein; Vogelspinne winkt.
