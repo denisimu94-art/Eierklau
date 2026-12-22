@@ -8920,8 +8920,7 @@ function rockFaellt(a){const M=a.body.children.filter(m=>m.userData.rock!==undef
  for(const m of M){const g=m.geometry;g.computeBoundingBox();m.userData.p0=g.attributes.position.array.slice();m.userData.n0=g.attributes.normal.array.slice()}
  let alt='';const v=new R.Vector3();
  M[0].frustumCulled=false;M[0].onBeforeRender=()=>{let C=[];
-  if(a.rb&&a.rb.visible)C=a.rbCap;
-  else if(a.sb&&a.sb.visible)C=a.sbCap;
+  if(a.sb&&a.sb.visible)C=a.sbCap;
   else if(a.legL.rotation.x+a.legR.rotation.x<-1.4)C=[a.legL,a.legR].map(l=>{v.set(0,-1.15*l.scale.y,0).applyQuaternion(l.quaternion);const q=l.position;return[q.x,q.y,q.z,q.x+v.x,q.y+v.y,q.z+v.z,0.25]});
   const key=C.map(c=>c.map(n=>n.toFixed(2))).join();if(key===alt)return;alt=key;
   for(const m of M){const g=m.geometry,P_=g.attributes.position,p0=m.userData.p0;
@@ -14541,7 +14540,7 @@ function badRaus(dx,dz){const q=Pl.sitz,Q=VU.Q;aufstehen();const a=Math.hypot(dx
 function sitzUpdate(dt){const q=Pl.sitz;if(!q)return;const a=Pl.av;if(Pl.rag>0||Pl.trapped>0||Pl.carrying||(q.decke&&!S.deco.some(e=>e.id==='picknick'&&e.x===q.x&&e.z===q.z))){aufstehen();return}
  sitzZ.t+=dt;sitzen(a,true);const nass=q.bad?0.75*(Pl.g.scale.y||1)+Math.sin(sitzZ.t*2)*0.06:0;for(const[l,s_]of[[a.legL,-1],[a.legR,1]]){l.rotation.z=s_*(q.decke||q.rost?0.34:0.12);l.rotation.x=q.decke||q.rost?-1.5:-1.4}if(a.unten===undefined)a.unten=unten(a);if(!q.decke&&!q.rost&&!q.bad)sitzBeine(a);
  const k=Math.min(1,sitzZ.t*4),x=q.x+Math.sin(q.yaw)*q.vor,z=q.z+Math.cos(q.yaw)*q.vor;Pl.g.position.set(lerp(Pl.pos.x,x,k),lerp(Pl.pos.y,q.y-a.unten-nass,k)+Math.sin(k*Math.PI)*0.7,lerp(Pl.pos.z,z,k));Pl.yaw=angLerp(Pl.yaw,q.yaw,Math.min(1,dt*10));Pl.g.rotation.y=Pl.yaw;
- a.body.rotation.x=-0.06;a.armL.rotation.x=a.armR.rotation.x=-0.35;a.armL.rotation.z=-0.18;a.armR.rotation.z=0.18;Pl.sh.scale.setScalar(0.01)}
+ a.body.rotation.x=-0.06;a.armL.rotation.x=a.armR.rotation.x=0.06;a.armL.rotation.z=a.armR.rotation.z=0;Pl.sh.scale.setScalar(0.01)}
 const GEBIETSWASSER=[];
 function stWasser(){for(const m of GEBIETSWASSER){world.remove(m);if(m.userData.gruppe)m.traverse(o=>{if(o.isMesh&&o.userData.merged)o.geometry.dispose()});else{m.geometry.dispose();m.material.dispose()}}GEBIETSWASSER.length=0;
  for(const st of ST)for(const w of st.wasser||[]){const W3=([x,z])=>[st.x+x*st.s*st.r,st.z+z*st.s*st.r],c=W3(w.c),W=wasserNetz();W.fleck(c[0],c[1],t=>W3(w.rand(t)),w.y*st.s,w.o);const m=W.mesh(w.f,null,w.ruhe);world.add(m);GEBIETSWASSER.push(m)}}
@@ -16280,7 +16279,7 @@ function bootFahr(dx,dz,dt){const b=Pl.boot,m=Math.min(1,Math.hypot(dx,dz));b.v+
 function bootFx(dt){if(!BOOT.g||!SEE.d)return;const t=BOOT.t+=dt,b=Pl.boot,q=b||BOOT.heim,v=b?b.v:0,bob=Math.sin(t*2.1)*0.06;BOOT.g.position.set(q.x,0.3+bob,q.z);BOOT.g.rotation.set(Math.sin(t*1.7)*0.02,q.yaw,Math.sin(t*1.3)*0.035);
  BOOT.paddel=(BOOT.paddel||0)+dt*v*0.75;const w=Math.min(1,v/3),ph=BOOT.paddel;if(!b)BOOT.ruder.forEach((r,i)=>{r.rotation.set(0,0,0);r.position.set((i?1:-1)*1.16,0.62,0.12);dolle(r.userData,r.position);r.userData.griff.visible=false});
  if(!b)return;if((b.wt=(b.wt||0)-dt)<0){b.wt=v>2?0.3:1.2;welle(b.x-Math.sin(b.yaw)*2,b.z-Math.cos(b.yaw)*2,v>2?2.6:3.4)}
- const a=Pl.av;sitzen(a,true);for(const[l,s_]of[[a.legL,-1],[a.legR,1]]){l.rotation.z=s_*0.1;l.rotation.x=-1.45}if(a.unten===undefined)a.unten=unten(a);if(a.wipp)reitBeine(a,true);
+ const a=Pl.av;sitzen(a,true);for(const[l,s_]of[[a.legL,-1],[a.legR,1]]){l.rotation.z=s_*0.1;l.rotation.x=-1.45}if(a.unten===undefined)a.unten=unten(a);
  const zx=b.x-Math.sin(b.yaw)*0.75,zz=b.z-Math.cos(b.yaw)*0.75;Pl.g.position.set(zx,0.66+bob-a.unten,zz);Pl.g.rotation.y=b.yaw;a.body.rotation.x=v>1?0.06+Math.sin(ph)*0.08:-0.04;
  a.armL.rotation.x=a.armR.rotation.x=-0.75-(Math.sin(ph)*0.24+Math.cos(ph)*0.1)*w;a.armL.rotation.z=-0.08;a.armR.rotation.z=0.08;Pl.sh.scale.setScalar(0.01);
  ruderHand(a,ph,w)}
@@ -17089,7 +17088,8 @@ function sattel(sd,typ,tr){const bodyE=(x,y,z)=>hEll(x,y-1.15,z+0.45,0.74,0.62,0
   tb(sd,ZAUM.nase,0.032,true);for(const s of[-1,1])P(sd,'tor',T.bug,s*ZAUM.ring[0],ZAUM.ring[1],ZAUM.ring[2],0.12,0.12,0.12,0,Math.PI/2,0,0.2);
   sd.userData.zuegel=ziel=>{for(const m of[...zg.children]){m.geometry.dispose();zg.remove(m)}
    [-1,1].forEach((s,i)=>{const[x,y,z]=ziel?ziel[i]:[s*ZAUM.ablage[0],ZAUM.ablage[1],ZAUM.ablage[2]],vorn=ZAUM.zuegel.filter(q=>q[2]>z+0.18).map(([a,b,c])=>[s*a,b,c]),l=vorn[vorn.length-1];
-    tb(zg,[...vorn,[(l[0]+x)/2+s*0.05,(l[1]+y)/2,(l[2]+z)/2],[x,y,z]],0.028)})};
+    tb(zg,[...vorn,[(l[0]+x)/2+s*0.05,(l[1]+y)/2,(l[2]+z)/2],[x,y,z]],0.028)});
+   if(ziel){const[[x0,y0,z0],[x1,y1,z1]]=ziel,m=(t,dy,dz)=>[lerp(x0,x1,t),lerp(y0,y1,t)+dy,lerp(z0,z1,t)+dz];tb(zg,[m(0,0,0),m(0.2,-0.08,0.09),m(0.5,-0.12,0.13),m(0.8,-0.08,0.09),m(1,0,0)],0.028)}}; /* das Stück von Hand zu Hand hängt locker vor dem Bauch */
   sd.userData.zuegel()}
  /* Schmuck je Stil */
  const oben=(x,z)=>{let y=2.5;while(y>1.5&&sitz(x,y,z)>0)y-=0.01;return y};
@@ -17108,7 +17108,7 @@ function rideToggle(){if(VOG.flug)return;if(!S.saddle){chat('Sattel gibt es im S
 /* Unterkante des Körpers ohne Beine (in der Sitzpose): damit sitzt jedes Outfit auf dem Sattel auf. Runde Bäuche sinken etwas ein, sonst sieht man darunter durch */
 function unten(a){let y=a.legL.position.y+0.08;for(const o of a.body.children)if(o.isMesh&&o.visible){o.geometry.boundingBox||o.geometry.computeBoundingBox();o.updateMatrix();y=Math.min(y,o.geometry.boundingBox.clone().applyMatrix4(o.matrix).min.y+(o.geometry.type==='SphereGeometry'||o.geometry.userData.rund?0.12:0))}return y*(a.sc||1)}
 /* Sitzpose: Beinchen gespreizt nach vorn und etwas länger, damit die Schuhe neben dem Kleid rausschauen (um den Bauch reichen sie nicht). Der Saum-Ring vom Kleid stünde dabei ab wie ein Schwimmring */
-function sitzen(a,an){if(a.rb&&a.rb.visible){a.rb.visible=false;a.legL.visible=a.legR.visible=true}if(!an&&a.sb){a.sb.visible=false;a.legL.visible=a.legR.visible=true}for(const[l,s]of[[a.legL,-1],[a.legR,1]]){if(l.userData.knie)l.userData.knie(0);const sh=l.children[1],k=an?Math.max(1,1.02/-sh.position.y):1;sh.userData.sy=sh.userData.sy||sh.scale.y;l.scale.y=k;sh.scale.y=sh.userData.sy/k;l.rotation.z=an?s*0.95:0;if(an)l.rotation.x=-1.25}
+function sitzen(a,an){if(!an&&a.sb){a.sb.visible=false;a.legL.visible=a.legR.visible=true}for(const[l,s]of[[a.legL,-1],[a.legR,1]]){if(l.userData.knie)l.userData.knie(0);const sh=l.children[1],k=an?Math.max(1,1.02/-sh.position.y):1;sh.userData.sy=sh.userData.sy||sh.scale.y;l.scale.y=k;sh.scale.y=sh.userData.sy/k;l.rotation.z=an?s*0.95:0;if(an)l.rotation.x=-1.25}
  for(const o of a.body.children)if(o.geometry===PG.t)o.visible=!an}
 /* Auf der Bank: die Beinchen knicken über die Sitzkante und baumeln vorne runter (die geraden Beine verschwanden unter Bauch oder Rock) */
 function sitzBeine(a){
@@ -17118,19 +17118,7 @@ function sitzBeine(a){
    zschlauch(g,[[x,y,0],[x,y,kz*0.6],[x*1.08,y-0.06,kz],[x*1.12,sitz-0.3*h,kz+0.08],[x*1.12,sitz-0.66*h,kz+0.06]],[r*1.1,r*1.05,r,r*0.92,r*0.86],0xffffff);g.children[g.children.length-1].material=lm.material;
    const f=sh.clone();f.scale.y=sh.userData.sy||sh.scale.y;f.position.set(x*1.12,sitz-0.72*h,kz+0.13);f.rotation.set(0.12,0,0);g.add(f)}
   castAll(g);a.body.add(g);a.sb=g;a.sbkz=kz;a.sbCap=[a.legL,a.legR].map(l=>{const lm=l.children[0],x=l.position.x,r=lm.userData.r||0.23,y=sitz+r*0.8;return[x,y,0,x*1.08,y-0.04,kz,r*1.12]})}
- if(a.rb)a.rb.visible=false;a.sb.visible=true;a.legL.visible=a.legR.visible=false}
-/* Beim Reiten: Oberschenkel nach vorn und außen über den Sattel, am Knie weich abgewinkelt, die Füße hängen seitlich runter */
-function reitBeine(a,boot){const art=boot?'b':'r';
- if(a.rb&&a.rbArt!==art){a.body.remove(a.rb);a.rb.traverse(o=>{if(o.geometry&&o.geometry.type==='TubeGeometry')o.geometry.dispose()});a.rb=null}
- if(!a.rb){const u=a.unten,g=new R.Group();a.rbCap=[];a.rbArt=art;
-  /* Weg [quer, hoch, vor] je Bein: im Sattel seitlich runter, im Boot Füße vorne auf dem Boden */
-  const W=boot?[[0.27,0.28,0],[0.29,0.34,0.3],[0.31,0.34,0.54],[0.32,0.18,0.7],[0.33,0.0,0.76],[0.33,-0.1,0.8]]:[[0.27,0.3,0],[0.6,0.25,0.3],[0.9,0.12,0.5],[1.08,-0.14,0.52],[1.15,-0.42,0.46],[1.17,-0.62,0.42]],F=boot?[0.34,-0.14,0.87,0,0.08]:[1.18,-0.72,0.47,0.08,0.12];
-  for(const[l,s]of[[a.legL,-1],[a.legR,1]]){const lm=l.children[0],sh=l.children[1],r=lm.userData.r||0.21;
-   zschlauch(g,W.map(q=>[s*q[0],u+q[1],q[2]]),[r*1.08,r*1.05,r,r*0.94,r*0.88,r*0.82],0xffffff);g.children[g.children.length-1].material=lm.material;
-   const f=sh.clone();f.scale.y=sh.userData.sy||sh.scale.y;f.position.set(s*F[0],u+F[1],F[2]);f.rotation.set(F[3],s*F[4],0);g.add(f);
-   a.rbCap.push([s*W[0][0],u+W[0][1],0,s*W[2][0],u+W[2][1],W[2][2],r*1.12])}
-  castAll(g);a.body.add(g);a.rb=g}
- a.rb.visible=true;a.legL.visible=a.legR.visible=false}
+ a.sb.visible=true;a.legL.visible=a.legR.visible=false}
 const handMesh=(a,arm)=>{const m=arm.children[0].children.filter(o=>o.isMesh);return a.wipp?m[1]:m[m.length-1]};
 function haende(a,ry){a.g.updateMatrixWorld(true);return[a.armL,a.armR].map(arm=>{const v=a.g.worldToLocal(handMesh(a,arm).getWorldPosition(new R.Vector3()));return[v.x/RIDE_SC,(v.y+ry)/RIDE_SC,(v.z-1.08)/RIDE_SC]})}
 function rideUpdate(dt){const b=$('bRide');if(b){b.style.display=S.saddle?'grid':'none';b.style.opacity=S.riding?1:0.55}
@@ -17141,7 +17129,7 @@ function rideUpdate(dt){const b=$('bRide');if(b){b.style.display=S.saddle?'grid'
  const lg=mnt.u.userData.legs;if(lg)lg.forEach((l,i)=>{l.rotation.x=air?(i<2?-0.55:0.45):mv?Math.sin(mntPh+(i%2?Math.PI:0)+(i>1?Math.PI:0))*0.65:0});
  const bob=mv&&!air?Math.abs(Math.sin(mntPh))*0.1*RIDE_SC:0;
  mnt.g.visible=true;mnt.g.position.set(Pl.pos.x,Pl.pos.y,Pl.pos.z);mnt.g.rotation.y=Pl.yaw;mnt.u.position.y=bob;mnt.u.rotation.x=mv&&!air?Math.sin(mntPh*2)*0.03:0;
- sitzen(a,true);if(a.unten===undefined)a.unten=unten(a);if(a.wipp)reitBeine(a);
+ sitzen(a,true);if(a.unten===undefined)a.unten=unten(a);
  const ry=1.98*RIDE_SC-a.unten;Pl.g.position.y=Pl.pos.y+ry+bob;Pl.g.position.x-=Math.sin(Pl.yaw)*1.08;Pl.g.position.z-=Math.cos(Pl.yaw)*1.08;
  a.body.rotation.x=mv?0.1:0.02;
  if(!Pl.carrying){a.armL.rotation.x=a.armR.rotation.x=-0.95;a.armL.rotation.z=0.12;a.armR.rotation.z=-0.12}
@@ -17201,19 +17189,19 @@ const LF_D=0.24,LF_A=0.72,fussH=(th,kn)=>1.15-0.55*Math.cos(th)-0.6*Math.cos(th+
 function laufBein(u,fe=1){if(u<LF_D){const k=u/LF_D,th=-LF_A+2*LF_A*k,h=0.19+0.09*Math.sin(Math.PI*k),kn=clamp(Math.acos(clamp((1.15-0.55*Math.cos(th)-h)/0.6,-1,1))-th,0,1.3);return[th,kn]}
  const k=(u-LF_D)/(1-LF_D),e=k*k*(3-2*k),th=LF_A*Math.cos(Math.PI*e)+(k<0.3?0.2*Math.sin(Math.PI*k/0.3):0),kn=0.1*(1-k)+0.2*k+1.75*fe*Math.pow(Math.sin(Math.PI*Math.pow(k,0.75)),2);return[th,kn]}
 function lebendig(c,dt,t,run){const a=c.av,ich=c===Pl,weich=(v,z,r)=>v+(z-v)*Math.min(1,dt*r),boden=c.pos.y<=(c.floor||0)+0.06;
- const flug=ich&&!!(VOG.flug||SCHWEB||KOS.mode),eis=ich&&!!c.skAn,frei=!eis&&c.rag<=0&&c.trapped<=0&&!c.sitz&&!c.swAn&&!c.boot&&!c.rut&&!c.hupf&&!flug&&!(ich&&(rideOn()||schauk||KL.an));
- const arme=!c.carrying&&c.swingT<=0&&!(ich&&WUE.floete>0&&WUE.fl),luft=frei&&!boden;
+ const flug=ich&&!!(VOG.flug||SCHWEB||KOS.mode),eis=ich&&!!c.skAn,frei=!eis&&c.rag<=0&&c.trapped<=0&&!c.sitz&&!c.swAn&&!c.boot&&!c.rut&&!c.hupf&&!flug&&!(ich&&(rideOn()||schauk||(KL.an&&KL.leiter&&!KL.leiter.treppe)));
+ const arme=!c.carrying&&c.swingT<=0&&!(ich&&WUE.floete>0&&WUE.fl),luft=frei&&!boden&&(c.vy>0.5||(c.inLuft||0)>0.2); /* kleine Stufen bergab sind kein Sprung: sonst bleiben die Beine stehen und sie schwebt */
  c.gang=frei?weich(c.gang||0,run&&!luft?1:0,9):0;
  const G=c.gang,w=c.walk,sw=Math.sin(w),cw=Math.cos(w),R_=1-G,RL=c.renn||0;
  /* Arme: hängen locker und schwingen leicht versetzt */
  const wp=(c.idle-1.2)%7,winkt=c.idle>1.2&&wp>4&&wp<6.2;
- c.lk=weich(c.lk??a.locker,(frei||eis||(ich&&(rideOn()||c.boot)))&&arme&&(!winkt||!frei)?a.locker:0,10);
+ c.lk=weich(c.lk??a.locker,(frei||eis||(ich&&(rideOn()||c.boot||c.sitz)))&&arme&&(!winkt||!frei)?a.locker:0,10);
  for(const[m,s]of[[a.armL,-1],[a.armR,1]])m.children[0].rotation.z=s*(a.spreiz-c.lk+(frei?0.022*Math.sin(t*2.1+0.6)*R_:0));
  if(frei&&arme&&!winkt){const v=Math.sin(w-0.45)*(0.6+0.45*RL)*G;a.armL.rotation.x=-v-0.2*RL*G;a.armR.rotation.x=v-0.2*RL*G;a.armL.rotation.z=-0.05*G;a.armR.rotation.z=0.05*G
   if(luft){a.armL.rotation.x=a.armR.rotation.x=-0.3;a.armL.rotation.z=-0.55;a.armR.rotation.z=0.55}}
  /* ganze Figur */
  const dy=c.yaw-(c.yawAlt??c.yaw);c.yawAlt=c.yaw;c.kurve=weich(c.kurve||0,clamp(Math.atan2(Math.sin(dy),Math.cos(dy))/Math.max(dt,0.001)*0.028,-0.13,0.13),7);
- if(boden&&c.inLuft>0.15&&frei)c.land=0.24;c.inLuft=boden?0:(c.inLuft||0)+dt;c.land=Math.max(0,(c.land||0)-dt);
+ if(boden&&c.inLuft>0.2&&frei)c.land=0.24;c.inLuft=boden?0:(c.inLuft||0)+dt;c.land=Math.max(0,(c.land||0)-dt);
  const platt=frei?Math.sin(Math.PI*c.land/0.24):0,W=a.wipp;
  /* Beine mit Knie: beim Vorschwingen knickt der Unterschenkel nach hinten, die Figur steht immer auf dem tieferen Fuß */
  let hoeher=9;
@@ -17236,8 +17224,10 @@ function lebendig(c,dt,t,run){const a=c.av,ich=c===Pl,weich=(v,z,r)=>v+(z-v)*Mat
  const Z=schauen&&c.blick||[0,0,0],H=c.hk||(c.hk=[0,0,0]);for(let i=0;i<3;i++)H[i]=weich(H[i],Z[i],5);
  const wink=frei&&winkt?clamp(Math.min((wp-4)*3,(6.2-wp)*3),0,1):0;
  if(frei||c.sitz)a.hals.rotation.set(H[0]+(Math.cos(2*w-0.9)*0.045*(1-0.5*RL)-0.07-0.06*RL)*G,H[1]-sw*0.07*G,H[2]+(Math.cos(w-0.8)*0.075-cw*0.045)*G+0.14*wink);else a.hals.rotation.set(0,0,0)}
-function animChar(c,dt,t){const a=c.av,run=c.moving>0.05||c.tread;const tempo=c.tread?20:c.moving*(c.ms?c.ms():PEN_MS);if(a.wipp&&(c.moving>0.05||c.tread))c.renn=lerp(c.renn||0,clamp((tempo-7)/9,0,1),Math.min(1,dt*8));
- const zuFuss=a.wipp&&!(c===Pl&&rideOn());c.walk+=dt*(c.tread?(zuFuss?17:15):c.moving*(zuFuss?lerp(13,8+tempo*0.4/Math.max(0.3,c.moving),c.renn||0):13));const s=a.wipp?Math.sin(c.walk)*0.6*(c.gang||0):run?Math.sin(c.walk)*0.95:0;
+function animChar(c,dt,t){const a=c.av,run=c.moving>0.05||c.tread;/* Schritte richten sich nach dem wirklich zurückgelegten Weg (auf Brücken und bei halbem Stick ist er viel kleiner als das Höchsttempo) */
+ {const v=dt>0?Math.hypot(c.pos.x-(c.px0??c.pos.x),c.pos.z-(c.pz0??c.pos.z))/dt:0;c.px0=c.pos.x;c.pz0=c.pos.z;if(v<60)c.vm=lerp(c.vm||0,v,Math.min(1,dt*10))} /* Sprünge durch Versetzen zählen nicht */
+ const tempo=c.tread?20:c.vm||0;if(a.wipp&&(c.moving>0.05||c.tread))c.renn=lerp(c.renn||0,clamp((tempo-9)/5,0,1),Math.min(1,dt*8));
+ const zuFuss=a.wipp&&!(c===Pl&&rideOn());c.walk+=dt*(c.tread?(zuFuss?17:15):(zuFuss?(c.moving>0.05?lerp(clamp(2.1*tempo,9,17),12+0.25*tempo,c.renn||0):0):c.moving*13));const s=a.wipp?Math.sin(c.walk)*0.6*(c.gang||0):run?Math.sin(c.walk)*0.95:0;
  a.legL.rotation.x=s;a.legR.rotation.x=-s;
  if(c.carrying){a.armL.rotation.x=a.armR.rotation.x=-Math.PI+0.12;a.armL.rotation.z=-0.22;a.armR.rotation.z=0.22}else if(!(c===Pl&&WUE.floete>0&&WUE.fl)){a.armL.rotation.x=-s;a.armR.rotation.x=s;a.armL.rotation.z=a.armR.rotation.z=0}
  if(c.swingT>0){const k=1-c.swingT/0.35;a.armR.rotation.x=lerp(-2.9,-0.35,k*k);a.armR.rotation.z=0;a.bat.visible=true}else a.bat.visible=false;

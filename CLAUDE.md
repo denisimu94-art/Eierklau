@@ -38,6 +38,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (21.12., Steffi: Nisi hat grundsätzlich nichts gegen Wege; die Trittsteine im Japan-Garten bleiben). Die ersten 9 Wächter sind abgenommen, nicht ohne Wunsch anfassen.
 - **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (auf der Asien-Terrasse gibt es seit 21.12. wieder Himmelslaternen, Steffis Wunsch), T-Rex als Haustier (jetzt Brachiosaurus).
 - **Figur:** keine Steigbügel/Riemen am Sattel, keine runden Schulterkugeln. Pony lang genug, Augen frei, nichts Strähniges oder "im Wind", keine Würste, Zöpfe und Gummis am Kopf.
+- **Reiten/Boot:** Beine gestreckt, keine geknickten Knie (Nisi, 22.12.).
 - **Füttern** ist Werfen und Fangen: Arm nur drehen (`armDreh`), nie strecken, kein Bücken. **Tier-Menü** `#pbar` sitzt fest unten, neue Knöpfe ins Raster.
 - **Tiere:** kein Buckel beim Braunbär, keine Hufe/zu detaillierten Beine, kein Kinnzacken. Nisis eigenen Hermelin-Entwurf nicht hochladen.
 - **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn (sah aus wie Schuppen).

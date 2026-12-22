@@ -1181,3 +1181,11 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - `ruderHand(a,ph,w)`: Ruder laufen von den Händen über die Dollen (`userData.dolle`) aufs Wasser; ohne Figur liegen sie in Ruhelage.
 - `reitBeine(a,true)`: abgeknickte Beine mit Füßen im Boot, Rock über `rockFaellt`.
 - Handy-Test offen.
+
+## Gehen, Bank, gerade Beine, Zügel (22.12.)
+- Schritttempo richtet sich nach dem wirklich zurückgelegten Weg (`c.vm`); auf Brücken, Plattformen und Treppen läuft die Geh-Animation (vorher nur Leitern ausnehmen).
+- Kleine Stufen bergab zählen nicht als Sprung (`luft` erst ab `inLuft>0.2` oder `vy>0.5`), sonst blieben die Beine stehen.
+- Geprüft: alle Kletter-/Brückenwege samt Sternenbett 0 Bilder ohne Schritt; Gehege-Raster von 4 % auf 0,4 % (Rest: Anstoßen und Stürze).
+- Bank: Arme hängen wie im Stehen.
+- `reitBeine` wieder entfernt (Nisi): Pferd und Boot wie früher mit gestreckten Beinen, Kleid fällt darüber.
+- Zügel haben ein locker hängendes Stück von Hand zu Hand (nur wenn sie in den Händen liegen).
