@@ -73,13 +73,13 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - `lookAt` rechnet in Weltkoordinaten. Für Neigungen an `Pl.g` gilt Rotationsreihenfolge 'YXZ'.
 - Neue hohe Bauten: Höhen der Rundflug-Route (`rundStart`) anpassen.
 - Was zusammen geändert werden muss: `bsSteg` + `stegFuell`, Vogelbaum-Treppe + Laufstreifen + Geländer, `armForm`-Radius an beiden Stellen, Hüte + `hDruck`.
+- `userData.fw` ist das Flugobjekt der Vögel, nie als Zähler oder Schalter überschreiben.
 - **Tiere:** neue Art braucht `VIS_STD` (bestimmt allein die Größe). `netz`-Farbfunktion liefert genau `cols.length-1` Werte, frühere Farben gewinnen. In `feld` nie `wert*(bedingung?1:-1)`. Vogel ohne eigenen Zweig wird zum Kometenvogel. Unter Helligkeit 0.12 werden Schlaf-Lidbögen weiß. Große `netz`-Körper brauchen `userData.fest=1` gegen Kopfknicken.
 
 ## Offen
 - Asien-Garten (Steffi): am 22.12. Feigenbaum mit Seil, Bambus, Tierbereich (11 Asien-Tiere), Brücke, Laternenplatz hochgeladen. Handy-Test offen (bei Ruckeln Blumen/Bäume schlanker). Danach auch See-Insel und Kletterbaum hochgeladen. Noch in Arbeit, erst Bilder zeigen: Wasserfall-Terrassen (nur Test, ca. 6 % mehr Dreiecke).
 - Vulkangebiet: Handy-Test offen (Ruckeln, Ladezeit). Danach rechts daneben das Dino-Gebiet (Nisi), gehört nicht in den Vulkan.
 - Urzeit: Spielplatz entfernt, Nisi und Steffi planen das neu.
-- Tiere überarbeiten: Meganeura, Galaxie-Schmetterling.
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
 - **Handy-Test** steht fast überall aus (Ruckeln, Ladezeit).
 - Idee, nicht gebaut: Tierwünsche (tägliche Wünsche, Herzen als Belohnung). Vorher mit beiden absprechen.

@@ -974,3 +974,10 @@ Wortlaut unverändert, nichts gelöscht. Alle Abschnitte mit `grep -n "^## " doc
 - **Fell:** runde Büschel mit Querschnitt (`locke`). Flache Haarblätter und aufgemaltes Kopffell sahen von schräg wie Scherben und Schmiere aus, nicht wieder so bauen.
 - **Aufwand:** ca. 198.000 Dreiecke, Bau ca. 1,5 s am Rechner. Bei Ruckeln hier zuerst gröber.
 - **Getestet:** Skripte parsen, `wolfNetze` einzeln ohne NaN, alle Wächter bauen im Stub. Nicht gelaufen: `ek.py pruefen`, Handy.
+
+## Meganeura und Galaxie-Schmetterling neu, Flügelschlag (22.12., Nisi, nach Bildern und Film freigegeben, Handy-Test offen)
+- **Vorlage:** zwei Gemini-Bilder, Körper auf Nisis Wunsch schlanker. Wach und schlafend. Helfer `_fluegel`, `_leib`, `_verlauf`, `_insbein`, `_eigenlicht`.
+- **Flügel** liegen in eigenen Gruppen (`userData.fl`), Schlag in `schwirrFluegel`: im Flug schnell, im Sitzen klappt der Falter langsam, im Schlaf still.
+- **Verhalten** (`schwirrStep`, `u.schwirr`): fliegen, landen und sitzen, schlafen (nachts öfter), Pirouette. Ruhende werden nicht zum Spielen abgeholt.
+- **Fehler behoben:** `folge()` hat `u.fw` (das Flugobjekt) als Zeitzähler benutzt. Lieblingsvögel verloren das Fliegen, und jedes Lieblingstier über 22 m Abstand warf einen Fehler. Zähler heißt jetzt `u.nachz`.
+
