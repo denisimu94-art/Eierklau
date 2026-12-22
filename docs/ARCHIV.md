@@ -1034,3 +1034,10 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - `wfTerrassen`: Sinterbecken im Bergsee vor dem Adlerberg-Fall, Felswand, zwei innere Fälle aus dem Teich. Abgespeckte Fassung: weniger, größere Blüten; Rankenblätter 16 Dreiecke; weniger Gischt; Pflanzen ohne Schatten.
 - `wfBecken`/`wfDrin`: Wassertiere werden um die Becken herumgeführt (im Test 0 von 6000 Stichproben darin). Spielfiguren können durchschwimmen.
 - Bei Ruckeln rückgängig: diesen einen Commit per `git revert` zurücknehmen. Handy-Test offen.
+
+## Alligator und Flusspferd neu, eigener Entwurf (22.12., Nisi)
+- Versuche 1:1 nach den Rundumbildern (Gemini, ChatGPT) gefielen Nisi nicht. Abgenommen ist der eigene Entwurf im Stil der alten Lieblinge; das Zielbild dient nur als Anregung.
+- Bauweise (`NEU.Alligator`, `NEU.Flusspferd`): Körper, Kopf, Schnute und Beine als ein `netz`, keine sichtbaren Bein-Oberkanten. Große glänzende Augen mit weißem Rand und zwei Glanzpunkten, rosa Bäckchen, eine Mundlinie, Zähnchen darunter.
+- Schlaf: flach auf dem Bauch, Kinn am Boden, Pfoten nach vorn, geschlossene Lidbögen, `userData.fest=1`.
+- Neue Farben in `PETS`. Dreiecke: Alligator ca. 44.000, Flusspferd ca. 49.000. `pruefen` ohne Fehler, Handy-Test offen.
+- Nächste Schritte: die übrigen Moor-Tiere nach demselben Rezept, immer ein paar auf einmal.
