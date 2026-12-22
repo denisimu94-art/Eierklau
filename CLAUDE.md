@@ -46,7 +46,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Regenbogenschlange:** Aussehen und Losschlängeln sind abgenommen (22.12., Steffi „perfekt“), nicht ohne Wunsch ändern. Ihr Fels läuft nie mit (`userData.fest`); Sockel-Änderungen auch in `schlangeWeg` (`boden`, `nadel`).
 - **Engel und Teufel** (neu nach Rundum-Blatt, von Nisi freigegeben, 22.12.). **Flügel** hängen bei allen am Körper. Der Engelsring schwebt absichtlich.
 - **Elefant** (nach Zielbild, abgenommen): Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
-- **Neu nach Zielbild oder Rundum-Blatt, von Steffi freigegeben (22.12.), nicht auf alte Versionen (`_sitz`, `_wicht`) zurückbauen:** Tiger, Schimpanse (strubbelig), Panda, Roter Panda, Binturong, Borken-Kerl, Blüten-Spross, Zapfen-Wesen, Moos-Kerlchen, Pilz-Knirps, Herbst-Späher, Eichel-Wächter, Ranken-Zwerg, Zauber-Spross und Wurzel-Knirps (Eichel in der Schale; alle samt Schlafpose), Manul (ruhige Mandelaugen, feiner Kajal), Schönlori (nie schielen).
+- **Neu nach Zielbild oder Rundum-Blatt, von Steffi freigegeben (22.12.), nicht auf alte Versionen (`_sitz`, `_wicht`) zurückbauen:** Tiger, Schimpanse (strubbelig), Panda, Roter Panda, Binturong, Borken-Kerl, Blüten-Spross, Zapfen-Wesen, Moos-Kerlchen, Pilz-Knirps, Herbst-Späher, Eichel-Wächter, Ranken-Zwerg, Zauber-Spross und Wurzel-Knirps (Eichel in der Schale; alle samt Schlafpose), Sternenkeim (12. Wichtel, lila Halbschale, Knospe blüht beim Freuen), Manul (ruhige Mandelaugen, feiner Kajal), Schönlori (nie schielen).
 - **Sichuan-Takin:** neu nach Zielbild, von Steffi freigegeben (22.12.), mit kleinen runden Klauen wie im Bild. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
 - **Nashorn** (Baby nach Zielbild, abgenommen): Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien.
 - **Indischer Riesenflughund** (Baby nach Zielbild, abgenommen): Schlafend in die Flügel gewickelt. Er ist um 0.16 nach hinten geschoben (Füße am Ast).
@@ -89,7 +89,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Neue hohe Bauten: Höhen der Rundflug-Route (`rundStart`) anpassen.
 - Was zusammen geändert werden muss: `bsSteg` + `stegFuell`, Vogelbaum-Treppe + Laufstreifen + Geländer, `armForm`-Radius an beiden Stellen, Hüte + `hDruck`.
 - `userData.fw` ist das Flugobjekt der Vögel, nie als Zähler oder Schalter überschreiben.
-- Seltenheit 6 „Magisch“ (`p:0`, `MAGIE_P` in `resetEggs`) ist nur fürs Mondwölfchen und zählt nicht zum Biom-Bonus (`biomVoll`).
+- Seltenheit 6 „Magisch“ (`p:0`, `MAGIE_P` in `resetEggs`) ist nur fürs Mondwölfchen (Asien) und den Sternenkeim (Zauberwald, `wichtNetze` 11; Art 10 = Zweig-Hüpfer) und zählt nicht zum Biom-Bonus (`biomVoll`).
 - **Tiere:** neue Art braucht `VIS_STD` (bestimmt allein die Größe). `netz`-Farbfunktion liefert genau `cols.length-1` Werte, frühere Farben gewinnen. In `feld` nie `wert*(bedingung?1:-1)`. Vogel ohne eigenen Zweig wird zum Kometenvogel. Unter Helligkeit 0.12 werden Schlaf-Lidbögen weiß. Große `netz`-Körper brauchen `userData.fest=1` gegen Kopfknicken.
 - Kleine Kugeln: nicht `zbBall` (über 900 Dreiecke), sondern `diBall` (Auflösung nach Größe).
 - **Figur (Latzhose):** `form()` (R0 0.2405), `chLatzbein`, `latzKante` und die Drehpunkte in `hoseBiegt` gehören zusammen, sonst sieht man Beinansätze. Ziel: Nisis Rundumsicht.

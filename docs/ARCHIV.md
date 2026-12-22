@@ -1319,3 +1319,9 @@ Beim Aufräumen auf Nisis Wunsch gekürzt oder zusammengefasst. Die gültige, ku
 - **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn (sah aus wie Schuppen).
 - **Nashorn** (Baby nach Zielbild, abgenommen): Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien (wirkten zufällig und alt).
 - **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden (sah wie extra erhöht aus).
+
+## Sternenkeim, 12. Wichtel aus dem magischen Ei (22.12.)
+- Eigener Entwurf von Steffis Claude, von Steffi nach Bildern freigegeben (Gesicht und Rundum). Nachtblaues Baby mit Herzmaske, Sternbild auf der Stirn, Keimling mit Knospe, perlfliederfarbene Halbschale mit goldenem Zackenrand.
+- `wichtNetze` art 11 (10 bleibt für den Zweig-Hüpfer). Extra-Netze `aufS`/`aufG` (wach) und `frohS`/`frohG` (^^, lacht, Blüte offen), Umschalten in `wichtKind` wie beim Mondwölfchen. Rund 130.000 Dreiecke.
+- Am Ende von `PETS[12]` angehängt (r:6). Magisches Ei taucht jetzt in Asien oder im Zauberwald auf (`resetEggs`), Gesamtchance weiter `MAGIE_P`. Ei-Muster ist für beide gleich (`magieEi`).
+- Nicht im Spiel und am Handy getestet (nur Syntax und Netze).
