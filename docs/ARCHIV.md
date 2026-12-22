@@ -1126,3 +1126,13 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Knie (`chKnie`): verformt die Beinnetze je Figur und führt den Schuh mit; `sitzen` streckt sie vorher.
 - Von Nisi als Video abgenommen („lad mal hoch“). Handy-Test offen.
 - Noch offen aus dem Menü (Nisi findet sie nicht schön): Tier-Avatare, übrige Rücken-Sachen, Kleid, Tutu, Hoodie, Hüte (Katzenohren und Hörner verschwinden hinter Space Buns).
+
+## Manul neu und Laufen auf vier Beinen (22.12.)
+- Steffis Wunsch: Manul nach Zielbild (Gesichtszeichnung wie im Bild, Augen dezenter) und die zuletzt neu gebauten Tiere sollen auf allen Vieren laufen statt sitzend zu hüpfen. Von ihr freigegeben („kannst du alles hochladen“).
+- Manul: eigene Methode (Netze + Fellhärchen), ca. 84.000 Netz-Dreiecke wach, 73.000 schlafend. Mandelaugen mit aufliegendem Oberlid, Kajalring, zwei Schnurrhaarpolster, Stirnflecken, Wangenstreifen, Ringelschwanz.
+- Laufen: Beine schwingen im Vertex-Shader, diagonal versetzt (`GANG`, `gangAttr`, `gangMat`, `gangSchritt` vor dem Flugteil). Schatten der Beine bleibt ruhig.
+  - Elefant, Sichuan-Takin, Nashorn stehen schon: nur Beinbewegung.
+  - Manul, Roter Panda, Binturong: Steh-Modell beim Loslaufen (`p.lauf` → `LAUF`, Lage 3), im Stehen wieder die Sitzhaltung. Wird beim ersten Mal gebaut (auch weiter weg als `POSE_NAH`).
+  - Indischer Riesenflughund: Flug-Modell mit ausgebreiteten Flügeln, schwebt ca. 0,65 hoch und schlägt (Drehgruppen an der Schulter, `userData.fluegel`).
+- Geprüft: eigener Testzeichner (Gangbilder), `node --check`, Shader-Teil in Chromium übersetzt, Logik mit Attrappen; Sitzen/Schlafen von Panda, Binturong, Flughund pixelgleich. Nicht geprüft: im laufenden Spiel, `ek.py pruefen` (hier kein three.js), Handy.
+

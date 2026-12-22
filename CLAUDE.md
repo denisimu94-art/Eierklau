@@ -49,6 +49,8 @@ Vor dem Wiedereinbauen immer fragen.
 - **Nashorn:** neu nach Zielbild als Babynashorn, von Steffi freigegeben (22.12., „perfekt“). Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien (wirkten zufällig und alt).
 - **Indischer Riesenflughund:** neu nach Zielbild als Flughund-Baby, von Steffi freigegeben (22.12., „das behalten wir so“). Schlafend in die Flügel gewickelt. Er wird am Ende um 0.16 nach hinten geschoben, damit die Füße beim Kopfüberhängen am Ast bleiben.
 - **Borken-Kerl:** neu nach Rundum-Blatt, von Steffi freigegeben (22.12., „der ist perfekt“). Nicht auf `NEU._wicht` zurückbauen.
+- **Manul:** neu nach Zielbild, von Steffi freigegeben (22.12.): ruhige Mandelaugen (nicht aufgerissen), ein Glanzpunkt, feiner Kajal.
+- **Asien-Tiere laufen auf vier Beinen** (Steffi, 22.12.), nicht wieder hüpfen lassen; der Flughund flattert.
 - **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.
@@ -92,10 +94,12 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Kleine Kugeln: nicht `zbBall` (über 900 Dreiecke), sondern `diBall` (Auflösung nach Größe).
 - **Figur (Latzhose):** `form()` (R0 0.2405), `chLatzbein`, `latzKante` und die Drehpunkte in `hoseBiegt` passen zusammen, sonst sieht man Beinansätze. Zielbild ist Nisis Rundumsicht.
 - **Figur (Bewegung):** `lebendig` bewegt nur `wipp`, `hals`, Arme und Knie (`chKnie`) und hält sich beim Sitzen, Reiten, Schwimmen, Schaukeln usw. raus; neue Aktivitäten dort als „nicht frei“ eintragen. Umhang: `chUmhang` (kurz bei Tieren mit Schwanz).
+- **Tiere (Laufen):** `GANG` (Beinlage je Art) muss zur Form passen; sitzende Arten haben ein Steh-Modell (`LAUF`, Lage 3 in `petPose`).
 - Die Seilrutsche startet auf der Vulkan-Aussichtsplattform, die gehört zur Zone `moor` (nicht `lava`).
 - Greif: `greifNetze` läuft auch allein im Worker, dort nichts von außen benutzen (ca. 50.000 Dreiecke, für alle Greife geteilt).
 
 ## Offen
+- Laufen auf vier Beinen (22.12.): Test im Spiel und am Handy offen (Ruckeln beim ersten Loslaufen). Restliche Asien-Tiere beim Neubauen in `GANG` aufnehmen.
 - Golem Claude (22.12.): bisher nur „Hallo sagen“. Rätsel/Aufgaben mit Kleidung als Belohnung besprechen Steffi und Nisi erst, noch nicht bauen. Handy-Test offen.
 - Beschleunigung (22.12., `kacheln(world,32)` ganz am Ende): große Welt-Netze werden beim Start in Kacheln geteilt. Neue große statische Netze davor anlegen; wer ein so großes Netz später ändern will, muss die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` (Zellenliste) statt aller `PSOL`. Handy-Test offen.
 - Asien-Garten (Steffi): am 22.12. Feigenbaum mit Seil, Bambus, Tierbereich (11 Asien-Tiere), Brücke, Laternenplatz hochgeladen. Handy-Test offen (bei Ruckeln Blumen/Bäume schlanker). Danach auch See-Insel und Kletterbaum hochgeladen. Wasserfall-Terrassen am Adlerberg (`wfTerrassen`, abgespeckt) hochgeladen; Grundriss in `wfBecken`/`wfDrin` (Wassertiere außen herum) mitpflegen.
