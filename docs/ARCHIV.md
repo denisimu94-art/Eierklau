@@ -1416,3 +1416,10 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Keine Sternschnuppen (Nisi: nur Kosmos); neue Mitmach-Sachen bewusst weggelassen (Hängematte und Schlange gibt es schon).
 - Fehler behoben: Tiere sanken bei Beschäftigungen in Dünen (Dünenhöhe in die Plätze), bei hohem Tempo lief man durch Dünen, grüner Streifen zwischen Wüstensand und Strand (`wuStrand`).
 - Geprüft: `ek.py pruefen` ohne Fehler, Laufen/Springen, Tierlauf Tag und Nacht ohne NaN, Hängematte und Flöte; rund 12,2 Mio. Dreiecke in der Welt (vorher rund 12,0). Handy-Test offen.
+
+## Ameisenigel und Emu neu (22.12., Steffi, freigegeben)
+- Beide nach Rundum-Zielbild (`NEU`, `neu:1`), alte Builder entfernt.
+- Ameisenigel: Kopf nach Tabelle `KP` (Vorderkante aus der Seitenansicht, Breite aus der Vorderansicht), Kinnlinie am Zielbild abgemessen. Steffi wünscht den weichen Übergang zum Rumpf mit rundem Kinn und kleiner Kehle. Zwischenstände mit aufgesetzten Kinnhöckern hat sie abgelehnt.
+- Emu: heller graubrauner V-Kragen, cremefarbene Brust; Augen nach vorn gedreht (wirkten schielend).
+- Tipp für weitere Tiere: Modell ohne Perspektive halb durchsichtig über das Zielbild legen und Umrisse abmessen.
+- `ek.py pruefen` lief nicht (kein `tools/node_modules`, keine Paketinstallation); Syntax-Check und Vorschau-Renderings ohne NaN. Spiel- und Handy-Test offen.
