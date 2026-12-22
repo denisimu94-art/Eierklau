@@ -1047,3 +1047,9 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Bauweise (`NEU['Roter Panda']`, eigenständig, ohne `NEU._sitz`): Kopf und Körper als `netz`, an den Farbkanten verfeinert (`scharf`); Fellhärchen als einzelne Dreiecke (`haare`); Ohren aus eigenen Gittern; Bernstein-Iris vor den `eyeM`-Augen; eigener Ringelschwanz; schlafend eingerollt.
 - Dreiecke ca. 62.000 wach, 49.000 schlafend. Bei Ruckeln zuerst die Dichte bei `haare` senken.
 - Geprüft: Syntax, keine NaN, Normalen und Farben vorhanden. Nicht geprüft: im Spiel, `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).
+
+## Regenbogenschlange nach Zielbild und Rundum-Ansicht (22.12., mit Steffi, freigegeben „perfekt“)
+- `schlangeNetze()` (läuft im Worker, eigenständig) + `regenWaechter()`. Ersetzt den Schlauch mit Textur (`regenTex` ist raus).
+- Drachenkopf (`netz`) mit ebenen Augenmulden, Bernsteinaugen, Stirnjuwel, Hörnern, Blattkamm, Seitenflossen; Schuppen als kleine Kissen im Rautengitter (Farbverlauf `VERLAUF` vom Rücken zum Bauch), Bauchplatten, Rückenflosse, zwei Ketten, roter Felssockel mit Treppe.
+- Spiel: Kopf wiegt und züngelt ab und zu (`u.show`), Flossen als `u.wings`. Ca. 80.000 Dreiecke; bei Ruckeln zuerst Schuppen gröber (`NU`, `ds`, `FEIN`).
+- Geprüft: Syntax, alle Wächter bauen im Ersatz-Test, Worker-Code ohne NaN. Nicht geprüft: im laufenden Spiel, `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).

@@ -40,6 +40,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Füttern** ist Werfen und Fangen: Arm nur drehen (`armDreh`), nie strecken, kein Bücken. **Tier-Menü** `#pbar` sitzt fest unten, neue Knöpfe ins Raster.
 - **Tiere:** kein Buckel beim Braunbär, keine Hufe/zu detaillierten Beine, kein Kinnzacken. Nisis eigenen Hermelin-Entwurf nicht hochladen.
 - **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn (sah aus wie Schuppen).
+- **Regenbogenschlange:** Aussehen ist abgenommen (22.12., Steffi „perfekt“), nicht ohne Wunsch ändern.
 - **Elefant:** neu nach Zielbild, von Steffi freigegeben (22.12.). Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
 - **Moor-Tiere (22.12., Nisi):** eigener Entwurf im Stil der alten Lieblinge (aus einem Guss, Kulleraugen), Zielbild nur als Anregung, nicht 1:1 abbauen. Alligator und Flusspferd abgenommen.
 - **Roter Panda:** neu nach Zielbild (flauschiges Baby, feine Fellhärchen), von Steffi freigegeben (22.12.). Nicht auf die alte `_sitz`-Version zurückbauen.
@@ -93,6 +94,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Vulkangebiet: Handy-Test offen (Ruckeln, Ladezeit).
 - Urzeit (22.12., Nisi): hochgeladen, Handy-Test offen (bei Ruckeln weiter abspecken).
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
+- Regenbogenschlange (Steffi, 22.12.): beim Jagen soll sie sich vom Felsen losschlängeln und ohne ihn hinterherlaufen. In Arbeit, erst Bilder zeigen.
 - **Handy-Test** steht fast überall aus (Ruckeln, Ladezeit).
 - Idee, nicht gebaut: Tierwünsche (tägliche Wünsche, Herzen als Belohnung). Vorher mit beiden absprechen.
 - Steffi braucht für ihren alten Spielstand evtl. noch einen Export aus ihrer alten Version.
