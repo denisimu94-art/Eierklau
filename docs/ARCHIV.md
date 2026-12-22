@@ -1073,3 +1073,8 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Ablauf der heißen Quelle: `VU.Q2` an die Quelle gerückt, Ränder berühren sich; kurzer Wasserfall mit Schaum von Becken zu Becken (`vuAblaufKurve`). Steinspitze im unteren Becken über `frei` in `vuRingGe` gekappt.
 - Verworfen: Felsrinne unter dem alten Wasserband (aus der Spielkamera unsichtbar, Band lag weiter quer über dem Wasser).
 - `ek.py pruefen` ohne Fehler, Handy-Test offen.
+
+## Binturong neu nach Zielbild (22.12., mit Steffi, hochgeladen)
+- `NEU['Binturong']` komplett neu, nutzt `_sitz` nicht mehr: sitzend, Kopf und Rumpf je ein `netz`, eigene Zotteln (`haare`, jede sechste Strähne hell), helle Brauen, runde Ohren mit cremefarbenen Büscheln, Bernsteinaugen, Schnurrhaare, Krallen, buschiger Schwanz. Schläft eingerollt, Schwanz um die Pfoten. Ca. 62.000 Dreiecke wach, 56.000 schlafend (etwa wie Roter Panda).
+- Gegenüber dem Bild: Fell wirkt strähniger, Ohren von der Seite schmaler (Steffi so freigegeben).
+- Geprüft: Syntax, Netze ohne NaN (wach und schlafend). Nicht geprüft: im laufenden Spiel, `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).
