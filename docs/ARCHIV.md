@@ -1368,3 +1368,7 @@ Falle: `wuSand` baut den Sandboden. Eine zweite Funktion mit dem Namen überschr
 - Kopf- und Rückenstacheln aus der Seitenansicht des Zielbilds abgenommen (`nachzeichnen`), Flanken in Reihen (Beine würden die unteren verdecken).
 - Rund 125.000 Dreiecke (Koala 86.000). Vorhandene Beschäftigungen `trinkfuss`/`ameise` bleiben, mit neuer Form noch nicht angesehen.
 - Offen: Test im Spiel und am Handy; gelbe Streifen etwas weicher als im Bild.
+
+## Bergseetiere mit eigenen Momenten (22.12., Steffi)
+Beim Schwimmen halten die Tiere kurz an (`seeKunst`, Dauer in `SEEKUNST`): Ente gründelt, Frosch hüpft, Biber trägt Ast und klatscht, Otter auf dem Rücken mit Muschel (gern zu zweit), Seeschlange taucht und zeigt den Kopf, Schildkröte sonnt sich, Kelpie galoppiert, Axolotl wackelt, Krabbe winkt, Schwäne bilden ein Herz. Flamingo döst im Flachen auf einem Bein (`flaRuhe`, Gelenke `flaSteht`/`flaKnick`); Steffi fand das Kopfüber-Fressen komisch.
+Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `flaRuhe` vor dem Abbruch in `wasserPet`.

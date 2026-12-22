@@ -10671,7 +10671,8 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0,wach:p.schlaf===2}:nul
    kopf(hy,hz,HR);augen(hy,hz,HR,0.21,0.07,{es:0.72,k:0.7});
    schnabel([0,3.2,0.98],0.42,0.15,0.14,0.36,[[0xfff0f4,0,0.55],[c2,0.55,1]],2.4,0.6);
    fluegel(E,2.08,0.22,1.28,1.05,0.56,[[c1,0,0.6],[rosa,0.6,0.85],[c2,0.85,1]]);schwanz(1.9,-0.76,c1,0.42,0.3,0.4);
-   for(const s of[-1,1]){zug([[s*0.2,1.48,-0.06],[s*0.22,0.86,-0.18],[s*0.22,0.09,0.02]],[[0,0.095],[0.5,0.08],[1,0.06]],rosa,10,32);fuss(s*0.22,0.065,0.14,rosa,0.75)}}
+   for(const s of[-1,1]){const v=g.children.length;zug([[s*0.2,1.48,-0.06],[s*0.22,0.86,-0.18],[s*0.22,0.09,0.02]],[[0,0.095],[0.5,0.08],[1,0.06]],rosa,10,32);fuss(s*0.22,0.065,0.14,rosa,0.75);
+     if(s>0&&!SCHLAF&&!LAUF){ouGelenk(g,g.children.slice(v),'flaSteht',1,[0.22,1.48,-0.06]);const w=g.children.length;zug([[0.2,1.48,-0.06],[0.23,1.14,-0.42],[0.23,0.98,-0.7]],[[0,0.095],[1,0.08]],rosa,10,20);zug([[0.23,0.98,-0.7],[0.23,1.1,-0.4],[0.21,1.2,0.04]],[[0,0.08],[1,0.06]],rosa,10,20);fuss(0.21,1.19,0.12,rosa,0.55);ouGelenk(g,g.children.slice(w),'flaKnick',1,[0.22,1.48,-0.06]).visible=false}}}
 
   else if(n==='Geier'){const E=koerper(0.95,[0.74,0.72,0.7]),hy=2.32,hz=0.24,HR=[0.57,0.53,0.55];
    haut(144,20,(u,v)=>{const t=u*Math.PI*2+Math.PI,a=v*Math.PI*2,q=(1-Math.cos(a))/2,zack=(1-Math.abs(Math.sin(t*7)))**1.6,L=0.36+0.17*zack,w=0.17+q*L,d=Math.sin(a)*0.085*Math.sqrt(1-q*0.85);
@@ -20433,11 +20434,12 @@ function ruesselSpritz(o,t){if(!SEE.tr.length||t%4>2.7)return;const u=o.userData
  for(let i=0;i<3;i++){const p=SEE.tr[SEE.ti=(SEE.ti+1)%SEE.tr.length],v=rand(1.0,2.0)*sc;p.x=o.position.x+(fx*2.2+fz*0.24)*sc;p.z=o.position.z+(fz*2.2-fx*0.24)*sc;p.y=o.position.y+1.05*sc;p.vx=-fx*v+rand(-0.8,0.8);p.vz=-fz*v+rand(-0.8,0.8);p.vy=rand(10,11.2);p.l=1;p.s=rand(0.12,0.22)}}
 /* Wassertiere im See: eingetaucht schwimmen, spritzen und ab und zu springen (Delfin, Wal, Fische) */
 function wasserPet(s,dt){const o=s.obj,u=o.userData,Q=o.position,n=spOf(s.c.p).n;
+ if(n==='Flamingo')flaRuhe(s,dt);
  if(SEE.d&&SEE.rg.length&&u.mv&&!u.fliegt&&bsExt(Q.x,Q.z)>0.6&&((u.wl2=(u.wl2||0)-dt)<0)){u.wl2=0.5;welle(Q.x,Q.z,1.0)} /* waten im Flachwasser */
  const schlaf=u.act&&u.act.sp.act==='sleep'&&u.act.ph!=='go',gera=!!(u.act&&u.act.sp.ger&&u.act.ph!=='go') /* sitzt auf einem Spielgerät (Schaukel): nicht ins Wasser tauchen, sonst steckt der Kopf im Brett */;
  /* Schwimmer meiden den Schwungbereich der Seeschaukel (Brett schwingt ca. +-2.5 m, Brettbreite 3.2 m) */
  {const D=SPIEL.dev.sw_see;if(D&&D.yaw!==undefined&&!(u.act&&u.act.sp.ger==='sw_see')&&seeIn(Q.x,Q.z,0.98)){const dx=Math.sin(D.yaw),dz=Math.cos(D.yaw),tt=clamp((Q.x-D.x)*dx+(Q.z-D.z)*dz,-2.6,2.6),px=D.x+dx*tt,pz=D.z+dz*tt,ex=Q.x-px,ez=Q.z-pz,dd=Math.hypot(ex,ez),R=2.4;if(dd<R){const nx=dd>0.01?ex/dd:-dz,nz=dd>0.01?ez/dd:dx;Q.x=px+nx*R;Q.z=pz+nz*R}}}
- if(!SEE.d||schlaf||gera||u.schwirr||!(u.aq||u.mw||s.c.p.folgt)||!seeIn(Q.x,Q.z,0.98)){if(u.nass){u.nass=0;u.jmp=null;o.rotation.x=0;platsch(Q.x,Q.z,0.4)}return}
+ if(!SEE.d||schlaf||gera||u.schwirr||!(u.aq||u.mw||s.c.p.folgt)||!seeIn(Q.x,Q.z,0.98)){seeEnde(o);if(u.nass){u.nass=0;u.jmp=null;o.rotation.x=0;platsch(Q.x,Q.z,0.4)}return}
  if(!u.hgt){const b=new R.Box3(),y=Q.y;o.updateMatrixWorld(true);o.traverse(m=>{if(m.isMesh)b.expandByObject(m)});u.hgt=Math.max(1,(b.max.y-y)/(o.scale.y||1)*u.sc)}
  const wm=moorIn(Q.x,Q.z,0.98),wal=n==='Sternenwal',delf=n==='Delfin',springt=!wm&&(wal||delf||u.glide&&!/schlange|Leviathan/.test(n)),tief=(wal?0.38:delf?0.34:u.glide?0.3:0.32)*(wm?0.55:1);
  u.nass=1;o.rotation.order='YXZ';o.scale.setScalar(u.sc*(1+0.012*Math.sin(u.ph)));let y=(wm?0.09:0.18)-u.hgt*tief+Math.sin(u.ph*0.55)*(wm?0.06:0.14),pitch=Math.sin(u.ph*0.55+1)*0.05;
@@ -20448,7 +20450,38 @@ function wasserPet(s,dt){const o=s.obj,u=o.userData,Q=o.position,n=spOf(s.c.p).n
  Q.y=y;o.rotation.x=pitch;
  if(wal&&!u.jmp){u.fon=(u.fon??rand(1,4))-dt;if(u.fon<0){u.fon=rand(4,8);u.spr_=0.9}if(u.spr_>0){u.spr_-=dt;tropfen(Q.x+Math.sin(u.yaw)*0.6,y+u.hgt*0.85,Q.z+Math.cos(u.yaw)*0.6,3,8,0.12)}}
  if((u.wl=(u.wl||0)-dt)<0){u.wl=u.mv?0.5:1.4;welle(Q.x,Q.z,u.mv?2.6:2)}
- if(u.mv&&Math.random()<dt*5)tropfen(Q.x-Math.sin(u.yaw),0.22,Q.z-Math.cos(u.yaw),2,2.4,0.4)}
+ if(u.mv&&Math.random()<dt*5)tropfen(Q.x-Math.sin(u.yaw),0.22,Q.z-Math.cos(u.yaw),2,2.4,0.4);
+ if(n!=='Flamingo')seeKunst(s,dt)}
+/* Bergsee (Steffi 22.12.): arttypische Momente beim Schwimmen. Keine festen Plätze: das Tier hält kurz an und macht sein Ding */
+const SEEKUNST={Ente:5,Frosch:4,Biber:8,Otter:9,Seeschlange:5,'Schildkröte':7,Kelpie:6,Axolotl:5,Krabbe:6,Schwan:8};
+/* Flamingo: döst im Flachen auf einem Bein (Steffi 22.12.: kopfüber fressen sah komisch aus) */
+function flaBein(o,hoch){o.traverse(m=>{if(m.userData.flaSteht)m.visible=!hoch;if(m.userData.flaKnick)m.visible=hoch})}
+function flaRuhe(s,dt){const o=s.obj,u=o.userData,Q=o.position;
+ const frei=!u.act&&!u.mv&&!u.heimweg&&!s.c.p.folgt&&!(petA&&petA.o===o)&&!(HOL&&HOL.o===o)&&SEE.d&&bsExt(Q.x,Q.z)>0.6;
+ if(u.doest===undefined){u.doest=0;u.kn=rand(1,6)}
+ if(u.doest<=0){if(!frei||(u.kn-=dt)>0)return;u.doest=rand(9,13);u.zz=1.2;flaBein(o,true)}
+ u.doest-=dt;if(u.doest<=0||u.act||s.c.p.folgt||(petA&&petA.o===o)||(HOL&&HOL.o===o)){u.doest=0;u.kn=rand(6,14);flaBein(o,false);return}
+ u.wait=Math.max(u.wait,1);u.mv=0;o.scale.setScalar(u.sc);o.rotation.z=0.025*Math.sin(u.ph*0.5);if((u.zz-=dt)<0){u.zz=3.2;ouEmo(o,'💤',4.2)}}
+function seeEnde(o){const u=o.userData,k=u.kunst;if(!k)return;u.kunst=null;u.kn=rand(9,18);if(k.ast)o.remove(k.ast);if(k.muschel)o.remove(k.muschel);if(k.schub){o.position.x-=Math.sin(u.yaw)*k.schub;o.position.z-=Math.cos(u.yaw)*k.schub}}
+function seeKunst(s,dt){const o=s.obj,u=o.userData,Q=o.position,n=spOf(s.c.p).n,dauer=SEEKUNST[n];if(!dauer)return;
+ if(u.act||s.c.p.folgt||u.heimweg||(petA&&petA.o===o)||(HOL&&HOL.o===o)){seeEnde(o);return}
+ let k=u.kunst;if(!k){if(u.kn===undefined)u.kn=rand(2,9);if((u.kn-=dt)>0)return;k=u.kunst={t:0,d:dauer,yaw:u.yaw,schritt:0};
+  if(n==='Schwan'||n==='Otter'){const q=pBase.slots.find(z=>z!==s&&z.c&&z.c.k==='pet'&&z.obj&&spOf(z.c.p).n===n&&!z.obj.userData.act&&!z.obj.userData.kunst&&z.obj.userData.nass);if(q&&Math.hypot(q.obj.position.x-Q.x,q.obj.position.z-Q.z)<16){const P=q.obj.position,mx=(Q.x+P.x)/2,mz=(Q.z+P.z)/2,d=Math.hypot(Q.x-P.x,Q.z-P.z)||1,ex=(Q.x-P.x)/d,ez=(Q.z-P.z)/d;const ab=n==='Schwan'?2.4:1.15,w1=n==='Schwan'?Math.atan2(-ex,-ez):Math.atan2(ez,-ex),w2=n==='Schwan'?Math.atan2(ex,ez):w1;k.paar=[mx+ex*ab,mz+ez*ab,w1];q.obj.userData.kunst={t:0,d:dauer,yaw:0,schritt:0,paar:[mx-ex*ab,mz-ez*ab,w2]}}}}
+ k.t+=dt;const t=k.t,an=Math.min(1,t/0.7,Math.max(0,(k.d-t)/0.7)),h=u.hgt,y0=Q.y;if(t>=k.d){seeEnde(o);return}
+ const bleib=()=>{u.wait=Math.max(u.wait,1);u.mv=0},dreh=(x,y,z)=>o.rotation.set(x,y,z),vx=Math.sin(u.yaw),vz=Math.cos(u.yaw),ring=()=>{if((k.r=(k.r||0)-dt)<0){k.r=0.6;welle(Q.x,Q.z,1.8)}},zeig=z=>{if(!k.e){k.e=1;ouEmo(o,z)}};
+ if(n==='Ente'){bleib();dreh(2.3*an,u.yaw,0.14*an*Math.sin(t*7));Q.y=y0+h*0.8*an;ring();if(t>3.8)zeig('🐟')}
+ else if(n==='Frosch'){bleib();const w=t%2;if(w<0.8){const f=w/0.8;Q.y=y0+bogen(f,2.2)+h*0.25;dreh(-(1-2*f)*0.5,u.yaw,0);const nx=Q.x+vx*dt*3,nz=Q.z+vz*dt*3;if(seeIn(nx,nz,0.9)){Q.x=nx;Q.z=nz}else u.yaw+=Math.PI*dt*2;k.in=1}else{if(k.in){k.in=0;platsch(Q.x,Q.z,0.5);if(t>1.5&&t<2.8)ouEmo(o,'🎵')}const q=Math.abs(Math.sin(t*11));o.scale.set(u.sc*(1+0.13*q),u.sc*(1+0.06*q),u.sc*(1+0.13*q))}}
+ else if(n==='Otter'){bleib();if(!k.schub){k.schub=h*0.45;Q.x+=vx*k.schub;Q.z+=vz*k.schub}if(k.paar){const[px,pz,pw]=k.paar,f=Math.min(1,dt*2);Q.x+=(px-Q.x)*f;Q.z+=(pz-Q.z)*f;u.yaw=angLerp(u.yaw,pw,f*2)}else if(!k.muschel){const g=new R.Group(),m=pmat(0xffc9d6,0.2),sc=o.scale.x||1;const a=new R.Mesh(new R.SphereGeometry(0.42,18,12),m);a.scale.set(1,0.75,0.45);g.add(a);for(let i=-2;i<=2;i++){const r=new R.Mesh(new R.SphereGeometry(0.1,10,8),pmat(0xff9db5,0.2));r.scale.set(0.7,3,0.7);r.position.set(Math.sin(i*0.36)*0.24,0,0.16);r.rotation.z=-i*0.36;g.add(r)}g.userData.keep=1;g.name='seeMuschel';g.position.set(0,h*0.42/sc,h*0.34/sc);o.add(g);k.muschel=g}const liege=-1.5*an;dreh(liege,u.yaw,0.1*an*Math.sin(t*1.7));Q.y=y0+(h*0.3+0.1)*an;ring();if(t>1.5)zeig('😌')}
+ else if(n==='Biber'){if(!k.ast){const g=new R.Group(),m=pmat(0x8a5a34,0.1),ast=new R.Mesh(new R.CylinderGeometry(0.11,0.14,2.8,10),m);ast.rotation.z=Math.PI/2;g.add(ast);for(const[x,a]of[[-0.8,0.7],[0.7,-0.6]]){const z=new R.Mesh(new R.CylinderGeometry(0.05,0.08,0.8,8),m);z.position.set(x,0.3,0);z.rotation.z=a;g.add(z);const b=new R.Mesh(new R.SphereGeometry(0.22,12,8),pmat(0x6fbf4a,0.15));b.scale.set(1,0.55,0.8);b.position.set(x-Math.sin(a)*0.45,0.66,0);g.add(b)}g.userData.keep=1;g.name='seeAst';const sc=o.scale.x||1;g.position.set(0,h*0.5/sc,0.85);o.add(g);k.ast=g}
+  if(t>k.d-2){k.ast.visible=false;bleib();const w=(t-(k.d-2))%1;dreh(w<0.55?0.55*Math.sin(w/0.55*Math.PI/2):0,u.yaw,0);if(w>=0.55&&!k.klatsch){k.klatsch=1;platsch(Q.x-vx*1.4,Q.z-vz*1.4,1);tropfen(Q.x-vx*1.4,0.3,Q.z-vz*1.4,10,4.5,0.3);ouEmo(o,'💦')}if(w<0.5)k.klatsch=0}else ring()}
+ else if(n==='Seeschlange'){bleib();const tauch=Math.min(1,Math.max(0,(t-0.3)/0.9))*(t<3.2?1:Math.max(0.42*an,1-(t-3.2)/0.5));Q.y=y0-h*0.85*tauch;
+  if(t>1.2&&t<3.2){const nx=Q.x+vx*dt*3.5,nz=Q.z+vz*dt*3.5;if(seeIn(nx,nz,0.9)){Q.x=nx;Q.z=nz}else u.yaw+=Math.PI*dt;ring()}if(t>3.3&&!k.auf){k.auf=1;platsch(Q.x,Q.z,1.3);ouEmo(o,'👀')}if(t>3.7)dreh(-0.15*an,u.yaw,0.22*an*Math.sin(t*9))}
+ else if(n==='Schildkröte'){bleib();const hoch=an;Q.y=y0+h*0.2*hoch;dreh(-0.5*hoch,u.yaw+0,0);u.yaw=k.yaw+t*0.35;ring();if(t>1.2)zeig('☀️')}
+ else if(n==='Kelpie'){bleib();u.yaw+=dt*2.1;const nx=Q.x+Math.sin(u.yaw)*dt*5,nz=Q.z+Math.cos(u.yaw)*dt*5;if(seeIn(nx,nz,0.9)){Q.x=nx;Q.z=nz}const sp=Math.abs(Math.sin(t*6));Q.y=y0+sp*0.9*an;dreh(-0.28*Math.cos(t*6)*an,u.yaw,0);if(sp<0.25&&Math.random()<0.5){tropfen(Q.x,0.3,Q.z,6,4,0.35);ring()}zeig('✨')}
+ else if(n==='Axolotl'){bleib();u.yaw=k.yaw+0.45*Math.sin(t*6)*an;dreh(0,u.yaw,0.35*Math.sin(t*6+1.4)*an);Q.y=y0+(h*0.14+0.08*Math.sin(t*12))*an;ring();if(t>1)zeig('😊')}
+ else if(n==='Krabbe'){bleib();const q=Math.sin(t*2.6),qx=Math.cos(k.yaw),qz=-Math.sin(k.yaw),nx=Q.x+qx*q*dt*3.4,nz=Q.z+qz*q*dt*3.4;u.yaw=k.yaw;if(seeIn(nx,nz,0.92)){Q.x=nx;Q.z=nz}Q.y=y0+h*0.3*an+0.15*Math.abs(Math.sin(t*10));dreh(-0.3*an,u.yaw,0.3*Math.sin(t*10)*an);zeig('👋')}
+ else if(n==='Schwan'){bleib();if(k.paar){const[px,pz,pw]=k.paar,f=Math.min(1,dt*2);Q.x+=(px-Q.x)*f;Q.z+=(pz-Q.z)*f;u.yaw=angLerp(u.yaw,pw,f*2);o.rotation.y=u.yaw;const v=Math.max(0,Math.min(1,(t-2)/1,(k.d-t)/1));dreh(0.34*v,u.yaw,0);if(v>0.9&&!k.e){k.e=1;ouEmo(o,'❤️')}}
+  else{u.yaw=k.yaw+t*Math.PI*2/k.d;const v=Math.max(0,Math.sin(t*1.6));dreh(0.34*v*an,u.yaw,0);ring();if(t>3)zeig('✨')}}}
 /* ---- Spielgeräte: Reifenschaukeln, Wippe, Ballspiel ---- */
 const SPIEL={objs:[],t:0,dev:{}};
 /* Hängematte: hängt in Ruhe von (±L,0,0) durch, unten bei -tief */
