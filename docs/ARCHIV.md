@@ -1333,3 +1333,9 @@ Beim Aufräumen auf Nisis Wunsch gekürzt oder zusammengefasst. Die gültige, ku
 - Augenfarbe bei „Anpassen“: Lila, Braun, Blau, Grün, Türkis, Grau, Honig, Rosa (`AUGF`, `augeMat`).
 - Von Nisi nach Bildern freigegeben. Handy-Test offen.
 
+
+## Eier neu nach Steffis Bild (22.12., Steffis Claude, von Steffi nach Bildern freigegeben)
+- Sieben Designs je Seltenheit plus Einhorn-Ei (`rar` 7, Farben aus `UNIV`). Ersetzt die Punkte-Eier, `uniEgg`, `magieEi` und das Mondwolf-Ei (`wolfEi`). `BIOMES[].egg/egg2` sind damit unbenutzt.
+- `eiNetze` (ohne THREE): Bild 512×256 plus Zierrat als Geometrie, 7.000 bis 16.000 Dreiecke, rund 0,1 s je Sorte am Rechner. `eiSorte` cached Netze und Material (zwei Zeichenaufrufe je Ei), dazu Funkelsterne ab Selten.
+- Der Bodenring ab Mythisch ist weg, jedes Ei hat Nest oder Sockel.
+- Nicht im Spiel und am Handy getestet (nur Syntax, Netze, eigene Bilder).

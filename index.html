@@ -2370,49 +2370,8 @@ function babyAugen(out,zu){
    schlauch(P,t=>0.012+0.022*Math.sin(Math.PI*(0.08+0.84*t)));
    for(const[dx,dy,l]of[[0,0,1],[-0.03,0.022,0.8]]){const a=s*(w+dx),b=-hoch*0.55+dy;schlauch([ort(a,b,0.014),ort(a+s*0.035*l,b+0.004,0),ort(a+s*0.062*l,b+0.022*l,-0.014)],t=>0.017*(1-t)+0.004)}}
  })}
-/* Magisches Ei: Perlmutt-Schale mit den roten Zeichen des Mondwolfs, sein Strohseil mit Jadering und Quasten. Maße für Größe 1. */
-function wolfEi(){
- const T={sdf:{p:[],n:[],c:[],i:[]},glanz:{p:[],n:[],c:[],i:[]}},rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
- const plus=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],minus=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mal=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],nor=a=>mal(a,1/(Math.hypot(...a)||1)),kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
- const punkt=(B,p,n,c)=>{B.p.push(...p);B.n.push(...n);B.c.push(...c)},gitter=(B,off,N,M)=>{for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=off+j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;B.i.push(a,b,c,b,d,c)}};
- const ball=(m,mitte,ex,ey,ez,farbe,N=20,M=14)=>{const B=T[m],off=B.p.length/3;for(let j=0;j<=M;j++){const v=j/M*Math.PI;for(let i=0;i<=N;i++){const u=i/N*2*Math.PI,a=Math.sin(v)*Math.cos(u),b=Math.cos(v),d=Math.sin(v)*Math.sin(u),
-     q=[0,1,2].map(k=>mitte[k]+ex[k]*a+ey[k]*b+ez[k]*d),la=Math.hypot(...ex),lb=Math.hypot(...ey),ld=Math.hypot(...ez);punkt(B,q,nor([0,1,2].map(k=>ex[k]*a/la/la+ey[k]*b/lb/lb+ez[k]*d/ld/ld)),typeof farbe==='function'?farbe(q,a,b,d):farbe)}}gitter(B,off,N,M)};
- const schlauch=(m,pts,r,farbe,N=10)=>{const B=T[m],off=B.p.length/3;pts.forEach((p,j)=>{const d=nor(minus(pts[Math.min(pts.length-1,j+1)],pts[Math.max(0,j-1)]));let a=kreuz(d,[0,1,0]);if(Math.hypot(...a)<0.2)a=kreuz(d,[0,0,1]);a=nor(a);const b=kreuz(d,a),R_=typeof r==='function'?r(j/(pts.length-1)):r;
-     for(let i=0;i<=N;i++){const u=i/N*2*Math.PI,n=plus(mal(a,Math.cos(u)),mal(b,Math.sin(u)));punkt(B,plus(p,mal(n,R_)),n,farbe)}});gitter(B,off,N,pts.length-1)};
- const CY=0.98,RX=0.75,RY=0.98;
- /* Schalenpunkt: Winkel a (0 = vorn), Höhe y, Abstand d davor */
- const auf=(a,y,d=0)=>{const t=(y-CY)/RY,r=RX*Math.sqrt(Math.max(0,1-t*t))*(1-0.09*Math.max(0,t)),n=nor([Math.sin(a)*r/RX/RX,(y-CY)/RY/RY,Math.cos(a)*r/RX/RX]);return{p:plus([Math.sin(a)*r,y,Math.cos(a)*r],mal(n,d)),n}};
- /* Schale mit Perlmuttschimmer */
- {const B=T.glanz,N=48,M=40,off=0,W=rgb(0xfdfaff),L=rgb(0xdccbff),Rs=rgb(0xffd3ee),Bl=rgb(0xcdeaff);
-  for(let j=0;j<=M;j++){const y=CY+RY*Math.cos(j/M*Math.PI);for(let i=0;i<=N;i++){const a=-i/N*2*Math.PI,q=auf(a,y),t=(y-CY)/RY,k=Math.max(0,Math.min(1,0.35-t*0.75));
-     let c=mix(W,L,k*0.8);c=mix(c,Rs,Math.max(0,Math.sin(a*2+y*3.1))*0.35*(0.4+k));c=mix(c,Bl,Math.max(0,Math.sin(a*3-y*4.3+2))*0.35);
-     /* die Schale leuchtet selbst: weiches Licht eingerechnet, dazu ein Glanzfleck */
-     const hell=Math.max(0,q.n[0]*-0.45+q.n[1]*0.55+q.n[2]*0.7);c=mix(mix(c,rgb(0xb9a6e8),(1-hell)*0.34),[1,1,1],Math.pow(hell,9)*0.85);punkt(B,q.p,q.n,c)}}
-  gitter(B,off,N,M)}
- /* Zeichen des Mondwolfs: Flamme in der Mitte, zwei Schwünge, zwei Tupfen (vorn und hinten) */
- const ROT=rgb(0xee4a3c);
- const tropfen=(a,y,breit,hoch,neig=0)=>{const q=auf(a,y,-0.006),re=nor(kreuz([0,1,0],q.n)),ob=kreuz(q.n,re),c=Math.cos(neig),s=Math.sin(neig),x=plus(mal(re,c),mal(ob,s)),h=plus(mal(ob,c),mal(re,-s));
-   ball('glanz',q.p,mal(x,breit),mal(h,hoch),mal(q.n,0.026),ROT,16,12)};
- const strich=pts=>{const P=[];for(let i=0;i<=24;i++){const t=i/24*(pts.length-1),k=Math.min(pts.length-2,Math.floor(t)),f=t-k,A=pts[Math.max(0,k-1)],B_=pts[k],C=pts[k+1],D=pts[Math.min(pts.length-1,k+2)],
-     cr=j=>0.5*(2*B_[j]+(C[j]-A[j])*f+(2*A[j]-5*B_[j]+4*C[j]-D[j])*f*f+(3*B_[j]-A[j]-3*C[j]+D[j])*f*f*f);P.push(auf(cr(0),cr(1),0.012).p)}
-   schlauch('glanz',P,t=>0.012+0.028*Math.sin(Math.PI*(0.08+0.84*t)),ROT,10)};
- /* die Stirnflamme: unten rund, oben spitz, liegt glatt auf der Schale */
- const flamme=(a,y0,breit,hoch)=>{const B=T.glanz,off=B.p.length/3,N=16,M=24;for(let j=0;j<=M;j++){const t=j/M,y=y0+t*hoch,w=breit*2.4*Math.sqrt(t)*Math.pow(1-t,1.1),m=auf(a,y).p,r=Math.hypot(m[0],m[2]);
-     for(let i=0;i<=N;i++){const u=i/N*2-1,q=auf(a+u*w/r,y,0.006+0.02*Math.sqrt(Math.max(0,1-u*u)));punkt(B,q.p,q.n,ROT)}}gitter(B,off,N,M)};
- for(const a0 of[0,Math.PI]){flamme(a0,1.34,0.1,0.45);tropfen(a0,1.2,0.038,0.085);
-   for(const s of[-1,1]){strich([[a0+s*0.1,1.25],[a0+s*0.36,1.37],[a0+s*0.3,1.55],[a0+s*0.4,1.68]]);tropfen(a0+s*0.62,1.28,0.045,0.095,-s*0.9)}}
- /* Strohseil: zwei gedrehte Stränge rund ums Ei */
- const SY=0.74,sr=auf(0,SY).p[2]+0.055;
- for(const[ph,col]of[[0,rgb(0xe9bd6c)],[Math.PI*2/3,rgb(0xd09a48)],[Math.PI*4/3,rgb(0xdcab57)]]){const P=[];for(let i=0;i<=240;i++){const a=i/240*2*Math.PI,w=a*11+ph,r=sr+Math.cos(w)*0.032;P.push([Math.sin(a)*r,SY+Math.sin(w)*0.032,Math.cos(a)*r])}schlauch('sdf',P,0.052,col,10)}
- /* Jadering vorn, hängt am Seil */
- {const P=[];for(let i=0;i<=32;i++){const a=i/32*2*Math.PI,y=SY-0.2+Math.cos(a)*0.11;P.push([Math.sin(a)*0.11,y,auf(0,y).p[2]+0.075])}schlauch('sdf',P,0.043,rgb(0x63cfa2),12);
-  schlauch('sdf',[[0,SY-0.02,sr+0.02],[0,SY-0.1,auf(0,SY-0.1).p[2]+0.075]],0.026,rgb(0xc9963f),8)}
- /* zwei rote Quasten */
- for(const a of[-0.85,0.85]){const q=(y,d)=>auf(a,y,d).p,k=[Math.sin(a)*(sr+0.04),SY-0.04,Math.cos(a)*(sr+0.04)];ball('sdf',k,[0.062,0,0],[0,0.062,0],[0,0,0.062],rgb(0xd83a30),12,8);
-   for(const da of[-0.075,0,0.075]){const w=a+da;schlauch('sdf',[k,[Math.sin(w)*(sr+0.035),SY-0.16,Math.cos(w)*(sr+0.035)],[Math.sin(w)*(sr-0.01),SY-0.3,Math.cos(w)*(sr-0.01)]],t=>0.036*(1-t*0.55),rgb(da?0xc62f28:0xe2463a),8)}}
- return T}
-/* Mondwölfchen und magisches Ei im Spiel: alle teilen sich dieselben Netze, gebaut wird nur einmal */
-let WK_GEO=null,WK_WARTE=null,WEI_GEO=null;
+/* Mondwölfchen im Spiel: alle teilen sich dieselben Netze, gebaut wird nur einmal */
+let WK_GEO=null,WK_WARTE=null;
 function wkGeo(B,k){const c=new R.Color(),col=new Float32Array(B.c.length);for(let i=0;i<B.c.length;i+=3){c.setRGB(B.c[i],B.c[i+1],B.c[i+2],R.SRGBColorSpace);col[i]=c.r;col[i+1]=c.g;col[i+2]=c.b}
  const q=new R.BufferGeometry(),zahl=B.p.length/3;q.setAttribute('position',new R.Float32BufferAttribute(B.p.map(v=>v*k),3));q.setAttribute('normal',new R.Float32BufferAttribute(B.n,3));q.setAttribute('color',new R.BufferAttribute(col,3));if(B.i)q.setIndex(B.i);
  for(const[name,feld,breit]of[['fuv','uv',2],['fuv2','uv2',2],['fw','w',1],['fm','m',1]])q.setAttribute(name,new R.Float32BufferAttribute(B[feld]&&B[feld].length===zahl*breit?B[feld]:new Array(zahl*breit).fill(0),breit));
@@ -4318,16 +4277,6 @@ function wichtKind(art,lage){const g=new R.Group(),key=art+'_'+lage;g.userData.k
  else try{const url=URL.createObjectURL(new Blob([wichtNetze+'\nonmessage=()=>postMessage(wichtNetze('+art+','+lage+'))'],{type:'text/javascript'})),w=new Worker(url),ende=()=>{w.terminate();URL.revokeObjectURL(url)};
    w.onmessage=e=>{ende();fertig(e.data)};w.onerror=e=>{e.preventDefault();ende();sofort()};w.postMessage(0)}catch(e){sofort()}
  return g}
-/* Magisches Ei (Seltenheit 6), so groß wie die anderen Eier */
-function magieEi(e){const g=new R.Group(),s=0.72+0.22*e.size;
- if(!WEI_GEO){const T=wolfEi();WEI_GEO={sdf:wkGeo(T.sdf,1),glanz:wkGeo(T.glanz,1),mSdf:new R.MeshLambertMaterial({vertexColors:true,emissive:0x2a2030}),mGl:new R.MeshBasicMaterial({vertexColors:true})}}
- const ei=new R.Group();ei.scale.setScalar(s);ei.add(new R.Mesh(WEI_GEO.sdf,WEI_GEO.mSdf),new R.Mesh(WEI_GEO.glanz,WEI_GEO.mGl));g.add(ei);
- P(g,'tor',0xff9ae8,0,0.1,0,2.8*s,2.8*s,1,Math.PI/2,0,0,1);
- /* kleine Funkelsterne kreisen ums Ei */
- ['#ff9ae8','#ffffff','#ffe27a','#9ae8ff','#ffffff','#ff9ae8','#c9a8ff'].forEach((c,i,L)=>{const m=new R.Sprite(glintMat(c));m.scale.setScalar(0.001);
-  const stell=()=>{const t=performance.now()/1000,a=t*0.55+i/L.length*Math.PI*2;m.position.set(Math.cos(a)*1.2*s,(0.45+((i*0.37)%1)*1.7+Math.sin(t*1.3+i)*0.12)*s,Math.sin(a)*1.2*s);m.scale.setScalar(0.001+0.46*s*Math.pow(0.5+0.5*Math.sin(t*2.6+i*2.1),2))};
-  stell();m.onBeforeRender=stell;g.add(m)});
- g.userData.s=s;return g}
 /* Waldweiser nach Steffis Zielbild: Low-Poly-Facetten. Reine Dreieckslisten, Koordinaten direkt in Bild-Pixeln. */
 function geistNetze(){
  let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,zz=(a,b)=>a+rnd()*(b-a);
@@ -10774,16 +10723,233 @@ function petBed(p){const g=new R.Group(),c=lighten(spOf(p).c[0],0.55),d=new R.Co
 const beamMats=RAR.map(r=>new R.MeshBasicMaterial({color:r.c,transparent:true,opacity:0.3,depthWrite:false,blending:R.AdditiveBlending}));
 const beamGeo=new R.CylinderGeometry(0.7,0.7,46,10,1,true);
 function eggMesh(e){return castAll(eggMesh0(e))}
-function eggMesh0(e){if(e.u)return uniEgg(e);if(e.r===6)return magieEi(e);const g=new R.Group(),B=BIOMES[e.b],s=0.72+0.22*e.size,rc=parseInt(RAR[e.r].c.slice(1),16);
- const body=P(g,'sph',B.egg,0,0.98*s,0,1.5*s,1.96*s,1.5*s,0,0,0,e.r>=3?0.18:0);if(e.r>=3)body.material=mat2(B.egg,rc,0.3);
- for(let k=0;k<5;k++){const a=rand(0,Math.PI*2),yy=rand(-0.45,0.65),r=Math.sqrt(1-yy*yy);P(g,'sph',e.r>=1?rc:B.egg2,Math.cos(a)*r*0.72*s,0.98*s+yy*0.95*s,Math.sin(a)*r*0.72*s,0.42*s,0.42*s,0.42*s,0,0,0,e.r>=2?0.5:0)}
- if(e.r>=3)P(g,'tor',rc,0,0.1,0,2.8*s,2.8*s,1,Math.PI/2,0,0,1);g.userData.s=s;return g}
+/* Die Eier nach Steffis Zielbild. rar 0..6 (Gewöhnlich..Magisch), 7 = Einhorn-Ei (uni = Eintrag aus UNIV).
+   Liefert {sdf, glanz, tex, w, h}: aufgemaltes Muster als Bild, Zierrat als Geometrie. Nichts von außen benutzen. */
+function eiNetze(rar,uni){
+const W=512,H=256,EH=1.96,ER=0.76,EK=0.13,Y0=0.12,C=2*Math.PI*ER,L=2.45,PI=Math.PI;
+let sd=11+rar*97;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,zz=(a,b)=>a+rnd()*(b-a);
+const hx=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],cl=v=>v<0?0:v>1?1:v,sm=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
+/* ---- Bild malen: X läuft rundum (0 = vorne), Y von unten nach oben ---- */
+const T=new Uint8Array(W*H*4),M=new Float32Array(W*H),PX=C/W,PY=L/H;
+const setz=(k,c,a)=>{T[k*4]+=(c[0]*255-T[k*4])*a;T[k*4+1]+=(c[1]*255-T[k*4+1])*a;T[k*4+2]+=(c[2]*255-T[k*4+2])*a};
+/* über alle Pixel im Kasten um (x,y), rundum umlaufend */
+const feld=(x,y,rx,ry,fn)=>{const i0=Math.floor((x-rx+C/2)/PX),i1=Math.ceil((x+rx+C/2)/PX),j0=Math.max(0,Math.floor((y-ry)/PY)),j1=Math.min(H-1,Math.ceil((y+ry)/PY));
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const dx=(i+0.5)*PX-C/2-x,dy=(j+0.5)*PY-y;fn(j*W+((i%W)+W)%W,dx,dy)}};
+/* Pinselstrich durch Punkte, Breite von w0 nach w1 */
+const strich=(P,w0,w1,col,al=1)=>{const hit=[];let len=0,l=0;for(let s=1;s<P.length;s++)len+=Math.hypot(P[s][0]-P[s-1][0],P[s][1]-P[s-1][1]);
+ for(let s=1;s<P.length;s++){const[ax,ay]=P[s-1],[bx,by]=P[s],ux=bx-ax,uy=by-ay,q=Math.hypot(ux,uy)||1e-6,m=Math.max(w0,w1);
+  feld((ax+bx)/2,(ay+by)/2,Math.abs(ux)/2+m+PX,Math.abs(uy)/2+m+PY,(k,dx,dy)=>{const px=dx+ux/2,py=dy+uy/2,t=cl((px*ux+py*uy)/(q*q)),d=Math.hypot(px-ux*t,py-uy*t),w=w0+(w1-w0)*(l+q*t)/len,v=cl((w-d)/PX+0.5);if(v>M[k]){if(!M[k])hit.push(k);M[k]=v}});l+=q}
+ for(const k of hit){setz(k,col,M[k]*al);M[k]=0}};
+const punkt=(x,y,r,col,al=1)=>feld(x,y,r+PX,r+PY,(k,dx,dy)=>{const v=cl((r-Math.hypot(dx,dy))/PX+0.5);if(v)setz(k,col,v*al)});
+const schein=(x,y,rx,ry,col,al)=>feld(x,y,rx,ry,(k,dx,dy)=>{const d=Math.hypot(dx/rx,dy/ry);if(d<1)setz(k,col,al*(1-d)*(1-d))});
+const stern=(x,y,r,col,al=1)=>feld(x,y,r,r,(k,dx,dy)=>{const d=Math.sqrt(Math.abs(dx)/r)+Math.sqrt(Math.abs(dy)/r),v=cl((1-d)*5+0.5);if(v)setz(k,col,v*al)});
+const blatt=(x,y,w,len,br,col,al=1)=>{const c=Math.cos(w),s=Math.sin(w);feld(x+c*len/2,y+s*len/2,len,len,(k,dx,dy)=>{const px=dx+c*len/2,py=dy+s*len/2,u=(px*c+py*s)/len,q=Math.abs(-px*s+py*c);if(u<0||u>1)return;const v=cl((br*Math.pow(Math.sin(u*PI),0.8)-q)/PX+0.5);if(v)setz(k,col,v*al)})};
+/* Kringel: Stiel, der sich einrollt */
+const kringel=(x,y,r,w,dir,dicke,col,al=1,stiel=1.3)=>{const P=[],s=Math.sin(w),c=Math.cos(w);for(let i=10;i>0;i--){const t=i/10*stiel;P.push([x+c*r+s*dir*r*t,y+s*r-c*dir*r*t-0.35*r*t*t*s*dir*0])}
+ for(let i=0;i<=34;i++){const t=i/34,a=w+dir*t*PI*2.5,q=r*(1-0.78*t);P.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}strich(P,dicke*0.35,dicke,col,al)};
+/* ---- Geometrie ---- */
+const neu=()=>({p:[],n:[],c:[],uv:[],i:[]}),B=neu(),G=neu(),WEISS=[0.5,0.012];
+const ecke=(m,p,n,c,uv=WEISS)=>{m.p.push(p[0],p[1],p[2]);m.n.push(n[0],n[1],n[2]);m.c.push(c[0],c[1],c[2]);m.uv.push(uv[0],uv[1]);return m.p.length/3-1};
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],kr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(a[0],a[1],a[2])||1e-9)),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const rad=t=>ER*Math.sin(PI*t)*(1+EK*Math.cos(PI*t));
+/* Punkt auf der Schale: a rundum (0 = vorne), t Höhe 0..1, d Abstand */
+const S=(a,t,d=0)=>{const f=PI*t,r=rad(t),dr=ER*(Math.cos(f)*(1+EK*Math.cos(f))-EK*Math.sin(f)**2),dy=EH/2*Math.sin(f),l=Math.hypot(dr,dy)||1,nr=dy/l,ny=-dr/l,sa=Math.sin(a),ca=Math.cos(a);
+ return{p:[(r+d*nr)*sa,Y0+EH*(1-Math.cos(f))/2+d*ny,(r+d*nr)*ca],n:[nr*sa,ny,nr*ca]}};
+/* flaches Dreieck in Zierfarbe; hell/dunkel nach Lage, für Glanzteile */
+const flach=(m,a,b,c,col)=>{const n=norm(kr(sub(b,a),sub(c,a))),k=m===G?0.82+0.3*Math.max(-0.6,dot(n,[-0.35,0.75,0.55])):1,f=[cl(col[0]*k),cl(col[1]*k),cl(col[2]*k)];const i=ecke(m,a,n,f),j=ecke(m,b,n,f),l=ecke(m,c,n,f);m.i.push(i,j,l)};
+const rohr=(m,P,radius,col,seiten=5)=>{const n=P.length,ringe=[];let q=null;const zu=Math.hypot(...sub(P[0],P[n-1]))<1e-4;
+ for(let i=0;i<n;i++){const t=norm(sub(P[Math.min(n-1,i+1)],P[Math.max(0,i-1)]));let e=q?sub(q,mul(t,dot(q,t))):kr(t,Math.abs(t[1])<0.9?[0,1,0]:[1,0,0]);e=norm(e);q=e;const f=kr(t,e),r=typeof radius==='function'?radius(i/(n-1)):radius,R=[];
+  for(let j=0;j<seiten;j++){const a=j/seiten*PI*2,d=add(mul(e,Math.cos(a)),mul(f,Math.sin(a)));R.push(ecke(m,add(P[i],mul(d,r)),d,col))}ringe.push(R)}
+ for(let i=0;i<n-1;i++)for(let j=0;j<seiten;j++){const a=ringe[i][j],b=ringe[i][(j+1)%seiten],c=ringe[i+1][(j+1)%seiten],d=ringe[i+1][j];m.i.push(a,b,c,a,c,d)}
+ if(!zu)for(const[i,s]of[[0,-1],[n-1,1]]){const t=mul(norm(sub(P[Math.min(n-1,i+1)],P[Math.max(0,i-1)])),s),r=typeof radius==='function'?radius(i/(n-1)):radius,mitte=ecke(m,add(P[i],mul(t,r*0.6)),t,col);for(let j=0;j<seiten;j++){const a=ringe[i][j],b=ringe[i][(j+1)%seiten];s>0?m.i.push(a,b,mitte):m.i.push(b,a,mitte)}}};
+const kurve=(K,n)=>{const out=[],p=i=>K[Math.max(0,Math.min(K.length-1,i))];for(let s=0;s<K.length-1;s++)for(let i=0;i<n;i++){const t=i/n,a=p(s-1),b=p(s),c=p(s+1),d=p(s+2);out.push(b.map((_,k)=>0.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t)))}out.push(K[K.length-1]);return out};
+/* Ort auf der Schale in Flächenmaßen: (x,y) um die Mitte (a0,t0) */
+const O=(a0,t0,x,y,d)=>{const t=Math.max(0.02,Math.min(0.985,t0+y/L));return S(a0+x/Math.max(0.3,rad(t)),t,d)};
+/* Ranke auf der Schale (Punkte als x,y), an den Enden dünn */
+const ranke=(a0,t0,K,r,col,m=B,lift=0.02,n=5)=>{rohr(m,kurve(K,n).map(([x,y])=>O(a0,t0,x,y,lift).p),u=>r*(0.3+0.7*Math.sin(PI*(0.08+0.84*u))),col,4)};
+const rolle=(a0,t0,x,y,r,w,dir,dicke,col,m=B,lift=0.022)=>{const P=[];for(let i=4;i>0;i--){const t=i/4;P.push([x+Math.cos(w)*r+Math.sin(w)*dir*r*t*1.2,y+Math.sin(w)*r-Math.cos(w)*dir*r*t*1.2])}
+ for(let i=0;i<=18;i++){const t=i/18,a=w+dir*t*PI*2.3,q=r*(1-0.75*t);P.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}rohr(m,P.map(([u,v])=>O(a0,t0,u,v,lift).p),u=>dicke*(0.35+0.65*u),col,4)};
+/* aufgesetzte Platte: Umriss (x,y) gegen den Uhrzeigersinn */
+const platte=(a0,t0,U,lift,dick,col,m=B,bauch=0.02,rand=null)=>{const V=[];U.forEach(([x,y],i)=>{const[u,v]=U[(i+1)%U.length],q=Math.max(1,Math.ceil(Math.hypot(u-x,v-y)/0.11));for(let j=0;j<q;j++)V.push([x+(u-x)*j/q,y+(v-y)*j/q])});U=V;const n=U.length,K=3;let cx=0,cy=0;for(const[x,y]of U){cx+=x/n;cy+=y/n}
+ const R=[];for(let k=0;k<=K;k++){const f=k/K,d=lift+bauch*(1-f*f),Z=[];for(let i=0;i<(k?n:1);i++){const x=cx+(U[i][0]-cx)*f,y=cy+(U[i][1]-cy)*f,s=O(a0,t0,x,y,d);Z.push(ecke(m,s.p,s.n,col))}R.push(Z)}
+ for(let i=0;i<n;i++){const j=(i+1)%n;m.i.push(R[0][0],R[1][i],R[1][j]);for(let k=1;k<K;k++)m.i.push(R[k][i],R[k+1][i],R[k+1][j],R[k][i],R[k+1][j],R[k][j])}
+ for(let i=0;i<n;i++){const j=(i+1)%n,a=O(a0,t0,U[i][0],U[i][1],lift).p,b=O(a0,t0,U[j][0],U[j][1],lift).p,c=O(a0,t0,U[i][0],U[i][1],lift-dick).p,d=O(a0,t0,U[j][0],U[j][1],lift-dick).p;const f=m===G?col:mul(col,0.8);flach(m,a,c,d,f);flach(m,a,d,b,f)}
+ if(rand){const P=U.concat([U[0]]).map(([x,y])=>O(a0,t0,x,y,lift+0.006).p);rohr(B,P,0.014,rand,4)}};
+/* Edelstein: facettiert, mit Fassung */
+const stein=(a0,t0,w,h,col,fass,lift=0.045)=>{const U=[[0,h/2],[-w/2,h/4],[-w/2,-h/4],[0,-h/2],[w/2,-h/4],[w/2,h/4]];
+ const A=U.map(([x,y])=>O(a0,t0,x,y,lift).p),I=U.map(([x,y])=>O(a0,t0,x*0.52,y*0.55,lift+w*0.22).p),mi=O(a0,t0,-w*0.08,h*0.08,lift+w*0.3).p,hell=[1.5,1.28,1.05,0.72,0.82,1.12];
+ for(let i=0;i<6;i++){const j=(i+1)%6,f=mul(col,hell[i]).map(cl);flach(G,A[i],A[j],I[j],f);flach(G,A[i],I[j],I[i],f);flach(G,I[i],I[j],mi,mix(col,[1,1,1],[0.55,0.35,0.15,0,0.1,0.3][i]))}
+ if(fass){rohr(B,U.concat([U[0]]).map(([x,y])=>O(a0,t0,x*1.16,y*1.12,lift+0.012).p),w*0.085,fass,5)}
+ const g=O(a0,t0,-w*0.16,h*0.2,lift+w*0.36).p;funke(g,w*0.14)};
+const funke=(p,r)=>{const n=norm([p[0],0,p[2]]),q=kr([0,1,0],n),w=[1,1,1],a=add(p,[0,r,0]),b=add(p,mul(q,-r*0.35)),c=add(p,[0,-r,0]),d=add(p,mul(q,r*0.35));for(const t of[[a,b,d],[b,c,d]]){const i=t.map(v=>ecke(G,add(v,mul(n,0.01)),n,w));G.i.push(i[0],i[1],i[2])}
+ const e=add(p,mul(q,-r)),f=add(p,mul(q,r)),h=add(p,[0,r*0.3,0]),k=add(p,[0,-r*0.3,0]);for(const t of[[e,k,h],[k,f,h]]){const i=t.map(v=>ecke(G,add(v,mul(n,0.012)),n,w));G.i.push(i[0],i[1],i[2])}};
+/* Band einmal rundum, vorne und hinten spitz nach unten */
+const lage=(t0,tief,a)=>{const q=Math.min(Math.abs(a),PI-Math.abs(a));return t0-tief*Math.max(0,1-q/1.0)};
+const band=(t0,tief,br,col,kant,zeich)=>{const N=64,Z=[];for(let i=0;i<=N;i++){const a=-PI+i/N*PI*2,t=lage(t0,tief,a),u=S(a,t-br/2/L,0.022),o=S(a,t+br/2/L,0.022);Z.push([ecke(B,u.p,u.n,col),ecke(B,o.p,o.n,col)])}
+ for(let i=0;i<N;i++)B.i.push(Z[i][0],Z[i+1][0],Z[i+1][1],Z[i][0],Z[i+1][1],Z[i][1]);
+ for(const s of[-1,1]){const P=[];for(let i=0;i<=N;i++){const a=-PI+i/N*PI*2;P.push(S(a,lage(t0,tief,a)+s*br/2/L,0.028).p)}rohr(B,P,0.018,kant,4)}
+ if(zeich)for(let k=0;k<22;k++){const a=-PI+(k+0.5)/22*PI*2;if(Math.min(Math.abs(a),PI-Math.abs(a))<0.34)continue;rune(a,lage(t0,tief,a),br*0.55,zeich[0],zeich[1],0.035,0.009)}};
+const RUNEN=[[[-.4,-.5],[0,.5],[.4,-.5]],[[-.4,.5],[.4,0],[-.4,-.5]],[[0,-.5],[0,.5],[.4,.15],[0,-.1]],[[-.4,-.5],[-.4,.5],[.4,-.5],[.4,.5]],[[-.4,0],[0,.5],[.4,0],[0,-.5],[-.4,0]],[[-.3,.5],[.3,.5],[-.3,-.5],[.3,-.5]]];
+const rune=(a,t,g,col,m,lift,r)=>{const R=RUNEN[Math.floor(rnd()*RUNEN.length)];rohr(m,R.map(([x,y])=>O(a,t,x*g,y*g,lift).p),r,col,3)};
+/* Federflügel: lange Federn gefächert, darüber kleine */
+const fluegel=(a0,t0,s,col,kant,gr=1)=>{const feder=(wi,len,br,x0,y0,lift,f,k)=>{const c=Math.cos(wi),si=Math.sin(wi),U=[];for(const[u,v]of[[0,-.35],[.35,-.8],[.72,-.82],[.93,-.45],[1,.1],[.9,.62],[.65,.9],[.35,.9],[0,.4]]){const bieg=0.2*u*u,x=x0+c*u*len-si*(v*br*0.5+bieg*len),y=y0+si*u*len+c*(v*br*0.5+bieg*len);U.push([s*x,y])}if(s<0)U.reverse();platte(a0,t0,U,lift,0.02,f,B,0.012,k)};
+ [[-0.22,0.4],[0.06,0.52],[0.34,0.62],[0.62,0.68],[0.9,0.66]].forEach(([w,l],i)=>feder(w,l*gr,0.17*gr,0.13,-0.04+i*0.028,0.03+i*0.007,mix(col,[0,0,0],0.1-i*0.025),kant));
+ [[-0.08,0.28],[0.24,0.35],[0.56,0.4],[0.88,0.36]].forEach(([w,l],i)=>feder(w,l*gr,0.13*gr,0.11,-0.02+i*0.022,0.07+i*0.005,mix(col,[1,1,1],0.45),kant))};
+/* Kristall: sechseckig mit Spitze */
+const kristall=(x,z,h,r,nx,nz,col,y=0.06)=>{const ach=norm([nx,1,nz]),e=norm(kr(ach,[0,0,1])),f=kr(ach,e),fuss=[x,y,z],ring=k=>{const M=[];for(let i=0;i<6;i++){const a=i/6*PI*2;M.push(add(add(fuss,mul(ach,k)),add(mul(e,Math.cos(a)*r),mul(f,-Math.sin(a)*r))))}return M},u=ring(0),o=ring(h*0.68),sp=add(fuss,mul(ach,h));
+ for(let i=0;i<6;i++){const j=(i+1)%6,c=mix(col,[1,1,1],i%3*0.16);flach(G,u[i],o[j],u[j],c);flach(G,u[i],o[i],o[j],c);flach(G,o[i],sp,o[j],mix(c,[1,1,1],0.3))}};
+/* Drehteil (Sockel): Profil [r,y,Farbe] von unten nach oben */
+const dreh=(Q,n=22)=>{for(let k=0;k<Q.length-1;k++){const[r0,y0]=Q[k],[r1,y1,col]=Q[k+1],P=(r,y,i)=>{const a=i/n*PI*2;return[Math.sin(a)*r,y,Math.cos(a)*r]};for(let i=0;i<n;i++){const a=P(r0,y0,i),b=P(r0,y0,i+1),c=P(r1,y1,i+1),d=P(r1,y1,i);if(r0>0.01)flach(B,a,b,c,col);if(r1>0.01)flach(B,a,c,d,col)}}};
+const sockel=(haupt,kant,zier,runen)=>{dreh([[0.6,0],[0.9,0,haupt],[0.94,0.07,haupt],[0.9,0.11,kant],[0.8,0.13,haupt],[0.78,0.25,haupt],[0.82,0.29,kant],[0.72,0.33,kant],[0.56,0.29,haupt],[0.3,0.25,haupt],[0,0.25,haupt]]);
+ for(let k=0;k<14;k++){const a=(k+0.5)/14*PI*2,P=(x,y)=>[Math.sin(a+x/0.8)*0.815,y,Math.cos(a+x/0.8)*0.815];if(runen){const R=RUNEN[Math.floor(rnd()*RUNEN.length)];rohr(G,R.map(([x,y])=>P(x*0.12,0.19+y*0.09)),0.011,zier,3)}else{rohr(B,[P(-0.09,0.19),P(0,0.245),P(0.09,0.19),P(0,0.135),P(-0.09,0.19)],0.011,zier,3)}}};
+const raute=(a,w,h,col,fass)=>{const P=(x,y,r)=>[Math.sin(a+x/r)*r,0.19+y,Math.cos(a+x/r)*r],U=[[0,h/2],[-w/2,0],[0,-h/2],[w/2,0]],mi=P(0,0,0.91);for(let i=0;i<4;i++){const[x,y]=U[i],[u,v]=U[(i+1)%4];flach(G,P(x,y,0.84),P(u,v,0.84),mi,mix(col,[1,1,1],[0.45,0,0.15,0.3][i]))}rohr(B,U.concat([U[0]]).map(([x,y])=>P(x*1.15,y*1.12,0.845)),0.018,fass,4)};
+const nest=(farben,glitzer)=>{dreh([[0.3,0],[0.72,0,farben[0]],[0.83,0.09,farben[0]],[0.72,0.22,farben[0]],[0.56,0.24,farben[0]],[0.34,0.2,farben[0]],[0,0.2,farben[0]]],20);
+ for(let k=0;k<84;k++){const a=rnd()*PI*2,r=zz(0.54,0.82),y=Math.min(zz(0.04,0.3),0.36-r*0.2+rnd()*0.06),d=(rnd()<0.5?-1:1)*zz(0.3,0.75),Q=(w,q,h)=>[Math.sin(w)*q,h,Math.cos(w)*q];
+  rohr(B,[Q(a,r*0.94,y),Q(a+d*0.3,r*1.04,y+zz(0.02,0.07)),Q(a+d*0.62,r*1.12,y+zz(-0.02,0.09))],u=>0.024*(1-0.75*u),farben[1+Math.floor(rnd()*(farben.length-1))],3)}
+ for(let k=0;k<30;k++){const a=(k+rnd())/30*PI*2,r=zz(0.5,0.62),Q=(w,q,h)=>[Math.sin(w)*q,h,Math.cos(w)*q];rohr(B,[Q(a,r,0.25),Q(a+0.22,r+0.05,zz(0.27,0.33)),Q(a+0.45,r+0.02,0.25)],u=>0.02*(1-0.6*u),farben[1+k%(farben.length-1)],3)}
+ if(glitzer)for(let k=0;k<9;k++){const a=zz(-1.6,1.6),r=zz(0.76,0.86);kristall(Math.sin(a)*r,Math.cos(a)*r,zz(0.07,0.11),0.03,zz(-0.6,0.6),zz(-0.2,0.6),glitzer[k%glitzer.length],0.08)}};
+const gruppe=(seite,col,gr=1)=>{const s=seite;kristall(s*0.72,0.34,0.4*gr,0.085*gr,s*0.22,0.1,col);kristall(s*0.56,0.56,0.25*gr,0.065*gr,s*0.1,0.45,mix(col,[1,1,1],0.2));kristall(s*0.84,0.14,0.22*gr,0.055*gr,s*0.6,0,mix(col,[0,0,0],0.12))};
+const reif=(yy,r,kipp,col,von,bis)=>{const P=[];for(let i=0;i<=44;i++){const a=von+(bis-von)*i/44;P.push([Math.sin(a)*r,yy+Math.sin(a+0.5)*kipp,Math.cos(a)*r])}rohr(G,P,u=>0.004+0.014*Math.sin(PI*u),col,4)};
+const VH=[0,PI];/* vorne und hinten */
+/* ---- die Schale ---- */
+{const A=40,N=30,Z=[];for(let i=0;i<=N;i++){const t=i/N,R=[];for(let j=0;j<=A;j++){const a=-PI+j/A*PI*2,s=S(a,t);R.push(ecke(B,s.p,s.n,[1,1,1],[j/A,t]))}Z.push(R)}
+ for(let i=0;i<N;i++)for(let j=0;j<A;j++)B.i.push(Z[i][j],Z[i][j+1],Z[i+1][j+1],Z[i][j],Z[i+1][j+1],Z[i+1][j])}
+const verlauf=(u,m,o)=>{for(let j=0;j<H;j++){const t=(j+0.5)/H,c=t<0.5?mix(u,m,sm(0.05,0.5,t)):mix(m,o,sm(0.5,0.96,t)),z=j*W*4;T[z]=c[0]*255;T[z+1]=c[1]*255;T[z+2]=c[2]*255;T[z+3]=255;for(let n=4;n<W*4;n*=2)T.copyWithin(z+n,z,z+Math.min(n,W*4-n))}};
+const glanzlicht=()=>{schein(-0.42,1.85,0.42,0.5,[1,1,1],0.55);punkt(-0.46,1.9,0.055,[1,1,1],0.8);punkt(-0.36,2.04,0.025,[1,1,1],0.8)};
+const streu=(n,fn,y0=0.35,y1=2.15)=>{for(let k=0;k<n;k++)fn(-C/2+(k+rnd())/n*C,zz(y0,y1),k)};
+const muster=(col,al,groesse=1)=>{for(const m of[0,C/2]){for(const s of[-1,1]){kringel(m+s*0.3,1.72,0.17*groesse,s>0?3.6:-0.5,s,0.038,col,al);kringel(m+s*0.62,1.32,0.2*groesse,s>0?1.2:1.9,-s,0.042,col,al);kringel(m+s*0.36,0.66,0.19*groesse,s>0?2.2:0.9,s,0.04,col,al);kringel(m+s*0.82,0.82,0.13*groesse,s>0?5:4.4,s,0.032,col,al);kringel(m+s*1.04,1.6,0.14*groesse,s>0?0.4:2.7,s,0.03,col,al)}kringel(m,2.05,0.11,1.57,1,0.028,col,al,1.8)}};
+const GOLD=hx(0xf6bd45),GOLD2=hx(0xc27d24),SILBER=hx(0xd6dcec),SILBER2=hx(0x8d93ae);
+if(rar===0){verlauf(hx(0xe2cfa8),hx(0xf7ecd3),hx(0xfffaf0));
+ streu(150,(x,y)=>punkt(x,y,zz(0.008,0.026),hx(0xc9a978),zz(0.35,0.7)));
+ for(const m of[0,C/2,C/4,-C/4]){kringel(m+0.2,1.66,0.17,2.6,1,0.032,hx(0xb98a4e),0.9,1.9);kringel(m-0.3,0.58,0.13,0.4,-1,0.026,hx(0xb98a4e),0.85,1.8);
+  const zweig=[[m+0.22,0.34],[m+0.38,0.62],[m+0.46,0.92],[m+0.42,1.12]];strich(kurve(zweig,6),0.018,0.007,hx(0x8a9a3a));
+  for(const[x,y,w]of[[.27,.45,2.5],[.33,.52,.35],[.4,.68,2.6],[.45,.78,.6],[.46,.93,2.3],[.45,1.02,.9]])blatt(m+x,y,w,0.15,0.04,hx(0x84a73c));
+  for(const[x,y,w]of[[-.44,1.86,2.4],[-.34,1.96,1.2],[-.52,.34,2.9],[-.62,.44,1.7]])blatt(m+x,y,w,0.14,0.038,hx(0x9cb852))}
+ glanzlicht();
+ const seil=hx(0xc8924a),seil2=hx(0x9a6a2e);
+ for(const[t0,k]of[[0.53,0.035],[0.40,-0.028]])for(let z=0;z<2;z++){const P=[];for(let i=0;i<=110;i++){const a=-PI+i/110*PI*2,q=a*26+z*PI,t=t0+k*Math.sin(a)+Math.sin(q)*0.009;P.push(S(a,t,0.03+Math.cos(q)*0.016).p)}rohr(B,P,0.022,z?seil:seil2,4)}
+ for(const a0 of VH){const U=(r,n=20)=>Array.from({length:n},(_,i)=>{const w=i/n*PI*2;return[Math.cos(w)*r*(1+0.04*Math.sin(w*3)),Math.sin(w)*r]});
+  platte(a0,0.47,U(0.27),0.064,0.06,hx(0x9a6530),B,0.02,hx(0x6e4420));platte(a0,0.47,U(0.205),0.083,0.02,hx(0xc08a48),B,0.01,hx(0x8a5a2a));
+  const bl=(w,len,br,c)=>{const cs=Math.cos(w),sn=Math.sin(w),V=[[0,0],[.28,-.8],[.62,-.75],[1,0],[.62,.75],[.28,.8]].map(([u,v])=>[-0.05+cs*u*len-sn*v*br,-0.06+sn*u*len+cs*v*br]);platte(a0,0.47,V,0.1,0.015,c,B,0.012,hx(0x4a7a22))};
+  bl(1.0,0.22,0.065,hx(0x86c043));bl(2.3,0.15,0.045,hx(0x74ae38));ranke(a0,0.47,[[0.02,-0.1],[0.02,0.03],[0.07,0.11]],0.012,hx(0x4a7a22),B,0.122)}
+ for(const[a,t,w]of[[0.72,0.57,0.9],[0.85,0.555,-0.2],[-1.45,0.5,2.4],[-1.6,0.485,3.4],[2.2,0.4,0.6]]){const cs=Math.cos(w),sn=Math.sin(w),V=[[0,0],[.3,-.8],[.65,-.7],[1,0],[.65,.7],[.3,.8]].map(([u,v])=>[cs*u*0.2-sn*v*0.06,sn*u*0.2+cs*v*0.06]);platte(a,t,V,0.075,0.02,hx(0x7cb23c),B,0.015,hx(0x4a7a22))}
+ nest([hx(0x8a6428),hx(0xd9b04a),hx(0xc79a38),hx(0xecc964),hx(0x9ab446)],null);
+ for(const a of[-1.1,0.5,1.35]){const Q=(w,r,y)=>[Math.sin(w)*r,y,Math.cos(w)*r];rohr(B,[Q(a,0.82,0.14),Q(a+0.08,0.9,0.19),Q(a+0.17,0.94,0.18)],u=>0.004+0.05*Math.sin(PI*u)*(1-u*0.5),hx(0x84b63e),4)}}
+else if(rar===1){verlauf(hx(0x136a86),hx(0x2aa7a8),hx(0x86e6cc));
+ muster(hx(0x9af0da),0.95);muster(hx(0x0f6f86),0.35,0.55);
+ streu(34,(x,y)=>stern(x,y,zz(0.03,0.065),hx(0xfff2b0),0.95));streu(60,(x,y)=>punkt(x,y,zz(0.008,0.017),[1,1,1],0.55));
+ for(const m of[0,C/2])for(const s of[-1,1])for(const[x,y,w]of[[.3,.95,.5],[.42,1.05,1.0],[.5,.85,.15],[.3,1.55,.9]])blatt(m+s*x,y,s>0?w:PI-w,0.2,0.042,hx(0xf0c660));
+ glanzlicht();
+ band(0.57,-0.055,0.13,GOLD,GOLD2,[hx(0x8a5414),B]);band(0.3,0.04,0.14,GOLD,GOLD2,[hx(0x8a5414),B]);
+ for(const a0 of VH){stein(a0,0.52,0.3,0.44,hx(0xffb52e),GOLD);stein(a0,0.775,0.11,0.17,hx(0x5fd4ff),GOLD);stein(a0,0.29,0.13,0.19,hx(0x5fd4ff),GOLD);
+  for(const s of[-1,1]){rolle(a0,0.52,s*0.27,0.06,0.1,s>0?3.4:-0.3,s,0.026,GOLD);ranke(a0,0.52,[[s*0.1,-0.26],[s*0.28,-0.2],[s*0.44,-0.3]],0.022,GOLD)}}
+ for(const a of[1.05,-1.9])stein(a,0.6,0.11,0.2,hx(0x6adcff),null,0.02);stein(0.8,0.8,0.09,0.15,hx(0xffc23a),null,0.012);
+ nest([hx(0x76701e),hx(0xc9c23e),hx(0xa9ae30),hx(0xe4da62),hx(0x86a838)],[hx(0xffc23a),hx(0x6adcff),hx(0x7af0c0)]);
+ kristall(0.66,0.56,0.3,0.075,0.35,0.3,hx(0x5ae8c8));kristall(0.8,0.42,0.2,0.055,0.7,0.1,hx(0x8af4e0))}
+else if(rar===2){verlauf(hx(0x3a1668),hx(0x6a2aa8),hx(0xa862dc));
+ muster(hx(0xd8d6f4),0.95);muster(hx(0xc258e8),0.55,0.6);
+ streu(30,(x,y)=>stern(x,y,zz(0.03,0.06),hx(0xffc8ff),0.95));streu(50,(x,y)=>punkt(x,y,zz(0.008,0.016),[1,1,1],0.55));
+ glanzlicht();
+ band(0.29,0.045,0.13,hx(0x9a7a5a),hx(0xc8b4a0),[hx(0x4a2a6a),B]);
+ for(const a0 of VH){for(const s of[-1,1]){fluegel(a0,0.53,s,SILBER,SILBER2);rolle(a0,0.53,s*0.2,0.36,0.11,s>0?3.6:-0.5,s,0.03,SILBER);ranke(a0,0.53,[[s*0.05,0.3],[s*0.16,0.42],[s*0.06,0.6]],0.026,SILBER);rolle(a0,0.53,s*0.25,-0.22,0.09,s>0?2.4:0.7,-s,0.026,SILBER)}
+  stein(a0,0.5,0.3,0.48,hx(0xb44cff),SILBER,0.07);stein(a0,0.805,0.1,0.18,hx(0xc86aff),SILBER);stein(a0,0.27,0.13,0.2,hx(0xc86aff),SILBER)}
+ for(const a of[1.15,-1.15])stein(a,0.62,0.1,0.22,hx(0xd090ff),null,0.02);
+ sockel(hx(0x8a6a58),hx(0xc2a48a),hx(0xe4cca8),false);
+ for(const a of VH)raute(a,0.2,0.24,hx(0xc86aff),SILBER);gruppe(1,hx(0xc070ff));gruppe(-1,hx(0xb060f0),0.7)}
+else if(rar===3){verlauf(hx(0xa83a12),hx(0xee8a1c),hx(0xffdc62));
+ /* Rautenschuppen */
+ {const gx=C/20,gy=0.24;for(let j=8;j<H;j++)for(let i=0;i<W;i++){const x=(i+0.5)*PX-C/2,y=(j+0.5)*PY,p=x/gx+y/gy,q=x/gx-y/gy,fp=p-Math.floor(p),fq=q-Math.floor(q),h=sm(0.2,2.3,y),
+   tief=mix(hx(0xb4460c),hx(0xe89a1a),h),hell=mix(hx(0xffa424),hx(0xfff08a),h),rand_=Math.min(fp,1-fp,fq,1-fq),unten=cl(((1-fp)+fq)/2);
+   let c=mix(tief,hell,cl(unten*1.5-0.3));c=mix(hx(0x7a2606),c,sm(0.015,0.13,rand_));c=mix(c,[1,1,0.82],(1-sm(0.11,0.24,rand_))*sm(0.1,0.13,rand_)*(fp<0.5?0.55:0.15));setz(j*W+i,c,1)}}
+ streu(26,(x,y)=>stern(x,y,zz(0.035,0.07),[1,1,0.85],0.95));glanzlicht();
+ band(0.28,0.05,0.12,GOLD,GOLD2,[hx(0x8a4a0a),B]);
+ for(const a0 of VH){for(const s of[-1,1]){fluegel(a0,0.49,s,hx(0xffd054),hx(0x9a5a10),1.1);rolle(a0,0.5,s*0.19,0.4,0.11,s>0?3.6:-0.5,s,0.032,GOLD);ranke(a0,0.5,[[s*0.04,0.3],[s*0.17,0.5],[s*0.3,0.66],[s*0.26,0.8]],0.028,GOLD);rolle(a0,0.5,s*0.28,-0.24,0.1,s>0?2.4:0.7,-s,0.028,GOLD);ranke(a0,0.5,[[s*0.08,-0.34],[s*0.32,-0.38],[s*0.52,-0.22]],0.028,GOLD)}
+  stein(a0,0.5,0.3,0.46,hx(0xffd21e),GOLD,0.075);stein(a0,0.73,0.12,0.2,hx(0xffe27a),GOLD);stein(a0,0.28,0.12,0.18,hx(0xffc21e),GOLD)}
+ sockel(hx(0xe8a82e),hx(0xffd86a),hx(0xfff0b0),false);
+ for(const a of VH)raute(a,0.2,0.24,hx(0xffc21e),GOLD2);
+ gruppe(1,hx(0xffc830));gruppe(-1,hx(0xffb420),0.75)}
+else if(rar===4){verlauf(hx(0x2c1450),hx(0x3a1e72),hx(0x5a2e8e));
+ for(let k=0;k<46;k++){const x=zz(-C/2,C/2),y=zz(0.4,2.1);schein(x,y,zz(0.2,0.55),zz(0.12,0.3),[hx(0x8a3aa8),hx(0x3a5ac8),hx(0xc85aa0),hx(0x1a0a30)][k%4],zz(0.3,0.65))}
+ for(const[cx,cy,g]of[[-0.14,1.76,1],[C/2+0.2,1.6,0.9]]){schein(cx,cy,0.55*g,0.22*g,hx(0xffa8e0),0.75);for(let arm=0;arm<2;arm++){const P=[];for(let i=0;i<=30;i++){const t=i/30,a=arm*PI+t*4.6,r=0.03+0.42*t*g;P.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r*0.45+Math.cos(a)*r*0.2])}strich(P,0.045,0.006,hx(0xb8d8ff),0.6)}schein(cx,cy,0.14,0.1,[1,1,1],0.95)}
+ streu(240,(x,y)=>punkt(x,y,zz(0.006,0.015),mix([1,1,1],hx(0xa8c8ff),rnd()),zz(0.45,0.95)),0.2,2.35);streu(34,(x,y)=>stern(x,y,zz(0.035,0.085),mix([1,1,1],hx(0xffd8f4),rnd()),0.95));
+ for(const m of[0,C/2]){const K=[[m+0.22,1.62],[m+0.36,1.73],[m+0.3,1.88],[m+0.5,1.84],[m+0.56,1.98]];strich(K,0.006,0.006,hx(0xc8d8ff),0.75);for(const[x,y]of K){stern(x,y,0.06,[1,1,1]);punkt(x,y,0.018,[1,1,1])}}
+ glanzlicht();
+ const ro=hx(0xe6ac72),ro2=hx(0xb87a50);
+ const schwung=(a0,K,r,col,l=0.022)=>rohr(B,kurve(K,7).map(([x,y])=>O(a0,0.5,x,y,l).p),u=>Math.max(0.004,r*(u<0.3?0.55+1.5*u:1-Math.pow((u-0.3)/0.7,1.6))),col,5);
+ for(const a0 of VH){for(const s of[-1,1]){const k=K=>K.map(([x,y])=>[s*x,y]);
+    schwung(a0,k([[0.12,0.04],[0.34,0.06],[0.56,0.2],[0.64,0.42],[0.56,0.52]]),0.05,ro);
+    schwung(a0,k([[0.12,-0.06],[0.4,-0.08],[0.66,0.04],[0.82,0.24],[0.8,0.36]]),0.042,mix(ro,ro2,0.4));
+    schwung(a0,k([[0.08,-0.16],[0.4,-0.22],[0.72,-0.14],[0.96,0.06]]),0.036,ro);
+    schwung(a0,k([[0.02,-0.5],[0.24,-0.4],[0.44,-0.3],[0.74,-0.3],[0.98,-0.16]]),0.03,ro2);
+    rolle(a0,0.5,s*0.16,-0.36,0.085,s>0?2.6:0.5,-s,0.028,ro);
+    schwung(a0,k([[0,0.54],[0.08,0.7],[0.2,0.76],[0.32,0.7]]),0.032,ro)}
+  platte(a0,0.5,[[0,0.4],[-0.06,0.2],[-0.21,0],[-0.06,-0.2],[0,-0.4],[0.06,-0.2],[0.21,0],[0.06,0.2]],0.045,0.05,ro,B,0.01,ro2);
+  stein(a0,0.5,0.26,0.4,hx(0xc9a4ff),ro,0.085);stein(a0,0.76,0.09,0.15,hx(0x8ad8ff),ro);stein(a0,0.285,0.08,0.17,hx(0xff8ae0),ro,0.04)}
+ band(0.23,0.02,0.07,ro,ro2,null);
+ sockel(hx(0x5a2e78),hx(0xa87ac0),hx(0xffd0a0),false);gruppe(1,hx(0xb880ff),1.1);gruppe(-1,hx(0xa870ff),0.95);
+ reif(0.86,1.0,0.2,hx(0xffe2a0),-2.3,1.9)}
+else if(rar===5){verlauf(hx(0x0c0a1c),hx(0x171430),hx(0x2a2a52));
+ muster(hx(0x7a3ae0),0.95);muster(hx(0x32c8ff),0.55,0.55);
+ streu(44,(x,y)=>stern(x,y,zz(0.02,0.05),mix(hx(0x8ac8ff),hx(0xc8a0ff),rnd()),0.9));schein(-0.42,1.85,0.36,0.44,hx(0x8a9ad8),0.5);punkt(-0.46,1.9,0.045,hx(0xd8e4ff),0.8);
+ const me=hx(0x5a5e78),me2=hx(0x8e94b4),cy=hx(0x46f0ff),li=hx(0xb46aff);
+ band(0.665,-0.01,0.14,me,me2,[cy,G]);band(0.285,0.03,0.15,me,me2,[cy,G]);
+ for(const a0 of VH){
+  platte(a0,0.49,[[0,0.36],[-0.25,0.21],[-0.25,-0.14],[0,-0.36],[0.25,-0.14],[0.25,0.21]],0.06,0.07,me,B,0.015,me2);
+  platte(a0,0.49,[[0,0.28],[-0.18,0.16],[-0.18,-0.11],[0,-0.27],[0.18,-0.11],[0.18,0.16]],0.082,0.02,hx(0x1c2040),B,0.008,me2);
+  const F=[[-0.085,0.085],[-0.072,0.14],[-0.03,0.172],[0.03,0.172],[0.075,0.14],[0.085,0.09],[0.062,0.045],[0.022,0.012],[0.002,-0.022],[0,-0.062]];rohr(G,F.map(([x,y])=>O(a0,0.49,x,y,0.115).p),0.026,cy,5);
+  rohr(G,[[0,-0.125],[0,-0.16]].map(([x,y])=>O(a0,0.49,x,y,0.115).p),0.033,cy,6);
+  for(const s of[-1,1]){const k=(P)=>rohr(G,P.map(([x,y])=>O(a0,0.49,s*x,y,0.022).p),0.021,s>0?li:cy,4);k([[0.36,0.13],[0.5,0],[0.36,-0.13]]);k([[0.44,0.19],[0.62,0.02]]);k([[0.62,0.02],[0.44,-0.19],[0.36,-0.13]]);
+   rolle(a0,0.49,s*0.2,0.6,0.09,s>0?3.6:-0.5,s,0.022,li,G,0.014);ranke(a0,0.49,[[s*0.06,0.44],[s*0.14,0.62],[s*0.05,0.8]],0.022,li,G,0.014);rolle(a0,0.49,s*0.36,-0.22,0.08,s>0?2.4:0.7,-s,0.02,li,G,0.016)}
+  stein(a0,0.765,0.1,0.18,hx(0x5ad8ff),me2);stein(a0,0.285,0.14,0.2,hx(0x9a6aff),me2,0.05)}
+ sockel(hx(0x2e3044),hx(0x565a76),cy,true)}
+else if(rar===6){verlauf(hx(0x9a6ad8),hx(0xee8ace),hx(0xffd4ee));
+ for(let k=0;k<30;k++){schein(zz(-C/2,C/2),zz(0.4,2.0),zz(0.2,0.45),zz(0.15,0.3),[hx(0xb8dcff),hx(0xffffff),hx(0xffd8a8),hx(0xd8b0ff)][k%4],zz(0.45,0.8))}
+ muster([1,1,1],0.85);streu(44,(x,y)=>stern(x,y,zz(0.03,0.08),[1,1,1]));streu(36,(x,y)=>stern(x,y,zz(0.025,0.05),hx(0xffd86a)));streu(130,(x,y)=>punkt(x,y,zz(0.007,0.016),[1,1,1],0.9),0.25,2.3);
+ glanzlicht();
+ const go=hx(0xffd37a),go2=hx(0xd99a3e);
+ for(const a0 of VH){
+  for(const s of[-1,1]){const fl=(K,f,lift)=>{const U=K.map(([x,y])=>[s*x*1.18,y*1.12]);if(s>0)U.reverse();platte(a0,0.56,U,lift,0.02,f,G,0.016,go)};
+   fl([[0.05,0],[0.14,0.17],[0.3,0.34],[0.5,0.42],[0.56,0.32],[0.47,0.24],[0.52,0.16],[0.4,0.09],[0.42,0.02],[0.22,-0.02]],hx(0xffffff),0.05);
+   fl([[0.07,-0.04],[0.25,-0.04],[0.4,-0.1],[0.42,-0.22],[0.32,-0.25],[0.2,-0.2],[0.1,-0.12]],hx(0xb4dcff),0.045);
+   fl([[0.07,0.02],[0.18,0.16],[0.34,0.26],[0.33,0.13],[0.2,0.04]],hx(0xc8ecff),0.074);
+   for(const K of[[[0.08,0.01],[0.3,0.22],[0.55,0.4]],[[0.09,0],[0.3,0.09],[0.5,0.12]],[[0.1,-0.05],[0.28,-0.13],[0.4,-0.2]]])rohr(B,K.map(([x,y])=>O(a0,0.56,s*x,y,0.095).p),0.008,go2,3);
+   ranke(a0,0.5,[[s*0.04,-0.16],[s*0.3,-0.3],[s*0.48,-0.14],[s*0.66,-0.2]],0.03,go);rolle(a0,0.5,s*0.22,-0.42,0.11,s>0?2.6:0.5,-s,0.03,go);ranke(a0,0.5,[[0,-0.62],[s*0.2,-0.54],[s*0.46,-0.62],[s*0.58,-0.48]],0.026,go);rolle(a0,0.5,s*0.14,0.56,0.08,s>0?3.6:-0.5,s,0.024,go)}
+  platte(a0,0.54,[[0,0.25],[-0.06,0.07],[-0.2,0],[-0.06,-0.07],[0,-0.25],[0.06,-0.07],[0.2,0],[0.06,0.07]],0.085,0.05,go,B,0.012,go2);
+  stein(a0,0.54,0.17,0.25,hx(0xd6f0ff),go,0.11);stein(a0,0.79,0.11,0.21,hx(0xc8a8ff),go);stein(a0,0.305,0.11,0.17,hx(0xc8b0ff),go,0.035)}
+ nest([hx(0xc48aa8),hx(0xf8c8dc),hx(0xfbe0c0),hx(0xe4b8f0),hx(0xfff0f4)],[hx(0xff9ad8),hx(0x9ae0ff),hx(0xffe27a)]);
+ gruppe(1,hx(0xc8a0ff),0.9);gruppe(-1,hx(0x9ad4ff),0.85);
+ reif(0.78,0.99,0.22,hx(0xffe6a8),-2.5,2.1)}
+else{const lc=hx(parseInt(uni.lc.slice(1),16)),sh=hx(uni.shell),MN=uni.mn.map(hx),dunkel=uni.shell<0x808080;
+ verlauf(mix(sh,lc,0.45),sh,mix(sh,[1,1,1],dunkel?0.15:0.6));
+ MN.forEach((c,k)=>{const P=[];for(let i=0;i<=80;i++){const x=-C/2+i/80*C;P.push([x,0.5+k*0.27+Math.sin(x*PI*4/C+k*0.5)*0.11])}strich(P,0.052,0.052,c,0.85)});
+ muster(dunkel?hx(0xfff2a0):[1,1,1],0.8,0.8);streu(46,(x,y)=>stern(x,y,zz(0.03,0.075),dunkel?hx(0xfff6c0):[1,1,1]));glanzlicht();
+ for(const a0 of VH){for(const s of[-1,1]){ranke(a0,0.45,[[s*0.04,-0.16],[s*0.24,-0.24],[s*0.42,-0.1],[s*0.58,-0.16]],0.028,GOLD);rolle(a0,0.45,s*0.22,0.12,0.09,s>0?3.6:-0.5,s,0.026,GOLD)}stein(a0,0.45,0.22,0.34,lc,GOLD,0.06)}
+ /* kleines Horn oben drauf */
+ {const spitze=S(0,1).p[1],P=[],Q=[];for(let i=0;i<=20;i++){const u=i/20,w=u*PI*7,r=0.11*(1-u*0.93);P.push([0,spitze-0.06+u*0.46,0]);Q.push([Math.cos(w)*r*0.85,spitze-0.06+u*0.46,Math.sin(w)*r*0.85])}rohr(B,P,u=>0.11*(1-u)+0.006,GOLD,8);rohr(B,Q,u=>0.02*(1-u)+0.004,hx(0xfff0b0),4)}
+ nest([mix(lc,[0,0,0],0.35),mix(lc,[1,1,1],0.3),mix(lc,[1,1,1],0.55),hx(0xf6d070)],[lc,[1,1,1],hx(0xffe27a)]);
+ gruppe(1,lc,0.8);gruppe(-1,mix(lc,[1,1,1],0.35),0.7)}
+/* unterste Zeilen weiß: dort holt sich der Zierrat seine Farbe */
+for(let j=0;j<8;j++)for(let i=0;i<W;i++){const k=(j*W+i)*4;T[k]=T[k+1]=T[k+2]=255}
+return{sdf:B,glanz:G,tex:T,w:W,h:H}}
+/* Ei im Spiel: je Sorte nur einmal gebaut, alle gleichen Eier teilen sich Netze und Bild (zwei Zeichenaufrufe) */
+const EI_GEO={};let EI_GLANZ=null;
+function eiGeo(B){const c=new R.Color(),col=new Float32Array(B.c.length);for(let i=0;i<B.c.length;i+=3){c.setRGB(B.c[i],B.c[i+1],B.c[i+2],R.SRGBColorSpace);col[i]=c.r;col[i+1]=c.g;col[i+2]=c.b}
+ const q=new R.BufferGeometry();q.setAttribute('position',new R.Float32BufferAttribute(B.p,3));q.setAttribute('normal',new R.Float32BufferAttribute(B.n,3));q.setAttribute('color',new R.BufferAttribute(col,3));q.setAttribute('uv',new R.Float32BufferAttribute(B.uv,2));q.setIndex(B.i);q.computeBoundingSphere();return q}
+function eiSorte(rar,uv){const k=rar===7?'u'+uv:''+rar;if(EI_GEO[k])return EI_GEO[k];const E=eiNetze(rar,UNIV[uv]),t=new R.DataTexture(E.tex,E.w,E.h,R.RGBAFormat);
+ t.colorSpace=R.SRGBColorSpace;t.wrapS=R.RepeatWrapping;t.magFilter=R.LinearFilter;t.minFilter=R.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;
+ const m=new R.MeshLambertMaterial({map:t,vertexColors:true});/* leuchtet leicht in den eigenen Farben, auch nachts */
+ m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*0.14;')};m.customProgramCacheKey=()=>'ei_schale';
+ EI_GLANZ||(EI_GLANZ=new R.MeshBasicMaterial({vertexColors:true}));
+ return EI_GEO[k]={sdf:eiGeo(E.sdf),glanz:eiGeo(E.glanz),m}}
+/* Funkelsterne je Seltenheit (Gewöhnlich keine) */
+const EI_FUNKEN=[[],['#ffffff','#fff2a0'],['#e0a8ff','#ffffff','#e0a8ff'],['#ffe27a','#ffffff','#ffc23a','#ffffff','#ffe27a'],['#ffd8a0','#ffffff','#d0a8ff','#ffffff','#ff9ac8'],['#46f0ff','#b46aff','#ffffff','#46f0ff'],['#ff9ae8','#ffffff','#ffe27a','#9ae8ff','#ffffff','#ff9ae8','#c9a8ff']];
+function eggMesh0(e){const g=new R.Group(),s=0.72+0.22*e.size,rar=e.u?7:e.r,uv=e.u?e.uv||0:0,E=eiSorte(rar,uv),ei=new R.Group();
+ ei.scale.setScalar(s);ei.add(new R.Mesh(E.sdf,E.m),new R.Mesh(E.glanz,EI_GLANZ));g.add(ei);
+ (e.u?[UNIV[uv].lc,'#ffffff','#ffe27a','#ffffff',UNIV[uv].lc]:EI_FUNKEN[e.r]).forEach((c,i,L)=>{const m=new R.Sprite(glintMat(c));m.scale.setScalar(0.001);
+  const stell=()=>{const t=performance.now()/1000,a=t*0.55+i/L.length*Math.PI*2;m.position.set(Math.cos(a)*1.2*s,(0.45+((i*0.37)%1)*1.7+Math.sin(t*1.3+i)*0.12)*s,Math.sin(a)*1.2*s);m.scale.setScalar(0.001+0.46*s*Math.pow(0.5+0.5*Math.sin(t*2.6+i*2.1),2))};
+  stell();m.onBeforeRender=stell;g.add(m)});
+ g.userData.s=s;return g}
 const thinTor=new R.TorusGeometry(0.5,0.045,6,28);
-function uniEgg(e){const g=new R.Group(),s=0.72+0.22*e.size,V=UNIV[e.uv||0],RB=V.mn;P(g,'sph',V.shell,0,0.98*s,0,1.5*s,1.96*s,1.5*s,0,0,0,0.2);
- RB.forEach((c,k)=>{const y=(0.5+k*0.2)*s,dy=(y-0.98*s)/(0.98*s),r=0.75*s*Math.sqrt(Math.max(0,1-dy*dy))+0.02;const m=new R.Mesh(thinTor,mat(c,0.6));m.position.y=y;m.rotation.x=Math.PI/2;m.scale.set(2*r,2*r,1);g.add(m)});
- P(g,'oct',0xffffff,0,2.05*s,0,0.35*s,0.5*s,0.35*s,0,0,0,1);P(g,'tor',parseInt(V.lc.slice(1),16),0,0.1,0,2.8*s,2.8*s,1,Math.PI/2,0,0,1);g.userData.s=s;return g}
-const MC2={};function mat2(c,e,i){const k=c+'/'+e+'/'+i;return MC2[k]||(MC2[k]=new R.MeshLambertMaterial({color:c,emissive:e,emissiveIntensity:i,flatShading:true}))}
-
 /* Avatare & Skins */
 const COLS=[0x2f7cf6,0xe84a4a,0x2ec46a,0xffd23f,0xff7ac0,0x9a5aff,0xff8a3a,0x3ad0d0,0x222228,0xffffff,0x8a5a32,0x7a8a9a];
 const SKIN0={skin:0xffd6b4,shirt:0x4ab870,pants:0x2f7a4a,hair:'wellig',hairC:0xff7ac0,hat:'blumen',face:'smile',back:'feen',figur:'chibi',kleid:'kleid',tier:'keins',gro:'mittel',augen:'lila',schuh:'passend',schuhC:'auto'};
