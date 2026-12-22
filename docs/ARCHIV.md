@@ -1301,3 +1301,21 @@ wichtNetze art 9 nach Steffis Rundum-Blatt: Flieder, Geweih mit Kristallblätter
 - An Wonyoung angepasst: Haarspangen unter dem Blumenkranz ausgeblendet, Schleifenzöpfe liegen unter der Zylinderkrempe (`B.frei`).
 - Bank: Der Rocksaum kerbt an den Beinen leicht ein, bei allen Röcken (auch beim normalen Kleid).
 - Geprüft: Zusammenhang der Teile (lose nur der Engelsring), `pruefen` ohne Fehler.
+
+## Aus CLAUDE.md ausgelagert, alter Wortlaut (22.12.)
+Beim Aufräumen auf Nisis Wunsch gekürzt oder zusammengefasst. Die gültige, kurze Fassung steht in CLAUDE.md.
+- **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (21.12., Steffi: Nisi hat grundsätzlich nichts gegen Wege; die Trittsteine im Japan-Garten bleiben). Die ersten 9 Wächter sind abgenommen, nicht ohne Wunsch anfassen.
+- **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (auf der Asien-Terrasse gibt es seit 21.12. wieder Himmelslaternen, Steffis Wunsch), T-Rex als Haustier (jetzt Brachiosaurus). Tier-Avatare (Katze bis Frosch) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen (22.12., Nisi).
+- **Vulkan:** Die alten Versionen wurden als zu roh abgelehnt, nicht aus der Git-Geschichte zurückholen. Die neue (21.12.) gefällt Nisi sehr: keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter. Quellenablauf ist ein kurzer Fall von Becken zu Becken, kein langes Band übers Wasser.
+- **Indischer Riesenflughund** (Baby nach Zielbild, abgenommen): Schlafend in die Flügel gewickelt. Er wird am Ende um 0.16 nach hinten geschoben, damit die Füße beim Kopfüberhängen am Ast bleiben.
+- | `urzeit` | Urzeit-Land (Dinos) rechts vom Vulkan, zwei Ebenen: Langhals mit Rutschschwanz, Rippenhöhle, Nest mit Baby, Flugsaurier-Fels, Seilrutsche | x -76..-26, z 3..23, `DI`, `SEIL` | `ZB.urzeit`, `di…` |
+- Wonyoung-Schleifen (22.12.): hochgeladen, laut Nisi noch nicht perfekt; Feinschliff offen.
+- Beschleunigung (22.12., `kacheln(world,32)` ganz am Ende): große Welt-Netze werden beim Start in Kacheln geteilt. Neue große statische Netze davor anlegen; wer ein so großes Netz später ändern will, muss die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` (Zellenliste) statt aller `PSOL`.
+- Asien-Garten (Steffi): Feigenbaum mit Seil, Bambus, Tierbereich (11 Asien-Tiere), Brücke, Laternenplatz hochgeladen. Bei Ruckeln Blumen/Bäume schlanker. Danach auch See-Insel und Kletterbaum hochgeladen. Wasserfall-Terrassen am Adlerberg (`wfTerrassen`, abgespeckt) hochgeladen; Grundriss in `wfBecken`/`wfDrin` (Wassertiere außen herum) mitpflegen.
+- Urzeit (22.12., Nisi): hochgeladen; bei Ruckeln weiter abspecken.
+- Regenbogenschlange schlängelt beim Eierklau los (22.12., hochgeladen): bei Ruckeln Schuppen gröber.
+- Zauberwald-Wesen (Steffi): 10 von 11 neu (`wichtNetze`, durchsichtige Flügel: Netz `glas`); bei Ruckeln Dreiecke gröber. Lage 2 (wach sitzend) zeigt noch die Stehfigur.
+- Outback-Tierverhalten (22.12., Steffi): nach Bildern hochgeladen (Archiv).
+- **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn (sah aus wie Schuppen).
+- **Nashorn** (Baby nach Zielbild, abgenommen): Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien (wirkten zufällig und alt).
+- **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden (sah wie extra erhöht aus).

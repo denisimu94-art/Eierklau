@@ -25,6 +25,7 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 - **Klare Formen, nicht zusammenmorphen (22.12., Nisi):** Kopf, Beine, Rumpf, Schwanz mit sichtbarer Falte (je eigenes `netz`), nichts wie Knete verschmolzen. Stehend Beine oben weich ansetzen.
 - **Alles hängt zusammen:** Teile berühren sich und das, worauf sie stehen. Nichts schaut durch etwas anderes durch.
 - **Nie über einen Zaun bauen.** Zäune: links x -122, rechts x 122 (`PEN_HW`), oben an der Mauer z 2.5, unten ca. z 106.
+- **Kopfbedeckungen (Nisi):** sitzen am Kopf, nichts steht ab. Kappe: Zöpfe wachsen raus, nicht verkleinern. Blumenkranz: Haare nie stauchen. Hörnchen bei allen Frisuren gleich.
 - Mit Zielbild von ihnen kommt man viel schneller ans Ziel. Danach genau an das Bild halten.
 
 ## Arbeitsweise und Testen
@@ -35,25 +36,26 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 
 ## Nicht wieder einbauen / bewusst so
 Vor dem Wiedereinbauen immer fragen.
-- **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (21.12., Steffi: Nisi hat grundsätzlich nichts gegen Wege; die Trittsteine im Japan-Garten bleiben). Die ersten 9 Wächter sind abgenommen, nicht ohne Wunsch anfassen.
-- **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (auf der Asien-Terrasse gibt es seit 21.12. wieder Himmelslaternen, Steffis Wunsch), T-Rex als Haustier (jetzt Brachiosaurus). Tier-Avatare (Katze bis Frosch) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen (22.12., Nisi).
+- **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (auch die Trittsteine im Japan-Garten). Die ersten 9 Wächter sind abgenommen, nicht ohne Wunsch anfassen.
+- **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (die Himmelslaternen auf der Asien-Terrasse bleiben, Steffis Wunsch), T-Rex als Haustier (jetzt Brachiosaurus). Tier-Avatare (Katze bis Frosch) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen (22.12., Nisi).
 - **Figur:** keine Steigbügel/Riemen am Sattel, keine runden Schulterkugeln. Pony lang genug, Augen frei, nichts Strähniges oder "im Wind", keine Würste, Zöpfe und Gummis am Kopf.
 - **Reiten/Boot:** Beine gestreckt, keine geknickten Knie (Nisi, 22.12.).
 - **Füttern** ist Werfen und Fangen: Arm nur drehen (`armDreh`), nie strecken, kein Bücken. **Tier-Menü** `#pbar` sitzt fest unten, neue Knöpfe ins Raster.
 - **Tiere:** kein Buckel beim Braunbär, keine Hufe/zu detaillierten Beine, kein Kinnzacken. Nisis eigenen Hermelin-Entwurf nicht hochladen.
-- **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn (sah aus wie Schuppen).
+- **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn.
 - **Regenbogenschlange:** Aussehen und Losschlängeln sind abgenommen (22.12., Steffi „perfekt“), nicht ohne Wunsch ändern. Ihr Fels läuft nie mit (`userData.fest`); Sockel-Änderungen auch in `schlangeWeg` (`boden`, `nadel`).
+- **Engel und Teufel** (neu nach Rundum-Blatt, von Nisi freigegeben, 22.12.). **Flügel** hängen bei allen am Körper. Der Engelsring schwebt absichtlich.
 - **Elefant** (nach Zielbild, abgenommen): Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
 - **Neu nach Zielbild oder Rundum-Blatt, von Steffi freigegeben (22.12.), nicht auf alte Versionen (`_sitz`, `_wicht`) zurückbauen:** Tiger, Schimpanse (strubbelig), Panda, Roter Panda, Binturong, Borken-Kerl, Blüten-Spross, Zapfen-Wesen, Moos-Kerlchen, Pilz-Knirps, Herbst-Späher, Eichel-Wächter, Ranken-Zwerg, Zauber-Spross und Wurzel-Knirps (Eichel in der Schale; alle samt Schlafpose), Manul (ruhige Mandelaugen, feiner Kajal), Schönlori (nie schielen).
 - **Sichuan-Takin:** neu nach Zielbild, von Steffi freigegeben (22.12.), mit kleinen runden Klauen wie im Bild. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
-- **Nashorn** (Baby nach Zielbild, abgenommen): Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien (wirkten zufällig und alt).
-- **Indischer Riesenflughund** (Baby nach Zielbild, abgenommen): Schlafend in die Flügel gewickelt. Er wird am Ende um 0.16 nach hinten geschoben, damit die Füße beim Kopfüberhängen am Ast bleiben.
+- **Nashorn** (Baby nach Zielbild, abgenommen): Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien.
+- **Indischer Riesenflughund** (Baby nach Zielbild, abgenommen): Schlafend in die Flügel gewickelt. Er ist um 0.16 nach hinten geschoben (Füße am Ast).
 - **Tiere bewegen sich passend** (Steffi, 22.12., gilt für jedes neue): Asien-Tiere laufen auf vier Beinen statt zu hüpfen, Vögel tippeln und schlagen beim Fliegen mit den Flügeln, der Flughund flattert.
 - **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.
-- **Vulkan:** Die alten Versionen wurden als zu roh abgelehnt, nicht aus der Git-Geschichte zurückholen. Die neue (21.12.) gefällt Nisi sehr: keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter. Quellenablauf ist ein kurzer Fall von Becken zu Becken, kein langes Band übers Wasser.
-- **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden (sah wie extra erhöht aus).
+- **Vulkan:** Alte Versionen (zu roh) nicht zurückholen. Die neue gefällt Nisi sehr: keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter. Quellenablauf ist ein kurzer Fall von Becken zu Becken, kein langes Band übers Wasser.
+- **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden.
 - **Wüste:** eine Pyramide, keine Blumen/Büsche, keine Steintürme, kein roter Ball.
 - **Outback:** kein Bumerang, keine blauen Kristalle, keine Felsmalereien; naturell, nicht mehr Blumen.
 - **Zauberbaum:** geschlossene Augen, keine Zähne, keine Rune, keine Eule, keine Laternen am Boden. Laternen, Kissen, Schaukel sind abgenommen.
@@ -67,7 +69,7 @@ Draufsicht: rechts = +x, oben = Mauer (kleines z).
 | `zauberbaum` | Zauberbaum mit Korbschaukel; hinten daneben der Moosgolem **Claude** (Name von Steffi und Nisi, nicht der Wächter-Golem) | `ZBM` (-107.5, 60), `GOLEM` (-113.8, 41.4) | `zauberbaum`, `golemBauen` |
 | `moor` | Moor mit Plateau | `UVO` (-88, 26), `UV`, `uvH` | `ZB.moor` |
 | (`moor`) | Vulkangebiet auf dem Moor-Plateau: Vulkane, Höhle, Leiter-Plattform, heiße Quelle, Geysire | x -122..-77, z 3..35, Höhe 3, `VU`, Station `lava` | `vuBau`, `vuFxBau`/`vuFx` in `ZB.moor` |
-| `urzeit` | Urzeit-Land (Dinos) rechts vom Vulkan, zwei Ebenen: Langhals mit Rutschschwanz, Rippenhöhle, Nest mit Baby, Flugsaurier-Fels, Seilrutsche | x -76..-26, z 3..23, `DI`, `SEIL` | `ZB.urzeit`, `di…` |
+| `urzeit` | Urzeit-Land (Dinos) rechts vom Vulkan, zwei Ebenen, Seilrutsche | x -76..-26, z 3..23, `DI`, `SEIL` | `ZB.urzeit`, `di…` |
 | `outback` | Rote Schlucht, Bach, Riff im See | x 28..55, z 3..31, `ouD`, `ouNatur` | `ZB.outback` |
 | `oase` | Wüste | `WWZ` (24, 44), `WUD` | `ZB.oase` |
 | `teich`, `berg` | Bergsee mit Seearm | `BS` (82, 28), `BSI` Insel | `ZB.teich`, `ZB.berg` |
@@ -96,18 +98,18 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - **Tiere (Laufen):** `GANG` (Beinlage je Art) muss zur Form passen; sitzende Arten haben ein Steh-Modell (`LAUF`, Lage 3 in `petPose`).
 - Die Seilrutsche startet auf der Vulkan-Aussichtsplattform, die gehört zur Zone `moor` (nicht `lava`).
 - Greif: `greifNetze` läuft auch allein im Worker, dort nichts von außen benutzen (ca. 50.000 Dreiecke, für alle Greife geteilt).
+- `kacheln(world,32)` (ganz am Ende) teilt große Welt-Netze beim Start in Kacheln: neue große statische Netze davor anlegen, spätere Änderungen müssen die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` statt aller `PSOL`.
+- Wasserfall-Terrassen (`wfTerrassen`): Grundriss in `wfBecken`/`wfDrin` mitpflegen (Wassertiere außen herum).
 
 ## Offen
-- Wonyoung-Schleifen (22.12.): hochgeladen, laut Nisi noch nicht perfekt; Feinschliff offen.
+- Wonyoung-Schleifen: laut Nisi noch nicht perfekt, Feinschliff offen.
+- Lange Haare + Flügel (Ansätze verdeckt, Flügel gehen durch): erst mit Nisi besprechen.
+- Hüte noch aufzuhübschen: Krone, Katzenohren, Kopfhörer, Astronautenhelm, Ninja-Band, Piratenhut, Pharao.
 - Laufen auf vier Beinen und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel und am Handy offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
 - Golem Claude (22.12.): bisher nur „Hallo sagen“. Rätsel/Aufgaben mit Kleidung als Belohnung besprechen Steffi und Nisi erst, noch nicht bauen.
-- Beschleunigung (22.12., `kacheln(world,32)` ganz am Ende): große Welt-Netze werden beim Start in Kacheln geteilt. Neue große statische Netze davor anlegen; wer ein so großes Netz später ändern will, muss die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` (Zellenliste) statt aller `PSOL`.
-- Asien-Garten (Steffi): Feigenbaum mit Seil, Bambus, Tierbereich (11 Asien-Tiere), Brücke, Laternenplatz hochgeladen. Bei Ruckeln Blumen/Bäume schlanker. Danach auch See-Insel und Kletterbaum hochgeladen. Wasserfall-Terrassen am Adlerberg (`wfTerrassen`, abgespeckt) hochgeladen; Grundriss in `wfBecken`/`wfDrin` (Wassertiere außen herum) mitpflegen.
-- Urzeit (22.12., Nisi): hochgeladen; bei Ruckeln weiter abspecken.
+- Falls es ruckelt: Asien-Garten Blumen/Bäume schlanker, Urzeit abspecken, Regenbogenschlange Schuppen gröber, Zauberwald-Wesen Dreiecke gröber.
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
-- Regenbogenschlange schlängelt beim Eierklau los (22.12., hochgeladen): bei Ruckeln Schuppen gröber.
-- Zauberwald-Wesen (Steffi): 10 von 11 neu (`wichtNetze`, durchsichtige Flügel: Netz `glas`); bei Ruckeln Dreiecke gröber. Lage 2 (wach sitzend) zeigt noch die Stehfigur.
-- Outback-Tierverhalten (22.12., Steffi): nach Bildern hochgeladen (Archiv).
+- Zauberwald-Wesen (Steffi): 10 von 11 neu (`wichtNetze`, durchsichtige Flügel: Netz `glas`). Lage 2 (wach sitzend) zeigt noch die Stehfigur.
 - **Handy-Test** steht fast überall aus (Ruckeln, Ladezeit).
 - Idee, nicht gebaut: Tierwünsche (tägliche Wünsche, Herzen als Belohnung). Vorher mit beiden absprechen.
 - Steffi braucht für ihren alten Spielstand evtl. noch einen Export aus ihrer alten Version.
