@@ -313,7 +313,7 @@ const MC={};
 function mat(c,em){const k=c+'|'+(em||0);return MC[k]||(MC[k]=new R.MeshLambertMaterial({color:c,emissive:em?c:0,emissiveIntensity:em||0,flatShading:true}))}
 function P(par,k,c,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,em=0){const m=new R.Mesh(G[k],mat(c,em));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rx,ry,rz);par.add(m);if(WEICH)m.userData.weich=1;return m}
 let KL={an:false,h:0,leiter:null,st:null};
-let WEICH=0,SCHLAF=null;
+let WEICH=0,SCHLAF=null,KACHELN_AN=false,NAH_AN=false;const NAH=new Map(),NAH_LEER=[];
 const _e=new R.Euler(),_q=new R.Quaternion(),_p=new R.Vector3(),_s=new R.Vector3(),_v=new R.Vector3(),_v2=new R.Vector3();
 function M(x,y,z,sx,sy,sz,rx=0,ry=0,rz=0){_e.set(rx,ry,rz);_q.setFromEuler(_e);return new R.Matrix4().compose(_p.set(x,y,z),_q,_s.set(sx,sy,sz))}
 const jit=(c,a=0.06)=>new R.Color(c).offsetHSL(0,0,rand(-a,a));
@@ -569,7 +569,7 @@ class Base{constructor(cx,col,title,ohneHaus){this.cx=cx;this.slots=[];this.col=
  /* Märchenbogen am Eingang; die Stämme sind fest */
  for(const e of[-1,1])m.add('cyl',0x6a4226,cx+e*7.4,0.8,PEN_Z0,0.8,1.6,0.8);
  zmaerchenbogen(g,cx,PEN_Z0);
- DYN.set(this,m.p.filter(q=>!q.weich));festNeu=true;g.add(m.build(vcMat));world.add(g);this.fg=g;if(this===pBase&&typeof stBuild==='function')stBuild()}
+ DYN.set(this,m.p.filter(q=>!q.weich));festNeu=true;g.add(m.build(vcMat));world.add(g);this.fg=g;if(this===pBase&&typeof stBuild==='function')stBuild();if(KACHELN_AN){kacheln(g,32);if(this===pBase&&stG)kacheln(stG,32)}}
  paint(){for(const s of this.slots)s.m.material=s.i<this.unlocked()?(s.c&&s.c.k==='egg'?soilMat:grassMat):lockMat}}
 
 /* ---------- Kreaturen ---------- */
@@ -13218,7 +13218,7 @@ function stOf(p){const sp=spOf(p),n=sp.n,t=sp.t,by=id=>ST.find(q=>q.id===id);if(
  if(BIG.includes(n))return by(['wald','teich','oase','jungle','schnee','lava','teich','urzeit','kosmos','outback',undefined,'asien'][p.b]);
  for(const q of ST)if(q.names&&q.names.includes(n))return q;
  return ST.find(q=>q.bio&&q.bio.includes(p.b))}
-const solidAt=(x,z,aq,m)=>{for(const q of PSOL){if(aq&&q.w)continue;if(Math.hypot(x-q.x,z-q.z)<q.r+m)return true}return festBei(x,z,0.6+vuBoden(x,z),m)};
+const solidAt=(x,z,aq,m)=>{for(const q of NAH_AN&&m<=2.5?nahBei(x,z):PSOL){if(aq&&q.w)continue;if(Math.hypot(x-q.x,z-q.z)<q.r+m)return true}return festBei(x,z,0.6+vuBoden(x,z),m)};
 /* Wege im eigenen Gehege: Breitensuche auf grobem Raster, damit Tiere um Hindernisse herumlaufen */
 const WZ=0.75,WX0=-PEN_HW,WZ0=WUZ.z,WNX=Math.ceil(2*PEN_HW/WZ),WNZ=Math.ceil((PEN_Z1-WUZ.z)/WZ),WFREI=[new Uint8Array(WNX*WNZ),new Uint8Array(WNX*WNZ)],WVON=new Int32Array(WNX*WNZ),WQ=new Int32Array(WNX*WNZ);
 let WEGDECO=()=>false;
@@ -13355,14 +13355,15 @@ const schwirrSitzt=sp=>sp.ger?sp.ger!=='liane':!(sp.orbit||['bounce','schweb','s
 /* Flügelschlag: im Flug schnell, im Sitzen klappt der Falter langsam auf und zu, im Schlaf still */
 function schwirrFluegel(u,dt){const L=u.pose?u.lagen&&u.lagen[u.pose]&&u.lagen[u.pose].fl:u.fl;if(!L)return;u.fz=(u.fz||Math.random()*9)+dt;
  for(const q of L){const f=q.userData.fl,th=!u.pose?f.m+f.a*Math.sin(u.fz*f.w+f.ph):u.pose===2?f.sitz*(0.5-0.5*Math.cos(u.fz*1.7)):0;q.rotation.z=-f.s*th}}
-function petsUpdate(base,dt){const[bx0,bx1]=base.bounds(),x0=bx0+2.5,x1=bx1-2.5,z0=PEN_Z0+2.5,z1=PEN_Z1-2,ps=[],eggs=[];for(const s of base.slots)if(s.c&&s.obj){if(s.c.k==='pet')ps.push(s);else eggs.push(s)}
+function petsUpdate(base,dt){if(base===pBase){nahNeu();NAH_AN=true}try{petsSchritt(base,dt)}finally{NAH_AN=false}}
+function petsSchritt(base,dt){const[bx0,bx1]=base.bounds(),x0=bx0+2.5,x1=bx1-2.5,z0=PEN_Z0+2.5,z1=PEN_Z1-2,ps=[],eggs=[];for(const s of base.slots)if(s.c&&s.obj){if(s.c.k==='pet')ps.push(s);else eggs.push(s)}
  for(const s of ps){const o=s.obj,u=o.userData,Q=o.position,qx=Q.x,qz=Q.z;if(u.aq===undefined){const q=base===pBase?stOf(s.c.p):null;u.aq=q&&q.id==='teich'?1:0;u.mw=q&&q.id==='moor'?1:0;u.heim=q||null;if(u.frisch){u.frisch=0;if(q&&!s.c.p.folgt){const[hx,hz]=u.aq&&SEE.d?pickSee(s):pickPt(q.x-q.hw*0.6,q.x+q.hw*0.6,q.z-q.hh*0.6,q.z+q.hh*0.6,0);u.heimweg={x:hx,z:hz,t:-1.6,w:null}}}else if(u.aq&&SEE.d&&!s.c.p.folgt){const[px,pz]=pickSee();Q.x=px;Q.z=pz;u.wait=rand(0,2)}}const hl=!!HOL&&HOL.o===o,fo=!hl&&!(petA&&petA.schmus&&petA.o===o)&&base===pBase&&!!s.c.p.folgt&&!(u.act&&(u.act.sp.ger||u.act.besuch)),busy=!hl&&!fo&&base===pBase&&u.act?actStep(s,dt):false,hold=busy&&(u.act.ph==='up'||u.act.ph==='down'||u.act.ph==='flug'),yKeep=Q.y;
   if(hl)holLauf(u,Q,dt);else if(fo)folge(u,Q,dt);else if(u.heimweg&&!u.act)heimweg(s,dt);else if(u.treff&&!u.act)spassLauf(s,dt);else if(!busy){if(u.wait>0){u.wait-=dt;u.mv=0;if(u.wait<=0){if(!(base===pBase&&Math.random()<(s.c.p&&spOf(s.c.p).n==='Flamingo'?(bsExt(Q.x,Q.z)>0.6?0.08:0.25):u.fw?0.85:0.5)&&actPlan(s))){const t=(u.mw&&Math.random()<(moorIn(Q.x,Q.z,0.98)?0.85:0.7)&&pickMoor(s))||(u.aq&&SEE.d&&Math.random()<(s.c.p&&spOf(s.c.p).n==='Flamingo'?0.97:0.85)?pickSee(s):u.heim&&Math.random()<0.92?pickPt(Math.max(x0,u.heim.x-u.heim.hw),Math.min(x1,u.heim.x+u.heim.hw),Math.max(penZ0(u.heim.x)+2.5,u.heim.z-u.heim.hh),Math.min(z1,u.heim.z+u.heim.hh),u.aq):pickPt(x0,x1,z0,z1,u.aq));u.tx=t[0];u.tz=t[1]}}}
   else{const dx=u.tx-Q.x,dz=u.tz-Q.z,d=Math.hypot(dx,dz);if(d<0.5||(u.mt=(u.mt||0)+dt)>9){u.mt=0;u.wait=rand(1.5,5);u.mv=0}else{const st=Math.min(d,u.spd*(u.act&&u.act.besuch?2:1)*dt);let ux=dx/d,uz=dz/d;if(base===pBase&&!(u.act&&u.act.weg)){const w=petSteer(Q,dx,dz,u.aq,u,dt);ux=w[0];uz=w[1]}Q.x+=ux*st;Q.z+=uz*st;u.yaw=angLerp(u.yaw,Math.atan2(ux,uz),Math.min(1,dt*5));u.mv=1}}
   const nah=petA&&petA.schmus&&petA.o===o;for(const q of ps)if(!nah&&q!==s&&!q.obj.userData.fliegt){const ox=Q.x-q.obj.position.x,oz=Q.z-q.obj.position.z,d=Math.hypot(ox,oz);if(d<2.6&&d>0.001){const k=(2.6-d)*dt*2/d;Q.x+=ox*k;Q.z+=oz*k}}
   if(!(u.act&&u.act.durch))for(const e of eggs){const ox=Q.x-e.obj.position.x,oz=Q.z-e.obj.position.z,d=Math.hypot(ox,oz);if(d<2.2&&d>0.001){const k=(2.2-d)*dt*3/d;Q.x+=ox*k;Q.z+=oz*k}}
   if(!(u.act&&u.act.durch&&u.act.ph==='go'||u.heimweg&&u.heimweg.durch))for(const c of chars){const ox=Q.x-c.pos.x,oz=Q.z-c.pos.z,d=Math.hypot(ox,oz);if(!nah&&d<2.6&&d>0.001){const k=(2.6-d)*dt*4/d;Q.x+=ox*k;Q.z+=oz*k}if(u.wait>0&&!u.treff&&d<6)u.yaw=angLerp(u.yaw,Math.atan2(-ox,-oz),Math.min(1,dt*4))}
-  if(!(u.act&&u.act.durch&&u.act.ph==='go'||u.heimweg&&u.heimweg.durch)){pushOut(Q,Q.x,Q.z,0.55,u.aq?5:4);vuWeiche(Q,qx,qz)}Q.x=clamp(Q.x,x0,x1);Q.z=clamp(Q.z,penZ0(Q.x)+(u.act&&u.act.durch||u.heimweg&&u.heimweg.durch?0.5:2.5),z1)}
+  if(!(u.act&&u.act.durch&&u.act.ph==='go'||u.heimweg&&u.heimweg.durch)){pushOut(Q,Q.x,Q.z,0.55,u.aq?5:4,NAH_AN?nahBei(Q.x,Q.z):null);vuWeiche(Q,qx,qz)}Q.x=clamp(Q.x,x0,x1);Q.z=clamp(Q.z,penZ0(Q.x)+(u.act&&u.act.durch||u.heimweg&&u.heimweg.durch?0.5:2.5),z1)}
   u.ph+=dt*(u.mv?(u.glide?5:9):2.6);const k=Math.sin(u.ph),sc=u.sc;
   if(u.rutsch){Q.y=-0.06*sc;const q=u.mv?k:k*0.3;o.scale.set(sc*(1-0.025*q),sc*(1-0.05*q),sc*(1+0.08*q))}
   else if(u.schwirr)schwirrStep(s,dt);
@@ -13817,7 +13818,10 @@ function placeOk(id,x,z){const r=DECO[id].r;if(z<2.5)return false;for(const b of
 function updatePlacing(t){if(!placing)return;const x=clamp(Pl.pos.x+Math.sin(Pl.yaw)*4.2,-(SZW-3),SZW-3),z=clamp(Pl.pos.z+Math.cos(Pl.yaw)*4.2,2.5,SZD-3);placing.x=x;placing.z=z;placing.ok=Pl.pos.z>=0&&placeOk(placing.id,x,z);placing.g.position.set(x,0,z);placing.g.rotation.y=placing.ry;placing.g.visible=placing.ok||(t*5%2<1.2)}
 function putDeco(){if(!placing||!placing.ok)return;const id=placing.id;if(!(S.inv[id]>0)){cancelPlace();return}S.inv[id]--;const d={id,x:placing.x,z:placing.z,ry:placing.ry};S.deco.push(d);addDecoObj(d);float(DECO[id].n+' steht!','#7dffa6',d.x,4,d.z);if(!(S.inv[id]>0))cancelPlace();save()}
 function packDeco(i){const d=S.deco[i];if(!d)return;world.remove(decoObjs[i]);decoObjs.splice(i,1);S.deco.splice(i,1);wegNeu();S.inv[d.id]=(S.inv[d.id]||0)+1;float('Im Rucksack','#ffffff',d.x,4,d.z);save()}
-function pushOut(o,x,z,rr,fl){fl=fl||0;for(const q of PSOL){if((fl&1&&q.w)||(fl&2&&q.p)||(q.top&&o.jy>=q.top-0.3)||(q.tier&&!(fl&4)))continue;const r=q.r+(q.top?0.35:q.tier?0.3:rr),dx=o.x-q.x,dz=o.z-q.z,dd=Math.hypot(dx,dz);if(dd<r&&dd>0.001){const w=q.tier?Math.min(r,dd+0.25):r;o.x=q.x+dx/dd*w;o.z=q.z+dz/dd*w}}for(const d of S.deco){const D=DECO[d.id];if(D.nocol)continue;const r=D.r+rr,dx=o.x-d.x,dz=o.z-d.z,dd=Math.hypot(dx,dz);if(dd<r&&dd>0.001){o.x=d.x+dx/dd*r;o.z=d.z+dz/dd*r}}}
+/* Nachbarschaftsliste: welche Hindernisse liegen in welchem 4-m-Feld? Die Tiere prüfen dann nur diese statt alle. Wird jedes Bild neu gefüllt. */
+function nahNeu(){NAH.clear();for(const q of PSOL){const r=q.r+3,x1=Math.floor((q.x+r)/4),z1=Math.floor((q.z+r)/4);for(let i=Math.floor((q.x-r)/4);i<=x1;i++)for(let j=Math.floor((q.z-r)/4);j<=z1;j++){const k=i*4096+j;let l=NAH.get(k);if(!l)NAH.set(k,l=[]);l.push(q)}}}
+function nahBei(x,z){return NAH.get(Math.floor(x/4)*4096+Math.floor(z/4))||NAH_LEER}
+function pushOut(o,x,z,rr,fl,L){fl=fl||0;for(const q of L||PSOL){if((fl&1&&q.w)||(fl&2&&q.p)||(q.top&&o.jy>=q.top-0.3)||(q.tier&&!(fl&4)))continue;const r=q.r+(q.top?0.35:q.tier?0.3:rr),dx=o.x-q.x,dz=o.z-q.z,dd=Math.hypot(dx,dz);if(dd<r&&dd>0.001){const w=q.tier?Math.min(r,dd+0.25):r;o.x=q.x+dx/dd*w;o.z=q.z+dz/dd*w}}for(const d of S.deco){const D=DECO[d.id];if(D.nocol)continue;const r=D.r+rr,dx=o.x-d.x,dz=o.z-d.z,dd=Math.hypot(dx,dz);if(dd<r&&dd>0.001){o.x=d.x+dx/dd*r;o.z=d.z+dz/dd*r}}}
 
 /* alles aufbauen */
 if(!TORM){TORM=new R.MeshLambertMaterial({vertexColors:true,side:R.DoubleSide,emissive:0x2c1626});TORB=new R.MeshLambertMaterial({color:0xfff0b4,emissive:0xffc24a,emissiveIntensity:0.4});TORS=new R.MeshBasicMaterial({color:0xfff6c0,side:R.DoubleSide})}
@@ -14049,14 +14053,14 @@ if(earned>1)$('welcome').textContent=`Willkommen zurück! Deine Pets haben in de
 const go=$('go');
 /* der Knopf geht erst auf, wenn die Welt einmal fertig gezeichnet ist, sonst steht man kurz im Leeren */
 /* ---- Schneller am Handy: große Welt-Netze in Kacheln teilen (sieht gleich aus). Gezeichnet, auch für den Schatten, wird dann nur, was im Bild ist. ---- */
-function kacheln(root,S){const li=[],p=new R.Vector3();root.updateMatrixWorld(true);
+function kacheln(root,S){KACHELN_AN=true;const li=[],p=new R.Vector3();root.updateMatrixWorld(true);
  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||o.material.transparent)return;const g=o.geometry,a=g.attributes.position;
   if(!a||a.usage===35048||Object.keys(g.morphAttributes).length||g.drawRange.count!==Infinity||(g.index?g.index.count:a.count)<18000)return;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()>20)li.push(o)});
  for(const m of li){const g=m.geometry,pos=g.attributes.position,I=g.index?g.index.array:null,n=I?g.index.count:pos.count,B=new Map();
   for(let t=0;t<n;t+=3){const a=I?I[t]:t,b=I?I[t+1]:t+1,c=I?I[t+2]:t+2;p.set((pos.getX(a)+pos.getX(b)+pos.getX(c))/3,0,(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))/3).applyMatrix4(m.matrixWorld);const k=Math.floor(p.x/S)+','+Math.floor(p.z/S);let l=B.get(k);if(!l)B.set(k,l=[]);l.push(a,b,c)}
   if(B.size<2)continue;let erst=null;
   for(const l of B.values()){const h=new R.BufferGeometry(),bb=new R.Box3();for(const k in g.attributes)h.setAttribute(k,g.attributes[k]);h.setIndex(new R.BufferAttribute(new Uint32Array(l),1));for(const i of l)bb.expandByPoint(p.fromBufferAttribute(pos,i));h.boundingBox=bb;h.boundingSphere=bb.getBoundingSphere(new R.Sphere());
-   if(!erst)erst=h;else{const x=new R.Mesh(h,m.material);x.castShadow=m.castShadow;x.receiveShadow=m.receiveShadow;x.renderOrder=m.renderOrder;m.add(x)}}
+   if(!erst)erst=h;else{const x=new R.Mesh(h,m.material);x.castShadow=m.castShadow;x.receiveShadow=m.receiveShadow;x.renderOrder=m.renderOrder;x.userData.merged=m.userData.merged;m.add(x)}}
   m.geometry=erst;m.frustumCulled=true}}
 kacheln(world,32);
 let warm=3;function bereit(){go.disabled=false;go.textContent="Los geht's"}

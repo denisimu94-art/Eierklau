@@ -81,7 +81,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Greif: `greifNetze` läuft auch allein im Worker, dort nichts von außen benutzen (ca. 50.000 Dreiecke, für alle Greife geteilt).
 
 ## Offen
-- Beschleunigung (22.12., `kacheln(world,32)` ganz am Ende): große Welt-Netze werden beim Start in Kacheln geteilt. Neue große statische Netze davor anlegen; wer ein so großes Netz später ändern will, muss die Kind-Netze mitdenken. Handy-Test offen.
+- Beschleunigung (22.12., `kacheln(world,32)` ganz am Ende): große Welt-Netze werden beim Start in Kacheln geteilt. Neue große statische Netze davor anlegen; wer ein so großes Netz später ändern will, muss die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` (Zellenliste) statt aller `PSOL`. Handy-Test offen.
 - Asien-Garten (Steffi): am 22.12. Feigenbaum mit Seil, Bambus, Tierbereich (11 Asien-Tiere), Brücke, Laternenplatz hochgeladen. Handy-Test offen (bei Ruckeln Blumen/Bäume schlanker). Danach auch See-Insel und Kletterbaum hochgeladen. Noch in Arbeit, erst Bilder zeigen: Wasserfall-Terrassen (nur Test, ca. 6 % mehr Dreiecke).
 - Vulkangebiet: Handy-Test offen (Ruckeln, Ladezeit). Danach rechts daneben das Dino-Gebiet (Nisi), gehört nicht in den Vulkan.
 - Urzeit: Spielplatz entfernt, Nisi und Steffi planen das neu.

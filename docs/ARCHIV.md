@@ -998,3 +998,8 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Dreiecke: sitzend ca. 50.000, liegend ca. 40.000.
 - Schnabel: erst als runder Klumpen abgelehnt ("furchtbar"), jetzt aus Längsschnitten (Nasenrücken, Haken, Mundkante, Unterschnabel). Augen berühren den Schnabel nicht.
 - Geprüft: Skript lädt, alle Posen im Ersatz-Test ohne Fehler, Worker-Code allein ohne NaN. Nicht geprüft: laufendes Spiel, `ek.py`, Handy. Bilder aus eigenem Zeichenprogramm, nicht aus three.js.
+
+## Ruckeln: Tier-Anstoß und Laufband (22.12., mit Steffi)
+- `nahNeu`/`nahBei`: Hindernisse in 4-m-Zellen, nur während `petsUpdate` im eigenen Gehege. Gleiches Ergebnis in 60.000 Stichproben; `update()` mit 150 Tieren auf dem Rechner 6,9 → 3,5 ms.
+- `setTread` baute neue ungekachelte Netze, die Beschleunigung ging bis zum Neuladen verloren. Jetzt wird danach neu gekachelt.
+- Offen: erstes Hinlegen/Kuscheln baut das Tiermodell neu (bis ca. 0,4 s auf dem Rechner). Handy-Test offen.
