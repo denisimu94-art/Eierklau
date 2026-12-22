@@ -10095,7 +10095,7 @@ function makePet(p,sc=1){SCHLAF=p.schlaf?{beine:[],sitz:0,wach:p.schlaf===2}:nul
    for(const s of[-1,1]){const cv=new R.CatmullRomCurve3([FV(s*0.68,hy+0.32,hz-0.14),FV(s*0.9,hy-0.4,hz+0.06),FV(s*0.8,hy-1.05,hz+0.38)]);
     haut(20,20,(u,v)=>{const p=cv.getPoint(1-u),a=v*Math.PI*2,r=Math.sqrt(Math.min(1,u*5));return[p.x+0.2*r*Math.sin(a),p.y,p.z+(0.13+0.13*u)*r*Math.cos(a)]},[[gold,0,0.15],[c2,0.15,0.35],[gold,0.35,0.45],[c2,0.45,0.65],[gold,0.65,0.75],[c2,0.75,1]])}
    A('s',gold,0,hy+0.5,hz+0.63,0.22,0.28,0.12,-0.6,0,0);A('s',0x2ee6c0,0,hy+0.52,hz+0.69,0.1,0.13,0.07,-0.6,0,0,0.4);
-   schwanzTeil(g,[[0,0.55,-0.6],[0.38,0.24,-1.02],[0.98,0.28,-0.92],[1.24,0.72,-0.55],[1.18,1.3,-0.42]],()=>zug([[0,0.55,-0.6],[0.38,0.24,-1.02],[0.98,0.28,-0.92],[1.24,0.72,-0.55],[1.18,1.3,-0.42]],[[0,0.13],[0.8,0.095],[1,0.07]],c1,16,40));arme()}
+   schwanzTeil(g,[[0,0.55,-0.6],[0.38,0.24,-1.02],[0.98,0.28,-0.92],[1.24,0.72,-0.55],[1.18,1.3,-0.42]],()=>zug([[0,0.55,-0.6],[0.38,0.24,-1.02],[0.98,0.28,-0.92],[1.24,0.72,-0.55],[1.18,1.3,-0.42]],[[0,0.13],[0.8,0.095],[1,0.07]],c1,16,40));const va=g.children.length;arme();if(!SCHLAF)g.children.slice(va).forEach((m,i)=>{const s=i?1:-1;ouGelenk(g,[m],'ouArm',s,[s*0.42*f,1.47,0.14])})}
   else if(n==='Erdmännchen'){mc=pmat(lighten(c1,0.55),0.1);nc=0x241814;nw=0.12;nh=0.1;bg=c2;
    o({typ:'rund',b:P(0.72,0.28,-0.12),d:[1,0.6,0],L:0.34,W:0.42,T:0.22,col:c2});
    for(const s of[-1,1])fleck(H,HR,s*27,8,22,17,s*-28,c2,0.008);
@@ -15206,6 +15206,17 @@ ZB.oase=(g,H,st)=>{wuBau(g,H,st);const S=st.s,lo=(x,z)=>[(x-st.x)/S,(z-st.z)/S],
   {const pf=WUD.pyr.z+WUD.pyr.b*0.5+2.6;Hl(WUD.pyr.x-3.4,pf,0.05,WUD.pyr.x-3.4,pf+1.2,{act:'sleep'});Hl(WUD.pyr.x+3.6,pf+0.2,0.05,WUD.pyr.x+3.6,pf+1.4,{act:'sleep'})}
   Hl(WUD.pyr.x,WUD.pyr.z+WUD.pyr.b*0.5+3.2,0,WUD.pyr.x,WUD.pyr.z+WUD.pyr.b*0.5+4.4,{act:'sit',em:'✨'});Hl(WUD.pyr.x+WUD.pyr.b*0.5+2.8,WUD.pyr.z+2,0,WUD.pyr.x+WUD.pyr.b*0.5+3.6,WUD.pyr.z+3.2,{act:'sit',em:'💎'});
   Hl(opx-1.2,opz+4.7,0.05,opx-1.2,opz+5.8,{act:'sleep'});Hl(opx+3.6,opz+4.2,0.05,opx+3.6,opz+5.3,{act:'sleep'});Hl(WUD.korb[0]+2.2,WUD.korb[1]+2.4,0,WUD.korb[0]+2.2,WUD.korb[1]+3.6,{act:'sit',em:'🎵'});
+  /* eigene Plätze der Wüstentiere (Steffi 22.12.) */
+  {const eig=(art,x,z,act,em,dreh,o)=>Hl(x,z,wuH(x,z)+0.05,x,z+1.3,{act,em,dreh,eigen:art,fuer:[art],lift:1,...o});
+   eig('Fennek',27.0,36.2,'lauschen','👂',-0.5);eig('Fennek',14.8,44.2,'lauschen','👂',0.7);
+   eig('Echse',30.6,39.6,'liegestuetz','💪',-0.6);eig('Echse',27.8,45.8,'liegestuetz','💪',0.6);
+   eig('Kamel',30.6,54.0,'knien','🌿',-0.7);eig('Kamel',15.6,39.8,'knien','🌿',0.9);
+   eig('Sphinxkatze',22.4,46.3,'sphinx','👑',0);
+   for(const[x,z]of[[28.0,35.0],[29.4,36.6],[27.6,38.2]])eig('Erdmännchen',x,z,'wache','👀',0);
+   eig('Erdmännchen',31.4,37.2,'buddeln','⛏️',-0.8,{farbe:WT_SAND});eig('Erdmännchen',27.2,40.9,'buddeln','⛏️',0.5,{farbe:WT_SAND});
+   eig('Gürteltier',25.6,32.4,'kullern','👃',0.5);eig('Gürteltier',33.6,44.0,'kullern','👃',-1.2);
+   eig('Basilisk',31.0,45.4,'schlaengeln','🐍',0);eig('Karakal',16.0,33.4,'sprung','❗',0.5);
+   eig('Kojote',27.0,29.4,'heulen','🎶',-0.3);eig('Pfauenspinne',28.6,52.8,'spinntanz','💃',0)}
   }};
 /* ======== Schneeland neu: Bau (20.12.) ======== */
 /* ======== Übergänge (21.12., Nisis Wunsch): der Boden von Einhorn-Wiese, Schneeland und Kosmos fließt ineinander ========
@@ -18786,8 +18797,9 @@ function ouNatur(W,st,sp,sol){
  ouTierPlaetze(W,st,sp,sol);
 }
 /* ---- Outback-Tiere (22.12., Steffi): jedes hat seine Eigenheit ---- */
-const OU_ARTEN=new Set(['Känguru','Koala','Vogelspinne','Ameisenigel','Dornteufel','Emu','Zebrafink','Waran','Bilby','Kragenechse','Rosakakadu']);
-const OU_ACT={lummel:1,boxen:1,klammern:1,brueten:1,duschen:1,plantschen:1,maennchen:1,trinkfuss:1,buddeln:1,ohren:1,schlecken:1};
+const OU_ARTEN=new Set(['Känguru','Koala','Vogelspinne','Ameisenigel','Dornteufel','Emu','Zebrafink','Waran','Bilby','Kragenechse','Rosakakadu','Fennek','Echse','Kamel','Sphinxkatze','Erdmännchen','Gürteltier','Basilisk','Karakal','Kojote','Pfauenspinne']);
+const OU_ACT={lummel:1,boxen:1,klammern:1,brueten:1,duschen:1,plantschen:1,maennchen:1,trinkfuss:1,buddeln:1,ohren:1,schlecken:1,lauschen:1,liegestuetz:1,knien:1,sphinx:1,wache:1,kullern:1,schlaengeln:1,sprung:1,heulen:1,spinntanz:1};
+const WT_ACT={lauschen:1,liegestuetz:1,knien:1,sphinx:1,wache:1,kullern:1,schlaengeln:1,sprung:1,heulen:1,spinntanz:1},WT_SAND=[0xe9c27a,0xd2a45c];
 /* die seit „vor“ angehängten Teile werden ein eigenes Gelenk mit Drehpunkt (Arme, Spinnenbeine, Halskrause) */
 function ouGelenk(g,teile,name,wert,pivot){const q=new R.Group();q.userData.keep=1;q.userData[name]=wert;q.position.set(...pivot);g.add(q);for(const m of teile){m.position.sub(q.position);q.add(m)}return q}
 /* kleine fliegende Teilchen: Wassertropfen und Sand */
@@ -18799,8 +18811,43 @@ const ouEmo=(o,z,h=3.4)=>{const u=o.userData,m=emo(z,0.9);m.position.set(o.posit
 /* Modellhöhe (einmal gemessen), für „nur die Ohren gucken raus“ */
 function ouHoehe(o){const u=o.userData;if(!u.ouH_){const b=new R.Box3();o.updateMatrixWorld(true);o.traverse(m=>{if(m.isMesh&&m.visible)b.expandByObject(m)});u.ouH_=Math.max(1,(b.max.y-o.position.y)/(o.scale.y||1))}return u.ouH_}
 function ouTeile(o,name,fn){o.traverse(m=>{const w=m.userData[name];if(w!==undefined)fn(m,w)})}
+/* Wüste (Steffi 22.12.): arttypische Beschäftigungen, gleiche Plätze-Technik wie im Outback */
+function wtStaub(x,y,z,n,w=1.6,h=3){for(let i=0;i<n;i++)ouFunke(x+rand(-0.3,0.3),y+0.15,z+rand(-0.3,0.3),rand(-w,w),rand(h*0.5,h),rand(-w,w),WT_SAND[i%2],rand(0.06,0.11),0.6)}
+function wtPose(o){const u=o.userData,a=u.act,sp=a.sp,Q=o.position,sc=u.sc,t=a.t,k=Math.min(1,t/0.8),p=sp.act,atem=1+0.022*Math.sin(t*1.8),yaw0=sp.dreh||0;
+ const dreh=(rx,rz)=>o.rotation.set(rx,u.yaw,rz),zu=y=>{u.yaw=angLerp(u.yaw,y,0.14)};
+ if(p==='lauschen'){/* Fennek: lauscht am Sand, springt los und buddelt */const w=t%8;
+  if(w<4){zu(yaw0);Q.y=sp.y;dreh(0.3*k,0.3*Math.tanh(3*Math.sin(t*1.6)));if(w<0.1&&!a.e){a.e=1;ouEmo(o,'👂')}}
+  else if(w<4.8){a.e=0;const f=(w-4)/0.8;Q.y=sp.y+4*f*(1-f)*1.5*sc;dreh(-0.4+1.1*f,0)}
+  else{Q.y=sp.y+Math.abs(Math.sin(t*16))*0.06;dreh(0.6+0.08*Math.sin(t*16),0);const fx=Math.sin(u.yaw),fz=Math.cos(u.yaw);if(Math.random()<0.7)wtStaub(Q.x+fx*sc,sp.y,Q.z+fz*sc,2)}return}
+ if(p==='liegestuetz'){/* Echse: Liegestütze, dann heiße Füße */const w=t%8;zu(yaw0);o.scale.set(sc,sc,sc);
+  if(w<4.6){const h=Math.max(0,Math.sin(w*5.5));Q.y=sp.y+h*0.3*sc;dreh(-0.22*h,0)}else{const h=Math.sin(t*9);Q.y=sp.y+Math.abs(h)*0.16*sc;dreh(-0.05,0.28*h)}return}
+ if(p==='knien'){/* Kamel: erst vorne runter, dann ganz hinlegen und kauen */const vor=Math.min(1,t/0.9),ab=Math.min(1,Math.max(0,(t-0.9)/1.1));zu(yaw0);
+  Q.y=sp.y-ouHoehe(o)*sc*0.3*ab-0.08*sc*vor*(1-ab);const kau=ab>=1&&t%7<4.5;dreh(0.3*vor*(1-ab),kau?0.045*Math.sin(t*6.5):0);if(kau)o.rotation.y=u.yaw+0.05*Math.sin(t*6.5);o.scale.set(sc*atem,sc,sc*atem);return}
+ if(p==='sphinx'){/* Sphinxkatze: sitzt würdevoll vor der Pyramide und putzt sich */const w=t%10,putz=w>6;zu(yaw0);Q.y=sp.y;dreh(putz?0.14+0.05*Math.sin(t*7):-0.06,0);o.scale.set(sc,sc*atem,sc);
+  ouTeile(o,'ouArm',(m,s)=>m.rotation.set(s>0&&putz?-2.15+0.25*Math.sin(t*7):-0.5,0,s>0&&putz?-0.35:0));return}
+ if(p==='wache'){/* Erdmännchen: machen sich lang und gucken alle gleichzeitig in dieselbe Richtung */const T=performance.now()/1000,r=[0,0.95,0,-0.95][(T/2.4|0)%4];zu(yaw0+r);Q.y=sp.y;dreh(-0.04,0);o.scale.set(sc*0.94,sc*(1+0.16*k),sc*0.94);return}
+ if(p==='kullern'){/* Gürteltier: wühlt mit der Nase und kugelt ab und zu vorwärts */const w=t%8;zu(yaw0);const H=ouHoehe(o)*sc,fx=Math.sin(u.yaw),fz=Math.cos(u.yaw);
+  if(w<5){Q.x=sp.x;Q.z=sp.z;Q.y=sp.y;dreh(0.34+0.1*Math.sin(t*11),0.05*Math.sin(t*5.5));o.scale.set(sc,sc,sc);if(Math.random()<0.25)wtStaub(Q.x+fx*1.1*sc,sp.y,Q.z+fz*1.1*sc,1,0.9,2)}
+  else if(w<6.4){const f=(w-5)/1.4,an=f*Math.PI*2,c=H*0.45,v=Math.sin(f*Math.PI)*1.1;Q.y=sp.y+c*(1-Math.cos(an));Q.x=sp.x+fx*(v-c*Math.sin(an));Q.z=sp.z+fz*(v-c*Math.sin(an));dreh(an,0);o.scale.set(sc*1.08,sc*0.9,sc*0.92)}
+  else{Q.x=sp.x;Q.z=sp.z;Q.y=sp.y;dreh(0,0);o.scale.set(sc,sc,sc)}return}
+ if(p==='schlaengeln'){/* Basilisk: Achterschleife mit Spur, dann aufrichten */const w=t%11,m=Math.min(w,8),tau=(t/11|0)*8+m,om=Math.PI/4,A=1.5,B=0.6;
+  Q.x=sp.x+Math.sin(tau*om)*A;Q.z=sp.z+Math.sin(tau*om*2)*B;Q.y=sp.y;
+  if(w<8){u.yaw=angLerp(u.yaw,Math.atan2(A*Math.cos(tau*om),2*B*Math.cos(tau*om*2)),0.2);dreh(0,0.12*Math.sin(t*9));o.scale.set(sc,sc,sc);if(Math.random()<0.4)ouFunke(Q.x,sp.y+0.1,Q.z,0,0.3,0,WT_SAND[1],0.1,1.6)}
+  else{zu(yaw0);const h=Math.sin((w-8)/3*Math.PI);dreh(-0.12*h,0.16*h*Math.sin(t*8));o.scale.set(sc*(1-0.08*h),sc*(1+0.28*h),sc*(1-0.08*h))}return}
+ if(p==='sprung'){/* Karakal: duckt sich und springt senkrecht hoch */const w=t%4.6;zu(yaw0+Math.floor(t/4.6)%3*0.8);
+  if(w<1.4){const d=Math.min(1,w/0.6);Q.y=sp.y;dreh(0.12*d,w>0.8?0.06*Math.sin(t*30):0);o.scale.set(sc*(1+0.08*d),sc*(1-0.2*d),sc)}
+  else if(w<2.4){const f=w-1.4;Q.y=sp.y+4*f*(1-f)*3*sc;dreh(-0.5*Math.cos(f*Math.PI),0);o.scale.set(sc*0.94,sc*1.12,sc*0.94);a.land=1}
+  else{Q.y=sp.y;dreh(0,0);o.scale.set(sc,sc*atem,sc);if(a.land){a.land=0;wtStaub(Q.x,sp.y,Q.z,10,2,2.6);ouEmo(o,'✨')}}return}
+ if(p==='heulen'){/* Kojote: heult in den Himmel, jagt dann seinen Schwanz */const w=t%12;
+  if(w<4.5){zu(yaw0);const h=Math.min(1,w/0.6)*(w>3.9?(4.5-w)/0.6:1);Q.x=sp.x;Q.z=sp.z;Q.y=sp.y+0.12*sc*h;dreh(-0.62*h,0.02*h*Math.sin(t*24));o.scale.set(sc,sc,sc);if(w>0.5&&w<0.6&&!a.e){a.e=1;ouEmo(o,'🎶')}if(w>2.4&&w<2.5&&a.e===1){a.e=2;ouEmo(o,'🎵')}}
+  else if(w<9){a.e=0;u.yaw+=0.16;const h=Math.abs(Math.sin(t*9));Q.x=sp.x+Math.cos(u.yaw)*0.35;Q.z=sp.z-Math.sin(u.yaw)*0.35;Q.y=sp.y+h*0.25*sc;dreh(0.14,-0.18);if(Math.random()<0.2)wtStaub(Q.x,sp.y,Q.z,1,1,2)}
+  else{Q.x=sp.x;Q.z=sp.z;Q.y=sp.y;dreh(0,0.14*Math.sin(t*3));o.scale.set(sc*atem,sc,sc*atem)}return}
+ if(p==='spinntanz'){/* Pfauenspinne: Balztanz hin und her mit kleinen Hüpfern */const w=t%7,sw=Math.sin(t*4.2);zu(yaw0);const rx=Math.cos(yaw0),rz=-Math.sin(yaw0);
+  if(w<5){Q.x=sp.x+rx*sw*0.6*k;Q.z=sp.z+rz*sw*0.6*k;Q.y=sp.y+Math.abs(Math.cos(t*4.2))*0.2*sc;dreh(-0.2,-0.28*Math.cos(t*4.2));o.scale.set(sc,sc,sc)}
+  else{const h=Math.abs(Math.sin(t*10));Q.x=sp.x;Q.z=sp.z;Q.y=sp.y+h*0.45*sc;dreh(-0.3,0);o.scale.set(sc*(1+0.14*h),sc*(1+0.14*h),sc);if(!a.e){a.e=1;ouEmo(o,'💃')}}if(w<0.2)a.e=0;return}}
 /* Haltung an den eigenen Plätzen */
 function ouPose(o){const u=o.userData,a=u.act,sp=a.sp,Q=o.position,sc=u.sc,t=a.t,k=Math.min(1,t/0.8),dt=1/60,p=sp.act;u.schaukelt=1;u.ouAn=1;
+ if(WT_ACT[p]){o.rotation.order='YXZ';wtPose(o);return}
  ouTeile(o,'ouFlug',(m,s)=>m.rotation.z=u.flattert?s*(0.95+0.75*Math.sin(t*23)):0);o.rotation.order='YXZ';
  if(sp.dreh!==undefined&&a.yaw0===undefined){u.yaw=angLerp(u.yaw,sp.dreh,0.14)}
  const dreh=(rx,rz)=>o.rotation.set(rx,u.yaw,rz),atem=1+0.022*Math.sin(t*1.8);
@@ -18819,13 +18866,17 @@ function ouPose(o){const u=o.userData,a=u.act,sp=a.sp,Q=o.position,sc=u.sc,t=a.t
   const w=Math.sin(t*3);Q.x=sp.x+Math.sin(u.yaw)*w*0.14*sc;Q.z=sp.z+Math.cos(u.yaw)*w*0.14*sc;Q.y=sp.y;dreh(Math.sin(t*3+1.2)*0.08,0);
   if(Math.random()<0.06)ouFunke(Q.x+rand(-0.5,0.5)*sc,sp.y+0.2,Q.z+rand(-0.5,0.5)*sc,0,rand(1.4,2.2),0,0x9fe8f4,0.06,0.45);return}
  if(p==='buddeln'){const g=t%6<4.4;Q.y=sp.y+(g?Math.abs(Math.sin(t*16))*0.06:0);dreh(g?0.58+0.08*Math.sin(t*16):-0.05,g?Math.sin(t*16)*0.06:0);
-  if(g){const fx=Math.sin(u.yaw),fz=Math.cos(u.yaw);for(let i=0;i<3;i++){const r=Math.random()<0.5?-1:1,v=rand(1.8,3.6)*r;ouFunke(Q.x+fx*1.0*sc+rand(-0.2,0.2),sp.y+0.25,Q.z+fz*1.0*sc+rand(-0.2,0.2),fz*v-fx*rand(0,1),rand(3.2,5.4),-fx*v-fz*rand(0,1),Math.random()<0.5?0xb4592c:0x8a3c1c,rand(0.06,0.12),0.7)}}else if(t%6>5.2&&!a.schau){a.schau=1;ouEmo(o,'👀')}if(g)a.schau=0;return}
+  if(g){const fx=Math.sin(u.yaw),fz=Math.cos(u.yaw);for(let i=0;i<3;i++){const r=Math.random()<0.5?-1:1,v=rand(1.8,3.6)*r;ouFunke(Q.x+fx*1.0*sc+rand(-0.2,0.2),sp.y+0.25,Q.z+fz*1.0*sc+rand(-0.2,0.2),fz*v-fx*rand(0,1),rand(3.2,5.4),-fx*v-fz*rand(0,1),sp.farbe?sp.farbe[i%2]:Math.random()<0.5?0xb4592c:0x8a3c1c,rand(0.06,0.12),0.7)}}else if(t%6>5.2&&!a.schau){a.schau=1;ouEmo(o,'👀')}if(g)a.schau=0;return}
  if(p==='ohren'){const H=ouHoehe(o),wack=t%4<0.5?Math.sin(t*26)*0.07:0;Q.y=sp.y-H*0.6*sc*k+0.015*Math.sin(t*1.8);dreh(0,wack);return}
  if(p==='schlecken'){const l=Math.max(0,Math.sin(t*7));Q.y=sp.y;dreh(0.14+0.05*l,0);
   let z=u.zunge;if(!z){const ge=new R.CylinderGeometry(0.028,0.05,1,8);ge.rotateX(Math.PI/2);ge.translate(0,0,0.5);z=u.zunge=new R.Mesh(ge,pmat(0xf06a8c,0.25));z.position.set(0,0.4,1.72);o.add(z)}z.visible=l>0.05;z.scale.set(1,1,Math.max(0.05,l*1.05));return}}
 /* jedes Bild: Reaktionen auf die Figur und Aufräumen, wenn ein Tier seinen Platz verlässt */
 function ouTierFx(dt){ouFunkenStep(dt);
- for(const s of pBase.slots){const o=s.obj;if(!o||!s.c||s.c.k!=='pet')continue;const n=spOf(s.c.p).n;if(!OU_ARTEN.has(n))continue;const u=o.userData,a=u.act,hier=!!(a&&a.ph==='stay'&&OU_ACT[a.sp.act]);
+ for(const s of pBase.slots){const o=s.obj;if(!o||!s.c||s.c.k!=='pet')continue;const n=spOf(s.c.p).n;
+  if(n==='Geier'){const u=o.userData,a=u.act,F=u.fw&&u.fw.auf,T=a&&a.ph==='stay'&&(a.sp.act==='sit'||a.sp.act==='nest')?a.t%11:-1,an=!!(F&&!u.pose&&T>1.5&&T<7.5);
+   if(an){if(!u.aufG)flugAuf(o);u.aufG.visible=true;const h=Math.min(1,(T-1.5)/0.7,(7.5-T)/0.7);u.aufG.children.forEach((p,i)=>p.rotation.z=(i?1:-1)*(-0.55+0.65*h+0.03*Math.sin(T*3)));for(const c of o.children)if(c.userData.zu)c.visible=false;if(!u.sonnt){u.sonnt=1;ouEmo(o,'☀️')}}
+   else if(u.sonnt){u.sonnt=0;if(!u.glide&&!u.schwirr&&u.aufG){u.aufG.visible=false;for(const c of o.children)if(c.userData.zu)c.visible=true}}continue}
+  if(!OU_ARTEN.has(n))continue;const u=o.userData,a=u.act,hier=!!(a&&a.ph==='stay'&&OU_ACT[a.sp.act]);
   if(!hier&&u.ouAn){u.ouAn=0;u.flattert=0;o.scale.setScalar(u.sc);o.rotation.z=0;o.rotation.x=0;ouTeile(o,'ouArm',m=>m.rotation.set(0,0,0));ouTeile(o,'ouFlug',m=>m.rotation.set(0,0,0));if(u.zunge)u.zunge.visible=false}
   if(n!=='Kragenechse'&&n!=='Vogelspinne'&&n!=='Ameisenigel')continue;
   const Q=o.position,dx=Pl.pos.x-Q.x,dz=Pl.pos.z-Q.z,nah=!s.c.p.folgt&&!(petA&&petA.o===o)&&dx*dx+dz*dz<42&&Math.abs(Pl.pos.y-Q.y)<4,ruht=!u.mv&&(!a||a.ph==='stay'&&a.sp.act==='sit'),an=nah&&(ruht||n==='Kragenechse'&&!u.mv&&!(a&&a.sp.act==='sleep'));

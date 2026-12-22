@@ -1350,3 +1350,8 @@ Beim Aufräumen auf Nisis Wunsch gekürzt oder zusammengefasst. Die gültige, ku
 - Nach Steffis 360°-Rundumbild. `NEU['Känguru']` (`neu:1` in `PETS`): Rumpf, Keulen, Füße, Arme, Kopf, Beutel und Baby je ein eigenes `netz`, lange gemuldete Ohren, eigene Augen mit Iris, Fellhärchen; Arme über `ouGelenk` (`ouArm`, fürs Boxen und Lümmeln). Schlafend/gekuschelt sinkt der Kopf zur Seite, Schwanz nach vorn. Ca. 73.000 Dreiecke.
 - Bewegung unverändert (hüpft). Bei Ruckeln zuerst die Dichte bei `haare` senken.
 - Geprüft: Syntax, keine NaN. Nicht geprüft: `pruefen` und echtes Spiel (three.js in der Umgebung nicht installierbar, Bilder aus eigenem Zeichenprogramm), Handy.
+
+## Wüstentiere mit eigenem Verhalten (22.12., Steffi, nach Bildern freigegeben, Handy-Test offen)
+Elf Arten: lauschen, Liegestütze, Kamel legt sich hin, Sphinxkatze putzt sich, Erdmännchen Wache/buddeln, Gürteltier kugelt, Basilisk, Karakal-Sprung, Kojote heult, Spinnentanz, Geier sonnt die Flügel (`WT_ACT`, `wtPose`, Plätze in `ZB.oase`).
+Falle: `wuSand` baut den Sandboden. Eine zweite Funktion mit dem Namen überschreibt ihn still, `node --check` merkt das nicht.
+
