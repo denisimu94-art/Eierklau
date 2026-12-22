@@ -1151,3 +1151,11 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Alligator: runder Hinterkopf-Ellipsoid lässt die gelbe Backe rund enden; weichere Oberlippenkante (sonst gezackte Schatten); Zähne am Unterkiefer-Netz.
 - Stinktier: neu mit Fell, Kopf und Schwanz waren schon getrennt. Neue Farben in `PETS` für alle vier.
 - Geprüft: `pruefen` ohne Fehler, Tier-Lauf (alle Varianten und Lagen) ohne kaputte Zahlen, ca. 50.000 bis 84.000 Dreiecke je Tier. Handy-Test offen.
+
+## Kleid, Tutu, Hoodie und Laufschritt (22.12., Nisi, hochgeladen)
+- Kleid (`chKleid`): Faltenrock, Bubikragen, Schleife am Bund, Bündchen. Tutu (`chTutu`): drei Volants auf derselben Glockenform. Hoodie (`chKapuze`): Kapuze wächst aus dem Kragen und liegt unten am Rücken an (nur ohne Umhang/Rucksack/Jetpack), Kordeln, Bündchen. Farben weiter aus Oberteil/Hose.
+- Nisi: „sieht aus, als würde sie Schlittschuh laufen“. Ursache: im Gehege Tempo 26, die Beine schafften nur ca. ein Fünftel davon. Jetzt ab Tempo ca. 7 ein Laufschritt mit Stütze (24 %) und Flugphase, Fersenschwung, schnellerer Schrittfolge, ohne Fußspreizen und Seitenschaukeln. Ein kleines Rutschen (ca. 1,5-fach) bleibt.
+- Tempo bewusst nicht geändert (`PEN_MS` 26). Angeboten war „etwas langsamer“ (18), falls es noch zu flott wirkt.
+- Fersenschwung flacher bei Kleid, Tutu, Umhang (`a.ferse`). Reiten behält die alte Schrittfolge.
+- Geprüft: `pruefen` ohne Fehler, Posen mit allen Outfits, Rennen/Bank/Reiten im Spiel. Handy nicht.
+
