@@ -1119,3 +1119,10 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Ca. 41.000 Dreiecke, Formen dauert im Test ca. 1,4 bis 3,5 s (im Worker, das Spiel läuft weiter).
 - Schlaf- und Liegepose: noch nicht abgenommen, deshalb steht er vorerst in allen Lagen wie wach (`SCHLAF=null`). `lage 1/2` ist in `wichtNetze` schon angelegt.
 - Geprüft: Syntax, Netze (kein NaN), Bau über `wichtKind` mit Attrappen statt three.js. Nicht geprüft: im laufenden Spiel, `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).
+
+## Umhang, Bewegung und Knie (22.12., Nisi)
+- Umhang der Chibi-Figur neu (`chUmhang`): Stoff mit Falten, rundem Saum, Kragen, goldener Schließe; weht beim Laufen, endet beim Sitzen an der Hüfte. Tiere mit Schwanz bekommen ihn kurz, der Fuchsschwanz hängt dann tiefer. Andere Figuren nutzen weiter `backOn`.
+- Bewegung (`lebendig`): Arme hängen im Stehen und Laufen lockerer als in der Grundpose (`spreiz - locker`), Ellbogen leicht gebeugt (`chEllbogen`), atmen, umschauen, federn, in Kurven legen, beim Landen nachgeben.
+- Knie (`chKnie`): verformt die Beinnetze je Figur und führt den Schuh mit; `sitzen` streckt sie vorher.
+- Von Nisi als Video abgenommen („lad mal hoch“). Handy-Test offen.
+- Noch offen aus dem Menü (Nisi findet sie nicht schön): Tier-Avatare, übrige Rücken-Sachen, Kleid, Tutu, Hoodie, Hüte (Katzenohren und Hörner verschwinden hinter Space Buns).

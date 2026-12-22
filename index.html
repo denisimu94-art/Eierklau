@@ -8146,6 +8146,27 @@ function latzhose(body,f,c){
   const von=14*Math.PI/180,bis=166*Math.PI/180;
   body.add(lappen(4,56,(u,v)=>{const a=von+(bis-von)*v,rund=u>0&&u<1?0.012:0;return aufRumpf(f,[s*0.255+(u-0.5)*0.11,1.95,0],[0,Math.sin(a),Math.cos(a)],0.008+rund)},c));
   const k=new R.Mesh(PG.s,pmat(0xffd23f));k.position.copy(aufRumpf(f,[s*0.265,2.02,0],[0,0,1],0.035));k.scale.set(0.12,0.12,0.07);body.add(k)}}
+/* Umhang: weicher Stoff mit Falten von den Schultern, runder Saum, Kragen mit goldener Schließe. Beim Laufen weht er nach hinten, damit die Beine nicht durchschauen */
+function chUmhang(body,f,col,beine,weit=0,kurz=false){
+ const C=new R.Color(col),futter=C.clone().lerp(new R.Color(0xffffff),0.16).getHex(),borte=C.clone().lerp(new R.Color(0xffffff),0.34).getHex();
+ const Y0=2.31,g=new R.Group(),dreh=new R.Group();g.name='ruecken';dreh.position.set(0,Y0,-0.2);g.add(dreh);body.add(g);
+ const stoff=(u,v,innen=0)=>{const x0=u*2-1,uu=x0*x0,welle=Math.cos(x0*Math.PI*3.5),ye=kurz?1.63+0.13*uu+0.035*welle:0.73+0.24*uu*uu+0.05*welle,y=Y0+(ye-Y0)*v,
+   x=x0*(0.24+(kurz?0.4:0.53)*Math.pow(v,0.6)),w=weit*hSm(2.2,1.25,y),zm=0.31+0.34*v+w,ze=0.21+0.2*v+w*0.8;
+  let z=-(zm-(zm-ze)*uu)+innen;
+  /* nie in den Körper: hinter der Oberfläche bleiben */
+  if(f(x,y,0)<0)z=Math.min(z,aufRumpf(f,[x,y,0],[0,0,-1],0.03).z-0.012+innen);
+  z-=(0.085*welle+0.085)*Math.pow(v,1.25);
+  return new R.Vector3(x,y-Y0,z+0.2)};
+ const aussen=lappen(28,24,(u,v)=>stoff(u,v),col);dreh.add(aussen,lappen(28,24,(u,v)=>stoff(1-u,v,0.022),futter));
+ const rand=[];for(let i=0;i<=12;i++)rand.push(stoff(0,i/12,0.011));for(let i=1;i<=28;i++)rand.push(stoff(i/28,1,0.011));for(let i=11;i>=0;i--)rand.push(stoff(1,i/12,0.011));dreh.add(paspel(rand,0.022,borte,false));
+ /* Kragen: eine Rolle, die oben auf den Schultern um den Hals liegt und vorn mit der Schließe zugeht */
+ const oben=(x,z,ab)=>aufRumpf(f,[x,2.05,z],[0,1,0],ab),kragen=[];for(let i=0;i<=24;i++){const t=-1+i/12,a=Math.PI-t*Math.PI*0.84;kragen.push(oben(Math.sin(a)*0.26,Math.cos(a)*0.235,0.012))}
+ g.add(paspel(kragen,0.058,col,false));
+ for(const e of[kragen[0],kragen[24]]){const k=new R.Mesh(PG.s,pmat(0xffd23f));k.position.copy(e);k.position.z+=0.025;k.scale.set(0.12,0.12,0.11);g.add(k)}
+ g.add(paspel([kragen[0],aufRumpf(f,[0,2.19,0],[0,0,1],0.05),kragen[24]],0.016,0xffd23f,false));
+ let weht=0;aussen.frustumCulled=false;aussen.onBeforeRender=()=>{const[l,r]=beine(),schritt=Math.abs(l.rotation.x-r.rotation.x);
+  /* beim Sitzen endet er an der Hüfte, sonst steckt er in Bank oder Sattel */
+  dreh.scale.y=!kurz&&l.rotation.x+r.rotation.x<-1.4?0.6:1;weht+=(Math.max(weht*0.9,Math.min(0.55,schritt*0.5))-weht)*0.3;dreh.rotation.x=weht}}
 /* Bauchtasche vom Hoodie: liegt flach auf, unten breiter */
 function bauchtasche(body,f,c,Y){const pt=(u,v,ab)=>aufRumpf(f,[(u*2-1)*(0.33-0.11*v),Y(0.99+0.29*v),0],[0,0,1],ab);
  body.add(lappen(12,8,(u,v)=>pt(u,v,0.022+0.014*Math.sin(u*Math.PI)*Math.sin(v*Math.PI)),c));
@@ -8163,14 +8184,25 @@ const chRumpfAbst=(r,y)=>{let m=1e9,innen=false;for(let i=1;i<CHP.length;i++){co
   if((a.y>y)!==(b.y>y)&&r<a.x+dx*(y-a.y)/dy)innen=!innen}return innen?-Math.sqrt(m):Math.sqrt(m)};
 const chLathe=(q,n=24)=>new R.LatheGeometry(q.map(([x,y])=>new R.Vector2(x,y)),n);
 /* Bein: oben rund im Rumpf versteckt; mit Hose unten ein Umschlag */
+/* zusätzliche Ringe, damit sich die Beine im Knie rund biegen */
+const chFein=q=>q.flatMap((p,i)=>{const n=q[i+1];if(!n)return[p];const t=Math.ceil(Math.hypot(n[0]-p[0],n[1]-p[1])/0.05)||1;return Array.from({length:t},(_,j)=>[lerp(p[0],n[0],j/t),lerp(p[1],n[1],j/t)])});
 /* Latzhose: oben genau so dick wie die Hose am Rumpf (R0), damit man keinen Ansatz sieht */
-const chLatzbein=chLathe([[0,-1.04],[0.19,-1.03],[0.24,-1.0],[0.252,-0.93],[0.244,-0.86],[0.22,-0.83],[0.224,-0.55],[0.2405,-0.24],[0.2405,-0.13],[0.2405,-0.1],[0.226,-0.06],[0.17,0.01],[0,0.05]],64);
-const chHose=chLathe([[0,-1.04],[0.19,-1.03],[0.24,-1.0],[0.252,-0.93],[0.244,-0.86],[0.22,-0.83],[0.222,-0.55],[0.236,-0.22],[0.228,-0.08],[0.17,0.05],[0,0.09]],64);
-const chBein=chLathe([[0,-1.04],[0.14,-1.02],[0.175,-0.9],[0.185,-0.7],[0.214,-0.3],[0.218,0],[0.17,0.09],[0,0.12]]);
+const chLatzbein=chLathe(chFein([[0,-1.04],[0.19,-1.03],[0.24,-1.0],[0.252,-0.93],[0.244,-0.86],[0.22,-0.83],[0.224,-0.55],[0.2405,-0.24],[0.2405,-0.13],[0.2405,-0.1],[0.226,-0.06],[0.17,0.01],[0,0.05]]),64);
+const chHose=chLathe(chFein([[0,-1.04],[0.19,-1.03],[0.24,-1.0],[0.252,-0.93],[0.244,-0.86],[0.22,-0.83],[0.222,-0.55],[0.236,-0.22],[0.228,-0.08],[0.17,0.05],[0,0.09]]),64);
+const chBein=chLathe(chFein([[0,-1.04],[0.14,-1.02],[0.175,-0.9],[0.185,-0.7],[0.214,-0.3],[0.218,0],[0.17,0.09],[0,0.12]]));
 /* Ärmel: läuft zum Bündchen leicht weiter auf und endet gerade, darunter schaut die Kugelhand heraus */
-const chArm=chLathe([[0,-0.7],[0.15,-0.7],[0.178,-0.675],[0.182,-0.62],[0.165,-0.25],[0.158,0],[0.125,0.1],[0,0.15]]);
+const chArm=chLathe([[0,-0.7],[0.15,-0.7],[0.178,-0.675],[0.182,-0.62],[0.178,-0.53],[0.174,-0.44],[0.17,-0.35],[0.165,-0.25],[0.158,0],[0.125,0.1],[0,0.15]]);
 /* Fellarm (Tierkostüme): oben etwas schmaler, damit er nicht durch die Schulter vom Shirt schaut */
-const chArmFell=chLathe([[0,-0.7],[0.15,-0.7],[0.178,-0.675],[0.182,-0.62],[0.165,-0.25],[0.136,0],[0.09,0.06],[0,0.09]]);
+const chArmFell=chLathe([[0,-0.7],[0.15,-0.7],[0.178,-0.675],[0.182,-0.62],[0.178,-0.53],[0.174,-0.44],[0.17,-0.35],[0.165,-0.25],[0.136,0],[0.09,0.06],[0,0.09]]);
+/* weicher Ellbogen: der Unterarm knickt ein wenig nach vorn */
+const chEllbogen=(y,z)=>{const w=-0.3*Math.min(1,Math.max(0,(-0.2-y)/0.32)),cy=y+0.36,c=Math.cos(w),n=Math.sin(w);return[cy*c-z*n-0.36,cy*n+z*c]};
+for(const geo of[chArm,chArmFell]){const P_=geo.attributes.position;for(let i=0;i<P_.count;i++){const[y,z]=chEllbogen(P_.getY(i),P_.getZ(i));P_.setY(i,y);P_.setZ(i,z)}geo.computeVertexNormals()}
+/* Knie: der Unterschenkel samt Schuh knickt nach hinten (w in Bogenmaß) */
+function chKnie(bein){const m=bein.children[0],schuh=bein.children[1],g=m.geometry=m.geometry.clone(),P_=g.attributes.position,N_=g.attributes.normal,p0=P_.array.slice(),n0=N_.array.slice(),K_=-0.55;let alt=0;
+ bein.userData.knie=w=>{if(Math.abs(w-alt)<0.004&&!(w===0&&alt!==0))return;alt=w;
+  for(let i=0;i<P_.count;i++){const j=i*3,y=p0[j+1]-K_,z=p0[j+2],t=clamp((0.16-y)/0.32,0,1),a=w*t*t*(3-2*t),c=Math.cos(a),n=Math.sin(a);
+   P_.array[j+1]=y*c-z*n+K_;P_.array[j+2]=y*n+z*c;N_.array[j+1]=n0[j+1]*c-n0[j+2]*n;N_.array[j+2]=n0[j+1]*n+n0[j+2]*c}
+  P_.needsUpdate=N_.needsUpdate=true;const c=Math.cos(w),n=Math.sin(w);schuh.position.set(0,-0.6*c-0.02*n+K_,-0.6*n+0.02*c);schuh.rotation.x=w*0.75}}
 /* Schuh: ein runder Knubbel mit flacher Sohle */
 const chStiefel=()=>rumpf('stiefel',(x,y,z)=>Math.max(hEll(x,y,z-0.08,0.255,0.198,0.34),-0.15-y),[-0.35,-0.25,-0.35],[0.35,0.3,0.48],0.027);
 /* Der untere Teil der Hose biegt sich mit den Beinen mit (Drehpunkt wie bei den Beinen), sonst bleibt beim Laufen ein starres Höschen stehen */
@@ -8186,7 +8218,7 @@ void main() {`)
  for(const x of[mat,tief]){x.onBeforeCompile=patch;x.customProgramCacheKey=()=>'hose'}
  m.material=mat;m.customDepthMaterial=tief;m.frustumCulled=false;
  m.onBeforeRender=()=>{u.uBX.value.set(legL.rotation.x,legR.rotation.x);u.uBZ.value.set(legL.rotation.z,legR.rotation.z)}}
-function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.skin,limb=panda?A[1]:fur,d=k.kleid,dress=d==='kleid'||d==='tutu',PI=Math.PI,g=new R.Group();g.rotation.order='YXZ';const body=new R.Group();g.add(body);
+function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.skin,limb=panda?A[1]:fur,d=k.kleid,dress=d==='kleid'||d==='tutu',PI=Math.PI,g=new R.Group();g.rotation.order='YXZ';const body=new R.Group(),wipp=new R.Group();g.add(wipp);wipp.add(body);
  const hood=d==='hoodie',SX=hood?0.43:0.4,SY=2.17,spreiz=d==='tutu'?0.7:d==='kleid'?0.68:hood?0.62:d==='latz'?0.6:0.56;
  const form=(x,y,z)=>{const w=hood?1.07:1;
   /* vorne flacher Bauch, hinten ein kleiner runder Po, nach unten so flach wie die Beine (überhängend sieht es nach Windel aus) */
@@ -8210,8 +8242,8 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
  if(d==='kleid'){AM(body,PG.t,0xffffff,0,0.98,0,1.36,1.2,0.45,PI/2)}
  if(d==='tutu'){AM(body,PG.s,k.pants,0,1.22,0,1.72,0.42,1.46);AM(body,PG.s,0xffffff,0,1.38,0,1.44,0.32,1.2)}
  if(d==='latz')latzhose(body,form,k.pants);
- if(hood){AM(body,PG.s,k.shirt,0,2.28,-0.4,0.95,0.7,0.62);bauchtasche(body,form,k.pants,chY)}
- const HS=0.98,head=new R.Group();head.position.set(0,3.22,0);head.scale.setScalar(HS);body.add(head);AM(head,A?PG.s:kopfGeo(),fur,0,0,0,...(A?[1.64,1.52,1.56]:[1,1,1]),0,0,0,0.33);
+ if(hood){if(k.back!=='umhang')AM(body,PG.s,k.shirt,0,2.28,-0.4,0.95,0.7,0.62);bauchtasche(body,form,k.pants,chY)}
+ const HS=0.98,hals=new R.Group(),head=new R.Group();hals.position.y=2.5;body.add(hals);head.position.set(0,0.72,0);head.scale.setScalar(HS);hals.add(head);AM(head,A?PG.s:kopfGeo(),fur,0,0,0,...(A?[1.64,1.52,1.56]:[1,1,1]),0,0,0,0.33);
  {const hals=A?null:new R.Color(fur).lerp(new R.Color(0xd9846e),0.24).getHex(),m=AM(body,PG.y,fur,0,2.45,0,0.4,0.32,0.37,0,0,0,0.33);if(hals!==null)m.material=hautMat(hals,0.24)} /* Hals liegt im Schatten vom Kinn */
  let top=0,mz=0;
  if(!A&&k.hat!=='pharao'&&k.hat!=='kopfhoerer'&&!'wellig lang halb bob kurz locken'.split(' ').includes(k.hair))for(const s of[-1,1]){const x=s*(kopfP(-0.22,Math.PI/2)[0]-0.01);AM(head,PG.s,fur,x+s*0.045,-0.2,-0.07,0.15,0.31,0.23,0,s*0.12,0,0.33);AM(head,PG.s,0xf4b39c,x+s*0.108,-0.205,-0.05,0.04,0.17,0.12,0,s*0.12,0,0.3)}
@@ -8225,20 +8257,21 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
    if(panda)AM(head,PG.s,A[1],s*0.43,-0.17,0.548,0.55,0.62,0.2,0.28,s*0.5,0)}
   if(t==='katze'||t==='fuchs'||t==='baer'){AM(head,PG.s,A[1],0,-0.43,0.61,0.56,0.36,0.3);AM(head,PG.s,t==='katze'?0xff7a9a:0x3a2430,0,-0.36,0.77,0.13,0.09,0.08);mz=0.765}
   if(t==='katze')AM(body,PG.s,fur,0.3,1.38,-0.6,0.26,0.26,1,0.6);
-  else if(t==='fuchs'){AM(body,PG.s,fur,0.34,1.38,-0.62,0.55,0.55,1.1,0.6);AM(body,PG.s,0xffffff,0.34,1.67,-1.04,0.38,0.38,0.45,0.6)}
+  else if(t==='fuchs'){const um=k.back==='umhang',y=um?1.16:1.38,y2=um?1.05:1.67,w=um?-0.26:0.6;AM(body,PG.s,fur,0.34,y,-0.62,0.55,0.55,1.1,w);AM(body,PG.s,0xffffff,0.34,y2,-1.04,0.38,0.38,0.45,w)}
   else if(t!=='frosch')AM(body,PG.s,t==='hase'?0xffffff:limb,0,1.34,-0.45,0.45,0.45,0.45)}
  chibiFace(head,k.face,mz,{tier:!!A,panda,haut:k.skin,hairC:k.hairC});top=Math.max(top,hatOn(head,k.hat,k.shirt,k.hairC));
- const feen=k.back==='feen',bk=new R.Group();bk.position.set(0,feen?-0.95:-0.1,-0.05);bk.scale.setScalar(feen?0.85:0.65);bk.name='ruecken';body.add(bk);backOn(bk,k.back,k.pants);
+ if(k.back==='umhang')chUmhang(body,form,k.pants,()=>[legL,legR],d==='kleid'?0.34:d==='tutu'?0.3:0,!!A&&t!=='frosch');
+ else{const feen=k.back==='feen',bk=new R.Group();bk.position.set(0,feen?-0.95:-0.1,-0.05);bk.scale.setScalar(feen?0.85:0.65);bk.name='ruecken';body.add(bk);backOn(bk,k.back,k.pants)}
  const arm=s=>{const p=new R.Group();p.position.set(s*SX,SY,0);body.add(p);const q=new R.Group();q.rotation.z=s*spreiz;p.add(q);q.add(new R.Mesh(A?chArmFell:chArm,pmat(A?limb:k.shirt)));
-  AM(q,PG.s,limb,0,-0.82,0,0.34,0.38,0.32,0,0,0,0.33);return p};
+  const[hy,hz]=chEllbogen(-0.82,0);AM(q,PG.s,limb,0,hy,hz,0.34,0.38,0.32,0,0,0,0.33);return p};
  const leg=s=>{const p=new R.Group();p.position.set(s*0.29,1.3,0);body.add(p);AM(p,dress||A?chBein:d==='latz'?chLatzbein:chHose,dress||A?limb:k.pants,0,0,0).userData.r=0.23;AM(p,chStiefel(),A?limb:dress?k.pants:0x5a4a60,0,-1.15,0.02);return p};
  const armL=arm(-1),armR=arm(1),legL=leg(-1),legR=leg(1);
- if(hose)hoseBiegt(hose,legL,legR);
+ if(hose)hoseBiegt(hose,legL,legR);chKnie(legL);chKnie(legR);
  const bat=new R.Group();bat.position.set(0.84*Math.sin(spreiz),-0.84*Math.cos(spreiz),0);armR.add(bat);P(bat,'cyl',0xc08a4a,0,0,1.6,0.36,3.4,0.36,PI/2,0,0);P(bat,'sph',0xc08a4a,0,0,3.3,0.5,0.5,0.5);bat.visible=false;
  /* alle Hautteile bekommen den warmen Schimmer */
  const haut=new Map([[pmat(fur,0.33),hautMat(fur,0.33)],[pmat(limb,0.33),hautMat(limb,0.33)]]);if(dress||A){haut.set(pmat(limb),hautMat(limb,0))}
  g.traverse(m=>{if(m.isMesh&&haut.has(m.material))m.material=haut.get(m.material)});
- castAll(g);head.traverse(m=>{if(m.userData.flach)m.castShadow=m.receiveShadow=false});return{g,body,head,armL,armR,legL,legR,bat,top:top*HS-1.18,hoch:0.2,mz:0.7,lang:0.9}}
+ castAll(g);head.traverse(m=>{if(m.userData.flach)m.castShadow=m.receiveShadow=false});return{g,body,head,wipp,hals,spreiz,locker:dress?0.1:0.28,armL,armR,legL,legR,bat,top:top*HS-1.18,hoch:0.2,mz:0.7,lang:0.9}}
 /* Größe der Spielfigur: der ganze Körper wird skaliert */
 const GRO={klein:0.8,mittel:1,gross:1.2,riesig:1.4};
 function avatar(k){const r=avatar0(k),sc=GRO[(k&&k.gro)||'mittel']||1;r.top0=r.top;r.sc=sc;if(sc!==1){r.body.scale.setScalar(sc);r.top=r.top*sc+(sc-1)*5.6}return r}
@@ -16260,7 +16293,7 @@ function rideToggle(){if(VOG.flug)return;if(!S.saddle){chat('Sattel gibt es im S
 /* Unterkante des Körpers ohne Beine (in der Sitzpose): damit sitzt jedes Outfit auf dem Sattel auf. Runde Bäuche sinken etwas ein, sonst sieht man darunter durch */
 function unten(a){let y=a.legL.position.y+0.08;for(const o of a.body.children)if(o.isMesh&&o.visible){o.geometry.boundingBox||o.geometry.computeBoundingBox();o.updateMatrix();y=Math.min(y,o.geometry.boundingBox.clone().applyMatrix4(o.matrix).min.y+(o.geometry.type==='SphereGeometry'||o.geometry.userData.rund?0.12:0))}return y*(a.sc||1)}
 /* Sitzpose: Beinchen gespreizt nach vorn und etwas länger, damit die Schuhe neben dem Kleid rausschauen (um den Bauch reichen sie nicht). Der Saum-Ring vom Kleid stünde dabei ab wie ein Schwimmring */
-function sitzen(a,an){if(!an&&a.sb){a.sb.visible=false;a.legL.visible=a.legR.visible=true}for(const[l,s]of[[a.legL,-1],[a.legR,1]]){const sh=l.children[1],k=an?Math.max(1,1.02/-sh.position.y):1;sh.userData.sy=sh.userData.sy||sh.scale.y;l.scale.y=k;sh.scale.y=sh.userData.sy/k;l.rotation.z=an?s*0.95:0;if(an)l.rotation.x=-1.25}
+function sitzen(a,an){if(!an&&a.sb){a.sb.visible=false;a.legL.visible=a.legR.visible=true}for(const[l,s]of[[a.legL,-1],[a.legR,1]]){if(l.userData.knie)l.userData.knie(0);const sh=l.children[1],k=an?Math.max(1,1.02/-sh.position.y):1;sh.userData.sy=sh.userData.sy||sh.scale.y;l.scale.y=k;sh.scale.y=sh.userData.sy/k;l.rotation.z=an?s*0.95:0;if(an)l.rotation.x=-1.25}
  for(const o of a.body.children)if(o.geometry===PG.t)o.visible=!an}
 /* Auf der Bank: die Beinchen knicken über die Sitzkante und baumeln vorne runter (die geraden Beine verschwanden unter Bauch oder Rock) */
 function sitzBeine(a){
@@ -16334,16 +16367,50 @@ function moveChar(c,dx,dz,dt){if(c===Pl){if(KL.an&&(c.rag>0||c.trapped>0||c.carr
  if(c.pos.z<0){if(pz>=0&&Math.abs(c.pos.x)>TW-1)c.pos.z=0.01;else c.pos.x=clamp(c.pos.x,-(TW-1),TW-1)}else{c.pos.x=clamp(c.pos.x,-(SZW-1),SZW-1);c.pos.z=Math.min(c.pos.z,SZD-1)}
  c.pos.z=Math.max(c.pos.z,-NB*BL+3);if(c===Pl&&c.pos.z>0&&!KL.an&&!TRO.on){const o={x:c.pos.x,z:c.pos.z,jy:c.pos.y};pushOut(o,o.x,o.z,0.8,3);c.pos.x=o.x;c.pos.z=o.z}
  if(c===Pl&&!KL.an&&!TRO.on){const wx=c.pos.x,wz=c.pos.z;[c.pos.x,c.pos.z]=weiche(px,pz,wx,wz,c.pos.y+0.75,rideOn()?1.1:0.6);/* nie in eine Wand (255: Vulkankegel, Zaun-Streifen) hineinrutschen, auch nicht an steilen Hängen */if(festH(c.pos.x,c.pos.z)>=25.5&&festH(px,pz)<25.5){c.pos.x=px;c.pos.z=pz}/* Plateau/Klippe: mit der Mitte nie in eine Zelle treten, die höher liegt, als man steigen kann (sonst läuft man aus dem Ausweich-Schritt heraus in die Wand hinein und bleibt dort stecken) */{const yy=y0+0.8;if(festH(c.pos.x,c.pos.z)>yy&&festH(px,pz)<=yy){c.pos.x=px;c.pos.z=pz}}/* wurde der Schritt gebremst, zählt der Boden am alten Platz: sonst fällt man auf einer hohen Ebene an der Wand durch den Boden */if(c.pos.x!==wx||c.pos.z!==wz){const f2=floorAt(c.pos.x,c.pos.z,y0);if(f2>c.floor){c.floor=f2;if(c.pos.y<f2&&c.vy<=0){c.pos.y=f2;c.vy=0}}}}if(c===Pl&&c.ev){const mv=Math.hypot(c.pos.x-px,c.pos.z-pz),ex=Math.hypot(c.ev.x,c.ev.z)*dt;if(ex>0.002&&mv<ex*0.5){c.ev.x*=0.4;c.ev.z*=0.4}}}
-function animChar(c,dt,t){const a=c.av,run=c.moving>0.05||c.tread;c.walk+=dt*(c.tread?15:c.moving*13);const s=run?Math.sin(c.walk)*0.95:0;
+/* Lockere Haltung und Bewegung: atmen, umschauen, federnd laufen, in die Kurve legen, beim Landen nachgeben. Beim Sitzen, Reiten, Schwimmen usw. hält sie sich raus */
+function lebendig(c,dt,t,run){const a=c.av,ich=c===Pl,weich=(v,z,r)=>v+(z-v)*Math.min(1,dt*r),boden=c.pos.y<=(c.floor||0)+0.06;
+ const flug=ich&&!!(VOG.flug||SCHWEB||KOS.mode),frei=c.rag<=0&&c.trapped<=0&&!c.sitz&&!c.swAn&&!c.boot&&!c.rut&&!c.hupf&&!flug&&!(ich&&(rideOn()||schauk||KL.an));
+ const arme=!c.carrying&&c.swingT<=0&&!(ich&&WUE.floete>0&&WUE.fl),luft=frei&&!boden;
+ c.gang=frei?weich(c.gang||0,run&&!luft?1:0,9):0;
+ const G=c.gang,w=c.walk,sw=Math.sin(w),cw=Math.cos(w),R_=1-G;
+ /* Arme: hängen locker und schwingen leicht versetzt */
+ const wp=(c.idle-1.2)%7,winkt=c.idle>1.2&&wp>4&&wp<6.2;
+ c.lk=weich(c.lk??a.locker,frei&&arme&&!winkt?a.locker:0,10);
+ for(const[m,s]of[[a.armL,-1],[a.armR,1]])m.children[0].rotation.z=s*(a.spreiz-c.lk+(frei?0.022*Math.sin(t*2.1+0.6)*R_:0));
+ if(frei&&arme&&!winkt){const v=Math.sin(w-0.45)*0.6*G;a.armL.rotation.x=-v;a.armR.rotation.x=v;a.armL.rotation.z=-0.05*G;a.armR.rotation.z=0.05*G
+  if(luft){a.armL.rotation.x=a.armR.rotation.x=-0.3;a.armL.rotation.z=-0.55;a.armR.rotation.z=0.55}}
+ /* ganze Figur */
+ const dy=c.yaw-(c.yawAlt??c.yaw);c.yawAlt=c.yaw;c.kurve=weich(c.kurve||0,clamp(Math.atan2(Math.sin(dy),Math.cos(dy))/Math.max(dt,0.001)*0.028,-0.13,0.13),7);
+ if(boden&&c.inLuft>0.15&&frei)c.land=0.24;c.inLuft=boden?0:(c.inLuft||0)+dt;c.land=Math.max(0,(c.land||0)-dt);
+ const platt=frei?Math.sin(Math.PI*c.land/0.24):0,W=a.wipp;
+ /* Beine mit Knie: beim Vorschwingen knickt der Unterschenkel nach hinten, die Figur steht immer auf dem tieferen Fuß */
+ let hoeher=9;
+ for(const[l,s]of[[a.legL,-1],[a.legR,1]]){let th=l.rotation.x,kn=0;
+  if(luft&&!c.tread){th=s<0?-0.55:0.12;kn=s<0?1:0.65;l.rotation.x=th}
+  else if(frei){kn=G*(0.1+1.05*Math.max(0,s<0?-cw:cw))+0.75*platt;if(platt){th-=0.38*platt;l.rotation.x=th}}
+  l.position.set(s*0.29,1.3,0);l.rotation.y=frei?s*0.09:0;if(l.userData.knie)l.userData.knie(kn);
+  hoeher=Math.min(hoeher,1.15-0.55*Math.cos(th)-0.6*Math.cos(th+kn))}
+ if(!frei){W.position.set(0,0,0);W.rotation.set(0,0,0);W.scale.set(1,1,1)}
+ else{W.position.y=luft?0:-hoeher*0.8;
+  W.rotation.set(0.09*G,sw*0.1*G,cw*0.045*G-c.kurve*G+Math.sin(t*0.9)*0.025*R_);
+  const hoch=1+0.013*Math.sin(t*2.1)*R_+0.022*Math.cos(2*w)*G-0.12*platt+(luft&&c.vy>0?0.05:0),breit=1+0.07*platt-(luft&&c.vy>0?0.02:0);W.scale.set(breit,hoch,breit)}
+ /* Kopf: federt nach, im Stehen und Sitzen schaut sie sich um und legt den Kopf schief */
+ const schauen=(frei||!!c.sitz)&&G<0.3;
+ if(schauen){c.blickT=(c.blickT??2)-dt;if(c.blickT<0){c.blickT=rand(1.6,3.6);c.blick=Math.random()<0.35?[0,0,0]:[rand(-0.06,0.07),rand(-0.45,0.45),rand(-0.15,0.15)]}}
+ const Z=schauen&&c.blick||[0,0,0],H=c.hk||(c.hk=[0,0,0]);for(let i=0;i<3;i++)H[i]=weich(H[i],Z[i],5);
+ const wink=frei&&winkt?clamp(Math.min((wp-4)*3,(6.2-wp)*3),0,1):0;
+ if(frei||c.sitz)a.hals.rotation.set(H[0]+(Math.cos(2*w-0.9)*0.045-0.07)*G,H[1]-sw*0.07*G,H[2]+(Math.cos(w-0.8)*0.075-cw*0.045)*G+0.14*wink);else a.hals.rotation.set(0,0,0)}
+function animChar(c,dt,t){const a=c.av,run=c.moving>0.05||c.tread;c.walk+=dt*(c.tread?15:c.moving*13);const s=a.wipp?Math.sin(c.walk)*0.6*(c.gang||0):run?Math.sin(c.walk)*0.95:0;
  a.legL.rotation.x=s;a.legR.rotation.x=-s;
  if(c.carrying){a.armL.rotation.x=a.armR.rotation.x=-Math.PI+0.12;a.armL.rotation.z=-0.22;a.armR.rotation.z=0.22}else if(!(c===Pl&&WUE.floete>0&&WUE.fl)){a.armL.rotation.x=-s;a.armR.rotation.x=s;a.armL.rotation.z=a.armR.rotation.z=0}
  if(c.swingT>0){const k=1-c.swingT/0.35;a.armR.rotation.x=lerp(-2.9,-0.35,k*k);a.armR.rotation.z=0;a.bat.visible=true}else a.bat.visible=false;
  c.g.rotation.x=lerp(c.g.rotation.x,c.rag>0?-Math.PI/2:0,Math.min(1,dt*(c.rag>0?10:12)));
- a.body.position.y=run&&c.pos.y<=0?Math.abs(Math.sin(c.walk))*0.18:0;
+ a.body.position.y=run&&c.pos.y<=0&&!a.wipp?Math.abs(Math.sin(c.walk))*0.18:0;
  /* lebendig: blinzeln, im Stehen leicht wippen und ab und zu winken */
  {const E_=a.head&&a.head.userData.eyes;if(E_){c.blinkT=(c.blinkT??rand(1,4))-dt;if(c.blinkT<-0.13)c.blinkT=rand(2,5);lider(a.head,c.blinkT<0)}
   const still=!run&&!c.carrying&&c.rag<=0&&c.swingT<=0&&c.trapped<=0&&!(c===Pl&&rideOn())&&!c.isBot;c.idle=still?(c.idle||0)+dt:0;
-  if(c.idle>1.2){const k=Math.min(1,(c.idle-1.2)*2);a.body.rotation.z=Math.sin(t*2.2)*0.05*k;a.body.position.y=Math.abs(Math.sin(t*2.2))*0.05*k;const w=(c.idle-1.2)%7;if(w>4&&w<6.2){const q=Math.min(1,(w-4)*4,(6.2-w)*4);a.armR.rotation.x=-2.5*q;a.armR.rotation.z=(0.35+Math.sin(t*12)*0.35)*q}}else if(!(c===Pl&&rideOn()))a.body.rotation.z=0}
+  if(c.idle>1.2){const k=Math.min(1,(c.idle-1.2)*2);if(!a.wipp){a.body.rotation.z=Math.sin(t*2.2)*0.05*k;a.body.position.y=Math.abs(Math.sin(t*2.2))*0.05*k}const w=(c.idle-1.2)%7;if(w>4&&w<6.2){const q=Math.min(1,(w-4)*4,(6.2-w)*4);a.armR.rotation.x=-2.5*q;a.armR.rotation.z=(0.35+Math.sin(t*12)*0.35)*q}}else if(!(c===Pl&&rideOn()))a.body.rotation.z=0}
+ if(a.wipp)lebendig(c,dt,t,run);
  if(c===Pl&&KL.an&&KL.leiter&&!KL.leiter.treppe)klPose(c);
  c.g.position.set(c.pos.x+(c.trapped>0?Math.sin(t*40)*0.08:0),c.pos.y+(c.rag>0?0.5:0),c.pos.z);c.g.rotation.y=c.yaw;
  c.sh.position.set(c.pos.x,(c.floor||0)+0.05,c.pos.z);
