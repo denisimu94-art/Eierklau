@@ -106,8 +106,10 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Wüste: Dünenhöhe aus `wuBoden` (Plätze und Posen mitrechnen). Korbprofil `KORBR` gilt auch für Korbboden und Schlange. Quellfall: `WUD.becken` steuert die Schalen im Fels (`wuFels`) und die Wasserbahnen (`wuFxBau`) zugleich.
 - Wasserfall-Terrassen (`wfTerrassen`): Grundriss in `wfBecken`/`wfDrin` mitpflegen (Wassertiere außen herum).
 - Gelenke an Vierbeinern (Waran `ouMann`): Gruppe bleibt im Ursprung, Drehpunkt in `userData.dreh` (`waranUm`), sonst rechnet der Gang falsch.
+- Bewegung Outback: Känguru hüpft über `kaengHupf` (Gelenke `ouHupf`), Zebrafink fliegt über `zfFlug` (`u.zfL`, `u.flh`; bei `zwei`-Gang zieht `uGang.z` die Füße an), beim Klettern laufen die Beine über `u.klettert` (Tier braucht einen `GANG`-Eintrag).
 
 ## Offen
+- Känguru-Hüpfen, Zebrafink-Flug, Beine beim Klettern (22.12., Steffi nach Vorschau-Filmchen freigegeben): im echten Spiel ungetestet.
 - Lange Haare + alte Flügel (Engel, Teufel, Feen): Ansätze verdeckt, erst mit Nisi besprechen.
 - Hüte noch aufzuhübschen: Krone, Katzenohren, Kopfhörer, Astronautenhelm, Piratenhut, Pharao.
 - Laufen auf vier Beinen, Koala-Klammern und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.

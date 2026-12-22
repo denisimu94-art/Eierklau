@@ -1454,3 +1454,9 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Ca. 200.000 Dreiecke, Aufbau in der Vorschau ca. 1,5 s (erste Fassung 286.000 / 3 s; abgespeckt durch gröbere Grundnetze und fünfeckige Schüppchen).
 - Geprüft: Vorschau (wach, liegend, schlafend, Laufen, Männchen), `node --check`. Nicht geprüft: `ek.py`, laufendes Spiel, Handy, Klettern auf dem neuen Baum (`klettern` bewegt die Beine nicht).
 - Steffi hat die Bilder gesehen und das Hochladen freigegeben.
+
+## Outback-Bewegungen: Hüpfen, Fliegen, Klettern (22.12., Steffi)
+- Känguru (`kaengHupf`): Beine stoßen nach hinten ab und schwingen zur Landung vor, Schwanz hält dagegen, Arme angezogen. Sprungtakt 6 statt 9, Höhe 0,6.
+- Zebrafink (`zfFlug`): ab ca. 5 m Weg Wellenflug (0,62 s flattern, dann gefaltete Flügel), die letzten ca. 2,5 m tippelt er. Flugflügel aus einzelnen Federn (`zfFluegelGe`, erst beim ersten Flug gebaut), kein zweites Tiermodell. Geht auch beim Auf- und Absteigen auf Ast und Nest.
+- Klettern (`OU_ACT.klettern`): Beine laufen mit, Wippen und Schaukeln verkleinert. Bilby und Kragenechse rutschen noch, bis sie einen `GANG`-Eintrag haben.
+- Geprüft: `node --check`, bewegte Vorschau mit den Funktionen aus der `index.html`. Nicht geprüft: `ek.py`, laufendes Spiel, Handy.
