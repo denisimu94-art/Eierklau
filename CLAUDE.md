@@ -29,7 +29,7 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 - Mit Zielbild von ihnen kommt man viel schneller ans Ziel. Danach genau an das Bild halten.
 
 ## Arbeitsweise und Testen
-- Vor dem Zeigen selbst rendern: mehrere Winkel, Gesichter nah, Tiere wach und schlafend.
+- Vor dem Zeigen rendern: mehrere Winkel, Gesichter nah, Tiere wach und schlafend.
 - `python3 tools/ek.py pruefen` nach Änderungen, muss `'fehler': []` melden. Einmalig einrichten: `cd tools && npm i`, `pip install playwright pillow`, `playwright install chromium`. (`Page.goto: Timeout` heißt meist: `tools/node_modules` fehlt.) `node_modules` nicht committen.
 - Weitere Befehle stehen oben in `tools/ek.py` (`tier`, `schlaf`, `liegt`, `waechter`, `spiel`).
 - Nach Umbauten im Gehege: Zäune, Laufen/Springen gegen Hindernisse und ein Tier-Lauf (alle Arten, Tag und Nacht, kein Fehler/NaN). Handy kann Claude nicht testen, das sagen.
@@ -60,7 +60,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Outback:** kein Bumerang, keine blauen Kristalle, keine Felsmalereien; naturell, nicht mehr Blumen.
 - **Zauberbaum:** geschlossene Augen, keine Zähne, keine Rune, keine Eule, keine Laternen am Boden. Laternen, Kissen, Schaukel sind abgenommen.
 - **Moor:** nur zwei knochige Bäume (keine weiteren), keine runden Bäume am Südrand.
-- **Lavagolem** (Steffis Blatt, 22.12.): Fugen und Risse bewusst weich. Ändern nur in `golemNetze`.
+- **Lavagolem** (Steffis Blatt, 22.12.): Fugen und Risse bewusst weich. Nur in `golemNetze` ändern.
 - **Eier** (Steffis Bild, 22.12.): Farbe = Seltenheit, nicht Biom. Ändern nur in `eiNetze`.
 
 ## Gebiete im Gehege
