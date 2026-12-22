@@ -1460,3 +1460,11 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Zebrafink (`zfFlug`): ab ca. 5 m Weg Wellenflug (0,62 s flattern, dann gefaltete Flügel), die letzten ca. 2,5 m tippelt er. Flugflügel aus einzelnen Federn (`zfFluegelGe`, erst beim ersten Flug gebaut), kein zweites Tiermodell. Geht auch beim Auf- und Absteigen auf Ast und Nest.
 - Klettern (`OU_ACT.klettern`): Beine laufen mit, Wippen und Schaukeln verkleinert. Bilby und Kragenechse rutschen noch, bis sie einen `GANG`-Eintrag haben.
 - Geprüft: `node --check`, bewegte Vorschau mit den Funktionen aus der `index.html`. Nicht geprüft: `ek.py`, laufendes Spiel, Handy.
+
+## Galaxie-Alien (22.12., Steffi)
+- Ersetzt das Haustier Galaxiedrache (Kosmos-Ei) an derselben Stelle in `PETS`: vorhandene Drachen im Spielstand werden zum Alien. Der Wächter Sternendrache bleibt.
+- `NEU['Galaxie-Alien']` nach Steffis Rundum-Bild: großer Kopf mit prallen Backen (Exponent 2.75), drei lila Augen, Antennen mit rosa Kugeln, Blattohren, heller Bauch, Stummelschwanz. Haut-Shader `alienhaut` (Verlauf, lila Rand), Glitzersterne und Funkelsternchen.
+- Augen: je eine weich gemalte, flache Fläche mit Vertexfarben (`augFarbe`) plus zarter Schein. Erste Fassung gewölbt: von schräg verrutschten die Pupillen, das dritte Auge wirkte schielig.
+- Bewegung: aufrecht auf zwei Beinen (`GANG` `zweibein`, `zweiGang`), winkt, wenn man nah ist, funkt ab und zu mit den Antennen.
+- Geprüft: eigene Vorschau (Rundum, Laufen, Sitzen, Schlafen, Winken), `node --check`. Nicht geprüft: `ek.py`, laufendes Spiel, Handy, Shader in echtem three.js.
+- Steffi hat die Bilder gesehen und das Hochladen freigegeben.
