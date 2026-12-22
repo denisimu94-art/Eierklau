@@ -13701,6 +13701,17 @@ resetEggs(true);const earned=load();Pl.setSkin(S.skin);pBase.setTread(S.treadLvl
 if(earned>1)$('welcome').textContent=`Willkommen zurück! Deine Pets haben in der Zwischenzeit ${cash(earned)} verdient.`;
 const go=$('go');
 /* der Knopf geht erst auf, wenn die Welt einmal fertig gezeichnet ist, sonst steht man kurz im Leeren */
+/* ---- Schneller am Handy: große Welt-Netze in Kacheln teilen (sieht gleich aus). Gezeichnet, auch für den Schatten, wird dann nur, was im Bild ist. ---- */
+function kacheln(root,S){const li=[],p=new R.Vector3();root.updateMatrixWorld(true);
+ root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||o.material.transparent)return;const g=o.geometry,a=g.attributes.position;
+  if(!a||a.usage===35048||Object.keys(g.morphAttributes).length||g.drawRange.count!==Infinity||(g.index?g.index.count:a.count)<18000)return;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()>20)li.push(o)});
+ for(const m of li){const g=m.geometry,pos=g.attributes.position,I=g.index?g.index.array:null,n=I?g.index.count:pos.count,B=new Map();
+  for(let t=0;t<n;t+=3){const a=I?I[t]:t,b=I?I[t+1]:t+1,c=I?I[t+2]:t+2;p.set((pos.getX(a)+pos.getX(b)+pos.getX(c))/3,0,(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))/3).applyMatrix4(m.matrixWorld);const k=Math.floor(p.x/S)+','+Math.floor(p.z/S);let l=B.get(k);if(!l)B.set(k,l=[]);l.push(a,b,c)}
+  if(B.size<2)continue;let erst=null;
+  for(const l of B.values()){const h=new R.BufferGeometry(),bb=new R.Box3();for(const k in g.attributes)h.setAttribute(k,g.attributes[k]);h.setIndex(new R.BufferAttribute(new Uint32Array(l),1));for(const i of l)bb.expandByPoint(p.fromBufferAttribute(pos,i));h.boundingBox=bb;h.boundingSphere=bb.getBoundingSphere(new R.Sphere());
+   if(!erst)erst=h;else{const x=new R.Mesh(h,m.material);x.castShadow=m.castShadow;x.receiveShadow=m.receiveShadow;x.renderOrder=m.renderOrder;m.add(x)}}
+  m.geometry=erst;m.frustumCulled=true}}
+kacheln(world,32);
 let warm=3;function bereit(){go.disabled=false;go.textContent="Los geht's"}
 if(TEST)bereit();
 go.addEventListener('click',()=>{$('start').hidden=true;started=true;T=0;lastB=-2;if(!S.idx.length&&!pBase.slots.some(s=>s.c))setTimeout(()=>banner('Tipp: Lauf durchs START-Tor in den Wald','#ffd23f','Tipp an einem Nest auf die Aktionstaste, um ein Ei zu klauen'),600)});
