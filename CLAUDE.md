@@ -43,15 +43,12 @@ Vor dem Wiedereinbauen immer fragen.
 - **Tiere:** kein Buckel beim Braunbär, keine Hufe/zu detaillierten Beine, kein Kinnzacken. Nisis eigenen Hermelin-Entwurf nicht hochladen.
 - **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn (sah aus wie Schuppen).
 - **Regenbogenschlange:** Aussehen und Losschlängeln sind abgenommen (22.12., Steffi „perfekt“), nicht ohne Wunsch ändern. Ihr Fels läuft nie mit (`userData.fest`); Sockel-Änderungen auch in `schlangeWeg` (`boden`, `nadel`).
-- **Elefant:** neu nach Zielbild, von Steffi freigegeben (22.12.). Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
-- **Roter Panda:** neu nach Zielbild (flauschiges Baby, feine Fellhärchen), von Steffi freigegeben (22.12.). Nicht auf die alte `_sitz`-Version zurückbauen.
+- **Elefant** (nach Zielbild, abgenommen): Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
+- **Neu nach Zielbild oder Rundum-Blatt, von Steffi freigegeben (22.12.), nicht auf alte Versionen (`_sitz`, `_wicht`) zurückbauen:** Roter Panda (flauschiges Baby), Binturong (Zottelfell, eigene Methode), Borken-Kerl und Blüten-Spross (samt Schlafpose), Manul (ruhige Mandelaugen, ein Glanzpunkt, feiner Kajal), Schönlori (Schnabel vom Seitenbild abgezeichnet, Augen gucken geradeaus, nie schielen).
 - **Sichuan-Takin:** neu nach Zielbild, von Steffi freigegeben (22.12.), mit kleinen runden Klauen wie im Bild. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
-- **Binturong:** neu nach Zielbild, von Steffi freigegeben (22.12.). Eigene Methode mit Zottelfell, nicht auf die alte `_sitz`-Version zurückbauen.
-- **Nashorn:** neu nach Zielbild als Babynashorn, von Steffi freigegeben (22.12., „perfekt“). Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien (wirkten zufällig und alt).
-- **Indischer Riesenflughund:** neu nach Zielbild als Flughund-Baby, von Steffi freigegeben (22.12., „das behalten wir so“). Schlafend in die Flügel gewickelt. Er wird am Ende um 0.16 nach hinten geschoben, damit die Füße beim Kopfüberhängen am Ast bleiben.
-- **Borken-Kerl, Blüten-Spross:** neu nach Rundum-Blatt samt Schlafpose, von Steffi freigegeben (22.12.). Nicht auf `NEU._wicht` zurückbauen.
-- **Manul:** neu nach Zielbild, von Steffi freigegeben (22.12.): ruhige Mandelaugen (nicht aufgerissen), ein Glanzpunkt, feiner Kajal.
-- **Asien-Tiere laufen auf vier Beinen** (Steffi, 22.12.), nicht wieder hüpfen lassen; der Flughund flattert.
+- **Nashorn** (Baby nach Zielbild, abgenommen): Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien (wirkten zufällig und alt).
+- **Indischer Riesenflughund** (Baby nach Zielbild, abgenommen): Schlafend in die Flügel gewickelt. Er wird am Ende um 0.16 nach hinten geschoben, damit die Füße beim Kopfüberhängen am Ast bleiben.
+- **Tiere bewegen sich passend** (Steffi, 22.12., gilt für jedes neue): Asien-Tiere laufen auf vier Beinen statt zu hüpfen, Vögel tippeln und schlagen beim Fliegen mit den Flügeln, der Flughund flattert.
 - **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.
@@ -100,7 +97,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Greif: `greifNetze` läuft auch allein im Worker, dort nichts von außen benutzen (ca. 50.000 Dreiecke, für alle Greife geteilt).
 
 ## Offen
-- Laufen auf vier Beinen (22.12.): Test im Spiel und am Handy offen (Ruckeln beim ersten Loslaufen). Restliche Asien-Tiere beim Neubauen in `GANG` aufnehmen.
+- Laufen auf vier Beinen und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel und am Handy offen (Ruckeln beim ersten Loslaufen). Restliche Asien-Tiere beim Neubauen in `GANG` aufnehmen.
 - Golem Claude (22.12.): bisher nur „Hallo sagen“. Rätsel/Aufgaben mit Kleidung als Belohnung besprechen Steffi und Nisi erst, noch nicht bauen. Handy-Test offen.
 - Beschleunigung (22.12., `kacheln(world,32)` ganz am Ende): große Welt-Netze werden beim Start in Kacheln geteilt. Neue große statische Netze davor anlegen; wer ein so großes Netz später ändern will, muss die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` (Zellenliste) statt aller `PSOL`. Handy-Test offen.
 - Asien-Garten (Steffi): am 22.12. Feigenbaum mit Seil, Bambus, Tierbereich (11 Asien-Tiere), Brücke, Laternenplatz hochgeladen. Handy-Test offen (bei Ruckeln Blumen/Bäume schlanker). Danach auch See-Insel und Kletterbaum hochgeladen. Wasserfall-Terrassen am Adlerberg (`wfTerrassen`, abgespeckt) hochgeladen; Grundriss in `wfBecken`/`wfDrin` (Wassertiere außen herum) mitpflegen.

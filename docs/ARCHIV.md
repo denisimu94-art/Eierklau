@@ -1189,3 +1189,10 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Bank: Arme hängen wie im Stehen.
 - `reitBeine` wieder entfernt (Nisi): Pferd und Boot wie früher mit gestreckten Beinen, Kleid fällt darüber.
 - Zügel haben ein locker hängendes Stück von Hand zu Hand (nur wenn sie in den Händen liegen).
+
+## Schönlori neu nach Zielbild, tippelt und fliegt (22.12., Steffi, hochgeladen)
+- Neue `NEU['Schönlori']` nach Steffis Rundum-Bild (rund 80.000 Dreiecke).
+- Schnabel: erster Entwurf war von der Seite viel zu klobig; Umriss danach 1:1 vom Seitenbild abgezeichnet (zwei Kurven je Schnabelhälfte), Mulde im Gesicht für den Mundwinkel.
+- Augen: erster Entwurf schielte nach außen (Schichten entlang der Flächennormale gestapelt). Jetzt fast flache Scheiben, Iris und Pupille leicht nach innen versetzt, Lichtpunkte auf derselben Seite, kein Brauenstrich.
+- Bewegung: in `FLUGV`, `GANG` mit `zwei:1,luft:1`; Tippeln mit eigener Shader-Variante (`tippel|`), Flügelschlag nur in der Luft (Lage 3).
+- Geprüft: Syntax, Lauf-/Flug-Logik mit Testskript, Shader übersetzen ohne Fehler, Bilder wach, schlafend, tippelnd, fliegend. `pruefen`, laufendes Spiel und Handy nicht.
