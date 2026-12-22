@@ -1176,3 +1176,8 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - `reitBeine(a)` (nur Chibi): eigene Schläuche mit Knie über den Sattel, Füße seitlich; `sitzen()` räumt sie weg.
 - `rockFaellt(a)`: Rockteile mit `userData.rock` legen sich beim Sitzen und Reiten über die Oberschenkel (`rbCap`/`sbCap`).
 - Handy-Test offen.
+
+## Boot: Ruder in den Händen, Sitzbeine (22.12., Nisi, hochgeladen)
+- `ruderHand(a,ph,w)`: Ruder laufen von den Händen über die Dollen (`userData.dolle`) aufs Wasser; ohne Figur liegen sie in Ruhelage.
+- `reitBeine(a,true)`: abgeknickte Beine mit Füßen im Boot, Rock über `rockFaellt`.
+- Handy-Test offen.
