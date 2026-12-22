@@ -1085,3 +1085,11 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - `anker` hebt die Bewegung des Wächters auf: Fels und Windungen bleiben am Heimplatz. Leib = `SkinnedMesh` mit 78 Knochen entlang der Mittellinie (`knochen` und je Ecke `s` aus `schlangeNetze`).
 - `schlangeWeg` (reine Rechnung): Ruhe = genau die modellierte Haltung; Jagd = der Leib folgt der Spur des Kopfs, Knochenabstand bleibt gleich; Heimkehr = er legt sich wieder in die Windungen. Boden-Höhe kennt Fels, Treppe und Felsnadel (`boden`, `nadel`): bei Änderungen am Sockel mitpflegen.
 - Geprüft: Syntax, alle 13 Wächter im Ersatz-Test, Ablauf sitzen/jagen/heim/zweiter Klau/Zurücksetzen mit der echten `Guardian`-Klasse (Ersatz für three.js). Nicht geprüft: Handy, `pruefen`.
+
+## Avatar neu nach Zielbildern (22.12., Nisi, nach Bildern freigegeben, Prüfung im Spiel und Handy offen)
+- **Vorlage:** Nisis "code-freundliche" Rundumsicht (5 Ansichten). Zum Prüfen die Vorlage deckungsgleich darüberlegen, nicht nur daneben.
+- **Gesicht/Kopf:** neue Kopfform (`kopfP`, `KINN`), Augen und Mund in `augeMat`/`mundMat`, ohne Nase und Brauen, Haut mit warmem Schatten (`hautMat`), flache Ohren (bei langen Frisuren weg), Haare mit Strähnenglanz.
+- **Körper:** Birnenrumpf (`CHP`), Kugelhände, flache Schuhe. Latzhose als ein Stück (`latzKante`, `latzhose`), Beine biegen die Hose per Shader mit (`hoseBiegt`). Tierkostüme: schmalerer Fellarm (`chArmFell`).
+- **Abgelehnt:** eckiger Kopf, Kinn nach hinten, runder Unterkörper ("Windel"), Bauch vorne statt Po hinten, Knick/Deckel am Beinansatz, Querwulst an der Taille (wirkt dick).
+- **Bewusst anders als die Vorlage:** Bauch von der Seite flacher, Taille etwas schmaler, Haare hinten kürzer.
+- **Offen:** restliche Kleidung aufhübschen.

@@ -87,6 +87,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Seltenheit 6 „Magisch“ (`p:0`, `MAGIE_P` in `resetEggs`) ist nur fürs Mondwölfchen und zählt nicht zum Biom-Bonus (`biomVoll`).
 - **Tiere:** neue Art braucht `VIS_STD` (bestimmt allein die Größe). `netz`-Farbfunktion liefert genau `cols.length-1` Werte, frühere Farben gewinnen. In `feld` nie `wert*(bedingung?1:-1)`. Vogel ohne eigenen Zweig wird zum Kometenvogel. Unter Helligkeit 0.12 werden Schlaf-Lidbögen weiß. Große `netz`-Körper brauchen `userData.fest=1` gegen Kopfknicken.
 - Kleine Kugeln: nicht `zbBall` (über 900 Dreiecke), sondern `diBall` (Auflösung nach Größe).
+- **Figur (Latzhose):** `form()` (R0 0.2405), `chLatzbein`, `latzKante` und die Drehpunkte in `hoseBiegt` passen zusammen, sonst sieht man Beinansätze. Zielbild ist Nisis Rundumsicht.
 - Die Seilrutsche startet auf der Vulkan-Aussichtsplattform, die gehört zur Zone `moor` (nicht `lava`).
 - Greif: `greifNetze` läuft auch allein im Worker, dort nichts von außen benutzen (ca. 50.000 Dreiecke, für alle Greife geteilt).
 
