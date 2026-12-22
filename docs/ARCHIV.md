@@ -1275,3 +1275,5 @@ Geprüft: `pruefen` ohne Fehler, 10 Spielminuten Simulation; nicht am Handy.
 ## Kletterbaum ans Ufer (22.12., Steffi, nach Bildern freigegeben, Handy-Test offen)
 `KB` jetzt 76.5/50 (vorher 79/55): mehr Platz zur Brücke, die Wurzeln über dem See tauchen ein. Anlaufpunkte der Tiere werden an Land geschoben, ein Schattenplatz liegt jetzt östlich statt im Wasser.
 
+## Zauber-Spross neu als Feengeist (22.12.)
+wichtNetze art 9 nach Steffis Rundum-Blatt: Flieder, Geweih mit Kristallblättern, Lotus mit Blattkranz auf der Stirn, Sternkristall, vier durchsichtige Flügel, Schlafpose. Neu: dritter Netz-Puffer `glas` mit `wichtGlas()` (Lambert, doppelseitig, leicht selbstleuchtend, kein Schatten; `glasMat` gibt es schon woanders). Alter `_wicht`-Builder raus. Von Steffi freigegeben. Geprüft: Skripte und wichtNetze art 0–9; Test im Spiel und am Handy offen.
