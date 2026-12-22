@@ -1290,3 +1290,14 @@ wichtNetze art 9 nach Steffis Rundum-Blatt: Flieder, Geweih mit Kristallblätter
 - „Passend“: Kleid und Schleifen-Set = Schick, Tutu = Ballerinas, sonst Sneaker (vorher ein dunkler runder Schuh ohne Sohle).
 - Schick und Ballerinas haben dieselbe Sohle wie die Stiefel (Wunsch Nisi: ein zusammenhängender Schuh). Ballerinas nach Nisis Bild: flacher runder Schuh, Ausschnitt mit Paspel, Schleife vorn, gekreuzte Bänder um die Fessel (`chBaender`, Beinteile mit `userData.stiefel`, auch auf der Bank).
 - Stiefel: Hose ohne Umschlag (`chHoseSt`, `chLatzSt`), damit sie drinsteckt; Schäfte auch auf der Bank. Ein Outfit-Wechsel stellt wieder auf „Passend“.
+
+## Kopfbedeckungen, Engel und Teufel, Flügel (22.12., Nisi, nach Bildern freigegeben, Handy-Test offen)
+- Partyhut, Zylinder, Kappe und Blumenkranz nach Zielbildern, Teufelshörnchen neu. Partyhut und Zylinder sind bei Space Buns, Puffs und Dutt kleiner (`HKLEIN`).
+- Nisi: Alles sitzt ordentlich am Kopf, nichts steht ab oder schwebt. Kappe: Zöpfe „wachsen raus“, nicht verkleinern. Blumenkranz: weder Kranz noch Haare stauchen, er liegt nur drüber. Hörnchen bei allen Frisuren an derselben Stelle.
+- Alter Heiligenschein bleibt. Neu dazu `engelsring` (schwebt absichtlich wie im Zielbild).
+- Engel und Teufel komplett neu nach Rundum-Blättern: `engelKleid`, `teufelKleid` (mit Schwanz), `designAermel`, `designSchuh`, `DESIGN`. Schleifchen an den Schuhen liegen über `schmiegSchleife` flach an.
+- Flügel hängen bei allen Figuren und Frisuren am Körper (`fluegelAnlegen`, `FLUEGEL`), Federflügel neu in Lagen.
+- Offen: Lange Haare verdecken die Flügelansätze bzw. die Flügel gehen durch die Haare. Lösung erst mit Nisi besprechen.
+- An Wonyoung angepasst: Haarspangen unter dem Blumenkranz ausgeblendet, Schleifenzöpfe liegen unter der Zylinderkrempe (`B.frei`).
+- Bank: Der Rocksaum kerbt an den Beinen leicht ein, bei allen Röcken (auch beim normalen Kleid).
+- Geprüft: Zusammenhang der Teile (lose nur der Engelsring), `pruefen` ohne Fehler.
