@@ -1067,3 +1067,9 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Kinnbart: `bartF` (voller Kern plus Zottelspitzen `ZOTTEL`, am Kopf angewachsen), zweite Fellschicht darauf. Farbe leicht Richtung `schatten`, nach unten zeigende Normalen vorn etwas angehoben (sonst dunkle Fleckchen).
 - Runden: glatter Latz mit Bogenkante wirkte wie ein Kragen (abgelehnt). Gewollt war das haarige Kinn wie zuerst, nur ohne Löcher. Danach war der Bart zu hell, an die Fellfarbe angeglichen.
 - Geprüft: Syntax, Netze ohne NaN (wach und schlafend). Nicht geprüft: im laufenden Spiel, `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).
+
+## Moorbach und Quellenablauf (22.12., Nisi, hochgeladen)
+- Schmaler Moorbach: vorher Teichwasser-Band plus separater Wasserfall (sah abgeschnitten aus). Jetzt ein durchgehendes Band vom Teich bis unten (`uvRinnePfad`, `uvRinne`), Uferkiesel und Gras in Grüppchen (`uvRinneUfer`, durchlaufbar).
+- Ablauf der heißen Quelle: `VU.Q2` an die Quelle gerückt, Ränder berühren sich; kurzer Wasserfall mit Schaum von Becken zu Becken (`vuAblaufKurve`). Steinspitze im unteren Becken über `frei` in `vuRingGe` gekappt.
+- Verworfen: Felsrinne unter dem alten Wasserband (aus der Spielkamera unsichtbar, Band lag weiter quer über dem Wasser).
+- `ek.py pruefen` ohne Fehler, Handy-Test offen.

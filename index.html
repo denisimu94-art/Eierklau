@@ -12821,6 +12821,36 @@ function uvTeichUfer(W,zr){const T=UV.TE,rim=(t,d)=>[T.x+Math.cos(t)*(T.rx*0.9*u
  WEICH--;
  /* Seerosen im Teich und an den breiten Stellen des Bachs */
  for(let k=0,t=0;k<9&&t<80;t++){const a=zr(0,6.28),d=zr(0.9,0.55)*(1),r=zr(0.25,0.72),x=T.x+Math.cos(a)*T.rx*r,z=T.z+Math.sin(a)*T.rz*r;if(Math.hypot(x-T.x,(z-T.z)*1.5)<2.2||uvBachD(x,z)<0.5)continue;k++;uvTR(x,z)<0.68&&zseerose(W,x,UV.H1-0.18,z,zr(0.4,0.65),zr(0,6),k%4===0?0xffb3d9:k%7===0?0xfff2a0:0)}}
+/* Schmaler Bach (22.12., Nisi): EIN Band vom Teich ueber die Kante bis in den See. Querschnitte immer quer zur Laufrichtung, darum keine Stoesse */
+function uvRinnePfad(){if(UV.RINNE)return UV.RINNE;const roh=UV.BACH2.map(p=>p.slice());for(let z=28.25;z<=32.6;z+=0.29)roh.push([uvFall2X(z),z]);
+ const fein=[roh[0]];for(let i=1;i<roh.length;i++){const[ax,az]=roh[i-1],[bx,bz]=roh[i],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/0.09));for(let k=1;k<=n;k++)fein.push([ax+(bx-ax)*k/n,az+(bz-az)*k/n])}
+ for(let r=0;r<3;r++){const alt=fein.map(p=>p.slice());for(let i=1;i<fein.length-1;i++){let x=0,z=0,n=0;for(let k=-5;k<=5;k++){const q=alt[Math.min(alt.length-1,Math.max(0,i+k))];x+=q[0];z+=q[1];n++}fein[i]=[x/n,z/n]}}
+ let a=fein.findIndex(([x,z])=>uvTR(x,z)>0.72);for(let l=0;a>0&&l<0.9;a--)l+=Math.hypot(fein[a][0]-fein[a-1][0],fein[a][1]-fein[a-1][1]);
+ let L=0;UV.RINNE=fein.slice(Math.max(0,a)).map(([x,z],i,P)=>{if(i)L+=Math.hypot(x-P[i-1][0],z-P[i-1][1]);const u=P[Math.max(0,i-1)],v=P[Math.min(P.length-1,i+1)],l=Math.hypot(v[0]-u[0],v[1]-u[1])||1,q=uvS(26.4,28.8,z),
+   hw=lerp(0.56+0.1*Math.sin(L*2.1)+0.05*Math.sin(L*4.7+1),uvFall2Hw(Math.max(z,27.9))+0.22,q)*(1+0.4*uvS(31.3,32.6,z));return{x,z,L,hw,nx:-(v[1]-u[1])/l,nz:(v[0]-u[0])/l}});
+ return UV.RINNE}
+function uvRinne(add){const P=uvRinnePfad(),K=11,yT=UV.H1-0.2,P_=[],U=[],Sf=[],En=[],I=[];let vor=null,lang=0,py=yT,pz=P[0].z;
+ P.forEach((q,i)=>{const mitte=uvH(q.x,q.z),tt=clamp((q.z-26.4)/6.2,0,1),oben=1-uvS(2.05,2.35,mitte)<0.5&&q.z<29.4;
+  const ym=oben?yT:Math.min(yT,mitte+0.3);const steil=i?Math.max(0,py-ym)/Math.max(0.02,q.L-P[i-1].L):0;py=ym;
+  const sch=0.4*uvS(0.25,1.4,steil)+0.95*uvS(0.8,1,tt),en=(0.12+0.88*uvS(0,1.3,q.L))*(1-0.98*uvS(0.66,1,tt));
+  for(let k=0;k<K;k++){const f=k/(K-1),x=q.x+q.nx*(f-0.5)*2*q.hw,z=q.z+q.nz*(f-0.5)*2*q.hw,h=uvH(x,z),hT=Math.max(h,uvH(x-0.17,z),uvH(x+0.17,z),uvH(x,z-0.17),uvH(x,z+0.17)),bauch=0.07*(1-Math.pow(2*f-1,2));
+   const y=oben?Math.min(yT+0.012,h+0.62):Math.min(yT+0.012,hT+0.09+bauch+0.12*(1-uvS(0.08,0.4,tt)));P_.push(x,Math.max(y,0.13),z);U.push(f,q.L);Sf.push(sch);En.push(en)}
+  if(i)for(let k=0;k<K-1;k++){const a=(i-1)*K+k,b=i*K+k;I.push(a,a+1,b,b,a+1,b+1)}});
+ const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('uv',new R.Float32BufferAttribute(U,2));ge.setAttribute('aStufe',new R.Float32BufferAttribute(Sf,1));ge.setAttribute('aEnde',new R.Float32BufferAttribute(En,1));ge.setIndex(I);
+ const uni={uT:WU.uT,uNacht:WU.uNacht};[0x5fa481,0x8fd8b8,0x5cb498,0xe0fbee].forEach((c,i)=>uni['uF'+i]={value:new R.Color(c)});const m=new R.Mesh(ge,wasserMat(uni,FALL2_VS,FALL2_FS));m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;m.material.side=R.DoubleSide;m.material.polygonOffset=true;m.material.polygonOffsetFactor=-2;m.material.polygonOffsetUnits=-4;m.renderOrder=2;add(m)}
+/* Ufer dazu: runde Steine sitzen halb im Wasserrand, an der Kante groessere, unten ein paar am Fuss */
+function uvRinneUfer(W){const P=uvRinnePfad(),zr=laubZufall(2212),cols=[0xa6a698,0xb4b4a8,0x92988a,0xa89c88,0x9ea88a];
+ const frei=(x,z)=>uvTR(x,z)>0.98&&Math.hypot(x-UV.BAUM2.x,z-UV.BAUM2.z)>1.9;
+ const stein=(x,z,q,flach=0.52)=>{const h=(uvH(x,z)*2+uvH(x+q*0.6,z)+uvH(x-q*0.6,z)+uvH(x,z+q*0.6)+uvH(x,z-q*0.6))/6;zfels(W,cols[Math.floor(zr(0,cols.length))%cols.length],x,h+q*flach*0.16,z,q*1.3/0.52,q*flach/0.52,q/0.52,zr(0,6.28),0.12)};
+ WEICH++;
+ /* wenige Gruppen mit Luecken: ein groesserer flacher Stein, daneben ein kleiner, dazwischen Gras */
+ for(const[L,sd,r]of[[1.0,-1,0.46],[1.7,1,0.3],[2.9,1,0.5],[3.9,-1,0.34],[5.1,-1,0.42],[5.9,1,0.36]]){const q=P.find(p=>p.L>=L);if(!q)continue;const d=q.hw+r*0.62,x=q.x+q.nx*sd*d,z=q.z+q.nz*sd*d;
+  if(frei(x,z)&&uvH(x,z)>1.9){stein(x,z,r);const x2=x+q.nz*r*1.5+q.nx*sd*r*0.3,z2=z-q.nx*r*1.5+q.nz*sd*r*0.3;if(frei(x2,z2))stein(x2,z2,r*0.45,0.7)}}
+ for(const[L,sd]of[[0.6,1],[2.2,-1],[3.4,1],[4.4,1],[5.5,-1],[1.4,1],[4.9,1]]){const q=P.find(p=>p.L>=L);if(!q)continue;const d=q.hw+0.4,x=q.x+q.nx*sd*d,z=q.z+q.nz*sd*d;if(frei(x,z)&&uvH(x,z)>2.3){const g=new R.Group();g.position.y=uvH(x,z);W.add(g);zbueschel(g,x,z,L%2<1?0x5f8f3e:0x6f9a45,zr(0.8,1.2))}}
+ /* Kante und Hang: groessere Brocken fassen den Fall ein */
+ for(const[zz,d,r]of[[28.2,0.2,0.62],[28.9,0.45,0.48],[29.7,0.3,0.42],[30.6,0.35,0.36],[31.8,0.5,0.55],[32.4,0.95,0.34]]){const q=P.find(p=>p.z>=zz)||P[P.length-1];
+  for(const s of[-1,1]){const x=q.x+q.nx*s*(q.hw+d),z=q.z+q.nz*s*(q.hw+d),g=r*zr(0.85,1.1);stein(x,z,g,0.85);stein(x+q.nx*s*g*0.9,z+zr(-0.3,0.3),g*0.55)}}
+ WEICH--}
 /* Schmaler Bach rechts vom Teich (Runde 5): Steine, Kiesel, Schilf, Blümchen, Gras */
 function uvBach2Ufer(W,zr){const P=UV.BACH2,N=P.length-1,cols=[0xa6a698,0xb4b4a8,0x92988a,0xa89c88,0x9ea88a],L=[],
  ok=(x,z,r)=>uvPl(x,z)>1.8&&uvBach2D(x,z)>(r||0.4)&&uvBachD(x,z)>1.5&&uvTR(x,z)>1.05&&!uvXfrei(x,z),
@@ -13053,7 +13083,7 @@ ZB.outback=ouBau;
 const VU={Y:3.0,
  V:[{cx:-110.6,cz:12.0,rb:9.0,rt:2.15,H:12.4,rinnen:[{a:0.42,w:0.82},{a:-0.62,w:0.7}],bl:[[-1.45,2.2],[-1.05,1.3],[-0.12,1.9],[0.02,1.1],[0.95,1.5],[1.35,2.0],[1.95,1.7],[-2.1,1.8]]},
     {cx:-99.0,cz:9.4,rb:6.1,rt:1.45,H:8.8,rinnen:[{a:0.06,w:0.66}],bl:[[-0.75,1.5],[0.7,1.3],[1.2,1.0],[-1.3,1.1]]}],
- Q:{x:-101.6,z:25.4,rx:3.8,rz:3.3},Q2:{x:-108.0,z:28.8,r:1.55},
+ Q:{x:-101.6,z:25.4,rx:3.8,rz:3.3},Q2:{x:-106.66,z:28.09,r:1.55},
  SEEN:[{x:-115.9,z:22.4,rx:2.8,rz:3.1},{x:-106.5,z:21.0,rx:1.25,rz:1.1},{x:-98.5,z:17.0,rx:1.25,rz:1.05}],
  STEIN:[{x:-94.4,z:29.6,r:1.75},{x:-94.2,z:21.8,r:1.45},{x:-113.2,z:29.6,r:1.5}],
  G:[{x:-79.6,z:23.7,s:1},{x:-85.5,z:26.0,s:0.82}],
@@ -13319,6 +13349,7 @@ function vuRingGe(o){const{cx,cz,rand_,n,pal}=o,Y=o.y0,rn=laubZufall(o.seed),B=A
   v+=fuge*o.fuge*1.2+0.062*(Math.abs(Math.sin(x*3.7+z*2.1+y*2.9))+Math.abs(Math.sin(z*4.3-x*1.9+y*3.3))-1.25)+0.02*Math.sin(x*9+z*7+y*8);
   if(o.luecke)v=Math.max(v,(o.luecke[1]-Math.abs(vuWi(t-o.luecke[0])))*rp*0.6);
   if(o.kerbe!==undefined)v=Math.max(v,-Math.max(Math.abs(vuWi(t-o.kerbe))*rp-0.48,o.wasser-yy));
+  if(o.frei)v=Math.max(v,Math.min(o.frei[2]-Math.hypot(x-o.frei[0],z-o.frei[1]),yy-0.22));
   return v};
  const STU=[];if(o.stufen)o.stufen.forEach(([px,top,pz,hx,hz,dreh],i)=>{const teile=i?[0.3,0.42,0.28]:[0.4,0.26,0.34];let l=-hx;teile.forEach((t,j)=>{const b=t*hx*2,u=l+b/2;l+=b;STU.push([px+u*Math.cos(dreh),top+((i+j)%3-1)*0.035,pz-u*Math.sin(dreh)+(j===1?0.07:-0.02),b/2-0.075,hz*(j===1?0.96:0.88),dreh+(j-1)*0.05*(i?1:-1)])})});
  const stufe=(x,y,z)=>{let v=1e9;for(const[px,top,pz,hx,hz,dreh]of STU){const c=Math.cos(dreh),s=Math.sin(dreh),u=(x-px)*c-(z-pz)*s,q=(x-px)*s+(z-pz)*c;v=Math.min(v,kasten(u,y-Y-top/2+0.1,q,hx,top/2+0.1,hz,0.12)+0.035*Math.sin(x*4+z*5)*Math.sin(z*3.3-x*2.6))}return v};
@@ -13335,9 +13366,9 @@ function vuRingGe(o){const{cx,cz,rand_,n,pal}=o,Y=o.y0,rn=laubZufall(o.seed),B=A
  ge.setAttribute('color',new R.BufferAttribute(C,3));ge.setAttribute('aGlut',new R.BufferAttribute(G_,1));return ge}
 const VURG={};
 function vuRinge(){if(VURG.g)return VURG.g;const Y=VU.Y,Q=VU.Q,Q2=VU.Q2,[fx,fz]=vuQuellRand(0,0),warm=[0x9d8b7d,0x8d7c76,0xaa9887,0x80747a],g=[];
- g.push(vuRingGe({cx:Q.x,cz:Q.z,rx:Q.rx,rz:Q.rz,rand_:vuQuellRand,y0:Y,hoch:1.16,breit:0.62,kopf:0.46,n:21,fuge:0.11,res:0.13,seed:4,pal:warm,hell:0xc4b2a0,tief:0x41333a,innen:0x2f7a78,innenH:0.82,glut:0,kerbe:-1.02,wasser:0.74,
+ g.push(vuRingGe({cx:Q.x,cz:Q.z,rx:Q.rx,rz:Q.rz,rand_:vuQuellRand,y0:Y,hoch:1.16,breit:0.62,kopf:0.46,n:21,fuge:0.11,res:0.13,seed:4,pal:warm,hell:0xc4b2a0,tief:0x41333a,innen:0x2f7a78,innenH:0.82,glut:0,kerbe:-1.02,wasser:0.74,frei:[Q2.x,Q2.z,Q2.r-0.18],
    stufen:[[fx,0.74,fz+0.95,1.5,0.6,0.04],[fx+0.15,0.37,fz+1.95,1.75,0.62,-0.07]]}));
- g.push(vuRingGe({cx:Q2.x,cz:Q2.z,rx:Q2.r,rz:Q2.r,rand_:(t,d)=>{const r=Q2.r*(1+0.08*Math.sin(t*3))+d;return[Q2.x+Math.sin(t)*r,Q2.z+Math.cos(t)*r]},y0:Y,hoch:0.55,breit:0.42,kopf:0.3,n:11,fuge:0.08,res:0.12,seed:9,pal:warm,hell:0xc4b2a0,tief:0x41333a,innen:0x2f7a78,innenH:0.34,glut:0,luecke:[2.15,0.34]}));
+ g.push(vuRingGe({cx:Q2.x,cz:Q2.z,rx:Q2.r,rz:Q2.r,rand_:(t,d)=>{const r=Q2.r*(1+0.08*Math.sin(t*3))+d;return[Q2.x+Math.sin(t)*r,Q2.z+Math.cos(t)*r]},y0:Y,hoch:0.55,breit:0.42,kopf:0.3,n:11,fuge:0.08,res:0.12,seed:9,pal:warm,hell:0xc4b2a0,tief:0x41333a,innen:0x2f7a78,innenH:0.34,glut:0,luecke:[2.06,0.56]}));
  VU.G.forEach((G_,i)=>{const{x,z,s}=G_,stein=[0xab9480,0x96827a,0xb8a288,0x897870];
   g.push(vuRingGe({cx:x,cz:z,rx:1.75*s,rz:1.75*s,rand_:vuGeysirForm(G_,1.75,0.13,i),y0:Y,hoch:0.52*s,breit:0.4*s,kopf:0.28*s,n:Math.round(12*s),fuge:0.08,res:0.11,seed:31+i,pal:stein,hell:0xcdb99e,tief:0x41333a,innen:0x2f7a78,innenH:0.34,glut:0}));
   g.push(vuRingGe({cx:x,cz:z,rx:0.46*s,rz:0.46*s,rand_:vuGeysirForm(G_,0.46,0.05,i+4),y0:Y,hoch:0.9*s,breit:0.34*s,kopf:0.24*s,n:6,fuge:0.06,res:0.085,seed:41+i,pal:stein,hell:0xead6b0,tief:0x41333a,innen:0x24484a,innenH:0.66,glut:0}))});
@@ -13535,6 +13566,9 @@ function vuFuell(raster){const Y=VU.Y,F=vuFormen(),Q=VU.Q,gx0=Math.floor((-122-G
   if(v>raster[j])raster[j]=v}}
 /* ---- Bewegtes: Lava, Rauch, Glutfunken, Geysire, Quellwasser ---- */
 const VUFX={an:false,glut:[],geys:[],t:0};
+/* Ablauf der Quelle: ueber die Lippe und steil ins untere Becken (die Beckenraender stossen aneinander, nichts liegt ueber dem Wasser) */
+function vuAblaufKurve(){const Y=VU.Y,Q2=VU.Q2,[kx,kz]=vuQuellRand(-1.02,0),l=Math.hypot(Q2.x-kx,Q2.z-kz),ux=(Q2.x-kx)/l,uz=(Q2.z-kz)/l,P=(d,y)=>new R.Vector3(kx+ux*d,Y+y,kz+uz*d);
+ return new R.CatmullRomCurve3([P(-0.5,0.815),P(0,0.835),P(0.4,0.81),P(0.68,0.66),P(0.84,0.45),P(0.95,0.27)],false,'centripetal')}
 function vuFxBau(add){const Y=VU.Y,F=VUFX;F.glut=[];F.geys=[];F.an=true;
  /* Lavaströme, Kraterseen, Seen */
  [[0,0,VU.SEEN[1]],[0,1,VU.SEEN[0]],[1,0,VU.SEEN[2]]].forEach(([k,li,see])=>add(new R.Mesh(vuStrom(k,li,see),vuLavaMat(0.34))));
@@ -13551,12 +13585,14 @@ function vuFxBau(add){const Y=VU.Y,F=VUFX;F.glut=[];F.geys=[];F.an=true;
  /* Quellwasser wie am Bergsee */
  {const Wn=wasserNetz(),Q=VU.Q,Q2=VU.Q2;Wn.fleck(Q.x,Q.z,t=>vuQuellRand(t,-0.32),Y+0.82,{N:72,M:10,k:0.55});Wn.fleck(Q2.x,Q2.z,t=>[Q2.x+Math.sin(t)*(Q2.r-0.16),Q2.z+Math.cos(t)*(Q2.r-0.16)],Y+0.32,{N:40,M:6,k:0.6});VU.G.forEach((g,i)=>{const f=vuGeysirForm(g,1.75,0.13,i);Wn.fleck(g.x,g.z,t=>f(t,-0.14*g.s),uvH(g.x,g.z)+0.25*g.s,{N:48,M:7,k:0.6})});add(Wn.mesh(WFARBE.quelle,null,0.35))}
  /* kleiner Wasserfall ins untere Becken */
- {const Q=VU.Q,[ax,az]=vuQuellRand(-1.02,-0.45),[bx,bz]=vuQuellRand(-1.02,0.55),ex=VU.Q2.x+0.75,ez=VU.Q2.z-0.6,pts=[[ax,Y+0.86,az],[lerp(ax,bx,0.55),Y+0.9,lerp(az,bz,0.55)],[bx,Y+0.84,bz],[lerp(bx,ex,0.3),Y+0.7,lerp(bz,ez,0.3)],[lerp(bx,ex,0.7),Y+0.42,lerp(bz,ez,0.7)],[ex,Y+0.34,ez]],cv=new R.CatmullRomCurve3(pts.map(p=>new R.Vector3(...p))),N=30,K=7,P_=[],U=[],Sf=[],En=[],I=[];let lang=0,vor=null;
-  for(let i=0;i<=N;i++){const t=i/N,p=cv.getPoint(t),T=cv.getTangent(t),qx=-T.z,qz=T.x,l=Math.hypot(qx,qz)||1,br=0.3+0.28*t;if(vor)lang+=p.distanceTo(vor);vor=p;
-   for(let k=0;k<K;k++){const f=k/(K-1),s=(f-0.5)*2;P_.push(p.x+qx/l*s*br,p.y+0.09*(1-s*s),p.z+qz/l*s*br);U.push(f,lang);Sf.push(uvS(0.55,1,t));En.push(1-0.6*uvS(0.85,1,t))}
+ {const cv=vuAblaufKurve(),N=30,K=7,P_=[],U=[],Sf=[],En=[],I=[];let lang=0,vor=null;
+  for(let i=0;i<=N;i++){const t=i/N,p=cv.getPoint(t),T=cv.getTangent(t),qx=-T.z,qz=T.x,l=Math.hypot(qx,qz)||1,br=0.35+0.11*t;if(vor)lang+=p.distanceTo(vor);vor=p;
+   for(let k=0;k<K;k++){const f=k/(K-1),s=(f-0.5)*2;P_.push(p.x+qx/l*s*br,p.y+0.06*(1-s*s)-0.02,p.z+qz/l*s*br);U.push(f,lang);Sf.push(uvS(0.6,0.95,t));En.push(1-0.25*uvS(0.9,1,t))}
    if(i)for(let k=0;k<K-1;k++){const a=(i-1)*K+k,b=i*K+k;I.push(a,b,a+1,a+1,b,b+1)}}
   const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('uv',new R.Float32BufferAttribute(U,2));ge.setAttribute('aStufe',new R.Float32BufferAttribute(Sf,1));ge.setAttribute('aEnde',new R.Float32BufferAttribute(En,1));ge.setIndex(I);
-  const uni={uT:WU.uT,uNacht:WU.uNacht};[0x57b8c4,0x9ee8e0,0x74d0d0,0xf0fffc].forEach((c,i)=>uni['uF'+i]={value:new R.Color(c)});const m=new R.Mesh(ge,wasserMat(uni,FALL2_VS,FALL2_FS));m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;m.renderOrder=2;add(m)}
+  const uni={uT:WU.uT,uNacht:WU.uNacht};[0x57b8c4,0x9ee8e0,0x74d0d0,0xf0fffc].forEach((c,i)=>uni['uF'+i]={value:new R.Color(c)});const m=new R.Mesh(ge,wasserMat(uni,FALL2_VS,FALL2_FS));m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;m.renderOrder=2;add(m)
+  /* Gischt, wo das Wasser unten eintaucht */
+  const e=cv.getPoint(1),g2=new R.PlaneGeometry(1.2,1.2);g2.rotateX(-Math.PI/2);const fm=new R.Mesh(g2,wasserMat({uT:WU.uT,uNacht:WU.uNacht},FUSS_VS,FUSS_FS));fm.material.uniforms.uT=WU.uT;fm.material.uniforms.uNacht=WU.uNacht;fm.position.set(e.x,Y+0.335,e.z);fm.renderOrder=3;add(fm)}
  /* Geysire: Wasserstrahl aus Gischtschwaden und fliegende Tropfen */
  VU.G.forEach((g,i)=>{const y=uvH(g.x,g.z)+0.72*g.s,strahl=add(vuRauch(34,[g.x,y,g.z],{h:6*g.s,w:[0.06,0],s0:0.28*g.s,s1:1.0*g.s,v:0.85,sp:[0.2,0.2],dreh:0.25,c1:[130,205,220],c2:[255,255,255],gl:0,op:0.95,hoch:1.9},70+i)),
    gischt=add(vuRauch(18,[g.x,y+3.5*g.s,g.z],{h:3.2,w:[0.55,0.1],s0:0.5,s1:1.7,v:0.3,sp:[0.6,0.6],dreh:1,c1:[180,208,216],c2:[255,255,255],gl:0,op:0.7},80+i)),
@@ -13584,7 +13620,7 @@ function vuFx(dt){const F=VUFX;if(!F.an)return;F.t+=dt;const t=F.t;
 ZB.moor=(g,H,st)=>{const W=new R.Group();W.position.set(-st.x,0,-st.z);g.add(W);const zr=laubZufall(4242),sol=(x,z,r)=>H.sol(x-st.x,z-st.z,r),R_=UV;
  uvTerrain(W);vuBau(W,st,H);
  /* Moor: Schilf an den Becken und am Bachlauf, Seerosen, bemooste Steine, Sumpfbäume */
- uvSeeDeko(W,zr);uvUferExtra(W,laubZufall(6363));uvTeichUfer(W,laubZufall(7373));uvBach2Ufer(W,laubZufall(7575));
+ uvSeeDeko(W,zr);uvUferExtra(W,laubZufall(6363));uvTeichUfer(W,laubZufall(7373));uvBach2Ufer(W,laubZufall(7575));uvRinneUfer(W);
  for(let k=0;k<18;k++){const x=zr(-95,-46),z=zr(31,61.5);if(uvMoorM(x,z)<0.4||uvNass(x,z)<2.2||uvDist(R_.BW,x,z)<1.8||uvH(x,z)>0.5)continue;const s=zr(0.5,1.1);uvAuf(W,x,z,q=>zfels(q,[0x7d8a70,0x6f7f66,0x8a9078][k%3],x,s*0.2,z,s*1.3,s*0.8,s*1.1,zr(0,6)))}
  /* die sechs runden Bäume an der Südkante des Moors sind raus (Steffi 21.12., nicht wieder einbauen) */
  for(let k=0;k<34;k++){const x=zr(-95,-46),z=zr(31,61.5);if(uvMoorM(x,z)<0.3||uvNass(x,z)<1.6||uvDist(R_.BW,x,z)<1.6||uvH(x,z)>0.5)continue;uvAuf(W,x,z,q=>zbueschel(q,x,z,k%2?0x5f8f3e:0x6f9a45,zr(0.9,1.4)))}
@@ -13608,7 +13644,7 @@ function stUV(){for(const o of UVFX.objs){world.remove(o);if(o.geometry)o.geomet
  {const W=wasserNetz(),C0={x:-76,z:52};W.fleck(C0.x,C0.z,uvSeeRand,0.09,{N:224,M:16,k:1.2,eck:1.5});const wm_=W.mesh([0x2c5a45,0x5f8f55,0xc4dca0],null,0.6);uvSchlammWasser(wm_);add(wm_)}
  /* obere Ebene: Teich und Bach (Runde 4: Bach mit wechselnder Breite) */
  {const W=wasserNetz(),T=R_.TE,wy=R_.H1-0.2;W.raster(-78,12,-48,34,0.2,(x,z)=>uvTR(x,z)<1.0,wy,uvTeichTief);
-  W.band(R_.BACH.map(([x,z])=>[x,wy,z]),t=>2*(uvBachHw(t)+0.75),{M:14,k:0.6,zug:0.9,tief:uvTeichTief,zw:(x,z)=>uvS(0.75,1.15,uvTR(x,z))});W.band(R_.BACH2.map(([x,z])=>[x,wy,z]),t=>2*(uvBach2Hw(t)+0.4),{M:10,k:0.6,zug:0.9,tief:uvTeichTief,zw:(x,z)=>uvS(0.75,1.15,uvTR(x,z))});add(W.mesh([0x2f7a5e,0x6fb48e,0xd0f0d4],null,0.5))}
+  W.band(R_.BACH.map(([x,z])=>[x,wy,z]),t=>2*(uvBachHw(t)+0.75),{M:14,k:0.6,zug:0.9,tief:uvTeichTief,zw:(x,z)=>uvS(0.75,1.15,uvTR(x,z))});add(W.mesh([0x2f7a5e,0x6fb48e,0xd0f0d4],null,0.5))}
  /* Wasserfall (Runde 4): ein durchgehendes feines Band vom Bach über die Klippe bis in den See. Schmiegt sich an die Rinne in der Klippe, Breite und Mittellinie wechseln, Ränder sind ausgefranst */
  {const mkFall=(zA,zB,xcF,hwF,K,zLip)=>{const N=Math.round((zB-zA)/0.09),P_=[],U=[],Sf=[],En=[],I=[],yT=R_.H1-0.2;let lang=0,py=yT,pz=zA;
   for(let i=0;i<=N;i++){const z=zA+(zB-zA)*i/N,t=i/N,xc=xcF(z),hw=hwF(z);
@@ -13618,7 +13654,7 @@ function stUV(){for(const o of UVFX.objs){world.remove(o);if(o.geometry)o.geomet
    if(i)for(let k=0;k<K-1;k++){const a=(i-1)*K+k,b=i*K+k;I.push(a,b,a+1,a+1,b,b+1)}}
   const ge=new R.BufferGeometry();ge.setAttribute('position',new R.Float32BufferAttribute(P_,3));ge.setAttribute('uv',new R.Float32BufferAttribute(U,2));ge.setAttribute('aStufe',new R.Float32BufferAttribute(Sf,1));ge.setAttribute('aEnde',new R.Float32BufferAttribute(En,1));ge.setIndex(I);
   const uni={uT:WU.uT,uNacht:WU.uNacht};[0x6fb48e,0xa4e6c8,0x7fd0b4,0xe8fff4].forEach((c,i)=>uni['uF'+i]={value:new R.Color(c)});const m=new R.Mesh(ge,wasserMat(uni,FALL2_VS,FALL2_FS));m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;m.material.polygonOffset=true;m.material.polygonOffsetFactor=-2;m.material.polygonOffsetUnits=-4;m.renderOrder=2;add(m)};
-  const L0=R_.BACH[R_.BACH.length-1],L2=R_.BACH2[R_.BACH2.length-1];mkFall(L0[1]-1.4,34.2,uvFallX,z=>uvFallHw(z)+0.42,17,L0[1]-0.1);mkFall(L2[1]-1.5,32.6,uvFall2X,z=>uvFall2Hw(z)+0.2,11);
+  const L0=R_.BACH[R_.BACH.length-1],L2=R_.BACH2[R_.BACH2.length-1];mkFall(L0[1]-1.4,34.2,uvFallX,z=>uvFallHw(z)+0.42,17,L0[1]-0.1);uvRinne(add);
   const fuss=(xc,zc,w,d)=>{const ge=new R.PlaneGeometry(w,d,1,1);ge.rotateX(-Math.PI/2);const m=new R.Mesh(ge,wasserMat({uT:WU.uT,uNacht:WU.uNacht},FUSS_VS,FUSS_FS));m.material.uniforms.uT=WU.uT;m.material.uniforms.uNacht=WU.uNacht;m.position.set(xc,0.125,zc);m.renderOrder=3;add(m)};
   fuss(uvFallX(34.2),34.1,2*(uvFallHw(34.2)+0.42)*1.4+2.8,3.4);fuss(uvFall2X(32.6),32.5,2*(uvFall2Hw(32.6)+0.2)*1.4+1.7,2.0)}
 
