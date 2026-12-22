@@ -3024,7 +3024,282 @@ function mallowUpdate(dt){const q=Pl.sitz;if(!q||!q.rost){if(MALLOW.g&&MALLOW.g.
  MALLOW.arm.position.copy(h);MALLOW.arm.scale.set(1,l,1);MALLOW.arm.quaternion.setFromUnitVectors(_Yv,r);MALLOW.m.position.copy(spitze);MALLOW.m.quaternion.copy(MALLOW.arm.quaternion);MALLOW.m.visible=t<7.8;
  MALLOW.mm.color.set(0xfffaf0).lerp(tmpC.set(0xd8944a),clamp((t-1.5)/4.5,0,1));
  if(t-dt<6&&t>=6)float('Goldbraun! 🔥','#ffc060',q.x,6,q.z);if(t-dt<7.8&&t>=7.8){float('Mmmh! 😋','#ffd0a0',q.x,6,q.z);for(let i=0;i<4;i++)sticker('💛',q.x+rand(-1,1),rand(3,4.5),q.z+rand(-1,1),0.8)}if(t>9.6)MALLOW.t=0}
-function spassUpdate(dt){vogTick(dt);fressUpdate(dt);trommelUpdate(dt);treffUpdate(dt);mallowUpdate(dt);besuchUpdate(dt);wueUpdate(dt);asUpdate(dt);gaUpdate(dt);koUpdate(dt)}
+/* ================= Moosgolem am Zauberbaum: schläft als bemooster Fels, richtet sich beim Hallosagen auf (nach Steffis Zielbild) ================= */
+const GOLEM={x:-113.8,z:41.4,dreh:Math.PI/2,k:0,wach:0,t:0,uhr:0,i:0,satz:null,o:null,blase:null};
+function golemBauen(){
+ const V=(x,y,z)=>new R.Vector3(x,y,z),mat=new R.MeshLambertMaterial({vertexColors:true}),
+  leucht=new R.MeshLambertMaterial({vertexColors:true,emissive:0xffffff,emissiveIntensity:0.1});
+ let sd=4711;const zuf=()=>(sd=sd*16807%2147483647)/2147483647;
+ const rausch=(x,y,z)=>Math.sin(x*2.1+y*1.3)*Math.sin(y*2.7-z*1.9)+0.5*Math.sin(z*4.3+x*3.7+y*2.2)+0.25*Math.sin(x*9.1-y*7.7+z*8.3);
+ const glatt=(a,b,x)=>{const q=clamp((x-a)/(b-a),0,1);return q*q*(3-2*q)},hoch=(v,k)=>Math.sign(v)*Math.pow(Math.abs(v),k);
+ const STEIN=0x9f9c80,FUGE=0x555840,MOOS_H=0x9aae40,MOOS_M=0x7d9234,MOOS_T=0x586c27,HOLZ=0x875438;
+ const teil=()=>({P:[],N:[],C:[],I:[]});
+ const rein=(T,geo,farbe)=>{if(!geo.userData.hatN)geo.computeVertexNormals();const P=geo.attributes.position,N=geo.attributes.normal,o=T.P.length/3,p=V(0,0,0),n=V(0,0,0);
+  for(let i=0;i<P.count;i++){p.fromBufferAttribute(P,i);n.fromBufferAttribute(N,i);const c=farbe(p,n,i);T.P.push(p.x,p.y,p.z);T.N.push(n.x,n.y,n.z);T.C.push(c.r,c.g,c.b)}
+  if(geo.index)for(let i=0;i<geo.index.count;i++)T.I.push(o+geo.index.getX(i));else for(let i=0;i<P.count;i++)T.I.push(o+i);geo.dispose()};
+ const einfarbig=h=>{const c=new R.Color(h);return()=>c};
+ /* Vieleck (in der Ebene) an der Halbebene a+b*u+c*v>=0 abschneiden */
+ const schnitt=(P,a,b,c)=>{const Q=[];for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],fp=a+b*p[0]+c*p[1],fq=a+b*q[0]+c*q[1];if(fp>=0)Q.push(p);if(fp*fq<0){const t=fp/(fp-fq);Q.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}}return Q};
+ /* eine Steinplatte: Ringe von der Mitte zum Rand, weiche Fase, dunkler Sockel; ort(u,v,hoehe) liefert den Raumpunkt */
+ const platte=(P,I,art,poly,ort,fase,schritt,innen)=>{const E=[];let cu=0,cv=0;for(const p of poly){cu+=p[0]/poly.length;cv+=p[1]/poly.length}
+  for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/schritt));for(let k=0;k<n;k++)E.push([p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n])}
+  let gr=0;for(const p of E)gr+=Math.hypot(p[0]-cu,p[1]-cv)/E.length;const f=clamp(1-fase/Math.max(0.01,gr),0.45,0.92),N=E.length,o=P.length/3;
+  const setz=(u,v,h,a)=>{const p=ort(u,v,h);P.push(p.x,p.y,p.z);art.push(a)};
+  setz(cu,cv,1,0);const ringe=[[f,0.9,0],[1,0,1],[0.985,-1.6,2]];if(innen)ringe.unshift([f*0.62,1,0]);
+  for(const[k,h,a]of ringe)for(const[u,v]of E)setz(cu+(u-cu)*k,cv+(v-cv)*k,h,a);
+  for(let i=0;i<N;i++){const j=(i+1)%N;I.push(o,o+1+i,o+1+j);for(let r=0;r<ringe.length-1;r++){const A=o+1+r*N,B=A+N;I.push(A+i,B+i,B+j,A+i,B+j,A+j)}}};
+ const fels=(T,m,r,o={})=>{const R0=(r[0]+r[1]+r[2])/3,kant=o.kant??0.8,q=new R.Quaternion().setFromEuler(new R.Euler(...(o.e||[0,0,0]))),
+   grund=new R.Color(o.farbe??STEIN),fg=new R.Color(FUGE),m1=new R.Color(MOOS_M),m2=new R.Color(MOOS_H),c=new R.Color(),mo=o.moos??0.3,
+   n=o.zellen??Math.round(clamp(R0*R0*7.5,6,22)),p=V(0,0,0);
+  const raum=(d,rr)=>p.set(hoch(d.x,kant)*r[0]*rr,hoch(d.y,kant)*r[1]*rr,hoch(d.z,kant)*r[2]*rr).applyQuaternion(q).add(V(...m));
+  const bemoost=(pp,nn,basis)=>{const w=rausch(pp.x*1.5,pp.y*1.5,pp.z*1.5),s=rausch(pp.x*5,pp.y*5,pp.z*5);c.copy(basis).multiplyScalar(0.84+0.2*(nn.y*0.5+0.5)+0.03*s);
+    const k=glatt(0,0.3,nn.y*0.55+w*0.55-(1-mo));if(k>0)c.lerp(s>0.3?m2:m1,k*0.93);return c};
+  if(!n){const S=Math.round(clamp(R0*22,10,22)),g=new R.SphereGeometry(1,S,Math.round(S*0.72)),P=g.attributes.position,d=V(0,0,0);for(let i=0;i<P.count;i++){d.fromBufferAttribute(P,i);const v=raum(d,1+0.015*rausch(d.x*3,d.y*3,d.z*3));P.setXYZ(i,v.x,v.y,v.z)}
+    rein(T,g,(pp,nn)=>bemoost(pp,nn,grund));return}
+  /* dunkler Kern, der in den Fugen durchschaut */
+  {const g=new R.SphereGeometry(1,14,9),P=g.attributes.position,d=V(0,0,0);for(let i=0;i<P.count;i++){d.fromBufferAttribute(P,i);const v=raum(d,0.93);P.setXYZ(i,v.x,v.y,v.z)}const kf=o.kern?new R.Color(o.kern):fg;rein(T,g,(pp,nn)=>c.copy(kf).multiplyScalar(0.9+0.2*nn.y))}
+  const saat=[],dreh=zuf()*6;for(let i=0;i<n;i++){const y=1-2*(i+0.5)/n,w=i*2.399963+dreh,s=Math.sqrt(1-y*y);saat.push(V(Math.cos(w)*s+(zuf()-0.5)*0.4,y+(zuf()-0.5)*0.3,Math.sin(w)*s+(zuf()-0.5)*0.4).normalize())}
+  const fuge=(o.fuge??0.036)/R0,flach=o.flach??0.75,P=[],I=[],art=[],ton=[],d=V(0,0,0);
+  for(let i=0;i<n;i++){const s=saat[i],e1=V(0,1,0).cross(s).normalize(),e2=s.clone().cross(e1);if(e1.lengthSq()<0.5){e1.set(1,0,0);e2.copy(s).cross(e1)}
+   let poly=[[-1.3,-1.3],[1.3,-1.3],[1.3,1.3],[-1.3,1.3]];for(let j=0;j<n&&poly.length>2;j++){if(j===i)continue;const t=saat[j],a=1-s.dot(t),b=-e1.dot(t),cc=-e2.dot(t);poly=schnitt(poly,a-fuge*Math.hypot(b,cc),b,cc)}
+   if(poly.length<3)continue;const hebung=1+(zuf()-0.5)*0.035,vor=art.length;
+   platte(P,I,art,poly,(u,v,h)=>{d.copy(s).addScaledVector(e1,u).addScaledVector(e2,v).normalize();const eben=Math.min(1.08,0.975/Math.max(0.8,d.dot(s)));return raum(d,lerp(1,eben,flach)*(0.99+0.04*h)*hebung)},0.085/R0,0.3);
+   const t=0.9+zuf()*0.18;while(ton.length<art.length)ton.push(t)}
+  const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setIndex(I);const tmp=new R.Color();
+  rein(T,g,(pp,nn,i)=>bemoost(pp,nn,tmp.copy(grund).multiplyScalar(ton[i]*(art[i]===2?0.55:art[i]===1?0.8:1))))};
+ /* Steinreihe rund um einen Brocken (Unterkiefer): senkrechte Fugen bei den Winkeln */
+ const streifen=(T,m,r,kant,winkel,farbe)=>{const p=V(0,0,0),raum=(th,ph,rr)=>{const x=Math.sin(th)*Math.cos(ph),y=Math.sin(ph),z=Math.cos(th)*Math.cos(ph);return p.set(hoch(x,kant)*r[0]*rr+m[0],hoch(y,kant)*r[1]*rr+m[1],hoch(z,kant)*r[2]*rr+m[2])},c=new R.Color(),P=[],I=[],art=[],ton=[];
+  {const g=new R.SphereGeometry(1,20,14),Q=g.attributes.position,d=V(0,0,0);for(let i=0;i<Q.count;i++){d.fromBufferAttribute(Q,i);Q.setXYZ(i,m[0]+hoch(d.x,kant)*r[0]*0.94,m[1]+hoch(d.y,kant)*r[1]*0.94,m[2]+hoch(d.z,kant)*r[2]*0.94)}rein(T,g,einfarbig(0x666850))}
+  for(let i=0;i<winkel.length-1;i++){const a=winkel[i]+0.022,b=winkel[i+1]-0.022;platte(P,I,art,[[a,-1.35],[b,-1.35],[b,1.35],[a,1.35]],(u,v,h)=>raum(u,v,0.99+0.04*h),0.09,0.18,true);const t=0.93+zuf()*0.12;while(ton.length<art.length)ton.push(t)}
+  const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setIndex(I);const gr=new R.Color(farbe);rein(T,g,(pp,nn,i)=>c.copy(gr).multiplyScalar(ton[i]*(art[i]===2?0.6:art[i]===1?0.85:1)*(0.84+0.2*(nn.y*0.5+0.5))))};
+ /* Moospolster auf einem Brocken: maske(richtung) > 0 wird bewachsen, weiche Tropfkanten, kleine Büschel obendrauf */
+ const moos=(T,m,r,maske,o={})=>{const S=Math.round(o.S??clamp((r[0]+r[1]+r[2])*11,22,40)),g=new R.SphereGeometry(1,S,Math.round(S*0.75)),P=g.attributes.position,d=V(0,0,0),wert=new Float32Array(P.count),kant=o.kant??0.8,
+   q=new R.Quaternion().setFromEuler(new R.Euler(...(o.e||[0,0,0]))),p=V(0,0,0),dick=o.dick??0.13,R0=(r[0]+r[1]+r[2])/3;
+  const rel=(d,h)=>{p.set(hoch(d.x,kant)*r[0],hoch(d.y,kant)*r[1],hoch(d.z,kant)*r[2]);const l=p.length();p.multiplyScalar(1+h/Math.max(0.3,l));return p.applyQuaternion(q).add(V(...m))};
+  const stark=d=>{const a=Math.atan2(d.x,d.z);return maske(d)+(o.zacken??0.11)*Math.sin(a*9+d.y*3)+0.07*Math.sin(a*17+1)+0.04*Math.sin(a*29+d.y*11)};
+  for(let i=0;i<P.count;i++){d.fromBufferAttribute(P,i);const w=stark(d);wert[i]=w;const h=lerp(-0.12,dick*(0.9+0.2*rausch(d.x*5,d.y*5,d.z*5)+0.06*rausch(d.x*15,d.y*15,d.z*15)),glatt(-0.07,0.09,w));const v=rel(d,h);P.setXYZ(i,v.x,v.y,v.z)}
+  const I=g.index.array,neu=[];for(let i=0;i<I.length;i+=3)if(wert[I[i]]>-0.06||wert[I[i+1]]>-0.06||wert[I[i+2]]>-0.06)neu.push(I[i],I[i+1],I[i+2]);g.setIndex(neu);
+  const c=new R.Color(),h1=new R.Color(MOOS_H),h2=new R.Color(MOOS_M),h3=new R.Color(MOOS_T);
+  rein(T,g,(p,n,i)=>{const s=rausch(p.x*6,p.y*6,p.z*6);c.copy(h2).lerp(h1,glatt(-0.1,0.9,n.y+s*0.35)).lerp(h3,(1-glatt(0,0.22,wert[i]))*0.55+Math.max(0,-s-0.5)*0.5);return c});
+  /* Büschel */
+  const anz=Math.round((o.tupfer??R0*R0*26)*0.45);let j=0,v=0;while(j<anz&&v++<anz*9){const y=zuf()*2-1,w=zuf()*Math.PI*2,s=Math.sqrt(1-y*y);d.set(Math.cos(w)*s,y,Math.sin(w)*s);if(stark(d)<0.1)continue;j++;
+   const at=rel(d,dick*0.9).clone(),k=new R.IcosahedronGeometry(0.035+zuf()*0.04,0);k.translate(at.x,at.y,at.z);const f=zuf();rein(T,k,einfarbig(f>0.66?MOOS_H:f>0.25?0x8b9f3a:MOOS_M))}};
+ /* knorrige Wurzel entlang einer Linie */
+ const rohr=(T,punkte,d0,d1,farbe=HOLZ,knorr=0.18)=>{const K=new R.CatmullRomCurve3(punkte.map(p=>V(...p))),S=Math.max(8,punkte.length*4),Q=7,g=new R.TubeGeometry(K,S,1,Q,false),P=g.attributes.position,p=V(0,0,0),mi=V(0,0,0),ph=zuf()*9;
+  for(let i=0;i<P.count;i++){const s=Math.floor(i/(Q+1))/S,w=i%(Q+1)/Q*Math.PI*2;K.getPointAt(s,mi);p.fromBufferAttribute(P,i).sub(mi).multiplyScalar(lerp(d0,d1,s)*(1+knorr*Math.sin(w*3+s*11+ph)*0.8+knorr*Math.sin(s*23+ph)*0.5)).add(mi);P.setXYZ(i,p.x,p.y,p.z)}
+  const c=new R.Color(),g0=new R.Color(farbe);rein(T,g,(p,n)=>c.copy(g0).multiplyScalar(0.8+0.3*(n.y*0.5+0.5)+0.11*Math.sin(p.x*17+p.z*23+Math.sin(p.y*5)*3)));
+  for(const[s,d]of[[0,d0],[1,d1]]){const e=K.getPointAt(s),k=new R.SphereGeometry(d,8,6);k.translate(e.x,e.y,e.z);rein(T,k,einfarbig(farbe))}};
+ /* Glockenpilz mit hellen Punkten */
+ const pilz=(T,fuss,h,br,farbe,neig=0,kipp=0)=>{const q=new R.Quaternion().setFromEuler(new R.Euler(kipp,0,neig)),o=V(...fuss),setz=g=>{g.applyQuaternion(q);g.translate(o.x,o.y,o.z);return g};
+  const st=new R.LatheGeometry([[0.36,0],[0.25,0.14],[0.2,0.6],[0.24,1]].map(([x,y])=>new R.Vector2(x*br,y*h)),10);rein(T,setz(st),einfarbig(0xeee6d2));
+  const hut=new R.LatheGeometry([[0.5,0.1],[0.99,-0.04],[1.06,0.06],[0.92,0.3],[0.66,0.6],[0.36,0.82],[0.01,0.9]].map(([x,y])=>new R.Vector2(x*br,y*br+h-br*0.12)),18);const c=new R.Color();rein(T,setz(hut),(p,n)=>c.set(farbe).multiplyScalar(0.86+0.26*Math.max(0,n.y)));
+  const u=new R.CircleGeometry(br*0.52,16);u.rotateX(Math.PI/2);u.translate(0,h-br*0.02,0);rein(T,setz(u),einfarbig(0xd8cdbb));
+  for(const[a,f,s]of[[0.4,0.62,0.11],[2.3,0.4,0.085],[4.1,0.7,0.075],[5.4,0.34,0.095],[1.3,0.82,0.06]]){const rr=br*(f>0.75?0.42:f>0.55?0.7:f>0.38?0.86:0.93),k=new R.SphereGeometry(br*s,6,4);k.translate(Math.sin(a)*rr,h-br*0.12+br*f,Math.cos(a)*rr);rein(T,setz(k),einfarbig(0xf6eefc))}};
+ const bluete=(T,x,y,z,f)=>{for(let k=0;k<5;k++){const a=k/5*Math.PI*2,b=new R.SphereGeometry(0.058,7,5);b.translate(x+Math.cos(a)*0.066,y+Math.sin(a)*0.066,z);rein(T,b,einfarbig(f))}const m=new R.SphereGeometry(0.038,7,5);m.translate(x,y,z+0.045);rein(T,m,einfarbig(0xffdc6a))};
+ const netz=(T,m=mat)=>{const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(T.P,3));g.setAttribute('normal',new R.Float32BufferAttribute(T.N,3));g.setAttribute('color',new R.Float32BufferAttribute(T.C,3));g.setIndex(T.I);
+  g.computeBoundingSphere();const o=new R.Mesh(g,m);o.castShadow=true;o.userData.merged=1;return o};
+ const LILA=0xa560d8,TUERKIS=0x46cdd0,GR=0.88;
+ const wurzel=new R.Group();wurzel.position.set(GOLEM.x,0,GOLEM.z);wurzel.rotation.y=GOLEM.dreh;wurzel.scale.setScalar(GR);wurzel.userData.keep=1;
+ /* ---- Sockel: achteckiger Steintisch mit Rissen, Mäander und Stufen ---- */
+ const S=teil(),SH=1.1,SR=5.15;
+ {const ring=(r0,r1,y0,h,farbe)=>{const g=new R.CylinderGeometry(r0,r1,h,8,1).toNonIndexed();g.rotateY(Math.PI/8);g.translate(0,y0+h/2,0);const c=new R.Color();
+    rein(S,g,(p,n)=>c.set(n.y>0.9&&y0>0.8?FUGE:farbe).multiplyScalar(0.86+0.18*n.y+0.035*rausch(p.x*3,p.y*3,p.z*3)))};
+  ring(SR+0.3,SR+0.45,0,0.28,0x8d8d77);ring(SR,SR+0.06,0.28,0.58,0x9a9981);ring(SR+0.24,SR+0.18,0.86,0.23,0xaaa890);
+  /* Deckplatte aus Steinplatten (Ebene x, -z) */
+  {const saat=[];for(let i=0;i<30;i++){const a=i*2.399963,d=Math.sqrt((i+0.5)/30)*SR;saat.push([Math.cos(a)*d+(zuf()-0.5)*0.7,Math.sin(a)*d+(zuf()-0.5)*0.7])}
+   const P=[],I=[],art=[],ton=[],acht=[];for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;acht.push([Math.cos(a)*(SR+0.2),Math.sin(a)*(SR+0.2)])}
+   for(let i=0;i<saat.length;i++){const s=saat[i];let poly=acht;for(let j=0;j<saat.length&&poly.length>2;j++){if(j===i)continue;const t=saat[j],nx=s[0]-t[0],nz=s[1]-t[1],l=Math.hypot(nx,nz);poly=schnitt(poly,-(nx*(s[0]+t[0])+nz*(s[1]+t[1]))/2-0.035*l,nx,nz)}
+     if(poly.length<3)continue;const h0=SH+(zuf()-0.5)*0.03;platte(P,I,art,poly,(u,v,h)=>V(u,h0-0.015+0.055*h,-v),0.11,0.6);const t=0.9+zuf()*0.18;while(ton.length<art.length)ton.push(t)}
+   const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setIndex(I);const c=new R.Color(),mm=new R.Color(MOOS_M);
+   rein(S,g,(p,n,i)=>{c.set(0xaaa68d).multiplyScalar(ton[i]*(art[i]===2?0.55:art[i]===1?0.82:1)*(1+0.04*rausch(p.x*4,0,p.z*4)));const k=glatt(0.3,0.6,rausch(p.x*0.85,2,p.z*0.85)+Math.hypot(p.x,p.z)/SR-0.85);if(k>0)c.lerp(mm,k*0.9);return c})}
+  /* Moos, das über die Kante tropft */
+  for(let i=0;i<8;i++){const a=i*Math.PI/4+0.25+zuf()*0.2,ap=(SR+0.2)*Math.cos(Math.PI/8);if(i===0)continue;moos(S,[Math.sin(a)*(ap-0.25),0.98,Math.cos(a)*(ap-0.25)],[0.75,0.14,0.42],d=>d.y+0.35+d.z*0.5,{S:28,e:[0,a,0],dick:0.07,tupfer:14})}
+  /* Mäander */
+  const ap=(SR+0.04)*Math.cos(Math.PI/8),linien=[[-0.29,0.22,0.58,0.065],[-0.26,0,0.065,0.46],[0,-0.22,0.58,0.065],[0.26,-0.03,0.065,0.38],[0.05,0.07,0.36,0.065],[-0.09,-0.01,0.065,0.19]];
+  for(let s=1;s<8;s++){const a=s*Math.PI/4;for(const v of[-1.15,0,1.15])for(const[x,y,w,h]of linien){const g=new R.BoxGeometry(w,h,0.07);g.translate(v+x,0.57+y,ap);g.rotateY(a);rein(S,g,einfarbig(0x686a52))}}
+  for(let i=0;i<3;i++){const h=0.37*(3-i),z=ap+0.3+i*0.56;fels(S,[0,h/2,z],[1.6,h/2+0.02,0.36],{kant:0.2,moos:0.22,zellen:0})}
+  for(const s of[-1,1])fels(S,[s*1.9,0.56,ap+0.55],[0.3,0.64,0.98],{kant:0.25,moos:0.55,zellen:6})}
+ {const L=teil();for(const[x,z,h,b,f]of[[-5.2,3.3,0.65,0.62,TUERKIS],[-4.6,4.1,0.32,0.34,TUERKIS],[4.9,3.6,0.85,0.72,LILA],[4.2,4.4,0.45,0.44,LILA],[5.6,2.3,0.4,0.38,LILA],[-5.7,-0.8,0.34,0.34,LILA],[3.1,-5.2,0.45,0.46,TUERKIS]])pilz(L,[x,0,z],h,b,f,(zuf()-0.5)*0.3);
+  for(const[x,z,r]of[[-3,5.6,0.45],[3.2,5.7,0.36],[-5.8,1.7,0.55],[5.8,-1.7,0.6],[-4,-4.6,0.65]])fels(S,[x,r*0.5,z],[r,r*0.7,r*0.9],{moos:0.6,zellen:7});
+  wurzel.add(netz(L,leucht))}
+ const sockel=netz(S);wurzel.add(sockel);
+ /* ---- der Golem selbst ---- */
+ const fig=new R.Group();fig.position.y=SH;wurzel.add(fig);
+ const glieder={},glied=(n,dreh,schlaf,gr=1)=>{const g=new R.Group();g.position.set(...dreh);fig.add(g);glieder[n]={g,w:dreh,s:schlaf,gr};return{T:teil(),L:teil(),g,d:dreh}};
+ const fertig=G=>{for(const[T,m]of[[G.T,mat],[G.L,leucht]])if(T.I.length){const o=netz(T,m);o.position.set(-G.d[0],-G.d[1],-G.d[2]);G.g.add(o)}};
+ /* Rumpf: rundlicher Bauch, breite Brust, Buckel */
+ const ru=glied('rumpf',[0,0.8,-0.4],{p:[0,0.62,-0.3],r:[0.26,0,0],s:[1,0.9,1]});
+ fels(ru.T,[0,0.8,-0.35],[2.05,0.85,1.55],{moos:0.2});
+ fels(ru.T,[0,1.75,-0.05],[1.98,1.22,1.55],{moos:0.3,zellen:22,flach:0.85});
+ fels(ru.T,[0,2.95,-0.2],[2.12,1.18,1.42],{moos:0.34,zellen:24,flach:0.85});
+ fels(ru.T,[0,3.55,-0.85],[2.2,1.45,1.3],{moos:0.3,zellen:30});
+ moos(ru.T,[0,1.75,-0.05],[1.98,1.22,1.55],d=>Math.min(d.z-0.35,0.42-Math.abs(d.x+0.05),-d.y-0.28)*1.6,{dick:0.09});
+ moos(ru.T,[0,2.95,-0.2],[2.12,1.18,1.42],d=>Math.min(-d.x-0.25,d.z-0.1,d.y+0.7)*1.7,{dick:0.16});
+ moos(ru.T,[0,3.55,-0.85],[2.2,1.45,1.3],d=>Math.max(d.y-0.5,Math.min(d.x-0.35,-d.z-0.2,d.y+0.4))*1.3,{dick:0.13});
+ pilz(ru.L,[-1.15,4.75,-1.35],0.42,0.34,LILA,0.3,-0.35);pilz(ru.L,[0.3,4.95,-1.2],0.4,0.36,TUERKIS,-0.1,-0.35);
+ /* Wurzeln über die rechte Schulter, Brust und Rücken: Punkte (x,y), z liegt auf dem Leib */
+ {const LEIB=[[[0,0.8,-0.35],[2.05,0.85,1.55]],[[0,1.75,-0.05],[1.98,1.22,1.55]],[[0,2.95,-0.2],[2.12,1.18,1.42]],[[0,3.55,-0.85],[2.2,1.45,1.3]]];
+  const vz=(x,y)=>{let z=-9;for(const[c,r]of LEIB){const u=Math.pow(Math.abs((x-c[0])/r[0]),2.5),w=Math.pow(Math.abs((y-c[1])/r[1]),2.5);if(u+w<1)z=Math.max(z,c[2]+r[2]*Math.pow(1-u-w,0.4))}return z};
+  const vorne=(pts,d0,d1,f)=>rohr(ru.T,pts.map(([x,y,z])=>[x,y,z??Math.max(0.6,vz(x,y))+d0*0.55]),d0,d1,f);
+  vorne([[2.6,5.6,-0.8],[2.75,4.9,0.2],[2.6,4.1,1.2],[2.3,3.4,1.75],[1.7,2.95],[1.2,2.75],[0.8,2.3],[0.72,1.7],[0.45,1.3]],0.3,0.06);
+  vorne([[2.6,5.25,-0.7],[2.85,4.5,0.35],[2.65,3.75,1.2],[2.15,3.2],[1.95,2.85],[1.6,2.3],[1.68,1.75]],0.22,0.045);
+  vorne([[1.7,2.95],[1.3,2.85],[1.0,3.0],[0.75,2.95]],0.11,0.03,0x754a32);
+  vorne([[1.2,2.75],[1.35,2.15],[1.15,1.75],[1.25,1.35]],0.12,0.03,0x754a32);
+  vorne([[2.3,3.4,1.75],[2.25,2.9],[2.05,2.55],[2.2,2.1]],0.12,0.035);}
+ rohr(ru.T,[[2.05,5.2,-0.8],[1.0,4.6,-2.2],[0.2,3.7,-2.25],[-0.1,2.8,-1.85],[0.2,2.2,-1.8]],0.27,0.05);
+ rohr(ru.T,[[2.0,5.0,-1.1],[1.75,3.7,-2.1],[1.2,2.8,-2.0],[1.35,2.0,-1.75]],0.22,0.045);
+ rohr(ru.T,[[1.0,4.6,-2.2],[-0.2,4.3,-2.25],[-0.8,3.8,-2.1]],0.13,0.03);
+ rohr(ru.T,[[0.2,3.7,-2.25],[0.7,3.0,-2.05],[0.6,2.5,-1.9]],0.11,0.025);
+ fertig(ru);
+ /* Kopf: eine glatte runde Steinkugel; Fugen, Schatten und Lächeln sind aufgemalt, abgepaust aus dem Zielbild */
+ const ko=glied('kopf',[0,3.75,0.2],{p:[0,2.2,-0.25],r:[1.15,0,0],s:[0.72,0.72,0.72]},1.12);
+ const HC=[0,4.98,0.42],HR=[1.97,1.78,1.66],HK=0.93;
+ const bx=px=>(px-735)/645*1.95,by=py=>(660-py)/645*1.95;
+ const interp=(t,a)=>{if(a<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(a<=t[i][0])return lerp(t[i-1][1],t[i][1],(a-t[i-1][0])/(t[i][0]-t[i-1][0]));return t[t.length-1][1]};
+ const mund=X=>interp([[0,-0.73],[0.45,-0.715],[0.85,-0.65],[1.2,-0.55],[1.42,-0.47],[1.8,-0.44]],Math.abs(X));
+ const AX=0.91,AY=HC[1]+0.13,AW=0.375;
+ /* Brauen: innen deutlich hochgezogen, außen weich fallend (hilfloser Hundeblick) */
+ const BU=[[0.42,0.74],[0.91,0.59],[1.30,0.40],[1.66,0.13]],BO=[[0.42,1.09],[0.57,1.19],[0.91,1.09],[1.30,0.84],[1.66,0.42]];
+ /* Relief: Augenhöhlen eingedrückt, Unterlippe und Nasenrücken stehen etwas vor */
+ const relief=(X,Y)=>{const zuM=Y-mund(X),breit=1-glatt(1.25,1.75,Math.abs(X));
+  let r=0.05*breit*glatt(-0.75,-0.32,zuM)*(1-glatt(-0.09,-0.01,zuM))+0.016*breit*glatt(0.01,0.09,zuM)*(1-glatt(0.14,0.45,zuM));
+  r-=0.028*breit*Math.max(0,1-Math.abs(zuM)/0.09);
+  r+=0.022*(1-glatt(0.2,0.55,Math.abs(X)))*glatt(-0.35,0.05,Y)*(1-glatt(0.7,1.1,Y));
+  r-=0.045*(1-glatt(0.3,0.6,Math.hypot(Math.abs(X)-AX,Y-(AY-HC[1]))));return r};
+ const kugel=(th,ph,rr,o=V(0,0,0))=>o.set(HC[0]+hoch(Math.sin(th)*Math.cos(ph),HK)*HR[0]*rr,HC[1]+hoch(Math.sin(ph),HK)*HR[1]*rr,HC[2]+hoch(Math.cos(th)*Math.cos(ph),HK)*HR[2]*rr);
+ /* Punkt auf der Gesichtsfläche zu (X,Y) von vorn gesehen */
+ const haut=(X,Y,vor=0,o=V(0,0,0))=>{const sy=clamp(hoch(Y/HR[1],1/HK),-0.995,0.995),ph=Math.asin(sy),sx=clamp(hoch(X/HR[0],1/HK)/Math.cos(ph),-0.995,0.995);return kugel(Math.asin(sx),ph,1+relief(X,Y)+vor,o)};
+ const vorn=(x,y)=>haut(x-HC[0],y-HC[1]).z;
+ const gesicht=(()=>{const N=1024,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),px=X=>(X+2.1)/4.2*N,py=Y=>(2.1-Y)/4.2*N,E=N/4.2;
+  const vl=g.createLinearGradient(0,py(1.7),0,py(-1.8));vl.addColorStop(0,'#bcb69c');vl.addColorStop(0.45,'#aca68d');vl.addColorStop(1,'#8f8b75');g.fillStyle=vl;g.fillRect(0,0,N,N);
+  const fleck=(x,y,r,f)=>{const v=g.createRadialGradient(x,y,0,x,y,r);v.addColorStop(0,f);v.addColorStop(1,f.replace(/[\d.]+\)$/,'0)'));g.fillStyle=v;g.fillRect(x-r,y-r,2*r,2*r)};
+  for(let i=0;i<260;i++)fleck(zuf()*N,zuf()*N,14+zuf()*60,zuf()>0.5?'rgba(212,205,176,0.14)':'rgba(96,100,72,0.11)');
+  for(let i=0;i<2600;i++){g.fillStyle=zuf()>0.5?'rgba(232,226,196,0.2)':'rgba(70,72,52,0.16)';g.beginPath();g.arc(zuf()*N,zuf()*N,0.8+zuf()*2.2,0,7);g.fill()}
+  const weg=(pts,zu)=>{g.beginPath();pts.forEach(([a,b],i)=>g[i?'lineTo':'moveTo'](px(bx(a)),py(by(b))));if(zu)g.closePath()};
+  /* leichte Tonunterschiede der wenigen großen Steine */
+  const stein=(pts,f)=>{weg(pts,1);g.fillStyle=f;g.fill()};
+  stein([[600,320],[720,240],[855,270],[850,545],[730,550],[622,545]],'rgba(214,206,175,0.22)');
+  stein([[640,562],[850,552],[948,845],[735,888],[540,835]],'rgba(214,206,175,0.11)');
+  stein([[400,868],[735,897],[1062,862],[1078,1080],[735,1190],[372,1075]],'rgba(80,80,58,0.10)');
+  stein([[90,640],[240,700],[195,752],[300,815],[260,930],[120,880]],'rgba(70,72,52,0.12)');
+  stein([[1360,600],[1240,700],[1240,772],[1150,810],[1200,960],[1340,870]],'rgba(70,72,52,0.15)');
+  g.lineCap=g.lineJoin='round';
+  for(const s of[-1,1]){g.beginPath();[...BU,...BO.slice().reverse()].forEach(([X,Y],i)=>g[i?'lineTo':'moveTo'](px(s*X),py(Y)));g.closePath();g.fillStyle='rgba(222,216,186,0.42)';g.fill()}
+  const fuge=(pts,b=5,a=0.62)=>{b*=1.3;a=Math.min(0.85,a*1.3);g.save();g.translate(0,4);weg(pts);g.strokeStyle=`rgba(236,230,200,${a*0.6})`;g.lineWidth=b;g.stroke();g.restore();weg(pts);g.strokeStyle=`rgba(70,70,50,${a})`;g.lineWidth=b;g.stroke()};
+  fuge([[560,235],[618,322],[722,243],[850,262]],6,0.55);
+  fuge([[618,322],[602,420],[588,480],[560,540]],5,0.5);fuge([[850,262],[846,420],[858,540]],5,0.5);
+  fuge([[628,546],[735,550],[836,541]],5,0.55);
+  fuge([[642,566],[600,690],[552,800],[528,850]],5,0.42);fuge([[852,556],[905,700],[952,842]],5,0.3);
+  fuge([[398,762],[386,852]],5,0.55);fuge([[92,652],[170,668],[232,716]],5,0.45);fuge([[1238,706],[1330,668],[1385,660]],5,0.45);
+  fuge([[404,872],[362,955],[374,1076]],6,0.55);fuge([[1058,873],[1078,968],[1084,1074]],6,0.55);
+  fuge([[255,842],[258,935],[284,1012]],5,0.4);fuge([[1190,842],[1196,930]],4,0.35);
+  fuge([[284,1012],[374,1076],[520,1108],[735,1118],[930,1105],[1084,1074],[1180,1000]],4,0.26);
+  fuge([[716,1118],[705,1195]],5,0.4);
+  /* Augenhöhlen und Schatten unter den Brauen */
+  for(const s of[-1,1]){fleck(px(s*AX),py(AY-HC[1]),0.66*E,'rgba(48,58,40,0.62)');
+   g.beginPath();g.arc(px(s*AX),py(AY-HC[1]),(AW+0.035)*E,0,7);g.strokeStyle='rgba(46,62,44,0.8)';g.lineWidth=0.09*E;g.stroke();
+   g.beginPath();g.arc(px(s*AX),py(AY-HC[1]),(AW+0.12)*E,0.16*Math.PI,0.84*Math.PI);g.strokeStyle='rgba(232,228,198,0.34)';g.lineWidth=0.06*E;g.stroke()}
+  for(const s of[-1,1]){g.save();g.shadowColor='rgba(30,36,22,0.9)';g.shadowBlur=22;g.beginPath();BU.map(([X,Y])=>[X,Y-0.03]).forEach(([X,Y],i)=>g[i?'lineTo':'moveTo'](px(s*X),py(Y)));g.strokeStyle='rgba(52,58,40,0.6)';g.lineWidth=20;g.stroke();g.restore()}
+  /* Lächeln: oben Lichtkante der Unterlippe, dann die dunkle Spalte, zu den Winkeln dünner */
+  const linie=(von,bis,versatz,f,b0,b1)=>{for(let i=0;i<60;i++){const X=lerp(von,bis,i/60),X2=lerp(von,bis,(i+1.4)/60),m=Math.min(1,Math.abs(X)/1.55);g.strokeStyle=f;g.lineWidth=lerp(b0,b1,m*m)*E;g.beginPath();g.moveTo(px(X),py(mund(X)+versatz));g.lineTo(px(X2),py(mund(X2)+versatz));g.stroke()}};
+  linie(-1.05,1.05,-0.11,'rgba(236,230,200,0.42)',0.11,0.04);
+  linie(-1.4,1.4,0,'#3d3f2c',0.085,0.035);
+  const t=new R.CanvasTexture(c);t.colorSpace=R.SRGBColorSpace;t.anisotropy=4;return new R.MeshLambertMaterial({map:t})})();
+ const kopfnetz=g=>{const P=g.attributes.position,U=new Float32Array(P.count*2);for(let i=0;i<P.count;i++){U[2*i]=(P.getX(i)-HC[0]+2.1)/4.2;U[2*i+1]=(P.getY(i)-HC[1]+2.1)/4.2}g.setAttribute('uv',new R.BufferAttribute(U,2));g.computeVertexNormals();
+  const m=new R.Mesh(g,gesicht);m.position.set(-ko.d[0],-ko.d[1],-ko.d[2]);ko.g.add(m);return m};
+ {const g=new R.SphereGeometry(1,88,62),P=g.attributes.position,d=V(0,0,0),p=V(0,0,0);for(let i=0;i<P.count;i++){d.fromBufferAttribute(P,i);const th=Math.atan2(d.x,d.z),ph=Math.asin(clamp(d.y,-1,1));kugel(th,ph,1,p);const X=p.x-HC[0],Y=p.y-HC[1];kugel(th,ph,1+(p.z>HC[2]?relief(X,Y):0),p);P.setXYZ(i,p.x,p.y,p.z)}kopfnetz(g)}
+ /* die zwei dicken Brauensteine, Umriss abgepaust: innen höher, außen weich heruntergezogen */
+ for(const s of[-1,1]){const unten=BU,oben=BO,nu=18,nv=10,g=new R.PlaneGeometry(1,1,nu,nv),P=g.attributes.position,p=V(0,0,0);
+  for(let i=0;i<P.count;i++){let a=P.getX(i)*2,b=P.getY(i)*2;const a0=a,b0=b;a*=1-0.09*Math.pow(Math.abs(b0),6);b*=1-0.12*Math.pow(Math.abs(a0),6);
+   const u=(a+1)/2,v=(b+1)/2,A=lerp(lerp(0.43,0.50,v),lerp(1.65,1.53,v),u),X=s>0?A:-A,Y=lerp(interp(unten,A),interp(oben,A),v),r=Math.min(1-Math.abs(a0),1-Math.abs(b0));
+   haut(X,Y,-0.012+0.092*Math.pow(glatt(0,0.36,r),0.7),p);P.setXYZ(i,p.x,p.y,p.z)}
+  if(s<0){const I=g.index.array;for(let i=0;i<I.length;i+=3){const h=I[i+1];I[i+1]=I[i+2];I[i+2]=h}}
+  kopfnetz(g)}
+ /* Mooshaube: bis knapp über die Brauen, links bis zur Brust heruntergezogen */
+ {const rechts=[[0,0.74],[0.18,0.80],[0.36,0.84],[0.6,0.70],[0.8,0.50],[0.95,0.26],[1.12,-0.3],[1.4,-0.8],[2.1,-0.55],[3.2,-0.1]],links=[[0,0.74],[0.18,0.79],[0.36,0.82],[0.6,0.64],[0.8,0.24],[0.96,-0.48],[1.3,-0.9],[2.1,-0.55],[3.2,-0.1]];
+  moos(ko.T,HC,HR,d=>{const a=Math.atan2(d.x,d.z);return d.y-interp(a<0?links:rechts,Math.abs(a))-0.035*Math.cos(a*11)},{kant:HK,dick:0.14,S:50,tupfer:150,zacken:0.11})}
+ const kp=teil();pilz(kp,[-0.85,6.62,0.45],0.66,0.6,LILA,0.2,0.05);pilz(kp,[-1.45,6.25,0.55],0.34,0.38,LILA,0.55,0.12);pilz(kp,[0.84,6.62,0.3],0.72,0.54,TUERKIS,-0.18,0.02);pilz(kp,[1.4,6.25,0.6],0.42,0.36,TUERKIS,-0.48,0.14);pilz(kp,[0.28,6.82,0.1],0.32,0.24,TUERKIS,0.05,-0.08);
+ for(const[x,y,f]of[[0.6,1.56,0xf6a8c8],[1.12,1.22,0xffc4de],[0.86,1.38,0xd6b8ff],[-0.5,1.6,0xffffff]])bluete(ko.L,x,HC[1]+y,vorn(x,HC[1]+y)+0.19,f);
+ for(let i=0;i<22;i++){const x=(zuf()-0.5)*2.2,z=(zuf()-0.5)*1.4+0.3,y=HC[1]+HR[1]+0.05-x*x*0.14-(z-0.3)**2*0.2,g=new R.ConeGeometry(0.035,0.2+zuf()*0.14,4);g.translate(x,y+0.16,z);rein(ko.T,g,einfarbig(zuf()>0.5?MOOS_H:MOOS_M))}
+ fertig(ko);
+ const kopfpilze=new R.Group();kopfpilze.position.set(0,6.3-ko.d[1],0.4-ko.d[2]);{const o=netz(kp,leucht);o.position.set(0,-6.3,-0.4);kopfpilze.add(o)}ko.g.add(kopfpilze);
+ const auge=s=>{const q=new R.Quaternion().setFromAxisAngle(V(0,1,0),s*0.38),n=V(0,0,1).applyQuaternion(q),o=V(s*AX,AY,vorn(s*AX,AY));return{q,o,n,dreh:g=>{g.applyQuaternion(q);g.translate(o.x,o.y,o.z);return g}}};
+ /* zum Schlafen: Lider aus Stein mit sanftem Bogen, statt dunkler Höhlen */
+ const zu=(()=>{const Z=teil();for(const s of[-1,1]){const A=auge(s),g=new R.SphereGeometry(AW+0.03,22,8,0,Math.PI*2,0,Math.PI/2);g.rotateX(Math.PI/2);g.scale(1,1,0.4);g.translate(0,0,0.02);rein(Z,A.dreh(g),einfarbig(0xa9a48b));
+   const pts=[];for(let i=-4;i<=4;i++){const x=i/4*0.3,q=1-(i/4)**2,p=V(x,-0.03-0.12*q,0.07+0.13*q).applyQuaternion(A.q).add(A.o);pts.push([p.x,p.y,p.z])}rohr(Z,pts,0.03,0.03,0x3f4130,0)}
+  const o=netz(Z);o.position.set(-ko.d[0],-ko.d[1],-ko.d[2]);ko.g.add(o);return o})();
+ /* Augen: weiches Leuchten */
+ const augen=new R.Group();augen.position.set(-ko.d[0],-ko.d[1],-ko.d[2]);ko.g.add(augen);
+ const hofbild=f=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,f);g.addColorStop(1,f.replace(/[\d.]+\)$/,'0)'));x.fillStyle=g;x.fillRect(0,0,64,64);return new R.SpriteMaterial({map:new R.CanvasTexture(c),transparent:true,depthWrite:false})};
+ {const am=hofbild('rgba(150,255,224,0.4)');
+  const iris=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,62,4,64,64,64);g.addColorStop(0,'#f0fff8');g.addColorStop(0.42,'#b6fae0');g.addColorStop(0.7,'#67dcbb');g.addColorStop(0.86,'#3f9e86');g.addColorStop(1,'#22574a');x.fillStyle=g;x.fillRect(0,0,128,128);x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(46,45,14,0,7);x.fill();x.beginPath();x.arc(82,83,6.5,0,7);x.fill();const t=new R.CanvasTexture(c);t.colorSpace=R.SRGBColorSpace;return new R.MeshBasicMaterial({map:t})})();
+  for(const s of[-1,1]){const A=auge(s),a=new R.Group();a.position.copy(A.o).addScaledVector(A.n,-0.015);augen.add(a);
+   const w=new R.SphereGeometry(AW,28,12,0,Math.PI*2,0,Math.PI/2);w.rotateX(Math.PI/2);w.scale(1,1,0.36);{const P=w.attributes.position,U=w.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,0.5+P.getX(i)/(2*AW),0.5+P.getY(i)/(2*AW))}
+   const m=new R.Mesh(w,iris);m.rotation.y=s*0.38;a.add(m);
+   const hof=new R.Sprite(am);hof.position.copy(A.n).multiplyScalar(0.2);hof.scale.setScalar(1.2);a.add(hof)}}
+ /* Arme: hohe Schultern, dicke Unterarme, große Hände */
+ for(const s of[-1,1]){const ar=glied(s<0?'armL':'armR',[s*2.5,4.0,-0.15],{p:[s*1.75,2.2,-0.45],r:[-0.1,s*-0.9,s*-0.1],s:[0.68,0.52,0.65]});
+  const SC=[s*2.62,4.12,-0.15],SRr=[1.1,0.98,1.1],UC=[s*3.12,2.98,0.1],FC=[s*3.68,1.8,0.55],FR=[0.86,1.08,0.86],HA=[s*4.02,0.7,1.1],HAr=[0.96,0.52,0.86];
+  fels(ar.T,SC,SRr,{moos:0.3,zellen:15});moos(ar.T,SC,SRr,d=>d.y-0.34+0.14*d.z,{dick:0.15,zacken:0.13});
+  fels(ar.T,UC,[0.74,0.95,0.78],{moos:0.36,e:[0,0,s*0.36]});
+  fels(ar.T,FC,FR,{moos:0.3,zellen:13,e:[-0.3,0,s*0.2]});moos(ar.T,FC,FR,d=>Math.min(d.z+s*d.x*0.5-0.35,0.5-Math.abs(d.y+0.1))*1.6,{e:[-0.3,0,s*0.2],dick:0.1});
+  fels(ar.T,HA,HAr,{moos:0.15,kant:0.7,e:[0.2,s*-0.1,0]});moos(ar.T,HA,HAr,d=>d.y-0.5+0.2*-d.z,{e:[0.2,s*-0.1,0],kant:0.7,dick:0.08,S:40});
+  for(let k=0;k<4;k++){const x0=s*(3.28+k*0.54),spreiz=s*(k-1.3)*0.13,v=k===1||k===2?0.12:0;
+   for(const[dz,y,rx,ry,rz,kipp]of[[1.82,0.66,0.25,0.29,0.34,0.5],[2.27,0.45,0.235,0.25,0.3,0.45],[2.66,0.25,0.22,0.23,0.27,0.1]])fels(ar.T,[x0+Math.sin(spreiz)*(dz-1.8),y,dz+v],[rx,ry,rz],{moos:dz<2?0.25:0,zellen:0,kant:0.42,e:[kipp,spreiz,0]})}
+  fels(ar.T,[s*3.02,0.5,1.45],[0.34,0.34,0.5],{moos:0.1,zellen:0,kant:0.6,e:[0.2,s*-0.55,0]});fels(ar.T,[s*2.73,0.33,1.93],[0.28,0.28,0.32],{moos:0,zellen:0,kant:0.6,e:[0.1,s*-0.45,0]});
+  /* Wurzel um den Unterarm */
+  {const pts=[];for(let i=0;i<=14;i++){const t=i/14,a=(s>0?1.9:-1.9)-s*t*4.6,y=lerp(2.5,1.05,t),dy=(y-FC[1])/FR[1],w=Math.sqrt(Math.max(0.1,1-dy*dy*0.75));pts.push([FC[0]+s*(1.8-y)*0.12+Math.sin(a)*(FR[0]*w+0.1),y,FC[2]+(1.8-y)*0.12+Math.cos(a)*(FR[2]*w+0.1)])}rohr(ar.T,pts,0.15,0.06);
+   rohr(ar.T,[pts[5],[pts[5][0]+s*0.22,pts[5][1]+0.45,pts[5][2]+0.05],[pts[5][0]+s*0.1,pts[5][1]+0.75,pts[5][2]-0.1]],0.08,0.025)}
+  if(s<0){pilz(ar.L,[-3.05,4.9,-0.05],0.45,0.42,LILA,0.45,0.05);pilz(ar.L,[-3.45,4.65,0.3],0.26,0.28,TUERKIS,0.8,0.2)}else pilz(ar.L,[2.95,4.95,0.05],0.42,0.34,TUERKIS,-0.35);
+  fertig(ar)}
+ /* Beine: kurz und dick, große Sohlen mit drei Zehen */
+ for(const s of[-1,1]){const be=glied(s<0?'beinL':'beinR',[s*1.05,0.85,0.2],{p:[s*1.1,0.6,0.1],r:[0,s*-0.45,0],s:[0.85,0.8,0.45]});
+  const TC=[s*1.48,0.86,0.9];fels(be.T,TC,[0.92,0.82,1.12],{moos:0.32,e:[0,s*0.34,0]});moos(be.T,TC,[0.92,0.82,1.12],d=>d.y-0.68-d.x*s*0.25+0.3*-d.z,{e:[0,s*0.34,0],dick:0.09});
+  fels(be.T,[s*1.95,0.74,1.92],[0.76,0.72,0.82],{moos:0.25,e:[0.1,s*0.25,0]});
+  const q=new R.Euler(-0.14,s*0.22,s*-0.1);
+  fels(be.T,[s*2.4,0.66,2.62],[0.8,0.72,0.52],{moos:0.12,kant:0.7,zellen:0,e:[q.x,q.y,q.z],farbe:0x9a967b});
+  fels(be.T,[s*2.5,0.56,3.07],[0.58,0.48,0.13],{moos:0,kant:0.82,zellen:0,farbe:0x85826a,e:[q.x,q.y,q.z]});
+  for(let k=-1;k<=1;k++)fels(be.T,[s*2.38+k*0.5,1.34-Math.abs(k)*0.14+k*s*-0.05,2.76-k*s*0.11],[0.26,0.3,0.34],{moos:0,kant:0.6,zellen:0,farbe:0xa5a186});
+  fertig(be)}
+ /* knorriger Ast mit Laterne (wächst beim Aufwachen heraus) */
+ const la=glied('laterne',[1.5,3.8,-1.1],{p:[0.4,3.1,-1.2],r:[0,0,0.9],s:[0.001,0.001,0.001]});
+ rohr(la.T,[[1.45,3.6,-1.2],[2.35,4.8,-1.0],[2.5,5.9,-0.8],[2.75,6.75,-0.55],[3.4,7.15,-0.1],[4.15,7.05,0],[4.75,7.35,0]],0.48,0.13,HOLZ,0.24);
+ rohr(la.T,[[2.0,4.7,-0.9],[2.45,5.6,-0.35],[2.35,6.4,-0.35],[2.7,6.95,-0.2]],0.22,0.08,0x754a32);
+ rohr(la.T,[[2.3,6.3,-0.55],[2.1,6.9,-0.7],[2.25,7.35,-0.65]],0.13,0.05);
+ for(const[x,y,z,a,g]of[[4.86,7.52,0.02,0.7,1.25],[4.62,7.55,0.03,2.3,0.9],[2.28,7.45,-0.65,1.2,0.8]]){const b=new R.SphereGeometry(1,10,7);b.scale(0.24*g,0.075*g,0.13*g);b.rotateZ(a);b.translate(x,y,z);rein(la.L,b,einfarbig(0x8cc23e))}
+ const LX=4.3,LY=5.75,dunkel=0x4a3022;
+ {const kasten=(geo,f)=>rein(la.T,geo,einfarbig(f));const ring=(y,r)=>{const g=new R.TorusGeometry(r,0.04,6,14);g.translate(LX,y,0);kasten(g,0x3b3630)};ring(6.98,0.14);ring(6.76,0.11);
+  const dach=new R.CylinderGeometry(0.12,0.7,0.4,6);dach.translate(LX,6.42,0);kasten(dach,0x7a4d31);const knauf=new R.SphereGeometry(0.13,8,6);knauf.translate(LX,6.64,0);kasten(knauf,dunkel);
+  for(const[y,r,h]of[[6.2,0.58,0.09],[5.3,0.48,0.12],[5.17,0.3,0.14]]){const g=new R.CylinderGeometry(r,r*0.92,h,6);g.translate(LX,y,0);kasten(g,dunkel)}
+  for(let i=0;i<6;i++){const a=i*Math.PI/3,g=new R.BoxGeometry(0.07,0.88,0.07);g.translate(LX+Math.sin(a)*0.43,5.75,Math.cos(a)*0.43);kasten(g,dunkel)}}
+ fertig(la);
+ {const glas=new R.Mesh(new R.CylinderGeometry(0.41,0.37,0.82,6),new R.MeshBasicMaterial({color:0xffdc80}));glas.position.set(LX-la.d[0],LY-la.d[1],-la.d[2]);la.g.add(glas);
+  const hof=new R.Sprite(hofbild('rgba(255,222,140,0.7)'));hof.position.copy(glas.position);hof.scale.setScalar(3);la.g.add(hof)}
+ /* Schlafpanzer: Brocken, die ihn zum Fels schließen und beim Aufwachen in den Leib zurückgleiten */
+ const panzer=[];
+ {const stein=(m,r,mo,drin,pilze=[],hb)=>{const T=teil(),L=teil(),g=new R.Group();g.position.set(...m);fig.add(g);
+    fels(T,[0,0,0],r,{moos:mo,kant:0.86,e:[(zuf()-0.5)*0.25,(zuf()-0.5)*0.6,(zuf()-0.5)*0.2]});if(hb)moos(T,[0,0,0],r,hb,{kant:0.86,dick:0.15});for(const p of pilze)pilz(L,...p);
+    g.add(netz(T));if(L.I.length)g.add(netz(L,leucht));panzer.push({g,m,drin})};
+  stein([0,0.92,2.0],[1.75,1.15,1.05],0.42,[0,1.6,-0.4],[],d=>d.y-0.72);
+  stein([-2.15,0.85,1.0],[1.35,1.05,1.3],0.45,[-0.8,1.3,-0.5],[],d=>d.y-0.5);
+  stein([2.15,0.78,1.05],[1.3,0.95,1.25],0.4,[0.8,1.3,-0.5],[],d=>d.y-0.55);
+  stein([0,2.55,1.15],[2.1,1.3,1.65],0.45,[0,2.4,-0.5],[[[-0.7,1.05,0.2],0.66,0.6,LILA,0.2,0.1],[[-1.35,0.7,0.5],0.36,0.38,LILA,0.55,0.15],[[0.85,1.0,0.15],0.55,0.5,TUERKIS,-0.3,0.05],[[1.4,0.62,0.55],0.3,0.3,TUERKIS,-0.6,0.15]],d=>d.y-0.3)}
+ const stellen=(k,t=0)=>{const e=k*k*(3-2*k);for(const n in glieder){const{g,w,s,gr}=glieder[n];g.position.set(lerp(s.p[0],w[0],e),lerp(s.p[1],w[1],e),lerp(s.p[2],w[2],e));g.rotation.set(s.r[0]*(1-e),s.r[1]*(1-e),s.r[2]*(1-e));g.scale.set(lerp(s.s[0],gr,e),lerp(s.s[1],gr,e),lerp(s.s[2],gr,e))}
+  const atm=Math.sin(t*1.6)*0.012*(0.4+0.6*e);glieder.rumpf.g.scale.y*=1+atm;glieder.kopf.g.position.y+=atm*3;glieder.kopf.g.rotation.z=(0.095+Math.sin(t*0.7)*0.045)*e;
+  {const q=clamp(e/0.6,0,1),w=q*q*(3-2*q);for(const{g,m,drin}of panzer){g.position.set(lerp(m[0],drin[0],w),lerp(m[1],drin[1],w),lerp(m[2],drin[2],w));g.scale.setScalar(lerp(1,0.35,w));g.visible=q<1}}
+  kopfpilze.scale.setScalar(Math.max(0.001,clamp((e-0.45)/0.55,0,1)));
+  const auf=clamp((e-0.55)/0.45,0,1),blinz=t%4.3<0.13?0.1:1;zu.visible=auf<0.25;augen.visible=!zu.visible;for(const m of augen.children)m.scale.y=Math.max(0.05,auf*blinz)};
+ return{g:wurzel,sockel,stellen}}
+const GOLEM_WORTE=[['Oh … hallo! 👋','Ich bin Claude.','Ich habe so schön geträumt.'],['Hallo du! Ich bin Claude.','Schön, dass du mich besuchst.'],['Hmm … schon Morgen?','Claude ist wach.','Meine Pilze kitzeln.']];
+function golemInit(){if(GOLEM.o)return;const G=GOLEM.o=golemBauen();G.stellen(1);world.add(G.g);G.g.updateMatrixWorld(true);DYN.set('golem',festGruppe(G.sockel));G.stellen(0);PSOL.push({x:GOLEM.x,z:GOLEM.z,r:4.9});
+ const sp=GOLEM.blase=label(640,150,9);sp.material.depthTest=false;sp.position.set(GOLEM.x+2,8.8,GOLEM.z+3.4);sp.visible=false;world.add(sp)}
+function golemAct(px,pz){if(!GOLEM.o||Pl.carrying||rideOn()||Pl.sitz||Math.hypot(px-GOLEM.x,pz-GOLEM.z)>9)return null;return{t:'golem',l:GOLEM.wach?'Tschüss sagen':'Hallo sagen'}}
+function golemHallo(){const G=GOLEM;G.wach=G.wach?0:1;G.t=0;if(G.wach)G.satz=GOLEM_WORTE[G.i++%GOLEM_WORTE.length]}
+/* wach bleibt er, solange man in der Nähe ist (höchstens 45 s), danach rollt er sich wieder ein */
+function golemUpdate(dt){const G=GOLEM;if(!G.o)return;const d=Math.hypot(Pl.pos.x-G.x,Pl.pos.z-G.z);if(G.wach&&(d>20||G.t>45)){G.wach=0;G.t=0}G.t+=dt;if(d>70&&!G.wach&&!G.k){G.blase.visible=false;return}
+ G.k=clamp(G.k+(G.wach?dt/2.2:-dt/2.6),0,1);G.uhr+=dt;G.o.stellen(G.k,G.uhr);
+ const satz=G.wach?(G.k<0.85?null:G.satz[Math.floor(Math.max(0,G.t-2.2)/4)]||null):(G.k>0.3&&G.satz?'Bis bald …':null);G.blase.visible=!!satz;if(satz)drawLabel(G.blase,[[satz,'#ffffff',44]],'rgba(34,28,58,.85)')}
+function spassUpdate(dt){golemUpdate(dt);vogTick(dt);fressUpdate(dt);trommelUpdate(dt);treffUpdate(dt);mallowUpdate(dt);besuchUpdate(dt);wueUpdate(dt);asUpdate(dt);gaUpdate(dt);koUpdate(dt)}
 function spassAus(){vogAus();fressEnde();trommelEnde();schmusEnde();if(petA&&(petA.kind==='bad'||petA.kind==='buerste'))pflegeEnde();for(const e of[...TREFF.list])treffEnde(e)}
 function petSize(p){const n=spOf(p).n;return p.u||BIG.includes(n)?1.7:MID.includes(n)?1.35:TINY.includes(n)?0.85:1}
 /* Feste Standardgröße pro Art (20.12., auf Wunsch): so groß wird das Tier gebaut. Gewicht und Zufallsgröße (p.size, kg) ändern nur Text und Einkommen, nie das Aussehen. Spanne 0,65 bis 1,45, Standard 0,92. petSize bleibt die grobe Klasse für Plätze und Spots. */
@@ -14842,6 +15117,7 @@ function stBuild(){
   for(let it=0;it<3;it++)for(const q of PSOL){if(aqs&&q.w)continue;const dx=sp.gx-q.x,dz=sp.gz-q.z,dd=Math.hypot(dx,dz),m=q.r+1.2;if(dd<m){const k=dd>0.001?m/dd:1;sp.gx=q.x+(dd>0.001?dx*k:m);sp.gz=q.z+(dd>0.001?dz*k:0)}}
   sp.gx=clamp(sp.gx,b0+3,b1-3);sp.gz=clamp(sp.gz,penZ0(sp.gx)+3.5,PEN_Z1-2.8);
   if(!sp.lift&&!sp.orbit)for(const q of PSOL){if(aqs&&q.w)continue;const dx=sp.x-q.x,dz=sp.z-q.z,dd=Math.hypot(dx,dz),m=q.r+0.6;if(dd<m){const k=dd>0.001?m/dd:1;sp.x=q.x+(dd>0.001?dx*k:m);sp.z=q.z+(dd>0.001?dz*k:0)}}}
+ golemInit();
  {const L_=festGruppe(g);L_.push(bergFuell,asFuell,gaFuell,stegFuell,zbFuell,stammFuell,uvFuell,vuFuell);DYN.set('gebiete',L_)}festBauen();einstiege();
  castAll(g);mergeGroup(g);world.add(g);
  // Glühwürmchen
@@ -15906,6 +16182,7 @@ function findAct(){if(VOG.flug)return VOG.flug.ph==='flug'&&!VOG.flug.heim?{t:'v
  {const w=gaAct(px,pz);if(w)return w}
  {const w=koAct(px,pz);if(w)return w}
  {const k=!Pl.carrying&&schaukelFrei(px,pz);if(k)return{t:'schaukeln',k,l:{liane:'Schwingen',matte:'Hängematte',korb:'Korbschaukel',wippe:'Wippen'}[SPIEL.dev[k].art]||'Schaukeln'}}
+ {const w=golemAct(px,pz);if(w)return w}
  {const q=sitzplatz(px,pz);if(q)return{t:'sitzen',q,l:q.bad==='quelle'?'Baden':q.bad?'Schlammbad':'Hinsetzen'}}
  {const f=!Pl.carrying&&feuerOrt();if(f&&d2(f.x,f.z)<5.8*5.8)return{t:'rosten',f,l:'Marshmallows rösten'}}
  if(!Pl.carrying&&!rideOn()){const v=vogAct(px,pz);if(v)return v}
@@ -15918,7 +16195,7 @@ function doAction(){if(!act||modalOpen())return;switch(act.t){
  case'steal':if(act.n.egg){takeFromNest(Pl,act.n);act=null}break;
  case'pick':pickDrop(Pl,act.d);break;case'stash':if(Pl.carrying&&lagerN()<LAGER_MAX){const e=Pl.carrying;S.leggs.push(e);uncarry(Pl);float('Ei liegt im Lager','#7dffa6',Pl.pos.x,6,Pl.pos.z);save()}break;case'place':placeEgg(pBase,act.s,Pl);break;case'hatch':hatch(pBase,act.s);break;
  case'ballende':schmusEnde();break;case'pirouette':skPiro();break;
- case'einsteigen':einsteigen();break;case'aussteigen':aussteigen();break;case'sitzen':hinsetzen(act.q);break;case'floete':floetStart();break;case'alaterne':asLatStart();break;case'koi':gaFuettern();break;case'wunsch':openModal('wunsch');break;case'glocken':gloStart();break;case'gloEnde':gloEnde();break;case'sterne':sterneStart();break;case'sterneEnde':sterneEnde();break;case'schweben':schwebStart();break;case'landen':schwebEnde();break;case'floeteEnde':floetEnde(true);break;case'schaukeln':schaukeln(act.k);if(act.k==='feige')float('Knopf: reinspringen · loslaufen: absteigen','#ffffff',Pl.pos.x,8,Pl.pos.z);break;case'absprung':absprung();break;case'rosten':rosten(act.f);break;case'fuettern':fressStart();break;case'pfeifen':pfiffStart();break;case'tschuess':pfiffEnde();break;case'wurm':wurmStart();break;case'rundflug':rundStart();break;case'vlanden':rundLanden();break;case'trommeln':trommelStart();break;case'tipp':trTipp();break;case'hinlegen':if(schauk){schauk.lieg=1;float('Loslaufen = aufstehen','#ffffff',Pl.pos.x,7,Pl.pos.z)}break;case'rutschen':losrutschen(act.st);break;case'werfen':werfen(act.s);break;case'aufstehen':aufstehen();break;case'placeDeco':putDeco();break;case'pack':packDeco(act.i);break;
+ case'einsteigen':einsteigen();break;case'aussteigen':aussteigen();break;case'sitzen':hinsetzen(act.q);break;case'floete':floetStart();break;case'golem':golemHallo();break;case'alaterne':asLatStart();break;case'koi':gaFuettern();break;case'wunsch':openModal('wunsch');break;case'glocken':gloStart();break;case'gloEnde':gloEnde();break;case'sterne':sterneStart();break;case'sterneEnde':sterneEnde();break;case'schweben':schwebStart();break;case'landen':schwebEnde();break;case'floeteEnde':floetEnde(true);break;case'schaukeln':schaukeln(act.k);if(act.k==='feige')float('Knopf: reinspringen · loslaufen: absteigen','#ffffff',Pl.pos.x,8,Pl.pos.z);break;case'absprung':absprung();break;case'rosten':rosten(act.f);break;case'fuettern':fressStart();break;case'pfeifen':pfiffStart();break;case'tschuess':pfiffEnde();break;case'wurm':wurmStart();break;case'rundflug':rundStart();break;case'vlanden':rundLanden();break;case'trommeln':trommelStart();break;case'tipp':trTipp();break;case'hinlegen':if(schauk){schauk.lieg=1;float('Loslaufen = aufstehen','#ffffff',Pl.pos.x,7,Pl.pos.z)}break;case'rutschen':losrutschen(act.st);break;case'werfen':werfen(act.s);break;case'aufstehen':aufstehen();break;case'placeDeco':putDeco();break;case'pack':packDeco(act.i);break;
  }}
 
 /* ---------- Modals ---------- */

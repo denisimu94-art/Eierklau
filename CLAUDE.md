@@ -63,7 +63,7 @@ Draufsicht: rechts = +x, oben = Mauer (kleines z).
 | Id | Gebiet | Lage / Konstanten | Builder |
 |---|---|---|---|
 | `jungle`, `nest`, `wald`, `einhorn` | Dschungel, Vogeldorf, Waldlichtung, Einhorn-Wiese | `L.zones` | `ZB.<id>` |
-| `zauberbaum` | Zauberbaum mit Korbschaukel | `ZBM` (-107.5, 60) | `zauberbaum` |
+| `zauberbaum` | Zauberbaum mit Korbschaukel; hinten daneben der Moosgolem **Claude** (Name von Steffi und Nisi, nicht der Wächter-Golem) | `ZBM` (-107.5, 60), `GOLEM` (-113.8, 41.4) | `zauberbaum`, `golemBauen` |
 | `moor` | Moor mit Plateau | `UVO` (-88, 26), `UV`, `uvH` | `ZB.moor` |
 | (`moor`) | Vulkangebiet auf dem Moor-Plateau: Vulkane, Höhle, Leiter-Plattform, heiße Quelle, Geysire | x -122..-77, z 3..35, Höhe 3, `VU`, Station `lava` | `vuBau`, `vuFxBau`/`vuFx` in `ZB.moor` |
 | `urzeit` | Urzeit-Land (Dinos) rechts vom Vulkan, zwei Ebenen: Langhals mit Rutschschwanz, Rippenhöhle, Nest mit Baby, Flugsaurier-Fels, Seilrutsche | x -76..-26, z 3..23, `DI`, `SEIL` | `ZB.urzeit`, `di…` |
@@ -94,6 +94,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Greif: `greifNetze` läuft auch allein im Worker, dort nichts von außen benutzen (ca. 50.000 Dreiecke, für alle Greife geteilt).
 
 ## Offen
+- Golem Claude (22.12.): bisher nur „Hallo sagen“. Rätsel/Aufgaben mit Kleidung als Belohnung besprechen Steffi und Nisi erst, noch nicht bauen. Handy-Test offen.
 - Beschleunigung (22.12., `kacheln(world,32)` ganz am Ende): große Welt-Netze werden beim Start in Kacheln geteilt. Neue große statische Netze davor anlegen; wer ein so großes Netz später ändern will, muss die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` (Zellenliste) statt aller `PSOL`. Handy-Test offen.
 - Asien-Garten (Steffi): am 22.12. Feigenbaum mit Seil, Bambus, Tierbereich (11 Asien-Tiere), Brücke, Laternenplatz hochgeladen. Handy-Test offen (bei Ruckeln Blumen/Bäume schlanker). Danach auch See-Insel und Kletterbaum hochgeladen. Wasserfall-Terrassen am Adlerberg (`wfTerrassen`, abgespeckt) hochgeladen; Grundriss in `wfBecken`/`wfDrin` (Wassertiere außen herum) mitpflegen.
 - Vulkangebiet: Handy-Test offen (Ruckeln, Ladezeit).

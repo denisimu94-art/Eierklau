@@ -1104,3 +1104,11 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Flügelhaut richtet sich nach `grund` (ohne Kragen), damit sie unter dem Kragen verschwindet statt durch ihn durchzustechen.
 - Ca. 70.000 Dreiecke wach, 59.000 schlafend. Hängt an drei Stellen in `asienBau` (`act:'kopfueber'`): bei Ruckeln hier abspecken.
 - Geprüft: Syntax, Netze (wach und schlafend). Nicht geprüft: im laufenden Spiel, Kopfüberhängen (Fußposition nur gerechnet), `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).
+
+## Moosgolem Claude an der Schaukel (22.12., mit Steffi, hochgeladen)
+- Neu nach Steffis Zielbild (`golemBauen`, `GOLEM`, `GOLEM_WORTE`, `golemInit`/`golemAct`/`golemHallo`/`golemUpdate`), hinten beim Zauberbaum neben dem Vulkanplateau. Den Namen haben Steffi und Nisi ausgesucht.
+- Schläft als bemooster Fels mit Pilzen; „Hallo sagen“ weckt ihn, „Tschüss sagen“, Weggehen (> 20) oder 45 s schicken ihn schlafen. Rätsel und Belohnungen bewusst noch nicht.
+- Gesicht: glatte runde Kugel, Fugen und Lächeln als Canvas-Textur nachgezeichnet, zwei dicke Brauensteine. Viele einzelne Gesichtssteine wurden abgelehnt (wirkten wie Kacheln).
+- Ausdruck Variante B abgenommen: Brauen innen hoch (`BU`/`BO`), große Kulleraugen, kleines Lächeln, Kopf leicht schief. Steffi wollte „armer Kerl, helft mir“, nicht traurig.
+- Ca. 89.000 Dreiecke wach, 102.000 schlafend. Bei Ruckeln hier abspecken (Moos, Steinplatten). `golemInit` läuft an einer Stelle, die mehrfach aufgerufen wird (Wächter `if(GOLEM.o)return`).
+- Geprüft: `pruefen`, Aufwachen/Einschlafen und Kollision im laufenden Spiel. Nicht geprüft: Handy (Ruckeln, Ladezeit).
