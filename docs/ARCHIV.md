@@ -1261,3 +1261,9 @@ Nach Steffis Rundum-Blatt „Wächter-Eichel“, von ihr freigegeben („Der ist
 ## Avatare aussortiert (22.12., Nisi)
 - Raus: Tier-Avatare Katze, Hase, Fuchs, Bär, Panda, Frosch (samt Auswahl „Tier-Avatar“) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen.
 - Alte Spielstände werden beim Laden auf Mensch / neue Figur gestellt. Der Zeichencode (Tierköpfe, klassische Figur) liegt noch ungenutzt in `index.html`.
+
+## Ranken-Zwerg neu als Rankengeist (22.12.)
+- Nach Steffis Rundum-Blatt: `wichtNetze` Art 8, Builder `'Ranken-Zwerg'` nutzt `wichtKind(8,l)`; der alte `_wicht`-Bau ist raus.
+- Große Seitenblätter Punkt für Punkt aus der Vorderansicht übernommen (`gez`), Kringel schräg im Raum (von vorn und von der Seite offen, von schräg hinten schmal).
+- Lichtknöspchen leuchtet mit Funkelsternchen und gemaltem Schein, keine Leuchtblase. Schlafpose mit geneigtem Kopf.
+- Geprüft: Skripte und `wichtNetze` Art 0–8; Spiel- und Handy-Test offen.
