@@ -1053,3 +1053,7 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 - Drachenkopf (`netz`) mit ebenen Augenmulden, Bernsteinaugen, Stirnjuwel, Hörnern, Blattkamm, Seitenflossen; Schuppen als kleine Kissen im Rautengitter (Farbverlauf `VERLAUF` vom Rücken zum Bauch), Bauchplatten, Rückenflosse, zwei Ketten, roter Felssockel mit Treppe.
 - Spiel: Kopf wiegt und züngelt ab und zu (`u.show`), Flossen als `u.wings`. Ca. 80.000 Dreiecke; bei Ruckeln zuerst Schuppen gröber (`NU`, `ds`, `FEIN`).
 - Geprüft: Syntax, alle Wächter bauen im Ersatz-Test, Worker-Code ohne NaN. Nicht geprüft: im laufenden Spiel, `pruefen`, Handy (Bilder aus eigenem Zeichenprogramm).
+
+## Phönix neu nach Zielbild (22.12., mit Steffi, hochgeladen)
+- `phoenixNetze(art)` (0 steht, 1 schläft, 2 gekuschelt), wie beim Greif einmal im Worker geformt und geteilt; Material `phoenixGlut` leuchtet leicht. Ca. 47.000 Dreiecke stehend.
+- `ek.py pruefen` ohne Fehler, Handy-Test offen.
