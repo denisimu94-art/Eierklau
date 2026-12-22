@@ -3161,6 +3161,11 @@ function einkuscheln(g,A,S_,c1,art){g.updateMatrixWorld(true);const lider=[];g.t
   neuerHals(weg,A,c1,C,ziel,ab);for(const e of augen)e.position.sub(C).applyQuaternion(rot).add(ziel)}
  g.userData.tief=tief;g.userData.augen=augen.length;if(augen.length){const m=new R.Vector3();for(const e of augen)m.add(e.getWorldPosition(new R.Vector3()));g.userData.auge=m.divideScalar(augen.length).toArray()}}
 /* wie: 0 stehen, 1 schlafen, 2 wach hingekuschelt (Beine eingeklappt, Kopf oben, Augen offen) */
+/* Testversion gegen Ruckeln (22.12.): ein neues Liege-/Schlafmodell wird nur in Spielernähe und höchstens alle 0,6 s gebaut; bis dahin bleibt das Tier stehen. Abschalten: POSE_SPAR=false. */
+const POSE_SPAR=true,POSE_NAH=30,POSE_PAUSE=600;let POSE_T=-1e9;
+function petPoseSpar(s,wie){const u=s.obj.userData;if(!POSE_SPAR||!wie||u.lagen&&u.lagen[wie]){petPose(s,wie);return}
+ const Q=s.obj.position;if(performance.now()-POSE_T<POSE_PAUSE||Math.hypot(Q.x-Pl.pos.x,Q.z-Pl.pos.z)>POSE_NAH){if(u.pose)petPose(s,0);return}
+ petPose(s,wie);POSE_T=performance.now()}
 function petPose(s,wie){const o=s.obj,u=o.userData,L=u.lagen||(u.lagen={});
  if(wie&&!L[wie]){const z=makePet({...s.c.p,schlaf:wie},u.sc),n=new R.Group();n.userData.keep=1;for(const ch of[...z.children])if(ch!==z.userData.spark)n.add(ch);if(!u.tags)u.tags=o.children.filter(ch=>ch!==u.spark);L[wie]={g:n,tief:z.userData.tief||0,fl:z.userData.fl};o.add(n)}
  for(const k in L)L[k].g.visible=+k===wie;for(const ch of u.tags)ch.visible=!wie;u.tief=wie?L[wie].tief:0;u.pose=wie;u.schlaeft=wie===1}
@@ -14685,7 +14690,7 @@ function petsSchritt(base,dt){const[bx0,bx1]=base.bounds(),x0=bx0+2.5,x1=bx1-2.5
   else{Q.y=0.05;o.scale.set(sc*(1-0.03*k),sc*(1+0.05*k),sc*(1-0.03*k))}
   if(u.hopT>0){u.hopT-=dt;Q.y+=Math.sin(Math.PI*clamp(1-u.hopT/0.5,0,1))*1.5}
   {const kb=(u.fliegt||u.act&&u.act.sp.abs&&u.act.ph!=='go'?0:vuBoden(Q.x,Q.z))||(u.fw?0:koBodenW(Q.x,Q.z));if(kb)Q.y+=kb}
-  if(hold)Q.y=yKeep;o.rotation.y=u.yaw;o.rotation.z=u.mv&&!u.glide&&!u.schwirr?Math.sin(u.ph)*0.08:0;const da=u.act&&u.act.ph==='stay'?u.act.sp:null,lage=petA&&petA.schmus&&petA.o===o?u.pose||0:da&&da.act==='sleep'?1:da&&(da.sitz||u.schwirr&&schwirrSitzt(da))?2:!da&&u.schwirr&&u.liegt||0;if(lage!==(u.pose||0))petPose(s,lage);if(u.schwirr)schwirrFluegel(u,dt);if(u.schaukelt){o.rotation.x=0;u.schaukelt=0}if(u.act)actPose(o);if(u.fw){u.ft=(u.ft||0)+dt;const fl=!!(busy&&u.act&&(u.act.ph==='flug'||u.act.ph==='up'||u.act.ph==='down'));u.fliegt=fl;fliegPose(o,fl);if(fl){u.schaukelt=1;o.scale.setScalar(sc);o.rotation.order='YXZ';o.rotation.x=0.2;o.rotation.z=u.act.ph==='flug'?-0.2*u.act.dir:0}}if(u.spark)for(const m of u.spark.children){const d=m.userData;d.t+=dt*d.v;if(d.t>=1){d.t=0;(d.pos||glintPos)(m)}if(d.up)m.position.y+=dt*d.up;const w=Math.sin(Math.PI*d.t);m.scale.setScalar(0.001+w*w*d.s)}
+  if(hold)Q.y=yKeep;o.rotation.y=u.yaw;o.rotation.z=u.mv&&!u.glide&&!u.schwirr?Math.sin(u.ph)*0.08:0;const da=u.act&&u.act.ph==='stay'?u.act.sp:null,lage=petA&&petA.schmus&&petA.o===o?u.pose||0:da&&da.act==='sleep'?1:da&&(da.sitz||u.schwirr&&schwirrSitzt(da))?2:!da&&u.schwirr&&u.liegt||0;if(lage!==(u.pose||0))petPoseSpar(s,lage);if(u.schwirr)schwirrFluegel(u,dt);if(u.schaukelt){o.rotation.x=0;u.schaukelt=0}if(u.act)actPose(o);if(u.fw){u.ft=(u.ft||0)+dt;const fl=!!(busy&&u.act&&(u.act.ph==='flug'||u.act.ph==='up'||u.act.ph==='down'));u.fliegt=fl;fliegPose(o,fl);if(fl){u.schaukelt=1;o.scale.setScalar(sc);o.rotation.order='YXZ';o.rotation.x=0.2;o.rotation.z=u.act.ph==='flug'?-0.2*u.act.dir:0}}if(u.spark)for(const m of u.spark.children){const d=m.userData;d.t+=dt*d.v;if(d.t>=1){d.t=0;(d.pos||glintPos)(m)}if(d.up)m.position.y+=dt*d.up;const w=Math.sin(Math.PI*d.t);m.scale.setScalar(0.001+w*w*d.s)}
   if(base===pBase)wasserPet(s,dt);
   if(s.lab){s.lab.visible=!fo&&!(KOS.kam>0.5);s.lab.position.set(Q.x,Q.y+5.2,Q.z)}}}
 /* Lieblingstier: läuft dir überallhin nach (schräg hinter dir), springt nach, wenn es zu weit weg ist */

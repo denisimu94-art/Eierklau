@@ -1057,3 +1057,7 @@ Auf dem Handy ruckelte es. Ursache: wenige riesige Netze (Radius bis ca. 130) wu
 ## Phönix neu nach Zielbild (22.12., mit Steffi, hochgeladen)
 - `phoenixNetze(art)` (0 steht, 1 schläft, 2 gekuschelt), wie beim Greif einmal im Worker geformt und geteilt; Material `phoenixGlut` leuchtet leicht. Ca. 47.000 Dreiecke stehend.
 - `ek.py pruefen` ohne Fehler, Handy-Test offen.
+
+## Hinlegen gestaffelt, Testversion (22.12., Steffi und Nisi)
+- Gegen kurze Haker: `petPoseSpar` baut ein neues Liege-/Schlafmodell nur im Umkreis `POSE_NAH`=30 um den Spieler und höchstens alle `POSE_PAUSE`=600 ms; weiter weg bleibt das Tier stehen, fertige Modelle schalten wie bisher um.
+- Abschalten: `POSE_SPAR=false`. Handy-Test offen.
