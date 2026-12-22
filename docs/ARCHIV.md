@@ -1277,3 +1277,16 @@ Geprüft: `pruefen` ohne Fehler, 10 Spielminuten Simulation; nicht am Handy.
 
 ## Zauber-Spross neu als Feengeist (22.12.)
 wichtNetze art 9 nach Steffis Rundum-Blatt: Flieder, Geweih mit Kristallblättern, Lotus mit Blattkranz auf der Stirn, Sternkristall, vier durchsichtige Flügel, Schlafpose. Neu: dritter Netz-Puffer `glas` mit `wichtGlas()` (Lambert, doppelseitig, leicht selbstleuchtend, kein Schatten; `glasMat` gibt es schon woanders). Alter `_wicht`-Builder raus. Von Steffi freigegeben. Geprüft: Skripte und wichtNetze art 0–9; Test im Spiel und am Handy offen.
+
+## Schleifen-Set „Wonyoung“ (22.12., Nisi, Wunsch von Noemi)
+- Nach Model Sheet: Frisur `wony` (Zöpfe mit gedrehten Wellen, voller Pony, Stoffschleifen am Haargummi, zwei Spangen; `wonySchmuck`/`stoffBand`), Kleidung `wony` (`wonyKleid`, `wonyBein`: Jäckchen mit Bubikragen, Faltenrock mit Rüsche, Söckchen), Augenfarbe (`augen`: lila/braun), Outfit „Wonyoung“.
+- Schleifen nach Nisis Rundum-Bild: zwei pralle Schlaufen mit innen liegender Stofflage (`stoffSchleife`), gewickelter Knoten **direkt am Haargummi**, **zwei** Bänder mit Zacke (`stoffBand`, Punkte per Raycast auf den Haaren). Die Schlaufen biegen sich nur so weit nach vorn, wie sie sonst im Zopf steckten. Spangen: zwei schmale helle Stäbchen, eins mit Herzchen (Nisi fand die schöner als runde rosa Stäbchen). Unter Kappe, Zylinder, Piratenhut, Pharao, Krone, Katzenohren, Hörnern keine großen Schleifen (stachen durch).
+- Nisi: keine Perlen/Pünktchen in den Haaren, Locken fließend (keine Zickzack-Stützpunkte), Schleifen wie Stoff, Kragen liegt auf den Schultern auf.
+- `chKnie` biegt jetzt alle Teile am Bein mit (Söckchen), die Bank zeichnet sie an den baumelnden Beinen nach, Schuh-Teile verschwinden unter Schlittschuhen.
+- Körper und Proportionen bleiben die der Figur. Handy-Test offen.
+
+## Schuhe (22.12., Nisi)
+- Menü „Anpassen“: `schuh` (Passend zur Kleidung, Sneaker, Schick, Ballerinas, Stiefel, Fellboots) und `schuhC` (auto oder Farbe). `chSchuhe`/`chSchaft`, `chSohle`.
+- „Passend“: Kleid und Schleifen-Set = Schick, Tutu = Ballerinas, sonst Sneaker (vorher ein dunkler runder Schuh ohne Sohle).
+- Schick und Ballerinas haben dieselbe Sohle wie die Stiefel (Wunsch Nisi: ein zusammenhängender Schuh). Ballerinas nach Nisis Bild: flacher runder Schuh, Ausschnitt mit Paspel, Schleife vorn, gekreuzte Bänder um die Fessel (`chBaender`, Beinteile mit `userData.stiefel`, auch auf der Bank).
+- Stiefel: Hose ohne Umschlag (`chHoseSt`, `chLatzSt`), damit sie drinsteckt; Schäfte auch auf der Bank. Ein Outfit-Wechsel stellt wieder auf „Passend“.
