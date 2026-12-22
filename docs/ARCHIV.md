@@ -1379,3 +1379,15 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Laufen: eigener `GANG`-Eintrag mit `beine` (`gangBeine`), alle acht Beine abwechselnd, kein Watscheln, kein Hüpfen.
 - Winken: nur ein Vorderbein hoch neben die Backe (Gelenk `ouBein`); beide seitlich sahen wie Ohren aus.
 - Rund 170.000 Dreiecke (Dornteufel 125.000). Offen: Test im Spiel und am Handy, bei Ruckeln Fell ausdünnen.
+
+## Flache Sohlen, Augen- und Haargummifarben, Ninja und Gärtnerin (22.12., Nisi)
+- Engel- und Teufelschuhe: unten flach wie beim Wonyoung-Outfit (`chSchuhForm`, `chSohle`).
+- 18 Augenfarben in `AUGEN` (ersetzt `AUGF`); die acht vorher abgenommenen sehen unverändert aus.
+- Neu „Haargummi & Schleifen“ (`gummiC`, „Passend“ lässt alles wie bisher).
+- Outfits Ninja und Gärtnerin neu nach Zielbild. Alle Teile einzeln unter „Anpassen“: Kleidung, Schuhe, Kopf, Hände (`hand`), Ninja-Tasche als Rücken.
+- Gärtnerin: Taschen bleiben leer (Nisi: stört beim Reiten), nur das flache Täschchen an der Hüfte.
+- Unter dem Strohhut: keine großen Schleifen, gebundene Haare sitzen tiefer, bei Dutts ein kleiner Hut. Unter dem Ninja-Band keine Spangen.
+- Ninja-Band und Blumenkranz liegen außen auf den Haaren (`haarReif` misst die Frisur), die Haare werden nicht gestaucht (beim Band nur bei „Stachelig“ die weitesten Spitzen).
+- Haargummis auch in hellem Rosa.
+- Schürze (`userData.schuerze`) zählt beim Sitzen nicht als Unterkante und legt sich über die Beine.
+- Handy-Test offen.

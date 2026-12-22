@@ -44,7 +44,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Tiere:** kein Buckel beim Braunbär, keine Hufe/zu detaillierten Beine, kein Kinnzacken. Nisis eigenen Hermelin-Entwurf nicht hochladen.
 - **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn.
 - **Regenbogenschlange:** Aussehen und Losschlängeln sind abgenommen (22.12., Steffi „perfekt“), nicht ohne Wunsch ändern. Ihr Fels läuft nie mit (`userData.fest`); Sockel-Änderungen auch in `schlangeWeg` (`boden`, `nadel`).
-- **Engel und Teufel** (von Nisi freigegeben). **Flügel** hängen bei allen am Körper. Der Engelsring schwebt absichtlich.
+- **Engel, Teufel, Ninja, Gärtnerin** (von Nisi freigegeben). **Flügel** hängen bei allen am Körper. Der Engelsring schwebt absichtlich.
 - **Elefant** (abgenommen): Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
 - **Von Steffi freigegeben (neu nach Bild, 22.12.), nicht auf `_sitz`/`_wicht` zurückbauen:** Tiger, Schimpanse (strubbelig), Panda, Roter Panda, Binturong, Borken-Kerl, Blüten-Spross, Zapfen-Wesen, Moos-Kerlchen, Pilz-Knirps, Herbst-Späher, Eichel-Wächter, Ranken-Zwerg, Zauber-Spross und Wurzel-Knirps (Eichel in der Schale; alle samt Schlafpose), Sternenkeim (12. Wichtel), Manul (ruhige Mandelaugen, feiner Kajal), Schönlori (nie schielen), Känguru, Koala (ohne Zeichenstriche), Dornteufel und Vogelspinne (Stacheln/Zangen wachsen raus, nie draufgeklebt).
 - **Sichuan-Takin** (von Steffi freigegeben): kleine runde Klauen. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
@@ -105,7 +105,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 
 ## Offen
 - Lange Haare + Flügel (Ansätze verdeckt, Flügel gehen durch): erst mit Nisi besprechen.
-- Hüte noch aufzuhübschen: Krone, Katzenohren, Kopfhörer, Astronautenhelm, Ninja-Band, Piratenhut, Pharao.
+- Hüte noch aufzuhübschen: Krone, Katzenohren, Kopfhörer, Astronautenhelm, Piratenhut, Pharao.
 - Laufen auf vier Beinen, Koala-Klammern und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel und am Handy offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
 - Golem Claude: nur „Hallo sagen“. Rätsel mit Kleidung als Belohnung erst mit Steffi und Nisi besprechen.
 - Falls es ruckelt: Asien-Garten Blumen/Bäume schlanker, Urzeit abspecken, Regenbogenschlange Schuppen gröber, Zauberwald-Wesen Dreiecke gröber.
