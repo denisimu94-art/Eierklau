@@ -1391,3 +1391,18 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Haargummis auch in hellem Rosa.
 - Schürze (`userData.schuerze`) zählt beim Sitzen nicht als Unterkante und legt sich über die Beine.
 - Handy-Test offen.
+
+## Waldfee, Erdbeerfee und Mondfee neu nach Blättern (22.12., Nisi)
+- Kleider `waldKleid`, `erdbeerKleid`, `mondKleid` (Ärmel `feeAermel`, Riemchenschuhe `feeSchuh`); alle Teile einzeln unter „Anpassen“: Kleidung, Schuhe, Kopf, Rücken, Frisur.
+- Kopfschmuck: Waldfeenkranz, Erdbeerkranz, Mondkrone (mit Sternenring), Sternenring einzeln. Liegen wie der Blumenkranz außen auf den Haaren.
+- Neue Frisur „Feenhaar“ (`fee`), dazu Haarfarben Silber und Rosenrosa.
+- Neue Flügel Wald/Erdbeer/Mond (`feenBlatt`): liegen auch bei langen Haaren außen (`fluegelUeberHaar` neigt sie oder setzt sie mit kleinen Stielen zurück). Ein schmaler Pferdeschwanz fällt zwischen den Flügeln durch. Die alten Flügel sind unverändert.
+- `SKIN0` (Startlook neuer Spielstände) ist die neue Waldfee; gespeicherte Looks bleiben.
+- Wonyoung: Haarspangen entfernt. Outfits Astronaut und Partygast entfernt; Astronautenhelm, Jetpack, Partyhut bleiben einzeln.
+- Fehler behoben: Beim Sitzen wurden geteilte Formen der Rock-Teile verbogen (`buendel` gießt Rock-Teile jetzt in eigene Netze).
+- Handy-Test offen.
+
+## Arme aus einem Guss, Wonyoung-Rock schmaler (22.12., Nisi)
+- `chArmHaut`: Unterarm und Hand sind ein Profil mit weichem Handgelenk, gleiche Normalen und gleiches Hautmaterial (vorher war die Hand heller und eine aufgesetzte Kugel). Gilt für alle Kleider; unter Ärmeln schaut nur die Hand heraus. Mit Handschuhen bleibt die alte runde Hand darunter.
+- Wonyoung-Rock (`wonyKleid`) rundum etwa 15 % schmaler, Umhang dazu näher am Rücken.
+- Fehler behoben: Der Marshmallow-Stock begann bei vielen Kleidern an der Schulter statt in der Hand.

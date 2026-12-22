@@ -4954,7 +4954,7 @@ function mallowUpdate(dt){const q=Pl.sitz;if(!q||!q.rost){if(MALLOW.g&&MALLOW.g.
   kopf=a.head.getWorldPosition(new R.Vector3()),spitze=isst?new R.Vector3(kopf.x+fx*1.3*sc-fz*0.2,kopf.y-0.5*sc,kopf.z+fz*1.3*sc+fx*0.2):new R.Vector3(q.rost.x-fx*0.55,2.35+Math.sin(t*2.4)*0.12,q.rost.z-fz*0.55);
  a.armR.rotation.x=isst?-2.1:-1.15;a.armR.rotation.z=isst?-0.15:0.12;
  /* der Stock beginnt in ihrer Faust und schaut hinten ein kleines Stück raus */
- Pl.g.updateMatrixWorld(true);const teile=a.armR.children[0].children.filter(o=>o.isMesh),h=teile[teile.length-1].getWorldPosition(new R.Vector3()),r=spitze.clone().sub(h).normalize();h.addScaledVector(r,-0.45*sc);const l=h.distanceTo(spitze);
+ Pl.g.updateMatrixWorld(true);const h=handMesh(a,a.armR).getWorldPosition(new R.Vector3()),r=spitze.clone().sub(h).normalize();h.addScaledVector(r,-0.45*sc);const l=h.distanceTo(spitze);
  MALLOW.arm.position.copy(h);MALLOW.arm.scale.set(1,l,1);MALLOW.arm.quaternion.setFromUnitVectors(_Yv,r);MALLOW.m.position.copy(spitze);MALLOW.m.quaternion.copy(MALLOW.arm.quaternion);MALLOW.m.visible=t<7.8;
  MALLOW.mm.color.set(0xfffaf0).lerp(tmpC.set(0xd8944a),clamp((t-1.5)/4.5,0,1));
  if(t-dt<6&&t>=6)float('Goldbraun! 🔥','#ffc060',q.x,6,q.z);if(t-dt<7.8&&t>=7.8){float('Mmmh! 😋','#ffd0a0',q.x,6,q.z);for(let i=0;i<4;i++)sticker('💛',q.x+rand(-1,1),rand(3,4.5),q.z+rand(-1,1),0.8)}if(t>9.6)MALLOW.t=0}
@@ -11696,33 +11696,31 @@ function eggMesh0(e){const g=new R.Group(),s=0.72+0.22*e.size,rar=e.u?7:e.r,uv=e
 const thinTor=new R.TorusGeometry(0.5,0.045,6,28);
 /* Avatare & Skins */
 const COLS=[0x2f7cf6,0xe84a4a,0x2ec46a,0xffd23f,0xff7ac0,0x9a5aff,0xff8a3a,0x3ad0d0,0x222228,0xffffff,0x8a5a32,0x7a8a9a];
-const SKIN0={skin:0xffd6b4,shirt:0x4ab870,pants:0x2f7a4a,hair:'wellig',hairC:0xff7ac0,hat:'blumen',face:'smile',back:'feen',figur:'chibi',kleid:'kleid',tier:'keins',gro:'mittel',augen:'lila',gummiC:'auto',schuh:'passend',schuhC:'auto',hand:'passend'};
+const SKIN0={skin:0xffd6b4,shirt:0x4ab870,pants:0x2f7a4a,hair:'fee',hairC:0xe9658a,hat:'waldkranz',face:'smile',back:'waldfluegel',figur:'chibi',kleid:'wald',tier:'keins',gro:'mittel',augen:'lila',gummiC:'auto',schuh:'passend',schuhC:'auto',hand:'passend'};
 const OUTFITS=[
  {n:'Waldfee',k:SKIN0},
- {n:'Erdbeerfee',k:{shirt:0xe84a5a,pants:0xff9ac8,hair:'twin',hairC:0xc8642a,kleid:'tutu'}},
- {n:'Mondfee',k:{shirt:0x9a5aff,pants:0x5a2ab0,hair:'buns',hairC:0xffffff,hat:'heiligenschein',kleid:'kleid'}},
+ {n:'Erdbeerfee',k:{skin:0xffd6b4,shirt:0xe84a5a,pants:0xffb3cf,hair:'twin',hairC:0xc8642a,kleid:'erdbeer',hat:'erdbeerkranz',back:'erdfluegel',face:'smile',augen:'lila',gummiC:0xffb3cf}},
+ {n:'Mondfee',k:{skin:0xffd6b4,shirt:0x9a5aff,pants:0x5a2ab0,hair:'fee',hairC:0xc9c9d6,kleid:'mond',hat:'mondkrone',back:'mondfluegel',face:'smile',augen:'lila'}},
  {n:'Wonyoung',k:{skin:0xffd6b4,shirt:0xffc2d1,pants:0xd9788e,hair:'wony',hairC:0x724233,kleid:'wony',hat:'keiner',face:'smile',back:'keiner',augen:'braun'}},
  {n:'Gärtnerin',k:{shirt:0xfbf3da,pants:0x598864,hair:'bob',hairC:0xc8642a,kleid:'garten',hat:'strohhut',back:'keiner',face:'smile',augen:'lila'}},
  {n:'Ninja',k:{skin:0xffd6b4,shirt:0x3b3d58,pants:0x3b3d58,hair:'bob',hairC:0xc8642a,kleid:'ninja',hat:'ninja',face:'smile',back:'ninjatasche',augen:'lila'}},
- {n:'Astronaut',k:{skin:0xf9d7b8,shirt:0xf4f6fa,pants:0xd8dde6,hair:'kurz',hairC:0xc8642a,hat:'astro',face:'wow',back:'jetpack'}},
  {n:'Pirat',k:{skin:0xe8b48a,shirt:0xe84a4a,pants:0x3a2a1a,hair:'lang',hairC:0x1a1a1a,hat:'pirat',face:'grin',back:'keiner'}},
  {n:'Prinzessin',k:{skin:0xf9d7b8,shirt:0xff7ac0,pants:0xff9ad0,hair:'lang',hairC:0xf0c040,hat:'krone',face:'happy',back:'umhang'}},
  {n:'Hacker',k:{skin:0xc68a5a,shirt:0x2a2a30,pants:0x1a1a1e,hair:'kurz',hairC:0x1a1a1a,hat:'kopfhoerer',face:'cool',back:'rucksack'}},
  {n:'Engel',k:{skin:0xffd6b4,shirt:0xffffff,pants:0xf0c040,hair:'wellig',hairC:0xc8642a,hat:'engelsring',face:'smile',back:'fluegel',kleid:'engel'}},
- {n:'Teufelchen',k:{skin:0xffd6b4,shirt:0xe84a4a,pants:0x222228,hair:'wellig',hairC:0xc8642a,hat:'hoerner',face:'smile',back:'fledermaus',kleid:'teufel'}},
- {n:'Partygast',k:{skin:0xe8b48a,shirt:0xffd23f,pants:0x2f7cf6,hair:'locken',hairC:0x5a3a1a,hat:'party',face:'grin',back:'keiner'}}];
+ {n:'Teufelchen',k:{skin:0xffd6b4,shirt:0xe84a4a,pants:0x222228,hair:'wellig',hairC:0xc8642a,hat:'hoerner',face:'smile',back:'fledermaus',kleid:'teufel'}}];
 /* Augenfarben: Name, Verlauf oben/Mitte/unten und der Iris-Schimmer */
 const AUGEN={lila:['Lila','#27123f','#351c55','#44206f','#8a55a9'],rosa:['Rosa','#380c28','#611646','#8a2264','#e86cab'],rot:['Rubinrot','#30060a','#5c0c14','#84121e','#e0404a'],
  braun:['Braun','#220d07','#3d1c10','#5a2c18','#b06a3c'],dunkelbraun:['Dunkelbraun','#140806','#24100a','#381a10','#6e3c22'],haselnuss:['Haselnuss','#23160a','#4a3216','#6a4c20','#b09040'],honig:['Honig','#2b1704','#553206','#85520b','#e4a632'],gold:['Gold','#4a2a06','#8a5c10','#b88618','#ffd257'],
  oliv:['Oliv','#1e2408','#3a4210','#545e1a','#9aa83c'],gruen:['Grün','#08230f','#0e3b1d','#175a2b','#54b56b'],smaragd:['Smaragd','#042620','#064a3c','#0a6a54','#22b98e'],minze:['Minze','#12403a','#1c6a5e','#2c8c7c','#7fe0c4'],tuerkis:['Türkis','#04222a','#093e49','#0f5e68','#36bcc0'],
  hellblau:['Hellblau','#10345a','#1e5a94','#3282c4','#8fd2ff'],blau:['Blau','#071a3a','#0d2e66','#164a94','#4f9ce4'],nachtblau:['Nachtblau','#070a22','#10163e','#1a2258','#3c4ea8'],grau:['Grau','#141820','#262e3b','#394657','#93a5bb'],schwarz:['Schwarz','#050406','#0e0c12','#1a1620','#4a4452']};
-const SK_OPTS={gro:[['klein','Klein'],['mittel','Mittel'],['gross','Groß'],['riesig','Riesig']],kleid:[['kleid','Kleid'],['tutu','Tutu'],['latz','Latzhose'],['hoodie','Hoodie'],['wony','Schleifen-Set'],['engel','Engelskleid'],['teufel','Teufelskleid'],['ninja','Ninja-Anzug'],['garten','Gärtnerlatz']],augen:Object.entries(AUGEN).map(([k,a])=>[k,a[0],`radial-gradient(circle at 50% 68%,${a[4]} 0 30%,${a[3]} 58%,${a[1]} 100%)`]),schuh:[['passend','Passend zur Kleidung'],['sneaker','Sneaker'],['riemchen','Schick'],['ballerina','Ballerinas'],['stiefel','Stiefel'],['fell','Fellboots'],['engel','Engelsschuhe'],['teufel','Teufelsstiefel'],['ninja','Ninja-Tabi'],['garten','Gartenstiefel']],schuhC:[['auto','Passend'],0xfbf7f2,0x2a2630,0x8a5a3c,0xff9ac8,0xe84a5a,0x4aa8ff,0x9a5aff,0x4ab870,0xffd23f],figur:[['fee','Fee'],['klassisch','Klassisch']],face:[['smile','Lächeln'],['grin','Grinsen'],['happy','Fröhlich'],['wink','Zwinkern'],['cool','Cool'],['wow','Staunen'],['cat','Katze']],
+const SK_OPTS={gro:[['klein','Klein'],['mittel','Mittel'],['gross','Groß'],['riesig','Riesig']],kleid:[['kleid','Kleid'],['tutu','Tutu'],['latz','Latzhose'],['hoodie','Hoodie'],['wony','Schleifen-Set'],['engel','Engelskleid'],['teufel','Teufelskleid'],['ninja','Ninja-Anzug'],['garten','Gärtnerlatz'],['wald','Waldfeenkleid'],['erdbeer','Erdbeerkleid'],['mond','Mondkleid']],augen:Object.entries(AUGEN).map(([k,a])=>[k,a[0],`radial-gradient(circle at 50% 68%,${a[4]} 0 30%,${a[3]} 58%,${a[1]} 100%)`]),schuh:[['passend','Passend zur Kleidung'],['sneaker','Sneaker'],['riemchen','Schick'],['ballerina','Ballerinas'],['stiefel','Stiefel'],['fell','Fellboots'],['engel','Engelsschuhe'],['teufel','Teufelsstiefel'],['ninja','Ninja-Tabi'],['garten','Gartenstiefel'],['wald','Blattschuhe'],['erdbeer','Erdbeerschuhe'],['mond','Mondschuhe']],schuhC:[['auto','Passend'],0xfbf7f2,0x2a2630,0x8a5a3c,0xff9ac8,0xe84a5a,0x4aa8ff,0x9a5aff,0x4ab870,0xffd23f],figur:[['fee','Fee'],['klassisch','Klassisch']],face:[['smile','Lächeln'],['grin','Grinsen'],['happy','Fröhlich'],['wink','Zwinkern'],['cool','Cool'],['wow','Staunen'],['cat','Katze']],
  skin:[0xffd6b4,0xffd93b,0xf9d7b8,0xe8b48a,0xc68a5a,0x8d5a3a,0x5a3a26,0x8ad0ff,0x9be07a],
- hair:[['wellig','Wellig'],['lang','Lang'],['halb','Halb hoch'],['bob','Bob'],['pixie','Pixie'],['kurz','Kurz'],['pferd','Pferdeschwanz'],['seite','Seitenzopf'],['twin','Hohe Zöpfe'],['zopf','Zöpfe'],['wony','Schleifenzöpfe'],['buns','Space Buns'],['puffs','Puffs'],['dutt','Dutt'],['locken','Locken'],['stachel','Stachelig'],['keine','Keine']],
- hairC:[0x724233,0x3a2a1a,0x1a1a1a,0xf0c040,0xc8642a,0xffffff,0xff7ac0,0x4aa8ff,0x2ec46a,0x9a5aff],
+ hair:[['wellig','Wellig'],['lang','Lang'],['fee','Feenhaar'],['halb','Halb hoch'],['bob','Bob'],['pixie','Pixie'],['kurz','Kurz'],['pferd','Pferdeschwanz'],['seite','Seitenzopf'],['twin','Hohe Zöpfe'],['zopf','Zöpfe'],['wony','Schleifenzöpfe'],['buns','Space Buns'],['puffs','Puffs'],['dutt','Dutt'],['locken','Locken'],['stachel','Stachelig'],['keine','Keine']],
+ hairC:[0x724233,0x3a2a1a,0x1a1a1a,0xf0c040,0xc8642a,0xffffff,0xc9c9d6,0xe9658a,0xff7ac0,0x4aa8ff,0x2ec46a,0x9a5aff],
  gummiC:[['auto','Passend'],0xfbf7f2,0x2a2630,0x8a5a3c,0xf6cf8a,0xffd23f,0xff9a3c,0xe84a5a,0x8f2340,0xff5a8a,0xffb3cf,0xffd2e3,0xc9a6ff,0x9a5aff,0x4aa8ff,0x2f4a9a,0x9ad8ff,0x2ec4c4,0x8fe0b0,0x4ab870,0x6f8f4a,0x9aa4b4],shirt:[0x4ab870,...COLS],pants:[0x2f7a4a,...COLS],
- hat:[['keiner','Nichts'],['kappe','Kappe'],['krone','Krone'],['zylinder','Zylinder'],['katze','Katzenohren'],['hoerner','Hörner'],['heiligenschein','Heiligenschein'],['engelsring','Engelsring'],['kopfhoerer','Kopfhörer'],['party','Partyhut'],['astro','Astronautenhelm'],['ninja','Ninja-Stirnband'],['strohhut','Strohhut'],['pirat','Piratenhut'],['blumen','Blumenkranz'],['pharao','Pharao']],
- back:[['keiner','Nichts'],['umhang','Umhang'],['fluegel','Flügel'],['rucksack','Rucksack'],['jetpack','Jetpack'],['feen','Feenflügel'],['fledermaus','Fledermaus'],['ninjatasche','Ninja-Tasche']],
+ hat:[['keiner','Nichts'],['kappe','Kappe'],['krone','Krone'],['zylinder','Zylinder'],['katze','Katzenohren'],['hoerner','Hörner'],['heiligenschein','Heiligenschein'],['engelsring','Engelsring'],['kopfhoerer','Kopfhörer'],['party','Partyhut'],['astro','Astronautenhelm'],['ninja','Ninja-Stirnband'],['strohhut','Strohhut'],['pirat','Piratenhut'],['blumen','Blumenkranz'],['waldkranz','Waldfeenkranz'],['erdbeerkranz','Erdbeerkranz'],['mondkrone','Mondkrone'],['sternenring','Sternenring'],['pharao','Pharao']],
+ back:[['keiner','Nichts'],['umhang','Umhang'],['fluegel','Flügel'],['rucksack','Rucksack'],['jetpack','Jetpack'],['feen','Feenflügel'],['fledermaus','Fledermaus'],['waldfluegel','Waldflügel'],['erdfluegel','Erdbeerflügel'],['mondfluegel','Mondflügel'],['ninjatasche','Ninja-Tasche']],
  hand:[['passend','Passend zur Kleidung'],['keine','Nichts'],['ninja','Ninja-Armschützer'],['garten','Gartenhandschuhe']]};
 OUTFITS.forEach(o=>{if(o.k!==SKIN0&&!o.k.kleid&&!o.k.figur)o.k.kleid=o.n==='Prinzessin'?'kleid':'hoodie';o.k={...SKIN0,...o.k}});
 const SK_SEC=[['gro','Größe'],['kleid','Kleidung'],['face','Gesicht'],['augen','Augenfarbe'],['skin','Hautfarbe'],['hair','Frisur'],['hairC','Haarfarbe'],['gummiC','Haargummi & Schleifen'],['shirt','Oberteil'],['pants','Hose / Rock'],['schuh','Schuhe'],['schuhC','Schuhfarbe'],['hand','Hände'],['hat','Kopf'],['back','Rücken']];
@@ -11859,7 +11857,7 @@ function hDruck(P,i,hut){let x=P[i],y=P[i+1],z=P[i+2];
  else if(hut==='astro'){if(y<-0.74){y=-0.74+(y+0.74)*0.04;const r=Math.hypot(x,z);if(r>0.98){x*=0.98/r;z*=0.98/r}}const l=Math.hypot(x,y,z);if(l>0.98){const f=(0.98+(l-0.98)*0.16)/l;x*=f;y*=f;z*=f}}
  P[i]=x;P[i+1]=y;P[i+2]=z}
 /* wie hoch die Frisur trägt (für das Namensschild) */
-const HTOP={wellig:0.15,lang:0.12,halb:0.15,bob:0.15,pixie:0.2,kurz:0.12,pferd:0.15,seite:0.12,twin:0.2,wony:0.2,zopf:0.12,buns:0.45,puffs:0.6,dutt:0.5,locken:0.18,stachel:0.25};
+const HTOP={wellig:0.15,lang:0.12,fee:0.12,halb:0.15,bob:0.15,pixie:0.2,kurz:0.12,pferd:0.15,seite:0.12,twin:0.2,wony:0.2,zopf:0.12,buns:0.45,puffs:0.6,dutt:0.5,locken:0.18,stachel:0.25};
 /* Zöpfe, Dutts und Gummis: wo sie am Kopf sitzen ([Winkel, Höhe]). Dorthin sind auch die Haare gekämmt. */
 const HTIE={pferd:[[180,44]],seite:[[118,-8]],twin:[[108,42],[-108,42]],wony:[[83,43],[-83,43]],zopf:[[112,-14],[-112,-14]],buns:[[97,53],[-97,53]],puffs:[[101,52],[-101,52]],dutt:[[180,60]]};
 const hNorm=p=>new R.Vector3(p.x/(HRX*HRX),p.y/(HRY*HRY),p.z/(HRZ*HRZ)).normalize();
@@ -11903,7 +11901,7 @@ function haarBau(st,hc,hut,gc){const B={pos:[],col:[],hs:[],idx:[],naht:[],frei:
  const Sw=(cps,o,hug,N)=>S(hWeg(cps,hug,N),o);
  /* ---------- Kappe ---------- */
  const ziele=HTIE[st],hoch=!!ziele,kurz=st==='pixie'||st==='kurz';
- hKappe(B,st==='pixie'?[[0,40],[35,38],[58,30],[70,4],[82,-2],[105,-8],[135,-16],[180,-18]]:hoch?[[0,42],[35,38],[58,26],[72,4],[90,-6],[112,-21],[140,-37],[180,-43]]:kurz?[[0,40],[35,38],[58,30],[70,4],[82,-4],[105,-14],[135,-23],[180,-27]]:[[0,40],[35,38],[58,30],[70,4],[82,-8],[105,-25],[135,-38],[180,-42]],ziele);
+ hKappe(B,st==='pixie'?[[0,40],[35,38],[58,30],[70,4],[82,-2],[105,-8],[135,-16],[180,-18]]:hoch?[[0,42],[35,38],[58,26],[72,4],[90,-6],[112,-21],[140,-37],[180,-43]]:kurz?[[0,40],[35,38],[58,30],[70,4],[82,-4],[105,-14],[135,-23],[180,-27]]:st==='fee'?[[0,40],[35,38],[58,30],[70,8],[82,4],[95,4],[104,-8],[118,-26],[145,-38],[180,-42]]/* Ohren frei */:[[0,40],[35,38],[58,30],[70,4],[82,-8],[105,-25],[135,-38],[180,-42]],ziele);
  /* ---------- Pony: ein weicher Schwung, reicht bis knapp über die Augen ---------- */
  const P=(cps,w,o={})=>Sw(cps,{w,th:w*0.3,spitz:st==='stachel'?0.4:0.6,rund:st==='stachel'?1.3:2.2,...o},true);
  if(st==='wony'){ /* voller Pony mit kleinem Spalt in der Mitte */
@@ -11941,6 +11939,17 @@ function haarBau(st,hc,hut,gc){const B={pos:[],col:[],hs:[],idx:[],naht:[],frei:
      S(Q,{w:r*0.5,th:r*0.12,mitte:m,bieg:r*2,halo:0,spitz:0.6,prof:t=>0.25+0.75*Math.sin(PI*(0.12+0.86*t))})}B.frei.push([v0,B.pos.length/3])};
  switch(st){
   case'lang':hinten([105,-105,140,-140,180],145,1.055,{w:0.27,halo:0.6});hinten([92,-92,122,-122,158,-158],156,1.12,{innen:0.13,n:1.4});rahmen(98);break;
+  case'fee':{/* Feenhaar (Nisis Feen-Blätter): glatt und lang, die Ohren schauen heraus, davor eine Strähne; hinten läuft es zur Mitte spitz zu und legt sich an den Rücken */
+    for(const s of[-1,1]){Sw([[s*34,80,1.07],[s*58,46,1.12],[s*68,12,1.13],[s*69,-32,1.145],[s*66,-72,1.125],[s*60,-101,1.02]],{w:0.2,th:0.058,spitz:0.45,rund:1.6});
+      Sw([[s*30,82,1.065],[s*52,52,1.1],[s*66,28,1.11],[s*70,4,1.11]],{w:0.14,th:0.045,spitz:0.4},true)}
+    const bahn=(az,len,m,w,unten,spitz=0.62,rund=1.7)=>{const s=Math.sign(az),A=Math.abs(az),zu=k=>s*(A+(180-A)*k*hSm(108,140,A));
+      Sw([[az*0.82,85,1.06],[az,50,m-0.012],[az,10,m],[zu(0),-len*0.28,m+0.012],[zu(0.06),-len*0.55,m-0.035],[zu(0.17),-len*0.8,lerp(m,unten,0.75)],[zu(0.3),-len,unten]],{w,th:w*0.27,halo:0.6,spitz,rund,rille:0.07},false,48)};
+    /* außen bis zur Schulter, zur Mitte hin immer länger */
+    const lg=A=>96+24*Math.pow(clamp((A-108)/72,0,1),1.25),unten=A=>lerp(1.19,0.67,hSm(108,158,A));
+    for(const a of[114,-114,138,-138,162,-162,180])bahn(a,lg(Math.abs(a))+4,1.05,0.28,unten(Math.abs(a))-0.03);
+    for(const a of[108,-108,128,-128,150,-150,168,-168])bahn(a,lg(Math.abs(a)),1.12,0.21,unten(Math.abs(a)));
+    /* die runde Spitze in der Mitte */
+    bahn(180,lg(180)+4,1.11,0.34,0.68,0.74,2.6)}break;
   case'wellig':hinten([105,-105,140,-140,180],128,1.065,{w:0.27,halo:0.6,gleich:1,welle:6,wm:0.05,n:2.6});hinten([92,-92,122,-122,158,-158],138,1.14,{gleich:1,welle:9.5,wm:0.085,n:2.6,innen:0.05});rahmen(84);break;
   case'halb':hinten([105,-105,140,-140,180],128,1.055,{w:0.27,halo:0.6});hinten([92,-92,122,-122,158,-158],138,1.12,{innen:0.13,n:1.4});rahmen(86);
     const zug=t=>0.12+0.88*Math.sin(Math.PI*(0.04+0.8*t));for(const s of[-1,1]){Sw([[s*52,40,1.11],[s*90,33,1.16],[s*136,26,1.17],[s*178,20,1.17]],{w:0.1,th:0.03,prof:zug},true);Sw([[s*56,56,1.11],[s*98,44,1.16],[s*142,31,1.18],[s*178,23,1.18]],{w:0.07,th:0.028,prof:zug},true)}break;
@@ -12015,7 +12024,7 @@ function hairOn(h,st,c,hut,gc){if(st==='keine')return 0;if(!(st in HTOP))st='kur
  const schleife=(az,s,hoch,gr=1)=>{const T=hP(az,s,1.1,true),n=hNorm(T),oben=new R.Vector3(0,1,0).addScaledVector(n,-n.y).normalize(),ort=hAuf(T.addScaledVector(oben,hoch),1.17),z=hNorm(ort),x=oben.cross(z).normalize(),y=z.clone().cross(x),g=new R.Group();
   g.position.copy(ort);g.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(x,y,z));g.scale.setScalar(gr);h.add(g);for(const d of[-1,1])AM(g,PG.s,rosa,d*0.2,0,0,0.3,0.24,0.14,0,0,d*0.35);AM(g,PG.s,knoten,0,0,0.02,0.14,0.14,0.12)};
  if(st==='wony')wonySchmuck(h,haare,hut,gc);
- if(st==='halb'){if(hut!=='kappe'&&hut!=='ninja'&&hut!=='strohhut')schleife(180,hut==='zylinder'?17:21,0,0.95)}else if(st==='seite'){if(hut!=='strohhut')schleife(118,-8,0.2,0.7)}else if(st==='twin'&&hut!=='strohhut')for(const s of[-1,1])schleife(s*108,hut==='zylinder'?6:42,0.22,0.72);
+ if(st==='halb'){if(hut!=='kappe'&&hut!=='ninja'&&hut!=='strohhut')schleife(180,hut==='zylinder'?17:21,0,0.95)}else if(st==='seite'){if(hut!=='strohhut')schleife(118,-8,0.2,0.7)}else if(st==='twin'&&hut!=='strohhut'&&hut!=='erdbeerkranz')for(const s of[-1,1])schleife(s*108,hut==='zylinder'?6:42,0.22,0.72);
  return HTOP[st]}
 /* Band mit Dicke: mitte(u,v) ist die Mittelfläche (u längs, v quer -1..1), rundum geschlossen und an den Enden zu */
 const SCHLEIFMAT={};const schleifMat=c=>SCHLEIFMAT[c]||(SCHLEIFMAT[c]=new R.MeshStandardMaterial({color:c,roughness:0.55,metalness:0.02,side:R.DoubleSide,emissive:c,emissiveIntensity:0.07}));
@@ -12052,11 +12061,11 @@ function haarRund(ge){if(ge.userData.rund)return ge.userData.rund;const P=ge.att
  for(let i=0;i<P.count;i++){const[a,e,m]=wo(P.getX(i),P.getY(i),P.getZ(i)),k=clamp(Math.round(e),0,NE-1)*NA+Math.round(a)%NA;M[k]=Math.max(M[k],Math.min(m,1.2))}
  const G=M.map((_,k)=>{const a=k%NA,e=(k-a)/NA;let t=0,w=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const g=(3-Math.abs(i))*(3-Math.abs(j));t+=g*M[clamp(e+j,0,NE-1)*NA+(a+i+NA)%NA];w+=g}return t/w});
  return ge.userData.rund=p=>{const[a,e]=wo(p.x,p.y,p.z),i=Math.floor(a),j=clamp(Math.floor(e),0,NE-2),u=a-i,v=clamp(e-j,0,1),at=(i,j)=>G[j*NA+(i%NA)];return lerp(lerp(at(i,j),at(i+1,j),u),lerp(at(i,j+1),at(i+1,j+1),u),v)}}
-/* die Schleifen am Ansatz der Zöpfe (je zwei Bänder) und zwei schmale Spangen, eine mit Herzchen */
-function wonySchmuck(h,haare,hut,gc){const rosa=gc??0xf59ab8,hellrosa=gc==null?0xffe3ec:chTon(gc,0.72),herz=gc==null?0xff8fb8:chTon(gc,0.25),V=(x,y,z)=>new R.Vector3(x,y,z),haar=new R.Mesh(haare),huelle=haarHuelle(haare);haar.updateMatrixWorld();
+/* die Schleifen am Ansatz der Zöpfe (je zwei Bänder) */
+function wonySchmuck(h,haare,hut,gc){const rosa=gc??0xf59ab8,V=(x,y,z)=>new R.Vector3(x,y,z),haar=new R.Mesh(haare),huelle=haarHuelle(haare);haar.updateMatrixWorld();
  /* Punkt außen auf den Haaren (einmal je Haar-Netz und Richtung gesucht) */
  const auf=(az,hh)=>{const M=haare.userData.spange||(haare.userData.spange={}),k=az+'/'+hh;if(!M[k]){const d=hP(az,hh,1,true).normalize(),ray=new R.Raycaster(d.clone().multiplyScalar(2.2),d.clone().negate()),tr=ray.intersectObject(haar)[0];M[k]=tr?tr.point.addScaledVector(d,0.012):hP(az,hh,1.2,true)}return M[k].clone()};
- /* unter Hüten, die oben aufsitzen, gibt es keine großen Schleifen (sie stächen durch), unter Kappe und Kopftuch auch keine Spangen */
+ /* unter Hüten, die oben aufsitzen, gibt es keine großen Schleifen (sie stächen durch) */
  const vorSchleifen=h.children.length;
  if(!['kappe','zylinder','strohhut','pirat','pharao','krone','katze','hoerner'].includes(hut))for(const s of[-1,1]){const gr=0.84,w=15*Math.PI/180,ort=V(s*0.73,0.625,0.28),z=V(s*0.42,0.3,0.856).normalize(),x=V(Math.cos(w),-s*Math.sin(w),0);x.addScaledVector(z,-x.dot(z)).normalize();const y=z.clone().cross(x),g=new R.Group();
   g.position.copy(ort);g.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(x,y,z));h.add(g);g.scale.setScalar(gr);stoffSchleife(g,rosa);
@@ -12075,13 +12084,7 @@ function wonySchmuck(h,haare,hut,gc){const rosa=gc??0xf59ab8,hellrosa=gc==null?0
   stoffBand(h,huelle,[k,auf(s*68,28),auf(s*63,16),auf(s*61,3)],rosa,0.7,0.14)}
  /* im Astronautenhelm bleiben die Schleifen unter dem Glas */
  if(hut==='astro'){h.updateMatrixWorld(true);const zuKopf=h.matrixWorld.clone().invert(),M4=new R.Matrix4(),q=V(0,0,0);for(const c of h.children.slice(vorSchleifen))c.traverse(m=>{if(!m.isMesh)return;M4.multiplyMatrices(zuKopf,m.matrixWorld);const zurueck=M4.clone().invert(),P=m.geometry.attributes.position;
-   for(let i=0;i<P.count;i++){q.fromBufferAttribute(P,i).applyMatrix4(M4);const l=q.length();if(l<=1.065)continue;q.multiplyScalar((1.065+(l-1.065)*0.1)/l).applyMatrix4(zurueck);P.setXYZ(i,q.x,q.y,q.z)}m.geometry.computeVertexNormals()})}
- /* Spangen: flach und rund auslaufend, eine mit Herzchen */
- if(hut!=='kappe'&&hut!=='pharao'&&hut!=='blumen'&&hut!=='strohhut'&&hut!=='ninja')[[[30,29,51,38],0xfff6f8],[[33,20,54,28],hellrosa]].forEach(([[a0,h0,a1,h1],farbe],n)=>{const P=[auf(a0,h0),auf(a1,h1)],
-   Q=[0,1,2,3,4].map(i=>hP(a0+(a1-a0)*i/4,h0+(h1-h0)*i/4,1,true).setLength((P[0].length()+P[1].length())/2+0.02+0.018*Math.sin(i/4*Math.PI)));
-  h.add(paspel(Q,0.033,farbe,false));for(const e of[Q[0],Q[4]])AM(h,PG.s,farbe,e.x,e.y,e.z,0.066,0.066,0.066);
-  if(!n){const m=Q[1],nz=hNorm(m),g=new R.Group();g.position.copy(m).addScaledVector(nz,0.035);const gx=V(0,1,0).cross(nz).normalize();g.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(gx,nz.clone().cross(gx),nz));h.add(g);
-   for(const d of[-1,1])AM(g,PG.s,herz,d*0.033,0.018,0,0.084,0.084,0.05);AM(g,PG.c,herz,0,-0.028,0,0.105,0.085,0.05,Math.PI,0,0)}})}
+   for(let i=0;i<P.count;i++){q.fromBufferAttribute(P,i).applyMatrix4(M4);const l=q.length();if(l<=1.065)continue;q.multiplyScalar((1.065+(l-1.065)*0.1)/l).applyMatrix4(zurueck);P.setXYZ(i,q.x,q.y,q.z)}m.geometry.computeVertexNormals()})}}
 let PHAG=null;
 function pharaoNetz(){if(PHAG)return PHAG;const kurve=l=>new R.CatmullRomCurve3(l.map(p=>new R.Vector3(p[0],p[1],0))),gold=new R.Color(0xffc93a),tk=new R.Color(0x1f9e9a),P_=[],C=[],I=[];
  /* breit nach den Seiten, hinten flach am Kopf: Breite und Tiefe haben je ein eigenes Profil */
@@ -12262,6 +12265,87 @@ function ninjaPlattenBau(M){const n=farbNetz(),A=0.52,H=0.168,e0=ninjaHoehe(0),p
 /* beim Pferdeschwanz verschwinden die Enden darunter */
 function ninjaBand(h,st){const pl='ninjaPlatte'+st;if(!HUTG['ninja'+st]||!HUTG[pl]){const M=ninjaRadius(h);HUTG[pl]=ninjaPlattenBau(M);hutMesh(h,'ninja'+st,()=>ninjaBau(h,M,st==='pferd'))}else hutMesh(h,'ninja'+st);
  h.add(new R.Mesh(HUTG[pl],NBMAT||(NBMAT=new R.MeshStandardMaterial({vertexColors:true,roughness:0.46,metalness:0.18,emissive:0x1a1d24,side:R.DoubleSide}))))}
+/* ---------- Kopfschmuck der drei Feen (Nisis Design-Blätter): Blumenkranz mit gezackten Blättern, Erdbeerkranz, Mondkrone mit Sternenring ---------- */
+let FEEBL=null;
+/* gezacktes Blatt, Länge 1 in x, Breite in y, mit Mittelrippe */
+function feeBlattForm(){if(FEEBL)return FEEBL;const s=new R.Shape(),w=t=>0.33*Math.pow(Math.sin(Math.PI*Math.pow(t,0.8)),0.85),N=12;s.moveTo(0,0);
+ for(let i=1;i<N;i++){const t=i/N;s.lineTo(t-(i%2?0.035:0),w(t)*(i%2?0.72:1.04))}s.lineTo(1.04,0);
+ for(let i=N-1;i>0;i--){const t=i/N;s.lineTo(t-(i%2?0.035:0),-w(t)*(i%2?0.72:1.04))}s.closePath();
+ return FEEBL=new R.ExtrudeGeometry(s,{depth:0.05,bevelThickness:0.04,bevelSize:0.025,bevelSegments:2})}
+/* Werkzeuge für einen Kranz entlang kranzHoehe: lage(a) gibt Ort und Richtungen auf den Haaren */
+function feeKranzBasis(n,rad){const ring=a=>kopfPkt(a,kranzHoehe(a),rad(a)),kugel=new R.SphereGeometry(0.5,12,9),
+  lage=a=>{const p=ring(a),z=hNorm(p),x=ring(a+0.02).sub(ring(a-0.02));x.addScaledVector(z,-x.dot(z)).normalize();return{p,z,x,y:z.clone().cross(x)}},
+  dreh=(L,w)=>{const u=L.x.clone().multiplyScalar(Math.cos(w)).addScaledVector(L.y,Math.sin(w));return[u,L.z.clone().cross(u)]},
+  blatt=(L,w,len,farbe,o0=L.p,heb=0.014)=>{const[u]=dreh(L,w),x=u.clone().addScaledVector(L.z,-0.13).normalize(),y=L.z.clone().cross(x).normalize(),z=x.clone().cross(y),o=o0.clone().addScaledVector(L.z,heb);
+    n.dazu(feeBlattForm(),farbe,ORT(o,x,y,z,len,len,len*0.3));const m=o.clone().addScaledVector(x,len*0.42).addScaledVector(z,len*0.03);n.dazu(kugel,0xb9d98f,ORT(m,x,y,z,len*0.72,len*0.05,len*0.05))},
+  bluete=(L,p,gr,farbe,mitte,w0=0)=>{for(let k=0;k<5;k++){const[u,v]=dreh(L,w0+k/5*Math.PI*2+Math.PI/2);n.dazu(kugel,farbe,ORT(p.clone().addScaledVector(u,gr*0.3).addScaledVector(L.z,gr*0.02),u,v,L.z,gr*0.56,gr*0.47,gr*0.2));
+      n.dazu(kugel,chTon(farbe,0.35,0xffffff),ORT(p.clone().addScaledVector(u,gr*0.34).addScaledVector(L.z,gr*0.07),u,v,L.z,gr*0.3,gr*0.22,gr*0.12))}
+    n.dazu(kugel,mitte,ORT(p.clone().addScaledVector(L.z,gr*0.11),L.x,L.y,L.z,gr*0.32,gr*0.32,gr*0.22));
+    if(gr>0.22)for(let k=0;k<5;k++){const[u]=dreh(L,w0+k/5*Math.PI*2),q=p.clone().addScaledVector(u,gr*0.085).addScaledVector(L.z,gr*0.21);n.dazu(kugel,chTon(mitte,0.45,0xfff2b0),ORT(q,L.x,L.y,L.z,gr*0.09,gr*0.09,gr*0.08))}};
+ return{ring,lage,dreh,blatt,bluete,kugel}}
+function waldkranzBau(rad){const n=farbNetz(),K=feeKranzBasis(n,rad),G=Math.PI/180,gelb=0xfbe7a0,rosa=0xfadbe0,weiss=0xfdf8ee,mitte=0xe9a93a,gruen=[0x6fa548,0x86b85a,0x5c9140];
+ n.schlauch(Array.from({length:96},(_,i)=>K.ring(i/96*Math.PI*2)),0.019,0x6d9a42,true);
+ /* [Winkel, Größe, Farbe] rund um den Kopf */
+ const bl=[[2,0.17,gelb],[28,0.12,weiss],[52,0.31,rosa],[92,0.27,gelb],[134,0.22,rosa],[153,0.12,weiss],[180,0.32,gelb],[219,0.19,rosa],[247,0.27,gelb],[270,0.23,rosa],[288,0.15,gelb],[309,0.33,gelb],[338,0.13,rosa]];
+ bl.forEach(([g,gr,c],i)=>{const L=K.lage(g*G);K.bluete(L,L.p.clone().addScaledVector(L.z,0.038),gr,c,gr<0.2&&c!==gelb?0xf2c85a:mitte,i*0.7)});
+ /* gezackte Blätter in jeder Lücke, abwechselnd nach oben und unten */
+ bl.forEach(([g],i)=>{const g2=i+1<bl.length?bl[i+1][0]:bl[0][0]+360,L=K.lage((g+g2)/2*G),c=gruen[i%3],gross=g2-g>30?1:0.82;
+   K.blatt(L,0.52,0.27*gross,c);K.blatt(L,Math.PI+0.48,0.26*gross,gruen[(i+1)%3]);K.blatt(L,-0.72,0.22*gross,gruen[(i+2)%3],L.p,0.006);K.blatt(L,Math.PI-0.72,0.21*gross,c,L.p,0.006)});
+ /* kleine Blüten in den Lücken, mal höher, mal tiefer: so wird der Kranz voll */
+ [[15,0.15,rosa,1],[40,0.14,gelb,-1],[72,0.17,gelb,1],[113,0.17,weiss,-1],[166,0.16,rosa,1],[200,0.17,weiss,-1],[233,0.15,gelb,1],[259,0.13,weiss,-1],[298,0.14,rosa,1],[324,0.17,weiss,-1],[350,0.15,gelb,1]]
+   .forEach(([g,gr,c,h],i)=>{const L=K.lage(g*G);K.bluete(L,L.p.clone().addScaledVector(L.z,0.045).addScaledVector(L.y,h*0.04),gr,c,c===gelb?mitte:0xf2c85a,i*1.1)});
+ return n.fertig()}
+/* Erdbeere: Spitze unten, oben Kelchblätter und Stiel, vorn helle Kerne */
+function feeBeere(n,K,L,a_,gr){const prof=r=>[[0,-0.54],[0.15,-0.48],[0.31,-0.3],[0.43,-0.04],[0.47,0.17],[0.4,0.34],[0.24,0.43],[0,0.45]],
+  g=chLathe(chFein(prof()),18),rot=0xe2384a,
+  y=L.y.clone().multiplyScalar(Math.cos(a_)).addScaledVector(L.x,Math.sin(a_)).normalize(),x=y.clone().cross(L.z).normalize(),z=x.clone().cross(y),p=L.p.clone().addScaledVector(z,gr*0.3);
+ n.dazu(g,rot,ORT(p,x,y,z,gr,gr*1.08,gr*0.8));
+ const rAt=h=>{const P=prof();for(let i=1;i<P.length;i++)if(h<=P[i][1]){const t=(h-P[i-1][1])/(P[i][1]-P[i-1][1]);return lerp(P[i-1][0],P[i][0],t)}return 0};
+ for(const[h,ws]of[[0.19,[-0.8,0,0.8]],[0.0,[-1.15,-0.4,0.4,1.15]],[-0.2,[-0.75,0,0.75]],[-0.37,[-0.35,0.45]]])for(const w of ws){const r=rAt(h),nn=x.clone().multiplyScalar(Math.sin(w)).addScaledVector(z,Math.cos(w)*0.8),
+   q=p.clone().addScaledVector(x,Math.sin(w)*r*gr).addScaledVector(z,Math.cos(w)*r*gr*0.8).addScaledVector(y,h*gr*1.08),t=y.clone().addScaledVector(nn,-y.dot(nn)).normalize(),s=t.clone().cross(nn).normalize();
+   n.dazu(K.kugel,0xffe3a0,ORT(q,s,t,nn.normalize(),gr*0.07,gr*0.11,gr*0.05))}
+ const oben=p.clone().addScaledVector(y,gr*0.47);
+ for(let k=0;k<6;k++){const w=k/6*Math.PI*2+0.5,u=x.clone().multiplyScalar(Math.cos(w)).addScaledVector(z,Math.sin(w)).addScaledVector(y,-0.34).normalize(),v=y.clone().cross(u).normalize(),q=u.clone().cross(v);
+   n.dazu(feeBlattForm(),k%2?0x5d9a3c:0x74b04c,ORT(oben,u,v,q,gr*0.44,gr*0.44,gr*0.16))}
+ n.schlauch([oben,oben.clone().addScaledVector(y,gr*0.14),oben.clone().addScaledVector(y,gr*0.23).addScaledVector(x,gr*0.05)],gr*0.045,0x5d9a3c)}
+function erdbeerkranzBau(rad){const n=farbNetz(),K=feeKranzBasis(n,rad),G=Math.PI/180,weiss=0xfdfaf2,gruen=[0x63a044,0x7cb656,0x549138];
+ n.schlauch(Array.from({length:60},(_,i)=>K.ring((-98+196*i/59)*G)),0.02,0x6d9a42);
+ /* Blätter hinter Beeren und Blüten */
+ for(const[g,i]of[-98,-72,-50,-28,-4,21,45,68,96].map((g,i)=>[g,i])){const L=K.lage(g*G),c=gruen[i%3];
+   if(g>-98)K.blatt(L,Math.PI+0.42,0.2,c);if(g<96)K.blatt(L,0.42,0.2,gruen[(i+1)%3]);K.blatt(L,i%2?-0.9:Math.PI+1.1,0.15,gruen[(i+2)%3],L.p,0.006)}
+ for(const[g,gr,w]of[[-78,0.23,0.22],[-38,0.27,0.13],[10,0.3,0],[57,0.27,-0.15]])feeBeere(n,K,K.lage(g*G),w,gr);
+ for(const[g,gr]of[[-59,0.22],[-15,0.24],[33,0.29],[81,0.23]]){const L=K.lage(g*G);K.bluete(L,L.p.clone().addScaledVector(L.z,0.05),gr,weiss,0xf2c23f,g)}
+ return n.fertig()}
+/* fünfzackiger oder vierzackiger Stern als Form */
+function feeSternForm(zacken,innen){const k=zacken+'|'+innen;if(!FEESF[k]){const s=new R.Shape();for(let i=0;i<zacken*2;i++){const a=Math.PI/2+i*Math.PI/zacken,q=i%2?innen:0.5;s[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}s.closePath();
+ FEESF[k]=new R.ExtrudeGeometry(s,{depth:0.14,bevelThickness:0.09,bevelSize:0.04,bevelSegments:2})}return FEESF[k]}
+const FEESF={};let FEEMOND=null;
+function feeMondForm(){if(FEEMOND)return FEEMOND;const R0=0.5,r=0.4,cx=0.15,cy=0.2,s=new R.Shape(),N=80,aus=[],innen=[];
+ /* Außenkreis, soweit er außerhalb des Innenkreises liegt; dann der Innenkreis zurück, soweit er im Außenkreis liegt */
+ const bogen=(mx,my,rr,drin)=>{const l=Array.from({length:N},(_,i)=>{const a=i/N*Math.PI*2,x=mx+Math.cos(a)*rr,y=my+Math.sin(a)*rr;return{x,y,ok:drin(x,y)}});const st=l.findIndex((q,i)=>q.ok&&!l[(i+N-1)%N].ok);return Array.from({length:N},(_,i)=>l[(st+i)%N]).filter(q=>q.ok)};
+ const a=bogen(0,0,R0,(x,y)=>Math.hypot(x-cx,y-cy)>=r),b=bogen(cx,cy,r,(x,y)=>Math.hypot(x,y)<R0).reverse();
+ a.concat(b).forEach((q,i)=>s[i?'lineTo':'moveTo'](q.x,q.y));s.closePath();
+ return FEEMOND=new R.ExtrudeGeometry(s,{depth:0.12,bevelThickness:0.08,bevelSize:0.045,bevelSegments:3})}
+function mondkroneBau(rad,strahl){const n=farbNetz(),G=Math.PI/180,gold=0xe9bc55,hell=0xf6d27e,kugel=new R.SphereGeometry(0.5,12,9),ring=(a,h=0,plus=0)=>kopfPkt(a,kranzHoehe(a)+h,rad(a)+plus),
+  lage=(a,h=0)=>{const p=ring(a,h),z=hNorm(p),x=ring(a+0.02,h).sub(ring(a-0.02,h));x.addScaledVector(z,-x.dot(z)).normalize();return{p,z,x,y:z.clone().cross(x)}};
+ /* zwei feine Reifen, die sich zwischen Mond und Sternen zu Schlaufen öffnen */
+ const huelle=d=>d<14?0.004:d<44?0.05*Math.sin((d-14)/30*Math.PI):d<50?0.004:d<84?0.028*Math.sin((d-50)/34*Math.PI):0.004;
+ for(const s of[-1,1])n.schlauch(Array.from({length:141},(_,i)=>{const g=-104+208*i/140;return ring(g*G,s*huelle(Math.abs(g)),0.006)}),0.017,gold);
+ for(const s of[-1,1]){const e=ring(s*104*G,0,0.006);n.dazu(kugel,gold,new R.Matrix4().makeScale(0.07,0.07,0.07).setPosition(e))}
+ for(const[g,gr,z,i]of[[-45,0.23,5,0],[45,0.23,5,0],[-91,0.19,5,0],[91,0.19,5,0]]){const L=lage(g*G);n.dazu(feeSternForm(z,0.23),hell,ORT(L.p.clone().addScaledVector(L.z,0.02),L.x,L.y,L.z,gr,gr,gr*0.42))}
+ /* die Sichel liegt auf den Haaren selbst: an ihrer Stelle nachgemessen, damit sie nicht absteht */
+ {const e=kranzHoehe(0)+0.07,tiefe=(a,el)=>{const von=kopfPkt(a,el,2),q=strahl(von,von.clone().negate().normalize());return q?Math.hypot(q.x/HRX,q.y/HRY,q.z/HRZ):1},
+   m=clamp(Math.max(tiefe(0,e),tiefe(0.12,e),tiefe(-0.12,e)),1.02,rad(0)+0.01),
+   L=lage(0,0.07),p=kopfPkt(0,e,m),oben=L.y.clone().addScaledVector(L.z,-0.24).normalize(),z=L.x.clone().cross(oben),w=-0.3,x=L.x.clone().multiplyScalar(Math.cos(w)).addScaledVector(oben,Math.sin(w)),y=z.clone().cross(x);n.dazu(feeMondForm(),hell,ORT(p,x,y,z,0.36,0.36,0.24))}
+ return n.fertig()}
+/* der schwebende Sternenring: feiner goldener Reif mit zwei Funkelsternen und einem Hauch Schimmer */
+let FEERING=null,FEERINGM=null;
+function sternenring(h,st){const y=1.13+({buns:0.4,puffs:0.56,dutt:0.5,wony:0.08}[st]??Math.max(0,(HTOP[st]||0)-0.2)*1.05);
+ if(!FEERING){const n=farbNetz(),r=0.56,gold=0xffdf8a;n.dazu(new R.TorusGeometry(r,0.027,12,96).rotateX(Math.PI/2),gold);
+   for(const[g,gr]of[[48,0.27],[-108,0.16]]){const a=g*Math.PI/180,z=new R.Vector3(Math.sin(a),0,Math.cos(a)),x=new R.Vector3(Math.cos(a),0,-Math.sin(a)),p=z.clone().multiplyScalar(r+0.012).add(new R.Vector3(0,gr*0.12,0));
+     n.dazu(feeSternForm(4,0.12),0xffeaae,ORT(p,x,new R.Vector3(0,1,0),z,gr,gr,gr*0.4))}
+   FEERING=n.fertig();FEERINGM=[new R.MeshStandardMaterial({vertexColors:true,roughness:0.4,metalness:0.05,emissive:0xb8862a,emissiveIntensity:0.55}),new R.TorusGeometry(0.56,0.07,10,96).rotateX(Math.PI/2),new R.MeshBasicMaterial({color:0xffe79a,transparent:true,opacity:0.14,depthWrite:false})]}
+ const g=new R.Mesh(FEERING,FEERINGM[0]);g.position.set(0,y,-0.02);g.rotation.x=0.09;h.add(g);const s=new R.Mesh(FEERINGM[1],FEERINGM[2]);s.userData.schein=1;g.add(s);return y-0.45}
 function hatOn(h,t,col,hc,st){switch(t){
  case'pharao':{h.add(new R.Mesh(pharaoNetz(),BM));AM(h,thinTor,0xffd23f,0,0.56,-0.02,1.76,1.72,2.2,Math.PI/2,0,0,0.25);AM(h,PG.s,0xffd23f,0,0.66,0.86,0.2,0.3,0.14,0,0,0,0.25);AM(h,PG.s,0xffd23f,0,0.82,0.86,0.14,0.14,0.14,0,0,0,0.25);AM(h,PG.s,0xf0509a,0,0.64,0.93,0.1,0.12,0.06)}return 0.45;
  case'kappe':{const k=st==='keine'?1.025:1.135;hutMesh(h,'kappe'+k,()=>kappeBau(k))}return 0.3;
@@ -12277,15 +12361,79 @@ function hatOn(h,t,col,hc,st){switch(t){
  case'ninja':ninjaBand(h,st);return 0.2;
  case'strohhut':return strohhut(h,HKLEIN[st]);
  case'blumen':hutMesh(h,'blumen'+st,()=>kranzBau(kranzRadius(h)));return 0.2;
+ case'waldkranz':hutMesh(h,'waldkranz'+st,()=>waldkranzBau(kranzRadius(h)));return 0.2;
+ case'erdbeerkranz':hutMesh(h,'erdbeerkranz'+st,()=>erdbeerkranzBau(kranzRadius(h)));return 0.25;
+ case'mondkrone':hutMesh(h,'mondkrone'+st,()=>mondkroneBau(kranzRadius(h),hutStrahl(h)));return sternenring(h,st);
+ case'sternenring':return sternenring(h,st);
  case'pirat':AM(h,PG.s,0x1a1a1a,0,0.78,0,2.1,0.5,1.35);AM(h,PG.s,0x1a1a1a,0,0.98,0,1.1,0.55,1.0);AM(h,PG.s,0xffffff,0,1.0,0.5,0.24,0.24,0.1);return 0.45;
  default:return 0}}
 /* Flügel: Federn (Engel), Fledermaus (Teufel) oder Feenflügel (Farbverlauf, Rand und Adern). Wurzel am Rücken, sie wippen leicht */
 const feenMat=new R.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.86,depthWrite:false,side:R.DoubleSide});
+/* ---------- Flügel der drei Feen (Nisis Design-Blätter): durchscheinend, mit Adern, hellem Rand und Glitzerpunkten ---------- */
+const FEEN_ART={waldfluegel:{innen:'#62bd9e',mitte:'#addfb6',aussen:'#e2f2b4',tupf:'#f1f2a2',ader:'#f6ffe6',rand:0xe4f4c4},
+ erdfluegel:{innen:'#ee7896',mitte:'#f6aec4',aussen:'#fbd3df',tupf:'#e8eeac',ader:'#fff2f6',rand:0xfdd6e2},
+ mondfluegel:{innen:'#787ccc',mitte:'#a89be2',aussen:'#d6b4ec',tupf:'#f7eab6',ader:'#f4f0ff',rand:0xe4dafc}};
+/* oberes und unteres Blatt: Umriss ab der Wurzel (Bezier), Adern (Wurzel, Stützpunkt, Ende), Fleck am Außenrand */
+const FEEN_BLATT=[{um:[[0.04,0.38,0.42,0.98,0.9,1.1],[1.14,1.16,1.26,1.02,1.2,0.82],[1.15,0.66,1.01,0.66,1.02,0.52],[1.04,0.36,0.96,0.21,0.74,0.13],[0.5,0.01,0.2,-0.02,0,0]],
+  adern:[[0.24,0.62,0.86,1.06],[0.46,0.6,1.11,0.95],[0.55,0.34,0.99,0.5],[0.48,0.13,0.9,0.22]],fleck:[1.08,0.24,0.62],box:[-0.04,-0.06,1.26,1.14]},
+ {um:[[0.2,0.07,0.56,0.07,0.74,-0.1],[0.91,-0.27,0.84,-0.56,0.63,-0.67],[0.41,-0.78,0.24,-0.57,0.16,-0.38],[0.08,-0.21,0.02,-0.09,0,0]],
+  adern:[[0.36,-0.02,0.72,-0.2],[0.36,-0.18,0.68,-0.52],[0.2,-0.22,0.43,-0.63]],fleck:[0.68,-0.62,0.55],box:[-0.04,-0.78,0.92,0.1]}];
+const FEEN_TEIL={};
+function feenBlatt(art,n){const key=art+n;if(FEEN_TEIL[key])return FEEN_TEIL[key];const A=FEEN_ART[art],B=FEEN_BLATT[n],[x0,y0,x1,y1]=B.box,E=420,W=Math.round((x1-x0)*E),H=Math.round((y1-y0)*E),
+  cv=document.createElement('canvas'),c=cv.getContext('2d'),X=x=>(x-x0)*E,Y=y=>(y1-y)*E,sh=new R.Shape();cv.width=W;cv.height=H;
+ sh.moveTo(0,0);for(const k of B.um)sh.bezierCurveTo(...k);
+ const weg=()=>{c.beginPath();c.moveTo(X(0),Y(0));for(const[a,b,d,e,f,g]of B.um)c.bezierCurveTo(X(a),Y(b),X(d),Y(e),X(f),Y(g));c.closePath()},
+  rgba=(h,a)=>{const v=parseInt(h.slice(1),16);return`rgba(${v>>16},${v>>8&255},${v&255},${a})`};
+ c.save();weg();c.clip();
+ {const g=c.createRadialGradient(X(0),Y(0),0,X(0),Y(0),(n?0.95:1.42)*E);g.addColorStop(0,rgba(A.innen,0.95));g.addColorStop(0.42,rgba(A.mitte,0.74));g.addColorStop(1,rgba(A.aussen,0.7));c.fillStyle=g;c.fillRect(0,0,W,H)}
+ {const[fx,fy,r]=B.fleck,g=c.createRadialGradient(X(fx),Y(fy),0,X(fx),Y(fy),r*E);g.addColorStop(0,rgba(A.tupf,0.9));g.addColorStop(1,rgba(A.tupf,0));c.fillStyle=g;c.fillRect(0,0,W,H)}
+ /* Adern: von der Wurzel zum Rand immer feiner, mit Seitenästen und Querstegen */
+ c.lineCap='round';c.strokeStyle=rgba(A.ader,0.86);
+ const q=(a,t)=>{const u=1-t;return[2*u*t*a[0]+t*t*a[2],2*u*t*a[1]+t*t*a[3]]},
+  zug=(P,w0,w1)=>{for(let i=1;i<P.length;i++){c.lineWidth=w0+(w1-w0)*i/(P.length-1);c.beginPath();c.moveTo(X(P[i-1][0]),Y(P[i-1][1]));c.lineTo(X(P[i][0]),Y(P[i][1]));c.stroke()}};
+ B.adern.forEach((a,i)=>{zug(Array.from({length:21},(_,k)=>q(a,k/20*0.96)),n?8:9,1.8);
+  for(const[t,s]of[[0.5,1],[0.68,-1]]){const p=q(a,t),p2=q(a,t+0.22),dx=p2[0]-p[0],dy=p2[1]-p[1],e=[p[0]+dx*0.9-s*dy*0.75,p[1]+dy*0.9+s*dx*0.75];zug([p,[(p[0]+e[0])/2+dx*0.25,(p[1]+e[1])/2+dy*0.25],e],3.4,1.2)}
+  if(i)for(const t of[0.44,0.74]){const p=q(B.adern[i-1],t),r=q(a,t),m=[(p[0]+r[0])/2*1.09,(p[1]+r[1])/2*1.09];c.lineWidth=2.4;c.beginPath();c.moveTo(X(p[0]),Y(p[1]));c.quadraticCurveTo(X(m[0]),Y(m[1]),X(r[0]),Y(r[1]));c.stroke()}});
+ /* Glitzer */
+ let z=n*97+art.length*13;const zz=()=>(z=(z*9301+49297)%233280)/233280;
+ for(let i=0;i<(n?70:130);i++){const px=zz()*W,py=zz()*H,r=0.8+zz()*zz()*3.4;c.fillStyle=`rgba(255,255,255,${0.45+zz()*0.5})`;c.beginPath();c.arc(px,py,r,0,7);c.fill()}
+ for(const[sx,sy,r]of n?[[0.55,-0.3,15],[0.42,-0.52,10]]:[[0.84,0.83,19],[0.92,0.62,11],[0.52,0.64,12]]){c.fillStyle='rgba(255,255,255,0.96)';c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,d=i%2?r*0.24:r;c[i?'lineTo':'moveTo'](X(sx)+Math.cos(a)*d,Y(sy)+Math.sin(a)*d)}c.fill()}
+ weg();c.lineWidth=22;c.strokeStyle=rgba(A.ader,0.5);c.stroke();c.restore();
+ const tx=new R.CanvasTexture(cv);tx.colorSpace=R.SRGBColorSpace;tx.anisotropy=4;
+ /* Fläche in Ringen um die Wurzel, außen leicht nach hinten gewölbt */
+ const rand=sh.getPoints(18),M=rand.length,N=10,P=[],U=[],I=[];
+ for(let j=0;j<=N;j++){const t=j/N;for(const p of rand){P.push(p.x*t,p.y*t,-0.07*t*t);U.push((p.x*t-x0)/(x1-x0),(p.y*t-y0)/(y1-y0))}}
+ for(let j=0;j<N;j++)for(let i=0;i<M-1;i++){const a=j*M+i,b=a+M;I.push(a,b,a+1,a+1,b,b+1)}
+ const geo=new R.BufferGeometry();geo.setAttribute('position',new R.Float32BufferAttribute(P,3));geo.setAttribute('uv',new R.Float32BufferAttribute(U,2));geo.setIndex(I);geo.computeBoundingSphere();
+ const mat=new R.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,side:R.DoubleSide}),
+  kante=new R.TubeGeometry(new R.CatmullRomCurve3(rand.slice(0,-1).map(p=>new R.Vector3(p.x,p.y,-0.07)),true,'centripetal'),120,0.013,6,true);
+ return FEEN_TEIL[key]={geo,mat,kante,randMat:pmat(A.rand,0.5)}}
+/* Liegt langes Haar auf dem Rücken, gehören die Flügel darüber: erst oben etwas weiter zurücklehnen, nur den Rest nach hinten rücken
+   (ein kurzer Ansatz hält sie dann am Rücken) */
+function fluegelUeberHaar(body,w){const Z=new Map(),p=new R.Vector3(),M=new R.Matrix4(),F=0.09,haar=hairMat(),not_=[];let breit=0;
+ body.updateWorldMatrix(true,true);const inv=body.matrixWorld.clone().invert(),
+  punkte=(o,fn)=>{const P=o.geometry.attributes.position;M.multiplyMatrices(inv,o.matrixWorld);for(let i=0;i<P.count;i++){p.fromBufferAttribute(P,i).applyMatrix4(M);fn()}};
+ body.traverse(o=>{if(o.isMesh&&o.material===haar)punkte(o,()=>{if(p.z>-0.2)return;if(p.z<-0.5&&Math.abs(p.y-w.position.y)<0.6)breit=Math.max(breit,Math.abs(p.x));const k=Math.floor(p.x/F)+','+Math.floor(p.y/F),z=Z.get(k);if(z===undefined||p.z<z)Z.set(k,p.z)})});
+ if(!Z.size||(breit>0&&breit<0.4))return;/* ein schmaler Pferdeschwanz fällt einfach zwischen den Flügeln durch */
+ /* geprüft wird mit dem Flügelschlag ganz vorn */
+ const alt=w.children.map(f=>f.rotation.y);w.children.forEach(f=>f.rotation.y=Math.sign(f.scale.x)*0.17);w.updateWorldMatrix(true,true);
+ w.traverse(o=>{if(o.isMesh)punkte(o,()=>{if(Math.abs(p.x)<0.32&&p.y-w.position.y<0.34)return;/* an der Wurzel darf die Haarspitze darüber liegen */const i=Math.floor(p.x/F),j=Math.floor(p.y/F);let n=-9;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const z=Z.get((i+a)+','+(j+b));if(z!==undefined)n=Math.max(n,p.z-z+0.025)}if(n>0)not_.push(n,Math.max(0,p.y-w.position.y))})});
+ w.children.forEach((f,i)=>f.rotation.y=alt[i]);
+ if(!not_.length)return;
+ let dm=0,weit=9,kosten=9;for(let d=0;d<=0.4801;d+=0.02){let t=0;for(let i=0;i<not_.length;i+=2)t=Math.max(t,not_[i]-d*not_[i+1]);const c=t+0.3*d;if(c<kosten){kosten=c;dm=d;weit=t}}
+ const vor=-w.rotation.x,neu=Math.atan(Math.tan(vor)+dm);w.rotation.x=-neu;
+ for(const f of w.children){const u=f.getObjectByName('feeUnten');u.rotation.x=u.userData.a=Math.min(1,u.userData.a+neu-vor)}
+ weit=Math.min(weit,0.6);if(weit<0.045)return;w.position.z-=weit;/* so wenig verdeckt die Haarspitze ohnehin */
+ /* sonst bekommt jeder Flügel seinen eigenen Stiel bis zum Rücken */
+ const d=weit/w.scale.x,dy=-Math.sin(neu)*d,dz=Math.cos(neu)*d;/* die Flügel sind geneigt, der Stiel zeigt trotzdem waagerecht zum Rücken */
+ for(const f of w.children.filter(o=>o.isGroup))AM(w,PG.s,w.userData.ansatz,f.position.x,0.01+dy/2,dz/2+0.01,0.13,0.14,d+0.1,neu,0,0,0.3)}
 function chFluegel(par,art,x0,y0,z0,sc){const g=new R.Group();g.name='ruecken';g.position.set(0,y0,z0);g.scale.setScalar(sc);par.add(g);
- const V=(x,y,z=0)=>new R.Vector3(x,y,z),fee=art==='feen';
+ const V=(x,y,z=0)=>new R.Vector3(x,y,z),neu=FEEN_ART[art],fee=art==='feen'||!!neu;if(neu)g.userData.ansatz=new R.Color(neu.innen).getHex();
  for(const s of[-1,1]){const f=new R.Group();f.position.x=s*x0/sc;f.scale.x=s;f.rotation.y=s*0.3;g.add(f);
   let erstes;
-  if(art==='fledermaus'){
+  if(neu){const unten=new R.Group();unten.name='feeUnten';f.add(unten);
+   [f,unten].forEach((ziel,n)=>{const t=feenBlatt(art,n),m=new R.Mesh(t.geo,t.mat),r=new R.Mesh(t.kante,t.randMat);m.position.z=r.position.z=-0.012*n;for(const o of[m,r]){o.rotation.z=n?0.14:0.17;o.scale.y=n?0.9:1.08}ziel.add(m,r);if(!n)erstes=m})}
+  else if(art==='fledermaus'){
    /* Fledermausflügel: gezackte Haut, darauf die Knochen */
    const h=new R.Shape();h.moveTo(0,0.06);h.quadraticCurveTo(0.2,0.4,0.52,0.4);h.quadraticCurveTo(0.9,0.42,1.17,0.2);h.quadraticCurveTo(0.99,0.1,0.98,-0.22);h.quadraticCurveTo(0.83,-0.04,0.65,-0.36);h.quadraticCurveTo(0.52,-0.13,0.3,-0.32);h.quadraticCurveTo(0.24,-0.13,0,-0.12);h.closePath();
    erstes=new R.Mesh(new R.ExtrudeGeometry(h,{depth:0.012,bevelEnabled:true,bevelThickness:0.018,bevelSize:0.012,bevelSegments:2,curveSegments:14}),pmat(0x7c2e42,0.12));erstes.position.z=-0.006;f.add(erstes);
@@ -12334,17 +12482,19 @@ function fluegelAnlegen(body,kopf){const w=body.getObjectByName('ruecken');if(!w
  const such=o=>{if(o===w||o===kopf)return;if(o.isMesh){const P=o.geometry.attributes.position;M.multiplyMatrices(inv,o.matrixWorld);
    for(let i=0;i<P.count;i++){p.fromBufferAttribute(P,i).applyMatrix4(M);const u=Math.abs(p.x)-x0,h=p.y-y0;if(p.z<-0.1&&h<-0.12&&u>=0&&u<0.82*k&&h>-k*(0.14+0.6*u/k))t=Math.max(t,(z-u*0.17-p.z+0.05)/-h)}}
   o.children.forEach(such)};such(body);
- const a=Math.min(0.8,Math.atan(m)+Math.atan(t));for(const f of w.children){const g=f.getObjectByName('feeUnten');g.rotation.x=g.userData.a=a}}
+ const a=Math.min(0.8,Math.atan(m)+Math.atan(t));for(const f of w.children){const g=f.getObjectByName('feeUnten');g.rotation.x=g.userData.a=a}
+ if(w.userData.ansatz!==undefined)fluegelUeberHaar(body,w)}
 function backOn(b,t,col){switch(t){
  case'feen':chFluegel(b,'feen',0.16,3.05,-0.72,1.65);break;
+ case'waldfluegel':case'erdfluegel':case'mondfluegel':chFluegel(b,t,0.14,2.75,-0.74,1.5);break;
  case'umhang':AM(b,PG.b,col,0,2.35,-0.74,2.0,3.0,0.12,0.12,0,0);AM(b,PG.y,col,0,3.85,-0.2,1.5,0.25,1.3);break;
  case'fluegel':chFluegel(b,'fluegel',0.16,2.9,-0.72,1.4);break;
  case'fledermaus':chFluegel(b,'fledermaus',0.16,2.9,-0.72,1.4);break;
  case'rucksack':AM(b,PG.s,col===0x1a1a1e?0x3a6aff:col,0,2.95,-0.84,1.6,1.8,0.9);AM(b,PG.s,0xffd23f,0,2.55,-1.24,0.9,0.5,0.2);break;
  case'jetpack':for(const s of[-1,1]){AM(b,PG.y,0xb0b8c8,s*0.45,3.0,-0.98,0.7,1.7,0.7);AM(b,PG.c,0xff8a1a,s*0.45,1.9,-0.98,0.5,0.6,0.5,Math.PI,0,0,1)}AM(b,PG.b,0x6a7a8a,0,3.1,-0.7,1.3,1.1,0.3);break}}
-const FLUEGEL={fluegel:1,feen:1,fledermaus:1};
+const FLUEGEL={fluegel:1,feen:1,fledermaus:1,waldfluegel:1,erdfluegel:1,mondfluegel:1};
 /* ---------- Engel- und Teufelskleid samt Schuhen, Flügeln und Zubehör (Nisis Design-Blätter) ---------- */
-const DESIGN={engel:{oben:0xfbf7f1,schuh:0xfbf7f1},teufel:{oben:0x641f2e,schuh:0x2c222b},ninja:{oben:0x3b3d58,schuh:0x2f2c3a},garten:{oben:0xfbf3da,schuh:0x8c5534}};
+const DESIGN={engel:{oben:0xfbf7f1,schuh:0xfbf7f1},teufel:{oben:0x641f2e,schuh:0x2c222b},ninja:{oben:0x3b3d58,schuh:0x2f2c3a},garten:{oben:0xfbf3da,schuh:0x8c5534},wald:{oben:0x5f9d49,schuh:0x5e9a44,flach:1},erdbeer:{oben:0xd93a48,schuh:0xd8323f,flach:1},mond:{oben:0x473777,schuh:0x3a2a60,flach:1}};
 const PM2={};const pmat2=(c,em=0)=>PM2[c+'|'+em]||(PM2[c+'|'+em]=Object.assign(pmat(c,em).clone(),{side:R.DoubleSide}));
 /* Rock-Lage in Glockenform: Saumhöhe je Richtung, weiche Falten; gibt die Flächenfunktion zurück */
 function chRock(body,f,y0,farbe,o){const{hem,rx,rz,n=12,tief=0.06,lage=0,saum=null,saumR=0.024}=o;
@@ -12417,8 +12567,217 @@ function teufelKleid(body,f){const rot=0xb52d3d,wein=0x6c2232,schwarz=0x332830,g
  {const s=new R.Shape();s.moveTo(0.2,0);s.lineTo(-0.03,0.135);s.quadraticCurveTo(0.03,0.02,0,0.03);s.lineTo(0,-0.03);s.quadraticCurveTo(0.03,-0.02,-0.03,-0.135);s.closePath();
   const e=kurve.getPointAt(1),T=kurve.getTangentAt(1),sp=new R.Mesh(new R.ExtrudeGeometry(s,{depth:0.03,bevelThickness:0.025,bevelSize:0.018,bevelSegments:3}),pmat(0xd63a38,0.1));sp.position.copy(e).addScaledVector(T,0.005);sp.position.z-=0.015;sp.rotation.z=Math.atan2(T.y,T.x);g.add(sp)}
  return g}
+/* ---------- Waldfee, Erdbeerfee, Mondfee (Nisis Design-Blätter): Kleid, Ärmel, Schuhe ---------- */
+const FEE_D={wald:1,erdbeer:1,mond:1};
+/* viele kleine Teile gleicher Farbe zu einem Netz zusammenfassen (spart Zeichenaufrufe); ab Kind n0, je Material und Rock-Lage */
+function buendel(par,n0){const G=new Map(),alt=par.children.slice(n0);
+ for(const m of alt){if(!m.isMesh||m.children.length)continue;const k=m.material.uuid+'|'+(m.userData.rock??'');(G.get(k)||G.set(k,[]).get(k)).push(m)}
+ /* Rock-Teile immer in eigene Netze gießen: beim Sitzen werden ihre Ecken verschoben, geteilte Formen (Mond, Blatt, Kugel) blieben sonst verbogen */
+ for(const L of G.values()){if(L.length<2&&L[0].userData.rock===undefined)continue;const P=[],N=[],I=[],v=new R.Vector3(),nm=new R.Matrix3();
+  for(const m of L){m.updateMatrix();nm.getNormalMatrix(m.matrix);const g=m.geometry,p=g.attributes.position,n=g.attributes.normal,o=P.length/3;
+   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrix);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z)}
+   if(g.index){const a=g.index.array;for(let i=0;i<a.length;i++)I.push(o+a[i])}else for(let i=0;i<p.count;i++)I.push(o+i);par.remove(m)}
+  const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setAttribute('normal',new R.Float32BufferAttribute(N,3));g.setIndex(I);g.computeBoundingSphere();
+  const mesh=new R.Mesh(g,L[0].material);if(L[0].userData.rock!==undefined)mesh.userData.rock=L[0].userData.rock;par.add(mesh)}}
+/* kleine Blüte (fünf Blätter und Mitte) und Stern, beide flach zur Richtung n */
+const FEEK=new R.SphereGeometry(0.5,12,8);
+const feeBasis=n=>{const z=n.clone().normalize(),x=new R.Vector3(0,1,0).cross(z).normalize();if(!x.lengthSq())x.set(1,0,0);return[x,z.clone().cross(x),z]};
+function feeBluete(par,p,n,gr,farbe,mitte,em=0.2){const[x,y,z]=feeBasis(n);
+ for(let i=0;i<5;i++){const a=i/5*2*Math.PI+Math.PI/2,aus=x.clone().multiplyScalar(Math.cos(a)).addScaledVector(y,Math.sin(a)),m=new R.Mesh(FEEK,pmat(farbe,em));
+   m.position.copy(p).addScaledVector(aus,gr*0.6);m.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(aus,z.clone().cross(aus),z));m.scale.set(gr*1.08,gr*0.88,gr*0.42);par.add(m)}
+ const k=new R.Mesh(FEEK,pmat(mitte,0.3));k.position.copy(p).addScaledVector(z,gr*0.22);k.scale.set(gr*0.64,gr*0.64,gr*0.46);par.add(k)}
+function feeStern(par,p,n,r,farbe,zacken=5,innen=0.48,dreh=0){const s=new R.Shape();for(let i=0;i<zacken*2;i++){const a=Math.PI/2+dreh+i*Math.PI/zacken,q=i%2?r*innen:r;s[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}s.closePath();
+ const g=new R.ExtrudeGeometry(s,{depth:r*0.16,bevelThickness:r*0.14,bevelSize:r*0.1,bevelSegments:2}),m=new R.Mesh(g,pmat(farbe,0.32)),[x,y,z]=feeBasis(n);m.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(x,y,z));m.position.copy(p).addScaledVector(z,-r*0.08);par.add(m);return m}
+/* flache Riemchenschuhe der drei Feen, mit Fesselriemen */
+const FEE_SCHUH={wald:{riemen:0x4f8a38,sohle:0x45792f,rand:0x6fae52},erdbeer:{riemen:0xf28ca2,sohle:0xf0d9bd,rand:0xf28ca2},mond:{riemen:0x2d2150,sohle:0x281c46,rand:0x4a3878}};
+function feeSchuh(bein,s,m,d,farbe,dress){const F=FEE_SCHUH[d],V=(x,y,z)=>new R.Vector3(x,y,z),Y=-1.15,teil=t=>{t.userData.stiefel=1;bein.add(t);return t};
+ m.geometry=chBallForm();m.material=chLack(farbe);m.add(new R.Mesh(chSohle(0.065),pmat(F.sohle)));
+ const auf=(a,z,ab=0.008)=>aufRumpf(chBallSdf,[0,-0.045,z],[Math.sin(a),Math.cos(a),0],ab),oben=(x,z,ab)=>aufRumpf(chBallSdf,[x,-0.05,z],[0,1,0],ab);
+ m.add(paspel(Array.from({length:32},(_,i)=>{const a=i/32*2*Math.PI;return V(Math.sin(a)*0.166,0.094-0.012*Math.cos(a),-0.012+Math.cos(a)*0.146)}),0.019,F.rand));
+ /* zwei Riemchen über Kreuz */
+ for(const r of[-1,1])m.add(paspel(Array.from({length:13},(_,i)=>{const t=i/12;return auf(r*lerp(-1.35,1.35,t),lerp(0.08,0.22,t))}),0.017,F.riemen,false));
+ const vorn=oben(0,0.3,0.012),nv=V(0,1,0.42);
+ if(d==='wald'){feeBluete(m,vorn,nv,0.062,0xfbeec0,0xe8a83c)}
+ else{const c=d==='erdbeer'?0xf7a0b4:0xb59ce4,[x,y,z]=feeBasis(nv),g=new R.Group();g.position.copy(vorn).addScaledVector(z,0.004);g.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(x,y,z));m.add(g);
+   for(const q of[-1,1]){AM(g,FEEK,c,q*0.052,0.004,0.004,0.1,0.068,0.05,0,0,q*0.35,0.2);AM(g,FEEK,c,q*0.028,-0.044,-0.008,0.036,0.074,0.03,0,0,q*0.45,0.2)}
+   if(d==='erdbeer')AM(g,FEEK,0xf48ea6,0,0,0.018,0.05,0.056,0.044,0,0,0,0.2);else feeStern(g,V(0,0,0.03),V(0,0,1),0.04,0xf2c764)}
+ /* Fesselriemen mit kleiner Schleife außen hinten */
+ const r=0.184+(dress?0:0.03),y=Y+0.235,aussen=s*2.25,P=(a,yy,ab=0)=>V(Math.sin(a)*(r+ab),yy,Math.cos(a)*(r+ab));
+ teil(paspel(Array.from({length:32},(_,i)=>P(i/32*2*Math.PI,y)),0.019,F.riemen));
+ /* Steg vom Schuh hinten zum Riemen */
+ for(const a of[1.9,-1.9])teil(paspel([P(a*1.12,Y+0.09,-0.004),P(a,Y+0.17,0.004),P(a*0.93,y,0.004)],0.014,F.riemen,false));
+ /* die Schleife wird fertig geformt ans Bein gehängt, damit sie sich mit dem Knie biegt */
+ {const p=P(aussen,y,0.022),n=V(Math.sin(aussen),0,Math.cos(aussen)),[x,yy,z]=feeBasis(n),g=new R.Group();g.position.copy(p);g.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(x,yy,z));
+  const c=d==='wald'?0x6fae4a:d==='erdbeer'?0xf7a0b4:0x4a3878;
+  for(const q of[-1,1]){AM(g,FEEK,c,q*0.05,0.012,0,0.105,d==='wald'?0.052:0.064,0.04,0,0,q*0.4,0.18);AM(g,FEEK,c,q*0.022,-0.038,-0.006,0.034,0.066,0.028,0,0,q*0.5,0.18)}
+  AM(g,FEEK,d==='wald'?0x4f8a38:c,0,0,0.012,0.042,0.048,0.038,0,0,0,0.2);
+  g.updateMatrix();for(const t of g.children){t.updateMatrix();teil(new R.Mesh(t.geometry.clone().applyMatrix4(t.matrix).applyMatrix4(g.matrix),t.material))}}
+ (bein.userData.sitzDeko||(bein.userData.sitzDeko=[])).push((g,an,r_)=>{const c=an(0.64),rr=r_*0.93;g.add(paspel(Array.from({length:24},(_,i)=>{const a=i/24*2*Math.PI;return new R.Vector3(c.x+Math.sin(a)*rr,c.y,c.z-0.008+Math.cos(a)*rr)}),0.019,F.riemen))})}
+const FEE_WALD={mieder:0x5f9d49,aermel:0x9cc877,bluete:0xc6e29c,rille:0xaacd80,blatt:0x79b24d,dunkel:0x57943f,ader:0xaad27c,brust:0x8cc25d,brustader:0xc3e298,creme:0xf7e9b9,cremeR:0xe4cd8e,gold:0xeebd55,ranke:0x76863a,ranke2:0x93a548};
+function waldKleid(body,f){const W=FEE_WALD,y0=1.66,TAU=2*Math.PI,m0=body.children.length;
+ /* unten: helle Blütenblätter mit runden Bögen */
+ const N=13,hem=th=>0.76+0.11*Math.pow(1-Math.abs(Math.sin(th*N/2)),2),
+  pt=chRock(body,f,y0,W.bluete,{hem,rx:0.83,rz:0.715,n:N,tief:0.05,saum:W.bluete,saumR:0.022});
+ {const n0=body.children.length;for(let i=0;i<N;i++){const th=i*TAU/N;body.add(paspel([0.6,0.73,0.86,0.99].map(v=>pt(th,v,-0.006)),0.012,W.rille,false))}rockTeil(body,n0,0.06)}
+ /* darüber große spitze Blätter mit Adern, abwechselnd hell und dunkel */
+ const A=8,punkt=(th,y,ab)=>{const v=clamp((y0-y)/(y0-hem(th)),0,1),q=pt(th,v);q.x+=Math.sin(th)*ab;q.z+=Math.cos(th)*ab;q.y=y;return q};
+ for(let i=0;i<A;i++){const thc=i*TAU/A,dunkel=i===2||i===6,farbe=dunkel?W.dunkel:W.blatt,unten=i%2?0.99:0.91,lage=i%2?0:1,
+   breit=s=>0.485*(s<0.42?0.8+0.2*Math.sin(s/0.42*Math.PI/2):Math.pow(Math.max(0,Math.cos((s-0.42)/0.58*Math.PI/2)),0.82)),
+   /* u quer (-1..1), s längs (0 = Gürtel, 1 = Spitze) */
+   bl=(u,s,h=0)=>punkt(thc+u*breit(s),y0-0.02-(y0-0.02-unten)*s,0.022+0.022*lage+0.022*(1-u*u)*Math.sin(Math.PI*Math.min(1,s*1.1))+0.03*s*s*s+h),
+   n0=body.children.length;
+  {const g=lappen(14,18,(u,v)=>bl(u*2-1,v),farbe);g.material=pmat2(farbe);body.add(g)}
+  body.add(paspel([...Array.from({length:15},(_,k)=>bl(-1,k/14*0.985)),bl(0,1,0.002),...Array.from({length:15},(_,k)=>bl(1,(14-k)/14*0.985))],0.011,farbe,false));
+  body.add(paspel(Array.from({length:12},(_,k)=>bl(0,0.04+k/11*0.86,0.008)),0.013,W.ader,false));
+  for(const s of[0.2,0.4,0.6])for(const d of[-1,1])body.add(paspel([0,0.33,0.66,1].map(t=>bl(d*0.68*t,s+0.17*t-0.03*t*t,0.006)),0.0075,W.ader,false));
+  rockTeil(body,n0,0.075+0.02*lage)}
+ /* Gürtel: eine Ranke aus Strängen, die sich umeinander drehen */
+ const yg=y0+0.04,ring=(a,y,ab)=>aufRumpf(f,[0,y,0],[Math.sin(a),0,Math.cos(a)],ab);
+ chBand(body,f,yg,0.1,0.03,W.ranke);
+ for(const[ph,farbe,r]of[[0,W.ranke2,0.022],[Math.PI,W.ranke,0.02],[1.9,W.ranke2,0.013]])body.add(paspel(Array.from({length:96},(_,i)=>{const a=i/96*TAU,w=a*7+ph;return ring(a,yg+0.047*Math.sin(w),0.05+0.022*Math.cos(w))}),r,farbe));
+ /* kleine Blätter und Blüten an der Ranke */
+ const blaettchen=(a,y,ab,len,dreh,farbe)=>{const c=Math.cos(dreh),s=Math.sin(dreh),p=(x,t,h=0)=>{const q=punkt(a+(x*c+t*s)/0.62,y-(t*c-x*s),ab+h);return q},w=t=>0.36*len*Math.pow(Math.sin(Math.PI*clamp(t/len,0,1)),0.8),
+    g=lappen(6,10,(u,v)=>{const t=v*len,x=(u*2-1)*w(t);return p(x,t,0.014*(1-(u*2-1)**2))},farbe);g.material=pmat2(farbe);body.add(g);body.add(paspel([0.06,0.35,0.65,0.92].map(t=>p(0,t*len,0.02)),0.007,W.brustader,false))};
+ {const n0=body.children.length;
+  for(const[a,y,len,dr]of[[-0.62,yg-0.03,0.18,-0.35],[-0.5,yg-0.06,0.15,0.55],[0.5,yg-0.04,0.14,-0.5],[0.66,yg-0.05,0.17,0.3]])blaettchen(a,y,0.085,len,dr,W.brust);
+  /* vorn hängt links und rechts ein Zweig mit Blättchen herunter */
+  for(const d of[-1,1]){body.add(paspel([ring(d*0.42,yg,0.09),punkt(d*0.54,1.52,0.095),punkt(d*0.58,1.37,0.11)],0.012,W.ranke2,false));
+   for(const[a,y,len,dr]of[[0.53,1.53,0.11,0.9],[0.55,1.48,0.11,-0.8],[0.57,1.42,0.12,0.7],[0.58,1.38,0.12,-0.15]])blaettchen(d*a,y,0.105,len,d*dr,W.brust)}
+  rockTeil(body,n0,0.12)}
+ for(const[a,y,c]of[[0.36,yg-0.02,0xfbeec6],[-0.66,yg+0.005,0xf8d8cf]]){const p=ring(a,y,0.11);feeBluete(body,p,new R.Vector3(Math.sin(a),0,Math.cos(a)),0.075,c,W.gold)}
+ /* drei Blätter auf der Brust */
+ for(const[x,y,w,len,br]of[[-0.035,1.76,0.66,0.27,0.085],[0.035,1.76,-0.66,0.27,0.085],[0,1.75,0,0.36,0.105]]){const c=Math.cos(w),s=Math.sin(w),um=[],hw=t=>br*Math.pow(Math.sin(Math.PI*clamp(0.06+0.94*t,0,1)),0.85),
+    q=(u,t)=>[u*hw(t)*c-t*len*s,u*hw(t)*s+t*len*c];
+  for(let i=0;i<=12;i++)um.push(q(1,i/12));for(let i=11;i>0;i--)um.push(q(-1,i/12));
+  const mx=-0.5*len*s,my=0.5*len*c,kl=aufnaeher(body,f,x+mx,y+my,um.map(([a,b])=>[a-mx,b-my]),W.brust,{ab:x?0.024:0.036,dick:0.022,rand:W.brust,randR:0.01}),
+    auf=(u,t,h)=>{const[a,b]=q(u,t);return kl(a-mx,b-my,(x?0.024:0.036)+h)};
+  body.add(paspel([0.04,0.3,0.6,0.9].map(t=>auf(0,t,0.03)),0.01,W.brustader,false));
+  for(const t of[0.22,0.45,0.66])for(const d of[-1,1])body.add(paspel([0,0.45,0.85].map(k=>auf(d*0.75*k,t+0.14*k,0.024-0.008*k)),0.0065,W.brustader,false))}
+ /* Blütenkragen: helle Blätter rundum, vorn die goldene Blüte */
+ const strahl=(a,el,ab)=>aufRumpf(f,[0,1.95,0],[Math.cos(el)*Math.sin(a),Math.sin(el),Math.cos(el)*Math.cos(a)],ab),grad=Math.PI/180,
+  innen=a=>{let u=20,o=89;for(let i=0;i<22;i++){const m=(u+o)/2,p=strahl(a,m*grad,0.02);if(Math.hypot(p.x/0.2,p.z/0.185)>1)u=m;else o=m}return u},K=17;
+ for(let i=0;i<K;i++){const a=i/K*TAU,in_=innen(a)+1.5,lang=15,bl=(u,v,h=0)=>{const w=Math.PI/K*1.08*(0.62+0.38*v)*Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,(v-0.58)/0.42),2)*0.97));return strahl(a+u*w,(in_-lang*v)*grad,0.022+0.012*Math.sin(Math.PI*v*0.9)+0.01*(1-u*u)+(i%2)*0.005+h)},
+   g=lappen(8,8,(u,v)=>bl(u*2-1,v),W.creme);g.material=pmat2(W.creme,0.14);body.add(g);
+  body.add(paspel([...[0,0.33,0.66,0.86].map(v=>bl(-1,v)),bl(-0.6,0.98),bl(0,1),bl(0.6,0.98),...[0.86,0.66,0.33,0].map(v=>bl(1,v))],0.0085,W.cremeR,false));
+  body.add(paspel([0.25,0.5,0.78].map(v=>bl(0,v,0.008)),0.006,W.cremeR,false))}
+ {const n=new R.Vector3(0,0.25,1),p=aufRumpf(f,[0,2.145,0],[0,0,1],0.07);feeBluete(body,p,n,0.11,W.gold,0xd8922e)}
+ buendel(body,m0)}
+/* Puffärmel der Feen */
+function feeAermel(q,d){const puff=(prof,c,em=0.04)=>q.add(new R.Mesh(chLathe(prof,28),pmat(c,em))),
+  ring=(y,r,dick,c,wel=0,n=10,aus=0)=>q.add(paspel(Array.from({length:n*8},(_,i)=>{const a=i/(n*8)*2*Math.PI,w=Math.abs(Math.sin(a*n/2)),rr=r+aus*w;return new R.Vector3(Math.cos(a)*rr,y-wel*w,Math.sin(a)*rr)}),dick,c)),
+  /* gewellte Manschette als schmale Stoffbahn */
+  rueschen=(y,r,h,weit,n,c)=>{const pt=(u,v)=>{const a=u*2*Math.PI,w=Math.abs(Math.sin(a*n/2)),rr=r+weit*v+0.008*w*v;return new R.Vector3(Math.cos(a)*rr,y-h*v*(0.72+0.28*w),Math.sin(a)*rr)},
+    m=lappen(n*10,3,pt,c);m.material=pmat2(c,0.08);q.add(m);q.add(paspel(Array.from({length:n*10},(_,i)=>pt(i/(n*10),1)),0.012,c))};
+ if(d==='wald'){puff([[0.15,-0.252],[0.188,-0.21],[0.238,-0.12],[0.244,-0.025],[0.202,0.078],[0.12,0.137],[0,0.157]],FEE_WALD.aermel);
+  rueschen(-0.242,0.163,0.085,0.036,9,FEE_WALD.aermel);ring(-0.235,0.178,0.014,FEE_WALD.gold)}
+ else if(d==='erdbeer'){puff([[0.15,-0.252],[0.19,-0.21],[0.245,-0.12],[0.252,-0.025],[0.208,0.08],[0.12,0.14],[0,0.16]],FEE_ERD.rosaAermel);
+  rueschen(-0.232,0.168,0.1,0.052,8,FEE_ERD.creme);ring(-0.228,0.183,0.022,FEE_ERD.creme)}
+ else{puff([[0.15,-0.252],[0.188,-0.21],[0.24,-0.12],[0.246,-0.025],[0.204,0.078],[0.12,0.137],[0,0.157]],FEE_MOND.mieder);
+  rueschen(-0.232,0.166,0.095,0.045,8,FEE_MOND.ueber);ring(-0.228,0.18,0.02,FEE_MOND.ueberR);
+  const a=Math.PI,n=new R.Vector3(Math.cos(a),0.12,Math.sin(a)).normalize();for(const w of[0,Math.PI]){const nn=new R.Vector3(Math.cos(w),0.12,Math.sin(w)).normalize();feeStern(q,new R.Vector3(Math.cos(w)*0.252,-0.06,Math.sin(w)*0.252),nn,0.07,FEE_MOND.goldH,5)}}}
+/* Blütenkragen/Bubikragen um den Hals: außen(a) = Breite in Grad, ab = offener Spalt vorn (Bogenmaß) */
+function feeKragen(body,f,o){const{farbe,rand,randR=0.008,aussen,spalt=0,lage=0.024,em=0.1}=o,TAU=2*Math.PI,grad=Math.PI/180,
+  strahl=(a,el,ab)=>aufRumpf(f,[0,1.95,0],[Math.cos(el)*Math.sin(a),Math.sin(el),Math.cos(el)*Math.cos(a)],ab),
+  innen=a=>{let u=20,o=89;for(let i=0;i<22;i++){const m=(u+o)/2,p=strahl(a,m*grad,0.02);if(Math.hypot(p.x/0.2,p.z/0.185)>1)u=m;else o=m}return u},
+  a_=u=>spalt+(TAU-2*spalt)*u,pt=(u,v,h=0)=>{const a=a_(u),b=aussen(a);return strahl(a,(innen(a)+1.5-b*v)*grad,lage+0.014*Math.sin(Math.PI*v*0.85)+h)},
+  g=lappen(168,6,pt,farbe);g.material=pmat2(farbe,em);body.add(g);
+ body.add(paspel([...[0,0.35,0.7].map(v=>pt(0,v,0.004)),...Array.from({length:169},(_,i)=>pt(i/168,1,0.004)),...[0.7,0.35,0].map(v=>pt(1,v,0.004))],randR,rand,false));
+ body.add(paspel(Array.from({length:96},(_,i)=>pt(i/95,0,0.004)),0.009,rand,false))}
+/* Punkt auf einem Rockteil an Winkel th und Höhe y, ab = Abstand davor */
+const feeRockPunkt=(pt,y0,hem)=>(th,y,ab)=>{const v=clamp((y0-y)/(y0-hem(th)),0,1),q=pt(th,v);q.x+=Math.sin(th)*ab;q.z+=Math.cos(th)*ab;q.y=y;return q};
+const FEE_ERD={mieder:0xd93a48,beere:0xe4515f,beereR:0xc93f4f,kern:0xfce4b4,rosa:0xf6a5b8,rosaR:0xea8fa6,creme:0xfdf2e0,cremeR:0xeedcbe,gruen:0x74ac4c,gruen2:0x84bc58,dunkel:0x5c9140,ader:0xa9d27c,rosaAermel:0xf59fb4};
+function erdbeerKleid(body,f){const E=FEE_ERD,y0=1.66,TAU=2*Math.PI,m0=body.children.length,
+  bogen=(th,n,ph=0)=>Math.pow(Math.abs(Math.sin(th*n/2+ph)),0.55);
+ /* zwei Rüschen: unten creme, darüber rosa, jede mit runden Bögen und Falten */
+ chRock(body,f,y0,E.creme,{hem:th=>0.8-0.085*bogen(th,15),rx:0.8,rz:0.69,n:15,tief:0.05,saum:E.creme,saumR:0.027});
+ const hemR=th=>0.95-0.085*bogen(th,13,0.4),
+  rosa=chRock(body,f,y0,E.rosa,{hem:hemR,rx:0.85,rz:0.735,n:13,tief:0.05,lage:1,saum:E.rosa,saumR:0.027}),
+  punkt=feeRockPunkt(rosa,y0,hemR);
+ /* darüber die großen runden Erdbeerblätter mit hellen Kernen */
+ const A=11;
+ for(let i=0;i<A;i++){const thc=i*TAU/A,hoeher=i%2,unten=hoeher?1.08:1.02,oben=y0-0.02,
+   /* u quer, s längs: oben so breit wie der Platz, unten rund */
+   breit=s=>0.335*(s<0.62?0.82+0.18*Math.sin(s/0.62*Math.PI/2):Math.sqrt(Math.max(0,1-Math.pow((s-0.62)/0.38,2)*0.985))),
+   bl=(u,s,h=0)=>punkt(thc+u*breit(s),oben-(oben-unten)*s,0.038+(hoeher?0:0.016)+0.04*(1-u*u)*Math.sin(Math.PI*Math.min(1,s*0.95))+h),n0=body.children.length;
+  {const g=lappen(14,16,(u,v)=>bl(u*2-1,v),E.beere);g.material=pmat2(E.beere,0.06);body.add(g)}
+  body.add(paspel([...Array.from({length:17},(_,k)=>bl(-1,k/16)),...Array.from({length:17},(_,k)=>bl(1,(16-k)/16))],0.015,E.beereR,false));
+  for(const[u,s]of[[-0.5,0.5],[0.02,0.57],[0.52,0.49],[-0.27,0.73],[0.29,0.74],[0.0,0.89],[-0.55,0.27],[0.55,0.28]]){const p=bl(u,s,0.006),n=p.clone().sub(bl(u,s,-0.08)).normalize(),hoch=bl(u,s-0.05,0.006).sub(p).normalize(),
+     x=hoch.clone().cross(n).normalize(),y=n.clone().cross(x),m=new R.Mesh(FEEK,pmat(E.kern,0.2));m.position.copy(p);m.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(x,y,n));m.scale.set(0.03,0.05,0.018);body.add(m)}
+  rockTeil(body,n0,0.09+(hoeher?0:0.015))}
+ /* Gürtel und die spitzen Kelchblätter darunter */
+ chBand(body,f,y0+0.02,0.085,0.034,E.gruen);
+ const kl=8;
+ for(let i=0;i<kl;i++){const thc=(i+0.5)*TAU/kl,lang=i%2?0.3:0.35,
+   breit=s=>0.4*(s<0.32?0.72+0.28*Math.sin(s/0.32*Math.PI/2):Math.pow(Math.max(0,Math.cos((s-0.32)/0.68*Math.PI/2)),0.95)),
+   bl=(u,s,h=0)=>punkt(thc+u*breit(s),y0+0.02-lang*s,0.085+0.022*(1-u*u)*Math.sin(Math.PI*Math.min(1,s*1.05))+0.035*s*s+h),c=i%2?E.gruen2:E.gruen,n0=body.children.length;
+  {const g=lappen(12,14,(u,v)=>bl(u*2-1,v),c);g.material=pmat2(c,0.06);body.add(g)}
+  body.add(paspel([...Array.from({length:12},(_,k)=>bl(-1,k/11*0.99)),bl(0,1,0.002),...Array.from({length:12},(_,k)=>bl(1,(11-k)/11*0.99))],0.012,c,false));
+  body.add(paspel(Array.from({length:8},(_,k)=>bl(0,0.05+k/7*0.78,0.01)),0.01,E.ader,false));
+  rockTeil(body,n0,0.12)}
+ /* weiße Blüte am Gürtel mit zwei Blättchen */
+ {const a=0.46,p=aufRumpf(f,[0,y0+0.025,0],[Math.sin(a),0,Math.cos(a)],0.15),n=new R.Vector3(Math.sin(a),0.1,Math.cos(a)).normalize(),seite=new R.Vector3(Math.cos(a),0,-Math.sin(a));
+  for(const s of[-1,1]){const m=new R.Mesh(feeBlattForm(),pmat(E.gruen2,0.08)),x=seite.clone().multiplyScalar(s).add(new R.Vector3(0,s*0.18,0)).normalize(),y=n.clone().cross(x).normalize();
+    m.position.copy(p).addScaledVector(n,-0.045);m.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(x,y,x.clone().cross(y)));m.scale.set(0.2,0.2,0.09);body.add(m)}
+  feeBluete(body,p,n,0.125,0xfdfaf2,0xf2c23f)}
+ /* cremefarbener Kragen mit runden Bögen, vorn geteilt */
+ feeKragen(body,f,{farbe:E.creme,rand:E.cremeR,spalt:0.05,aussen:a=>13+8*Math.pow(Math.abs(Math.sin((a-0.05)*7)),0.5)});
+ /* kleine Erdbeere als Anhänger */
+ {const um=[],w=0.092,h=0.11;
+  for(const[a,b]of[[0,-1],[0.45,-0.74],[0.82,-0.28],[1,0.22],[0.82,0.62],[0.42,0.74],[0,0.66],[-0.42,0.74],[-0.82,0.62],[-1,0.22],[-0.82,-0.28],[-0.45,-0.74]])um.push([a*w,b*h]);
+  const ym=1.9,k=aufnaeher(body,f,0,ym,zwischen(um,3),0xe2384a,{ab:0.028,dick:0.04,rand:0xc92c40,randR:0.011});
+  for(const[x,y]of[[-0.045,0.02],[0.003,0.035],[0.05,0.02],[-0.025,-0.025],[0.028,-0.025],[0.001,-0.07]]){const d=0.028+0.04*(1-Math.min(1,(x/w)**2+(y/h)**2))+0.006,p=k(x,y,d),m=new R.Mesh(FEEK,pmat(0xffe9b8,0.25));m.position.copy(p);m.scale.set(0.015,0.024,0.012);body.add(m)}
+  for(const[dx,dy]of[[-0.085,0.055],[-0.05,0.025],[0,0.012],[0.05,0.025],[0.085,0.055]])body.add(paspel([k(0,h*0.74,0.07),k(dx*0.55,h*0.74+(dy-0.04)*0.3,0.072),k(dx,h*0.62+(dy-0.055)*0.9,0.055)],0.012,0x67a344,false));
+  body.add(paspel([k(0,h*0.72,0.07),k(0.008,h*1.05,0.055),k(0.02,h*1.22,0.04)],0.011,0x67a344,false))}
+ buendel(body,m0)}
+const FEE_MOND={mieder:0x473777,ueber:0x54459a,ueberR:0x8a78cc,mitte:0x5c3d86,pflaume:0x86498f,tuell:0xbdaae8,flieder:0xb6a2e0,gold:0xeebd55,goldH:0xf8d987,glanz:0xd9d0ff};
+function mondKleid(body,f){const M=FEE_MOND,y0=1.66,TAU=2*Math.PI,m0=body.children.length,
+  welle=(th,n,ph)=>0.5-0.5*Math.cos(th*n+ph);
+ /* unten: durchscheinender Tüll */
+ {const n0=body.children.length;chRock(body,f,y0,M.tuell,{hem:th=>0.79-0.07*welle(th,14,0),rx:0.815,rz:0.705,n:14,tief:0.06,saum:M.tuell,saumR:0.015});
+  const G=new Map();for(const m of body.children.slice(n0)){let c=G.get(m.material);if(!c){c=m.material.clone();c.transparent=true;c.opacity=0.72;c.depthWrite=false;G.set(m.material,c)}m.material=c}}
+ /* Mitte: Violett, unten ins Pflaumenfarbene, mit goldenen Sternbildern */
+ const hemM=th=>0.93-0.06*welle(th,10,0.6),mitte=chRock(body,f,y0,M.mitte,{hem:hemM,rx:0.85,rz:0.735,n:10,tief:0.05,lage:1});
+ {const pt=(u,v)=>{const th=u*TAU,q=mitte(th,lerp(0.62,1,v),-0.008);return q},g=lappen(160,5,pt,M.pflaume);g.material=pmat2(M.pflaume,0.1);const n0=body.children.length;body.add(g);
+  body.add(paspel(Array.from({length:160},(_,i)=>mitte(i/160*TAU,1,-0.008)),0.017,0x9a62a6));rockTeil(body,n0,0.075)}
+ const stern=(par,p,th,r,c,z=4)=>feeStern(par,p,new R.Vector3(Math.sin(th),0.15,Math.cos(th)),r,c,z,z===4?0.28:0.48),
+  punktM=feeRockPunkt(mitte,y0,hemM);
+ {const n0=body.children.length;
+  for(const th0 of[0,Math.PI]){const L=[[-0.62,1.07],[-0.42,1.0],[-0.2,0.975],[0.04,0.985],[0.24,1.03],[0.36,1.09],[0.58,1.05]];
+    body.add(paspel(L.map(([a,y])=>punktM(th0+a,y,0.022)),0.0045,M.goldH,false));
+    L.forEach(([a,y],i)=>{if(i===0||i===5||i===6)stern(body,punktM(th0+a,y,0.03),th0+a,i===6?0.033:0.052,M.goldH);else{const m=new R.Mesh(FEEK,pmat(M.goldH,0.45));m.position.copy(punktM(th0+a,y,0.022));m.scale.setScalar(0.026);body.add(m)}})}
+  for(const[a,y,r]of[[1.25,1.02,0.04],[1.75,1.12,0.028],[-1.3,1.1,0.038],[-1.9,1.0,0.03],[2.3,1.06,0.026],[-2.4,1.1,0.026]])stern(body,punktM(a,y,0.026),a,r,M.goldH);
+  rockTeil(body,n0,0.09)}
+ /* oben: gewellter Überwurf mit hellem Saum */
+ const hemU=th=>1.19-0.11*Math.pow(welle(th,7,Math.PI),0.7),ueber=chRock(body,f,y0,M.ueber,{hem:hemU,rx:0.81,rz:0.7,n:7,tief:0.05,lage:2,saum:M.ueberR,saumR:0.017});
+ /* Glitzerpunkte auf allen Lagen und auf dem Mieder */
+ {let z=17;const zz=()=>(z=(z*9301+49297)%233280)/233280,punktU=feeRockPunkt(ueber,y0,hemU),n0=body.children.length,mat=pmat(M.glanz,0.7),punkt=(p,r)=>{const m=new R.Mesh(FEEK,mat);m.position.copy(p);m.scale.setScalar(r);body.add(m)};
+  for(let i=0;i<90;i++){const th=i*2.39996,y=lerp(hemU(th)+0.04,1.55,zz());punkt(punktU(th,y,0.006),0.011+0.012*zz()*zz())}
+  for(let i=0;i<60;i++){const th=i*2.39996+1,y=lerp(hemM(th)+0.02,hemU(th)-0.03,zz());punkt(punktM(th,y,0.006),0.01+0.011*zz()*zz())}
+  rockTeil(body,n0,0.1);
+  for(let i=0;i<34;i++){const th=i*2.39996+2,y=lerp(1.76,2.02,zz());punkt(aufRumpf(f,[0,y,0],[Math.sin(th),0,Math.cos(th)],0.004),0.009+0.009*zz())}}
+ /* goldene Kordel mit Knoten, daran Mond und Stern */
+ {const yg=y0+0.035,ring=(a,y,ab)=>aufRumpf(f,[0,y,0],[Math.sin(a),0,Math.cos(a)],ab);
+  chBand(body,f,yg,0.07,0.035,0xd9a63f);
+  for(const d of[-0.024,0.024])body.add(paspel(Array.from({length:72},(_,i)=>ring(i/72*TAU,yg+d,0.058)),0.022,M.gold));
+  const a=0.3,k=ring(a,yg,0.105),kugel=(p,sx,sy,sz)=>{const m=new R.Mesh(FEEK,pmat(M.gold,0.25));m.position.copy(p);m.scale.set(sx,sy,sz);body.add(m)};
+  kugel(k,0.11,0.095,0.075);
+  const n0=body.children.length,unten=(da,y,ab)=>{const q=punktM(a+da,y,0);const p=feeRockPunkt(ueber,y0,hemU)(a+da,y,ab);return p};
+  const e1=unten(-0.02,1.27,0.075),e2=unten(0.2,1.4,0.075);
+  body.add(paspel([k,unten(-0.03,1.52,0.085),unten(-0.04,1.41,0.08),e1],0.014,M.gold,false));
+  body.add(paspel([k,unten(0.11,1.56,0.085),unten(0.18,1.48,0.08),e2],0.014,M.gold,false));
+  {const n=new R.Vector3(Math.sin(a),0.1,Math.cos(a)).normalize(),x=new R.Vector3(Math.cos(a),0,-Math.sin(a)),y=n.clone().cross(x),w=-0.55,xx=x.clone().multiplyScalar(Math.cos(w)).addScaledVector(y,Math.sin(w)),yy=n.clone().cross(xx),
+     m=new R.Mesh(feeMondForm(),pmat(M.goldH,0.3));m.position.copy(e1).addScaledVector(yy,-0.05);m.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(xx,yy,n));m.scale.set(0.19,0.19,0.16);body.add(m)}
+  stern(body,e2.clone().add(new R.Vector3(0,-0.035,0)),a+0.2,0.066,M.goldH,5);
+  rockTeil(body,n0,0.14)}
+ /* fliederfarbener Bubikragen mit goldener Kante */
+ feeKragen(body,f,{farbe:M.flieder,rand:M.gold,randR:0.015,spalt:0.07,aussen:a=>{const d=Math.min(a,TAU-a);return 19-9*Math.pow(clamp(1-(d-0.07)/0.3,0,1),2)}});
+ /* goldene Mondsichel auf der Brust */
+ {const p=aufRumpf(f,[0,1.875,0],[0,0,1],0.035),n=new R.Vector3(0,0.12,1).normalize(),x=new R.Vector3(1,0,0),y=n.clone().cross(x),w=2.45,
+   xx=x.clone().multiplyScalar(Math.cos(w)).addScaledVector(y,Math.sin(w)),yy=n.clone().cross(xx),m=new R.Mesh(feeMondForm(),pmat(M.goldH,0.3));
+  m.position.copy(p);m.quaternion.setFromRotationMatrix(new R.Matrix4().makeBasis(xx,yy,n));m.scale.set(0.25,0.25,0.2);body.add(m)}
+ buendel(body,m0)}
 /* Arm zum Design: nackt, mit Puffärmel; die Kugelhand kommt wie immer als zweites Teil dazu */
-function designAermel(q,d){const engel=d==='engel',farbe=engel?0xfbf7f1:0xb52d3d;
+function designAermel(q,d){if(FEE_D[d])return feeAermel(q,d);const engel=d==='engel',farbe=engel?0xfbf7f1:0xb52d3d;
  const puff=new R.Mesh(chLathe([[0.15,-0.262],[0.185,-0.215],[0.232,-0.13],[0.24,-0.03],[0.2,0.075],[0.12,0.135],[0,0.155]],28),pmat(farbe,engel?0.14:0.05));q.add(puff);
  const ring=(y,r,dick,c,wel=0)=>{q.add(paspel(Array.from({length:48},(_,i)=>{const a=i/48*2*Math.PI;return new R.Vector3(Math.cos(a)*r,y+wel*Math.abs(Math.sin(a*4)),Math.sin(a)*r)}),dick,c))};
  if(engel)ring(-0.262,0.166,0.03,0xe8bc58,0.022);
@@ -12639,6 +12998,7 @@ function ninjaSchuh(bein,s,m,farbe){const rot=NI.rot,Y=-1.15,V=(x,y,z)=>new R.Ve
 function designSchuh(bein,s,d,farbe,dress){const m=AM(bein,chSchuhForm(),farbe,0,-1.15,0.02);
  if(d==='ninja'){ninjaSchuh(bein,s,m,farbe);return}
  if(d==='garten'){gartenSchuh(bein,s,m,farbe,dress);return}
+ if(FEE_SCHUH[d]){feeSchuh(bein,s,m,d,farbe,dress);return}
  const ring=(par,y,rx,rz,z,dick,c,em=0)=>{const t=paspel(Array.from({length:40},(_,i)=>{const a=i/40*2*Math.PI;return new R.Vector3(Math.cos(a)*rx,y,z+Math.sin(a)*rz)}),dick,c);if(em)t.material=pmat(c,em);par.add(t);return t},
   sohle=(c,em=0)=>m.add(new R.Mesh(chSohle(0.075),pmat(c,em)));
  if(d==='engel'){const weiss=0xfbf7f1,gold=0xe8bc58;m.material=pmat(farbe,0.14);sohle(0xe2b766,0.15);
@@ -12936,7 +13296,7 @@ const chMasche=(par,p,g,c,n)=>{const m=new R.Group();m.position.copy(p);m.rotati
 function wonyKleid(body,f,c,akzent){const weiss=0xfff8f4,dunkel=chTon(c,0.12,0x9a3a5a),rock=new R.Color(c).lerp(new R.Color(akzent),0.55).getHex(),y0=1.7,PI_=Math.PI;
  const falte=(th,n)=>{const u=(th/(2*PI_)*n%1+1)%1;return u<0.75?u/0.75*2-1:1-(u-0.75)/0.25*2};
  const bahn=(farbe,lang,weit,wellen,lage,extra)=>{const pt=(th,v,innen)=>{const dx=Math.sin(th),dz=Math.cos(th),o=aufRumpf(f,[0,y0,0],[dx,0,dz],0.012),u=v*lang,t=Math.pow(u,0.6),m=1+wellen*falte(th,16)*Math.min(1,u*1.4)+weit-innen;
-    return new R.Vector3(o.x+(dx*0.9*m-o.x)*t,y0-0.5*u+extra*v*v*Math.abs(Math.sin(th*16)),o.z+(dz*0.78*m-o.z)*t)};
+    return new R.Vector3(o.x+(dx*0.75*m-o.x)*t,y0-0.5*u+extra*v*v*Math.abs(Math.sin(th*16)),o.z+(dz*0.66*m-o.z)*t)};
   const n0=body.children.length;chBahn(body,192,12,pt,farbe,chTon(farbe,0.16,0x000000));rockTeil(body,n0,lage);body.children[n0+1].userData.rock=lage-0.02;return pt};
  bahn(weiss,1.13,-0.06,0.05,0.032,0.035);
  const pt=bahn(rock,0.98,0,0.075,0.07,0);
@@ -13019,6 +13379,20 @@ const chBuendchen2=q=>q.add(paspel(Array.from({length:32},(_,i)=>{const a=i/32*2
 /* weicher Ellbogen: der Unterarm knickt ein wenig nach vorn */
 const chEllbogen=(y,z)=>{const w=-0.3*Math.min(1,Math.max(0,(-0.2-y)/0.32)),cy=y+0.36,c=Math.cos(w),n=Math.sin(w);return[cy*c-z*n-0.36,cy*n+z*c]};
 for(const geo of[chArm,chArmFell,chArmPuff,chManschette,chArmNinja,chArmKurz]){const P_=geo.attributes.position;for(let i=0;i<P_.count;i++){const[y,z]=chEllbogen(P_.getY(i),P_.getZ(i));P_.setY(i,y);P_.setZ(i,z)}geo.computeVertexNormals()}
+/* Arm und Hand aus einem Guss: ein durchgehendes Profil mit weichem Handgelenk, bei y -0.5 in Arm und Hand geteilt. Beide Teile behalten die Normalen
+   vom ganzen Stück, so gibt es keine Naht. Unter einem Ärmel schaut nur die Hand mit Handgelenk heraus. schlank = dünnerer Arm (Feen, Ninja, Gärtnerin) */
+const CHARMH={};
+function chArmHaut(schlank){const key=schlank?1:0;if(CHARMH[key])return CHARMH[key];
+ const P=chFein([[0,-1.012],[0.062,-1.004],[0.11,-0.983],[0.144,-0.946],[0.162,-0.897],[0.167,-0.842],[0.161,-0.79],[0.147,-0.74],[0.135,-0.69],[0.134,-0.64],[0.14,-0.58],[0.152,-0.5],[0.161,-0.41],[0.164,-0.32],[0.161,-0.22],[0.149,-0.1],[0.136,0],[0.09,0.06],[0,0.09]])
+   .map(([r,y])=>[schlank?r*lerp(0.95,0.89,clamp((y+0.8)/0.2,0,1)):r,y]),
+  S=32,M=P.length,g=chLathe(P,S),G=g.attributes.position;
+ for(let i=0;i<G.count;i++){const[y,z]=chEllbogen(G.getY(i),G.getZ(i));G.setY(i,y);G.setZ(i,z)}g.computeVertexNormals();
+ const N=g.attributes.normal;for(let j=0;j<M;j++){const b=S*M+j,n=new R.Vector3(N.getX(j)+N.getX(b),N.getY(j)+N.getY(b),N.getZ(j)+N.getZ(b)).normalize();N.setXYZ(j,n.x,n.y,n.z);N.setXYZ(b,n.x,n.y,n.z)}
+ const schnitt=P.findIndex(q=>q[1]>=-0.5),[hy,hz]=chEllbogen(-0.82,0),
+  teil=(a,b,dy,dz)=>{const pos=[],nor=[],idx=[],H=b-a+1;for(let i=0;i<=S;i++)for(let j=a;j<=b;j++){const v=i*M+j;pos.push(G.getX(v),G.getY(v)-dy,G.getZ(v)-dz);nor.push(N.getX(v),N.getY(v),N.getZ(v))}
+   for(let i=0;i<S;i++)for(let j=0;j<H-1;j++){const q=i*H+j,w=q+H;idx.push(q,w,q+1,w+1,q+1,w)}
+   const t=new R.BufferGeometry();t.setAttribute('position',new R.Float32BufferAttribute(pos,3));t.setAttribute('normal',new R.Float32BufferAttribute(nor,3));t.setIndex(idx);return t};
+ return CHARMH[key]={arm:teil(schnitt,M-1,0,0),hand:teil(0,schnitt,hy,hz),hy,hz}}
 /* Knie: der Unterschenkel samt Schuh knickt nach hinten (w in Bogenmaß) */
 function chKnie(bein){const schuh=bein.children[1],K_=-0.55;let alt=0;
  const T=[bein.children[0],...bein.children.slice(2)].map(m=>{const g=m.geometry=m.geometry.clone(),P_=g.attributes.position,N_=g.attributes.normal;return{P_,N_,p0:P_.array.slice(),n0:N_.array.slice()}});
@@ -13100,7 +13474,7 @@ void main() {`)
  for(const x of[mat,tief]){x.onBeforeCompile=patch;x.customProgramCacheKey=()=>'hose'}
  m.material=mat;m.customDepthMaterial=tief;m.frustumCulled=false;
  m.onBeforeRender=()=>{u.uBX.value.set(legL.rotation.x,legR.rotation.x);u.uBZ.value.set(legL.rotation.z,legR.rotation.z)}}
-function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.skin,limb=panda?A[1]:fur,d=k.kleid,wony=d==='wony',DES=DESIGN[d],ROCK=d==='engel'||d==='teufel',HOSE=d==='latz'||d==='ninja'||d==='garten',dress=d==='kleid'||d==='tutu'||wony||ROCK,PI=Math.PI,g=new R.Group();g.rotation.order='YXZ';const body=new R.Group(),wipp=new R.Group();g.add(wipp);wipp.add(body);
+function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.skin,limb=panda?A[1]:fur,d=k.kleid,wony=d==='wony',DES=DESIGN[d],ROCK=d==='engel'||d==='teufel'||!!FEE_D[d],HOSE=d==='latz'||d==='ninja'||d==='garten',dress=d==='kleid'||d==='tutu'||wony||ROCK,PI=Math.PI,g=new R.Group();g.rotation.order='YXZ';const body=new R.Group(),wipp=new R.Group();g.add(wipp);wipp.add(body);
  const hood=d==='hoodie',SX=hood?0.43:0.4,SY=2.17,spreiz=d==='tutu'?0.7:wony?0.68:d==='kleid'||ROCK?0.68:hood?0.62:HOSE?0.6:0.56;
  const form=(x,y,z)=>{const w=hood?1.07:1;
   /* vorne flacher Bauch, hinten ein kleiner runder Po, nach unten so flach wie die Beine (überhängend sieht es nach Windel aus) */
@@ -13127,6 +13501,7 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
  if(wony)wonyKleid(body,form,k.shirt,k.pants);
  if(d==='latz')latzhose(body,form,k.pants);
  if(d==='ninja')ninjaKleid(body,form);
+ if(d==='wald')waldKleid(body,form);if(d==='erdbeer')erdbeerKleid(body,form);if(d==='mond')mondKleid(body,form);
  const gartenBiegen=d==='garten'?gartenKleid(body,form):[];
  if(hood){chKapuze(body,form,k.shirt,k.pants,k.back);bauchtasche(body,form,k.pants,chY)}
  const HS=0.98,hals=new R.Group(),head=new R.Group();hals.position.y=2.5;body.add(hals);head.position.set(0,0.72,0);head.scale.setScalar(HS);hals.add(head);AM(head,A?PG.s:kopfGeo(),fur,0,0,0,...(A?[1.64,1.52,1.56]:[1,1,1]),0,0,0,0.33);
@@ -13147,14 +13522,18 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
   else if(t==='fuchs'){const um=k.back==='umhang',y=um?1.16:1.38,y2=um?1.05:1.67,w=um?-0.26:0.6;AM(body,PG.s,fur,0.34,y,-0.62,0.55,0.55,1.1,w);AM(body,PG.s,0xffffff,0.34,y2,-1.04,0.38,0.38,0.45,w)}
   else if(t!=='frosch')AM(body,PG.s,t==='hase'?0xffffff:limb,0,1.34,-0.45,0.45,0.45,0.45)}
  chibiFace(head,k.face,mz,{tier:!!A,panda,haut:k.skin,hairC:k.hairC,augen:k.augen});top=Math.max(top,hatOn(head,k.hat,k.shirt,k.hairC,k.hair));
- if(k.back==='umhang')chUmhang(body,form,k.pants,()=>[legL,legR],d==='kleid'?0.34:d==='tutu'||wony?0.46:ROCK?0.42:d==='ninja'?0.22:d==='garten'?0.2:0,!!A&&t!=='frosch',d==='garten'?0.085:0.03/* über den gekreuzten Trägern */);
+ if(k.back==='umhang')chUmhang(body,form,k.pants,()=>[legL,legR],d==='kleid'?0.34:d==='tutu'?0.46:wony?0.4:ROCK?0.42:d==='ninja'?0.22:d==='garten'?0.2:0,!!A&&t!=='frosch',d==='garten'?0.085:0.03/* über den gekreuzten Trägern */);
+ else if(FEEN_ART[k.back]){chFluegel(body,k.back,0.095,1.82,aufRumpf(form,[0.07,1.82,0],[0,0,-1],0).z-0.006,1.0)}
  else if(FLUEGEL[k.back]){const fee=k.back==='feen',fy=fee?2.17:2.02;{const x0=k.back==='fluegel'?0.14:0.08;chFluegel(body,k.back,x0,fy,aufRumpf(form,[x0+0.03,fy,0],[0,0,-1],0).z-0.015,fee?1.3:k.back==='fluegel'?1.28:1.05)}}
  else{const bk=new R.Group();bk.position.set(0,-0.1,-0.05);bk.scale.setScalar(0.65);bk.name='ruecken';body.add(bk);backOn(bk,k.back,k.pants)}
 if(k.back==='ninjatasche')ninjaTasche(body);
  const hand=k.hand&&k.hand!=='passend'?k.hand:d==='ninja'?'ninja':d==='garten'?'garten':'keine';
- const arm=s=>{const p=new R.Group();p.position.set(s*SX,SY,0);body.add(p);const q=new R.Group();q.rotation.z=s*spreiz;p.add(q);q.add(new R.Mesh(A||ROCK?chArmFell:d==='ninja'?chArmNinja:d==='garten'?chArmKurz:wony?chArmPuff:chArm,d==='garten'&&!A?ringelMat():pmat(A||ROCK?limb:DES?DES.oben:k.shirt)));if(ROCK)q.children[0].scale.set(0.88,1,0.88);
-  const[hy,hz]=chEllbogen(-0.82,0);AM(q,PG.s,limb,0,hy,hz,0.34,0.38,0.32,0,0,0,0.33);if(d==='kleid')chBuendchen(q,0xfff6f0,0.028);if(wony)q.add(new R.Mesh(chManschette,pmat(chTon(k.shirt,0.1,0x9a3a5a))));if(hood)chBuendchen(q,chTon(k.shirt,0.12,0x000000),0.035);if(ROCK)designAermel(q,d);if((d==='ninja'||d==='garten')&&!A){const u=new R.Mesh(chArmFell,pmat(limb));u.scale.set(0.9,1,0.9);q.add(u)}if(d==='garten'&&!A)chBuendchen2(q);if(hand!=='keine')armTeile(q,s,hand,limb,wony);return p};
- const leg=s=>{const p=new R.Group();p.position.set(s*0.29,1.3,0);body.add(p);const inStiefel=!A&&(/stiefel|fell/.test(schuhArt(k))||!!DESIGN[schuhArt(k)]);const bm=AM(p,dress||A?chBein:d==='latz'?(inStiefel?chLatzSt:chLatzbein):d==='ninja'?chNinjaBein:d==='garten'?(inStiefel?chLatzSt:chLatzbein):inStiefel?chHoseSt:chHose,dress||A?limb:d==='ninja'?NI.blau:d==='garten'?GAR.hose:k.pants,0,0,0);bm.userData.r=0.23;
+ const arm=s=>{const p=new R.Group();p.position.set(s*SX,SY,0);body.add(p);const q=new R.Group();q.rotation.z=s*spreiz;p.add(q);
+  /* ohne Handschuhe: Haut aus einem Guss (chArmHaut); mit Handschuhen bleibt die runde Hand darunter */
+  const frei=hand==='keine',AH=chArmHaut(ROCK||d==='ninja'||d==='garten'),bar=A||ROCK;
+  q.add(new R.Mesh(bar?(frei?AH.arm:chArmFell):d==='ninja'?chArmNinja:d==='garten'?chArmKurz:wony?chArmPuff:chArm,d==='garten'&&!A?ringelMat():pmat(bar?limb:DES?DES.oben:k.shirt,bar&&frei?0.33:0)));if(ROCK&&!frei)q.children[0].scale.set(0.88,1,0.88);
+  const[hy,hz]=chEllbogen(-0.82,0);if(frei){const h=new R.Mesh(AH.hand,pmat(limb,0.33));h.position.set(0,hy,hz);q.add(h)}else AM(q,PG.s,limb,0,hy,hz,0.34,0.38,0.32,0,0,0,0.33);if(d==='kleid')chBuendchen(q,0xfff6f0,0.028);if(wony)q.add(new R.Mesh(chManschette,pmat(chTon(k.shirt,0.1,0x9a3a5a))));if(hood)chBuendchen(q,chTon(k.shirt,0.12,0x000000),0.035);if(ROCK)designAermel(q,d);if((d==='ninja'||d==='garten')&&!A){const u=new R.Mesh(frei?AH.arm:chArmFell,pmat(limb,frei?0.33:0));if(!frei)u.scale.set(0.9,1,0.9);q.add(u)}if(d==='garten'&&!A)chBuendchen2(q);if(hand!=='keine')armTeile(q,s,hand,limb,wony);return p};
+ const leg=s=>{const p=new R.Group();p.position.set(s*0.29,1.3,0);body.add(p);const inStiefel=!A&&(/stiefel|fell/.test(schuhArt(k))||!!DESIGN[schuhArt(k)]&&!DESIGN[schuhArt(k)].flach);const bm=AM(p,dress||A?chBein:d==='latz'?(inStiefel?chLatzSt:chLatzbein):d==='ninja'?chNinjaBein:d==='garten'?(inStiefel?chLatzSt:chLatzbein):inStiefel?chHoseSt:chHose,dress||A?limb:d==='ninja'?NI.blau:d==='garten'?GAR.hose:k.pants,0,0,0);bm.userData.r=0.23;
    if(d==='ninja'&&!A)p.userData.sitzDeko=[pumpSitz(NI.blau)];if(A)AM(p,chStiefel(),limb,0,-1.15,0.02);else chSchuhe(p,s,k,dress);if(d==='garten'&&!A&&!/stiefel|fell|teufel|ninja/.test(schuhArt(k)))gartenUmschlag(p);return p};
  const armL=arm(-1),armR=arm(1),legL=leg(-1),legR=leg(1);
  body.userData.beine=[legL,legR];if(hose)hoseBiegt(hose,legL,legR);for(const m of gartenBiegen)hoseBiegt(m,legL,legR);if(wony){wonyBein(legL,-1,k.pants);wonyBein(legR,1,k.pants)}if(!A){chSchaft(legL,k,dress);chSchaft(legR,k,dress)}chKnie(legL);chKnie(legR);
