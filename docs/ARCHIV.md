@@ -1660,3 +1660,10 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - `yetiNetze` (Worker, ca. 174.000 Dreiecke, in Node ca. 4 s), `yetiWaechter`: Körper wiegt um die Hüfte (`wiege`), Beine drehen nur dort, damit keine Beinkante vor dem Bauch steht; Arme schwingen gegengleich, Vorführung mit hochgerissenen Armen und Brüllen, eigenes Blinzeln.
 - Unterschiede zum Blatt: keine gezeichneten Umrisse, Schulterplatten etwas seitlicher.
 - Geprüft: Syntax, Wächter-Simulation in Node, `yetiNetze` läuft für sich allein, eigener Vorschau-Renderer. `pruefen`, laufendes Spiel und Handy nicht.
+
+## Storch neu (23.12., Steffi „das ist perfekt“, hochgeladen)
+- `'Storch'(H)` in `NEU` nach Steffis Zielbild: Küken mit großem Kopf, Kulleraugen, rosa Bäckchen, langem Schnabel. Kopf, Hals und Rumpf sind EIN Netz (zwei Netze gaben eine sichtbare Kante am Hals), bei y 2,07 in fest und beweglich geteilt.
+- Steffis Wünsche: buschiger Übergang Hals/Brust (viele feine Strähnen), kein Huppel über dem Schnabel, Härchen am Hinterkopf laufen mit der Rundung nach unten.
+- Beschäftigungen: auf einem Bein im Teich stehen, klappern mit dem Kopf im Nacken. Gelenke in `stTier`, der Hals biegt im Shader (`stBiegMat`).
+- Falle: alles, was zum Kopf gehört, vor dem Zusammenfassen anlegen, sonst bleibt es beim Klappern in der Luft stehen.
+- Ca. 200.000 Dreiecke stehend. Geprüft: Syntax, unbekannte Namen (tsc), `stTier` in Node, eigener Vorschau-Renderer. `pruefen`, laufendes Spiel und Handy nicht. Der Schatten des Halses biegt nicht mit.
