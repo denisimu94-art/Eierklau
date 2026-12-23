@@ -1477,3 +1477,13 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Haustier-Aktivität `rodeln` (`rodelPose`, 4 Plätze, einer nur für den Pinguin): Stufen hoch, rutschen, auf dem Eis ausdrehen, zurück. `RODAUF` liegen auf dem Bauch, die anderen bleiben waagerecht und sinken um `RODTIEF` in den Schnee.
 - Geprüft: `ek.py pruefen`, Tier-Lauf Tag/Nacht (kein NaN, Pinguine rutschen von selbst), Laufen/Springen. Nicht geprüft: Bewegung im echten Spiel, Handy. Springen über den hinteren Zaunrand (bis z 107) ging schon vorher.
 - Nisi hat die Bilder gesehen und das Hochladen freigegeben.
+
+## Feen-Outfits, Lockenfee, neue Hüte fertig (22./23.12., Nisi)
+- Neue Komplett-Looks nach Nisis Blättern: Lockenfee (`vierlocken`, Kleid `bluete`, Blütenflügel, Schnürstiefel, Blumenarmbänder, Blütenspangen), Pilzmädchen und Beeren-Fee (lange Flechtzöpfe `flecht`/`flechts`, ohne Sachen in der Hand). Alle Einzelteile stehen auch unter „Anpassen“.
+- Spitze Ohren für alle Feen (`ohr`, `hOhr` rückt die Haare dahinter ein Stück zurück).
+- Längeres Pony nur bei `flecht`/`flechts` (`ponyLang`); die 17 alten Frisuren sind pixelgleich wie vorher (Nisis Wunsch).
+- Lockenfee-Haare in mehreren Runden: aus „Würmern“ wurden modellierte S-Locken (`hForm`/`hSkulpt`), Pony oben mit der Kappe verschmolzen (`vlGrund`, `hKappeForm`), Glanz über `aH.z=-1` (Rauheit 0.36).
+- Raus: Hacker, Pirat, Astronautenhelm, Katzenohren, Rucksack. Alte Spielstände werden beim Laden auf „Nichts“ gestellt.
+- Schleifen beim Pharaotuch und bei den Hörnchen verschoben (stachen durch), Zöpfe unter Strohhut/Zylinder oben rund statt zackig.
+- Geprüft: `ek.py pruefen`, Reiten, alle Hüte mit den neuen Haaren. Nicht geprüft: Handy (Lockenfee ca. 440.000 Dreiecke, erster Aufbau am Testrechner ca. 2,5 s).
+- Nisi hat die Bilder gesehen und das Hochladen freigegeben.
