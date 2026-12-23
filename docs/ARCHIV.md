@@ -1487,3 +1487,10 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Schleifen beim Pharaotuch und bei den Hörnchen verschoben (stachen durch), Zöpfe unter Strohhut/Zylinder oben rund statt zackig.
 - Geprüft: `ek.py pruefen`, Reiten, alle Hüte mit den neuen Haaren. Nicht geprüft: Handy (Lockenfee ca. 440.000 Dreiecke, erster Aufbau am Testrechner ca. 2,5 s).
 - Nisi hat die Bilder gesehen und das Hochladen freigegeben.
+
+## Bilby neu nach Zielbild (23.12., Steffi)
+- Neu gebaut nach Steffis Rundum-Bild (`'Bilby'(H)` in `NEU`): sitzt, schläft, läuft auf vier Pfoten (`GANG`), klettert, scharrt beim Buddeln mit den Ärmchen. Ca. 132.000 Dreiecke sitzend, 111.000 laufend.
+- Runden: Schnauze von der Seite abgepaust (war zu lang und huckelig), Nase läuft in die Schnute statt draufzusitzen, Augenfläche flach und um `AW` 0.72 nach außen gedreht.
+- Von vorne wirkten die Augen gequetscht, weil neben dem schmalen Nasenrücken dunkle Rinnen standen: Rücken breiter, und am Ende des Builders werden nur die Normalen im Gesicht geglättet (auch unterm Kinn, sonst grünlich).
+- Geprüft: Vorschau-Renderer in allen Haltungen (kein NaN), `node --check`. Nicht geprüft: `ek.py pruefen` (`tools/node_modules` fehlt), echtes Spiel, Handy.
+- Steffi hat die Bilder gesehen und das Hochladen freigegeben.
