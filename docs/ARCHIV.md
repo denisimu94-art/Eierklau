@@ -1543,3 +1543,9 @@ Steffi. Der Mandrill traf die Trommel nicht: Arme sind nur gedreht, nicht mehr g
 - Wasserfälle: Erster Versuch mit Steinstufen und Felswänden war nicht gewollt und ist komplett raus. Gemeint war: oben lief das Wasser „abgehakt“ rein. Jetzt endet das Teichwasser sauber unter dem Fall (ohne weißen Zackenrand), der Fall blendet weich ein und biegt rund über die Kante, das Ufer an der Kante ist etwas höher (`uvH`).
 - Kleiner Fall: oben am Austritt wenig breiter (`uvRinne`). Ein Ufersteinchen am Steilhang hing in der Luft und sitzt jetzt tiefer (`uvRinneUfer`).
 - Geprüft: `ek.py pruefen`, Tier-Lauf Tag/Nacht, Laufen/Springen. Nicht geprüft: echtes Spiel, Handy.
+
+## Kosmischer Hirsch: 12. Kosmos-Tier und Reittier (23.12.)
+Nach Steffis Rundum-Ansicht, von ihr freigegeben („perfekt“). `NEU['Kosmischer Hirsch']`, Laufen `hirschGang` (vier Beine mit Knien, verbeugt sich bei Nähe, lässt Sterne aus dem Geweih rieseln).
+Magisches Ei jetzt auch im Kosmos, `MAGIE_P` 0.04 → 0.06 (Mondwölfchen und Sternenkeim bleiben bei je 2 %).
+Reittier: `S.mountArt`/`mountArt()`, `HIRSCH_SC` 1.6, gleicher Sattel wie beim Einhorn (ohne Zaumzeug), Auswahl im Shop unter „Reittier“, gesperrt bis geschlüpft. Beim Reiten liegt die Mähne enger an (`reit`).
+Geprüft: Syntax, Vorschau-Bilder (stehen, liegen, schlafen, Reit-Form ohne Sattel), ca. 323.000 Dreiecke. Nicht geprüft: echtes Spiel, Sattel und Reiterin, Handy, `tools/ek.py pruefen` (ging in der Cloud nicht).
