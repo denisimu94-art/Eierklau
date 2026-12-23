@@ -18020,7 +18020,7 @@ function abHautSchatten(){if(ABHS)return ABHS;const g=kopfGeo().clone(),P=g.attr
  /* die Locken auf die Haut gelegt, ein Stück nach unten versetzt: das Licht kommt von oben */
  for(const q of[...abStirn(),...abPony()])for(let i=0;i<q.length;i+=4){const[a,b,c]=ei(q[i],q[i+1]-0.045,q[i+2]);L.push([a,b,c,q[i+3]],[-a,b,c,q[i+3]])}
  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(z<=0||y<-0.42)continue;
-  const f=Math.atan2(x,z),t=y>0?kopfVerh(Math.atan2(y,Math.hypot(x,z)),f):kopfVerh(0,f),o=y>0?[x/t,y/t,z/t]:[x/t,-y*HRY*1.075/KBOT,z/t],[a,b,c]=ei(...o);
+  const f=Math.atan2(x,z),t=y>0?kopfVerh(Math.atan2(y,Math.hypot(x,z)),f):kopfVerh(0,f),o=y>0?[x/t,y/t,z/t]:[x/t,y*HRY*1.075/0.877,z/t],[a,b,c]=ei(...o);
   let k=0;for(const l of L){const d=Math.hypot(a-l[0],b-l[1],c-l[2])*0.78;if(d<l[3]+0.11)k=Math.max(k,1-hSm(l[3]*0.5,l[3]+0.11,d))}
   const az=Math.atan2(a,c)*W,hoch=Math.asin(b)*W;if(Math.abs(az)<105)k=Math.max(k,hSm(-19,0,hoch-F.unten(az)));
   k=Math.min(1,k+0.62*hSm(-0.06,0.34,o[1])*(1-k))*hSm(-0.4,-0.04,y)*hSm(0,0.28,z);/* läuft unten und hinten weich aus, sonst bleibt eine Kante auf der Wange */
@@ -19739,7 +19739,8 @@ const KUM=[[378,121,129,128],[402,119,128.5,126],[420,117.5,128,121],[440,113.5,
 /* weiche Kurve durch Stützpunkte, die nie überschwingt */
 const monoton=(X,Y)=>{const n=X.length,d=[],m=[];for(let i=0;i<n-1;i++)d[i]=(Y[i+1]-Y[i])/(X[i+1]-X[i]);m[0]=d[0];m[n-1]=0;for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:2/(1/d[i-1]+1/d[i]);
  return x=>{x=Math.min(X[n-1],Math.max(X[0],x));let i=0;while(i<n-2&&x>X[i+1])i++;const h=X[i+1]-X[i],t=(x-X[i])/h,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*Y[i]+(t3-2*t2+t)*h*m[i]+(3*t2-2*t3)*Y[i+1]+(t3-t2)*h*m[i+1]}};
-const KOPFY=0.82,KPX=167.7,KTOP=0.70,KBOT=-0.877,
+/* Kinn (Nisi, 23.12.): alles unter den Augen (y<-0.3) ist zusammengeschoben; KINN = wie stark. Der Kopf sitzt entsprechend tiefer, sonst wird der Hals lang */
+const KPX=167.7,KTOP=0.70,KBOT=-0.765,KINN=(-KBOT-0.3)/0.577,KOPFY=0.82-(0.877+KBOT)*0.98,kinnY=y=>y<-0.3?-0.3+(y+0.3)/KINN:y,kinnZu=y=>y<-0.3?-0.3+(y+0.3)*KINN:y,
  /* Zeilen im Zielbild -> Höhe am Kopf. 0.81 war der Scheitel dort; KTOP liegt tiefer (Nisi: Stirn kürzer), nur die Kuppel wird flacher */
  kopfZeile=r=>0.81-(r-253.5)/KPX,
  /* im Quadrat interpoliert, so bleiben Scheitel und Kinn rund */
@@ -19753,6 +19754,7 @@ const KOPFY=0.82,KPX=167.7,KTOP=0.70,KBOT=-0.877,
 /* Punkt [x,z] auf der Höhe y beim Winkel f (0 = Nase, PI/2 = Seite) */
 const kopfP=(y,f,rund,glatt)=>{const c=Math.cos(f),si=Math.sin(f);
  if(rund){const e=Math.sqrt(Math.max(0,1-Math.min(1,Math.abs(y)/HRY)**2));return[HRX*e*si,HRZ*e*c]}
+ y=kinnY(y);/* die Profile unten sind fürs lange Kinn gemessen */
  /* Querschnitt leicht kantig-rund, hinten unten zum Nacken hin schmaler */
  const vn=2.4+0.45*hSm(0.15,0.85,-y),hn=2.3-0.35*hSm(0.2,0.85,-y),p=2/(hn+(vn-hn)*hSm(-0.6,0.6,c));
  /* am Unterkiefer liegt die breiteste Stelle weiter vorne: von schräg schlanker, von vorne und der Seite gleich */
@@ -19774,7 +19776,7 @@ function kopfGeo(){if(KOPFGE)return KOPFGE;const NU=96,I=[],P=[0,KTOP,0],Q=[0,1,
    n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;Q.push(n[0]/l,n[1]/l,n[2]/l)}
  P.push(0,KBOT,0);Q.push(0,-1,0);const r=(j,i)=>1+(j-1)*NU+i%NU,u=P.length/3-1;
  for(let i=0;i<NU;i++){I.push(0,r(1,i),r(1,i+1));for(let j=1;j<NV-1;j++)I.push(r(j,i),r(j+1,i),r(j,i+1),r(j,i+1),r(j+1,i),r(j+1,i+1));I.push(r(NV-1,i),u,r(NV-1,i+1))}
- const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setAttribute('normal',new R.Float32BufferAttribute(Q,3));g.setIndex(I);return KOPFGE=schattenFarbe(g,(x,y,z,ny)=>hSm(0.42,0.85,-y)*hSm(-0.15,0.95,-ny))}
+ const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setAttribute('normal',new R.Float32BufferAttribute(Q,3));g.setIndex(I);return KOPFGE=schattenFarbe(g,(x,y,z,ny)=>hSm(0.42,0.85,-kinnY(y))*hSm(-0.15,0.95,-ny))}
 const GM={};
 function malMat(key,w,h,mal){if(GM[key])return GM[key];const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.lineCap=x.lineJoin='round';mal(x,w,h);
  const t=new R.CanvasTexture(c);t.colorSpace=R.SRGBColorSpace;t.anisotropy=4;return GM[key]=new R.MeshStandardMaterial({map:t,transparent:true,roughness:0.55,metalness:0,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0.16,depthWrite:false,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-4})}
@@ -19796,7 +19798,7 @@ function kopfVerh(e,f){if(!KOPFV){KOPFV=[];for(let j=0;j<=36;j++){const w=j/36*M
  return(T[j][i]*(1-b)+T[j][i+1]*b)*(1-a)+(T[j+1][i]*(1-b)+T[j+1][i+1]*b)*a}
 function kopfZieh(p){const q=Math.hypot(p.x,p.z),f=Math.atan2(p.x,p.z);
  if(p.y>0)return p.multiplyScalar(kopfVerh(Math.atan2(p.y,q),f));
- const s=kopfVerh(0,f);p.x*=s;p.z*=s;p.y*=-KBOT/(HRY*1.075);return p}
+ const s=kopfVerh(0,f);p.x*=s;p.z*=s;p.y*=0.877/(HRY*1.075);return p}
 const WARPG=new Map();
 function kopfWarp(head){const v=new R.Vector3(),geh=(o,M)=>{for(const m of o.children){if(m.userData.sitzt||m.userData.ohr)continue;m.updateMatrix();const W=M.clone().multiply(m.matrix);
   if(m.geometry&&!m.isSprite&&!m.isInstancedMesh&&Math.abs(W.determinant())>1e-9){const k=m.geometry.uuid+W.elements.map(e=>e.toFixed(3)).join();let g=WARPG.get(k);
@@ -19875,13 +19877,13 @@ function chibiFace(h,f,mz,o){const rund=o.tier,zs=(x,y)=>kopfZ(x,y,rund),ab=o.pa
  for(const s of[-1,1]){const x=s*0.38,y=-0.225,auge=(par,art,g=1)=>flicken(par,augeMat(art,s,o.augen),x,y,AW*g,AH*g,zs,ab),froh=f==='happy'||(f==='wink'&&s<0);
   if(froh)auge(h,'froh');
   else{const g=new R.Group();h.add(g);g.userData.auf=auge(g,f==='wow'?'wow':'auf',f==='wow'?1.08:1);g.userData.zu=auge(g,'zu');g.userData.zu.visible=false;h.userData.eyes.push(g)}
-  flicken(h,wangeMat(!rund),s*0.459,-0.523,0.165,0.155,zs,ab+0.002);
+  flicken(h,wangeMat(!rund),s*0.459,rund?-0.523:kinnZu(-0.523),0.165,0.155,zs,ab+0.002);
   if(!rund)flicken(h,braueMat(s,o.hairC),s*0.362,0.068,0.36,0.128,zs,ab)}
  /* die Stupsnase steckt im Kopfnetz (kopfP), darunter nur ein Hauch Schatten */
- if(!rund)flicken(h,naseMat(),0,-0.49,0.09,0.048,zs,0.004)
+ if(!rund)flicken(h,naseMat(),0,kinnZu(-0.49),0.09,0.048,zs,0.004)
  if(f==='cool')chBrille(h,zs);
  const mundZ=mz?(x,y)=>0.61+0.15*Math.sqrt(Math.max(0,1-(x/0.28)**2-((y+0.43)/0.18)**2)):zs;
- flicken(h,mundMat(f,!o.tier&&new R.Color(o.haut).getHSL({}).l<0.3,!rund),0,mz?-0.505:-0.62/* Nisis Entwurf: Mund nah unter den Augen */,mz?0.24:rund?0.52:0.4,mz?0.15:rund?0.325:0.25,mundZ,o.panda?0.02:rund?0.008:0.004)}
+ flicken(h,mundMat(f,!o.tier&&new R.Color(o.haut).getHSL({}).l<0.3,!rund),0,mz?-0.505:rund?-0.62:kinnZu(-0.62)/* Nisis Entwurf: Mund nah unter den Augen */,mz?0.24:rund?0.52:0.4,mz?0.15:rund?0.325:0.25,mundZ,o.panda?0.02:rund?0.008:0.004)}
 /* Oberkörper aus einem Guss: Bauch, Rock und Schulterschrägen verschmelzen zu einer Form (hairMesh). Die Arme drehen sich um die Schultermitte und sind dort genauso rund wie die Schulter, so bleibt der Übergang bei jeder Bewegung glatt */
 const RUMPF={},ARMF={};
 const rumpf=(key,f,mn,mx,fein=0.04)=>RUMPF[key]||(RUMPF[key]=hairMesh(f,mn,mx,fein));

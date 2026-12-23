@@ -39,7 +39,7 @@ Wiedereinbau erst nach Rückfrage.
 - **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (auch die Trittsteine im Japan-Garten). Abgenommene Wächter (erste 9, neue nach Steffis Blättern) nicht ohne Wunsch anfassen.
 - **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (die Himmelslaternen auf der Asien-Terrasse bleiben, Steffis Wunsch), T-Rex als Haustier (jetzt Brachiosaurus), Galaxiedrache als Haustier (jetzt Galaxie-Alien, Steffi 22.12.; der Wächter Sternendrache bleibt), Äffchen (jetzt Mandrill, 23.12.). Tier-Avatare (Katze bis Frosch) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen, Astronaut, Partygast (22.12., Nisi); Hacker und Pirat (Kleidung und Hut), Astronautenhelm, Katzenohren, Rucksack, Jetpack, Prinzessin-Look (23.12., Nisi; die Flaschen am Astronauten-Axolotl bleiben).
 - **Pony (Nisi, 23.12.):** bei den alten Frisuren so lassen, wie es ist. Länger nur bei neuen Frisuren. Alle Feen haben spitze Ohren, sonst kleine echte (`rundOhren`).
-- **Gesicht** (Nisi, 23.12., alle Figuren): ihr Entdeckerin-Entwurf ist das Maß. Stirn niedrig, Mund y -0.62, Stupsnase, Augen nie hohl, Kiefer schmal, nicht birnig.
+- **Gesicht** (Nisi, alle Figuren): Maß ist ihr Entdeckerin-Entwurf. Stirn niedrig, Kinn kurz, Stupsnase, Augen nie hohl, Kiefer schmal, nicht birnig.
 - **Figur:** keine Steigbügel/Riemen am Sattel, keine runden Schulterkugeln. Pony lang genug, Augen frei, nichts Strähniges oder "im Wind", keine Würste, Zöpfe und Gummis am Kopf.
 - **Reiten/Boot/Sitzen:** Beine gestreckt, keine geknickten Knie (Nisi, 22.12.).
 - **Füttern** ist Werfen und Fangen: Arm nur drehen (`armDreh`), nie strecken, kein Bücken. **Tier-Menü** `#pbar` sitzt fest unten, neue Knöpfe ins Raster.
@@ -114,7 +114,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - **Figur (Latzhose):** `form()` (R0 0.2405), `chLatzbein`, `latzKante` und die Drehpunkte in `hoseBiegt` gehören zusammen (Rumpf: `CHP`, `CH_S`, `natKante`), sonst sieht man Beinansätze. Ziel: Nisis Rundumsicht.
 - **Arme:** Arm und Hand aus einem Profil (`chArmHaut`, Nisi: nie „draufgesteckt“). Hand = `handMesh(a,arm)`, nicht das letzte Netz.
 - **Schuhe:** Deko = Kind des Oberschuhs; Beinteile brauchen `userData.stiefel` und Bein-Koordinaten (`chKnie`).
-- **Kopf:** Umriss `KUM`, nie strecken. `kopfWarp` zieht Haare/Hüte vom alten Ei drauf (nicht `userData.sitzt`/`ohr`).
+- **Kopf:** Umriss `KUM`, nie strecken. Unter y -0.3 `kinnZu`. `kopfWarp` passt Haare/Hüte an (nicht `userData.sitzt`/`ohr`).
 - **Figur (Bewegung):** `lebendig` hält sich beim Sitzen, Reiten, Schwimmen usw. raus; neue Aktivitäten dort als „nicht frei“ eintragen. Umhang: `chUmhang` (kurz bei Tieren mit Schwanz). Neue Röcke/Rückenteile brauchen `a.ferse` (Laufschritt), sonst piekt der Schuh durch. `userData.rock`-Teile nie mit geteilter Form (Sitzen verbiegt sie).
 - **Tiere (Laufen):** `GANG` (Beinlage je Art) muss zur Form passen; sitzende Arten haben ein Steh-Modell (`LAUF`, Lage 3 in `petPose`).
 - Der Seilrutschen-Start (Vulkan-Plattform) zählt zur Zone `moor`, nicht `lava`.

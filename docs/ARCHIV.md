@@ -1704,3 +1704,10 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - Entdeckerin: Haaransatz tiefer (`AB_LINIE`), Wellen rahmen die Stirn bis zu den Brauen (`abStirn`), weicher Schatten auf der Haut (`abHautSchatten`, folgt den Locken von selbst).
 - Mund: -0,63 → -0,56 (zu hoch) → **-0,62** (Nisis Wahl aus drei Höhen). Nase von vorn probeweise weg, dann doch wieder da.
 - Geprüft: `pruefen` ohne Fehler, Gesichter, Hüte, Frisuren, Kleidung und Spielansicht gerendert. Handy nicht.
+
+## Kürzeres Kinn (23.12., Nisi: „B sieht gut aus“)
+- Nisi fand das Gesicht noch zu lang. Gemessen an ihrem Entwurf lag die Länge unter den Augen (Augen → Mund → Kinn).
+- `KBOT` -0.877 → -0.765 (Kinn so hoch wie im Entwurf). Alles unter y -0.3 wird mit `kinnY`/`kinnZu` zusammengeschoben (Umriss, Profile, Schatten, Mund, Nase, Bäckchen). Augen und Stirn unverändert.
+- `KOPFY` sinkt um das Gleiche (mal 0.98), damit der Hals nicht länger wird. Die Haare behalten ihre Länge (fester Faktor 0.877 in `kopfZieh`).
+- Zur Wahl standen -0.80 (A) und -0.765 (B). Tierköpfe (`rund`) behalten die alten Höhen.
+- Geprüft mit den fertigen Outfits und allen Gesichtsausdrücken. Handy ungetestet.
