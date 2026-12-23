@@ -70,6 +70,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Kosmischer Hirsch** (Steffi, 23.12. „perfekt“, auch Reittier): nicht ohne Wunsch ändern.
 - **Lavagolem** (Steffis Blatt, 22.12.): Fugen und Risse bewusst weich. Nur in `golemNetze` ändern.
 - **Eier** (Steffis Bild, 22.12.): Farbe = Seltenheit, nicht Biom. Ändern nur in `eiNetze`.
+- **Rosa Kakadu** (Steffi, 23.12.): Haube gehört zum Kopfnetz (`kopfH`), nie aufsetzen; Schnabel schlank; Flügel flach.
 - **Einhörner** (Steffi, 23.12. „wunderschön“): feine Hufe und Fesselbehang gewünscht (Ausnahme zu „Füße simpel“), Sattel je Einhorn. Nicht ohne Wunsch ändern.
 
 ## Gebiete im Gehege
@@ -123,7 +124,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Einhörner: `ehKern` läuft allein im Worker (nichts von außen benutzen), Netze liegen in IndexedDB `dreamvale-netze`; bis dahin steht das alte Einhorn da.
 
 ## Offen
-- Im echten Spiel/Handy ungetestet: Känguru-Hüpfen, Zebrafink-Flug, Klettern-Beine; Galaxie-Alien (Laufen, Winken, Funken, Haut, Augen; 80.000 Dreiecke); Bilby (Laufen, Klettern, Buddeln, Gesichtslicht; 132.000); Kragenechse (Laufen, Klettern, Kragen-Zittern, Schlafen; 185.000); Mandrill, Kapuziner, Stinktier, Hirsch (auch Reiten); Schneeland-Rutschen; Outback-Bäume `ouKletterbaum`/`ouTorbaum`; neue Einhörner (Start, erste Ladezeit, Liegen, Laufen, Reit-Sitz; 180.000).
+- Im echten Spiel/Handy ungetestet: Känguru-Hüpfen, Zebrafink-Flug, Klettern-Beine; Galaxie-Alien (Laufen, Winken, Funken, Haut, Augen; 80.000 Dreiecke); Bilby (Laufen, Klettern, Buddeln, Gesichtslicht; 132.000); Kragenechse (Laufen, Klettern, Kragen-Zittern, Schlafen; 185.000); Mandrill, Kapuziner, Stinktier, Hirsch (auch Reiten); Schneeland-Rutschen; Outback-Bäume `ouKletterbaum`/`ouTorbaum`; neue Einhörner (Start, erste Ladezeit, Liegen, Laufen, Reit-Sitz; 180.000); Rosa Kakadu (Laufen, Fliegen, Duschen, Kopfüber; 205.000).
 - Lange Haare + alte Flügel (Engel, Teufel, Feen): Ansätze verdeckt, erst mit Nisi besprechen.
 - Hüte noch aufzuhübschen: Krone, Kopfhörer, Pharao.
 - Laufen auf vier Beinen, Koala-Klammern und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
