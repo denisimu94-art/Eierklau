@@ -1529,3 +1529,10 @@ Steffi, drei Zielbilder. Kapuziner und Stinktier überarbeitet, das „Äffchen�
 - Der Mandrill übernimmt Trommeln, Banane usw. vom Äffchen; die Liane gehört jetzt dem Kapuziner.
 - Runden: Stinktier-Backen erst spitz, dann zu dick, jetzt schlank mit Fransen; Nase von Kugel auf anliegende Kappe. Mandrill-Bart von Weißgelb zu Hellbraun, an die Backen angebunden; Backenfell erst dicke Locken, dann feine Härchen in Fellfarbe. Der Bart hat eine eigene Zufallsfolge, damit er so bleibt.
 - Geprüft nur mit Vorschau-Renderer (Standbilder, Bildfolgen) und einem Ersatz-Starttest (Skript lädt ganz durch). `ek.py pruefen` ging nicht (kein three.js auf dem Rechner).
+
+## Trommeln mit den neuen Tieren (23.12.)
+Steffi. Der Mandrill traf die Trommel nicht: Arme sind nur gedreht, nicht mehr gestreckt wie beim Äffchen.
+- Trommeln 1 und 2 (für die Tiere) niedriger: H 0.5 / 0.56, R 0.46 / 0.54. Die Trommel der Figur ist unverändert.
+- `dvSpiel` rechnet den Armwinkel aus Trommelhöhe und `userData.hand`. Platz: 1.25+0.95*Größe (`trPlatz`) hinter der Trommel; die Gebiets-Plätze stehen jetzt genauso (vorher viel zu weit weg).
+- `affeGreif` (alter Greif-Code) fasst nur noch Zahlen an, sonst setzt er die neuen Gelenk-Arme zurück.
+- Gemessen und gerendert mit dem Vorschau-Renderer, nicht im echten Spiel.

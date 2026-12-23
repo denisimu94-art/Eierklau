@@ -126,7 +126,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Laufen auf vier Beinen, Koala-Klammern und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
 - Bilby (23.12.): Laufen, Klettern, Buddeln und das Gesichtslicht im echten Spiel und am Handy ungetestet (ca. 132.000 Dreiecke).
 - Kragenechse (23.12.): Laufen, Klettern, Kragen-Zittern bei Nähe und Schlafen im echten Spiel und am Handy ungetestet (ca. 185.000 Dreiecke).
-- Mandrill, Kapuziner, Stinktier: Laufen und Aktivitäten im Spiel/Handy ungetestet. Mandrill-Hände treffen die Trommel nicht ganz.
+- Mandrill, Kapuziner, Stinktier: Laufen und Aktivitäten im Spiel/Handy ungetestet.
 - Golem Claude: nur „Hallo sagen“. Rätsel mit Kleidung als Belohnung erst mit Steffi und Nisi besprechen.
 - Schneeland: Rutsch-Bewegung und Handy noch ungetestet.
 - Falls es ruckelt: Asien-Garten Blumen/Bäume schlanker, Urzeit abspecken, Regenbogenschlange Schuppen gröber, Zauberwald-Wesen Dreiecke gröber.

@@ -16532,7 +16532,7 @@ function fressUpdate(dt){const F=FR.f;if(!F)return;const t=F.t+=dt,a=Pl.av,asc=a
 /* ---- Dschungeltrommeln: drei Djemben, die Figur trommelt mit, die Affen antworten ---- */
 const TRO={x:0.8,z:6.6,drums:[],t:0,ev:[],on:null,naechst:0,schritt:0};
 /* Winkel im Kreis (0 = Platz der Figur, zum Weg hin), Höhe und Halbmesser in Welt-Maßen, Tonhöhe, Farbe */
-const TRD=[{w:0,H:1.24,R:0.5,ton:1,c:0xd9584a},{w:2.2,H:0.86,R:0.45,ton:1.36,c:0xf0a830},{w:-2.2,H:0.94,R:0.55,ton:0.78,c:0x2fa89a}];
+const TRD=[{w:0,H:1.24,R:0.5,ton:1,c:0xd9584a},{w:2.2,H:0.5,R:0.46,ton:1.36,c:0xf0a830},{w:-2.2,H:0.56,R:0.54,ton:0.78,c:0x2fa89a}];
 function trDjembe(d){const g=new R.Group(),H=d.H,Rr=d.R,fell=new R.Group(),holz=0x8a5228,dunkel=0x5a3218;
  const prof=[[0,0.02],[0.62,0.02],[0.66,0.09],[0.5,0.2],[0.36,0.4],[0.4,0.52],[0.7,0.66],[0.93,0.84],[1.0,0.96],[0.97,0.99],[0,0.99]].map(([r,y])=>[r*Rr,y*H]);
  zdreh(g,prof,holz,0,0,0,30);
@@ -16569,7 +16569,7 @@ function trHit(i,vor,art,hand){const d=TRO.drums[i];if(!d)return;const h=hand===
 const trHoch=(d,h)=>{const u=TRO.t-d.at[h];if(u<-0.3)return 0.4;if(u<-0.09){return lerp(0.4,1,sanft((u+0.3)/0.21))}if(u<0){const k=(u+0.09)/0.09;return 1-k*k}if(u<0.22)return 0.4*sanft(u/0.22);return 0.4};
 const trSpieltSelbst=s=>{const a=s.obj&&s.obj.userData.act;return a&&a.sp.act==='trommel'&&a.ph==='stay'?a.sp.nr:-1};
 /* Platz für ein Tier hinter seiner Trommel */
-function trPlatz(nr,s){const sc=s.obj.userData.sc||1,[x,z]=trOrt(nr,1.05+0.35+0.95*sc);return{x,z,y:0,gx:x,gz:z,o:null,act:'trommel',nr,em:'🎵',hin:[TRO.M.x,TRO.M.z]}}
+function trPlatz(nr,s){const sc=s.obj.userData.sc||1,[x,z]=trOrt(nr,1.05+0.25+0.95*sc);return{x,z,y:0,gx:x,gz:z,o:null,act:'trommel',nr,em:'🎵',hin:[TRO.M.x,TRO.M.z]}}
 function trTanzPlatz(w,s){const M=TRO.M,x=M.x+Math.sin(M.dreh+w)*5.2,z=M.z+Math.cos(M.dreh+w)*5.2;return{x,z,y:0,gx:x,gz:z,o:null,act:'tanz',nr:w,em:'🎶',hin:[M.x,M.z]}}
 /* die Affen zuerst, sonst andere kleine Tiere; alle kommen zu Fuß */
 function trRufen(){const M=TRO.M,nah=pBase.slots.filter(s=>besuchFrei(s)&&!s.obj.userData.fw&&petSize(s.c.p)<=1.35&&Math.hypot(s.obj.position.x-M.x,s.obj.position.z-M.z)<80),d=s=>Math.hypot(s.obj.position.x-M.x,s.obj.position.z-M.z)+(spOf(s.c.p).n==='Mandrill'?0:1000);
@@ -16795,7 +16795,7 @@ ZB.jungle=(g,H,st)=>{
  schaukel('sw2',bx-2.9,5.7,bz+5.4,4.35,[bx,3.9,bz],0,[2.6,4.5]);
  schaukel('sw3',8.6,8.4,9.8,5.6,[NX-0.5,9.7,TZ],2);
  schaukel('sw4',22.4,8.2,8.8,5.4,[NX+0.5,9.7,TZ],2);
- for(const nr of[1,2]){const w=TRD[nr].w,x=TRO.x+Math.sin(w)*2.0,z=TRO.z+Math.cos(w)*2.0;H.sp(x,z,0,TRO.x+Math.sin(w)*3.2,TRO.z+Math.cos(w)*3.2,{act:'trommel',nr,em:'🥁',nur:'Mandrill',hin:[st.x+TRO.x*st.s*st.r,st.z+TRO.z*st.s*st.r]})}
+ for(const nr of[1,2]){const w=TRD[nr].w,ab=(1.3+0.95*VIS_STD.Mandrill)/st.s /* wie trPlatz */,x=TRO.x+Math.sin(w)*ab,z=TRO.z+Math.cos(w)*ab;H.sp(x,z,0,TRO.x+Math.sin(w)*3.2,TRO.z+Math.cos(w)*3.2,{act:'trommel',nr,em:'🥁',nur:'Mandrill',hin:[st.x+TRO.x*st.s*st.r,st.z+TRO.z*st.s*st.r]})}
  for(const a of st.anim)if(a.art==='schaukel')H.sp(a.lx,a.lz,a.ly-a.len,a.lx+1.6,a.lz+1.6,{act:'play',lift:1,ger:a.key,seite:-1,spiel:1,em:a.liane?'🐒':'🎶',nur:a.liane?'Kapuzineräffchen':undefined});
  /* freie Lianen */
  for(const[x,y,z,l,s]of[[NX-6.2,11.4,TZ+0.6,4.8,1],[NX+6.2,11.8,TZ+0.8,5.6,2],[bx-3.2,8.6,bz+1.0,4.6,4],[tx+2.6,7.0,tz-1.0,4.0,5]])dLiane(g,x,y,z,l,s);
@@ -23490,10 +23490,10 @@ function dvPose(o){const u=o.userData,a=u.act,sp=a.sp,p=sp.act,Q=o.position,sc=u
   if(da&&w<5.8)sag(1,'👀');else if(w>6.8&&w<8.4)sag(2,'😋');else a.sag=0;return}}
 /* jedes Bild: Trommeln, Banane und Liane mit beweglichen Armen (Nachfolger vom alten Äffchen) */
 function dvSpiel(o){const u=o.userData,a=u.act,sp=a.sp,d=sp.ger&&SPIEL.dev[sp.ger];let fn=null;
- if(sp.act==='trommel'&&TRO.drums[sp.nr]){const tr=TRO.drums[sp.nr];fn=s=>[-0.35-0.9*trHoch(tr,s>0?0:1),0,-s*0.12]}
+ if(sp.act==='trommel'&&TRO.drums[sp.nr]){const tr=TRO.drums[sp.nr],ziel=(tr.H+0.25)/u.sc /* Hand aufs Fell */;fn=(s,m)=>{const h=m.userData.hand,L=Math.hypot(h[1],h[2]),hoch=Math.asin(clamp((ziel-m.position.y)/L,-0.9,0.9));return[-(Math.atan2(-h[1],h[2])+hoch)-0.24*trHoch(tr,s>0?0:1),0,-s*0.12]}}
  else if(sp.act==='banane'){const spr=a.t%6<0.9;fn=s=>[spr?-1.38:-1.12,0,-s*0.3]}
  else if(d&&d.art==='liane'&&!d.sitz){fn=s=>[-0.85,0,-s*0.34];ouTeile(o,'ouKopf',m=>m.rotation.set(-0.05,0.62,-0.12)) /* guckt an der Liane vorbei */;_dv.set(0,3.3-1.35,-0.66).multiplyScalar(u.sc).applyQuaternion(o.quaternion);o.position.add(_dv)}
- if(!fn)return false;ouTeile(o,'ouArm',(m,s)=>m.rotation.set(...fn(s)));ouTeile(o,'ouFrucht',m=>m.visible=false);return true}
+ if(!fn)return false;ouTeile(o,'ouArm',(m,s)=>m.rotation.set(...fn(s,m)));ouTeile(o,'ouFrucht',m=>m.visible=false);return true}
 /* Plätze dazu: w = Blickrichtung im Gebiet (0 = nach vorn). Gibt den Ort für Requisiten zurück: d in Tier-Maßen vor dem Tier */
 function dvPlatz(H,st,art,lx,lz,w,o){const s=Math.sin(w),c=Math.cos(w),f=VIS_STD[art]/st.s;
  H.sp(lx,lz,0.05/st.s,lx+c*1.8+s*0.5,lz-s*1.8+c*0.5,{eigen:art,fuer:[art],lift:1,dreh:(st.r<0?Math.PI:0)+w,...o});
@@ -24908,7 +24908,7 @@ function spielFx(dt){SPIEL.t+=dt;const t=SPIEL.t;ouFx(dt);affenFx();laubFx(dt);z
   else{const s=d.st.s,h=d.weit*s;if(b===3){const p=(t*0.75)%2,q=p<1?p:2-p;d.g.position.set(d.x-h+2*h*q,d.y+0.6+bogen(q,3.2),d.z);d.g.rotation.z-=dt*4*(p<1?1:-1);d.q=q}else{d.q=undefined;d.g.position.set(d.x,0.55*s,d.z+0.3)}}}}
 /* Affenarme: an Seil, Liane oder Banane greifen, sonst wie gewohnt */
 const _ga=new R.Vector3(),_gb=new R.Vector3(),_gy=new R.Vector3(0,1,0);
-function affeGreif(o,ziele){const u=o.userData;if(!ziele&&!u.greift)return;u.greift=!!ziele;o.traverse(m=>{const n=m.userData.arm||m.userData.hand;if(!n)return;const O=m.userData.orig||(m.userData.orig={p:m.position.clone(),q:m.quaternion.clone(),s:m.scale.clone()});const T=ziele&&ziele[n];
+function affeGreif(o,ziele){const u=o.userData;if(!ziele&&!u.greift)return;u.greift=!!ziele;o.traverse(m=>{const n=m.userData.arm||m.userData.hand;if(typeof n!=='number')return;const O=m.userData.orig||(m.userData.orig={p:m.position.clone(),q:m.quaternion.clone(),s:m.scale.clone()});const T=ziele&&ziele[n];
  if(!T){m.position.copy(O.p);m.quaternion.copy(O.q);m.scale.copy(O.s);return}
  if(m.userData.hand){m.position.set(...T);return}
  _ga.set(n*0.56,1.42,0.12);_gb.set(...T).sub(_ga);const L=_gb.length();m.position.copy(_ga).addScaledVector(_gb,0.5);m.quaternion.setFromUnitVectors(_gy,_gb.normalize());m.scale.set(O.s.x*0.92,L+0.3,O.s.z*0.92)})}
