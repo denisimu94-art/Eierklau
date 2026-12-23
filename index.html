@@ -17696,7 +17696,7 @@ const OUTFITS=[
  {n:'Engel',k:{skin:0xffd6b4,shirt:0xffffff,pants:0xf0c040,hair:'wellig',hairC:0xc8642a,hat:'engelsring',face:'smile',back:'fluegel',kleid:'engel'}},
  {n:'Teufelchen',k:{skin:0xffd6b4,shirt:0xe84a4a,pants:0x222228,hair:'wellig',hairC:0xc8642a,hat:'hoerner',face:'smile',back:'fledermaus',kleid:'teufel'}}];
 /* Augenfarben: Name, Verlauf oben/Mitte/unten und der Iris-Schimmer */
-const AUGEN={lila:['Lila','#27123f','#351c55','#44206f','#8a55a9'],rosa:['Rosa','#380c28','#611646','#8a2264','#e86cab'],rot:['Rubinrot','#30060a','#5c0c14','#84121e','#e0404a'],
+const AUGEN={lila:['Lila','#140040','#1a0448','#33105a','#8a52bc'],rosa:['Rosa','#380c28','#611646','#8a2264','#e86cab'],rot:['Rubinrot','#30060a','#5c0c14','#84121e','#e0404a'],
  braun:['Braun','#220d07','#3d1c10','#5a2c18','#b06a3c'],dunkelbraun:['Dunkelbraun','#140806','#24100a','#381a10','#6e3c22'],haselnuss:['Haselnuss','#23160a','#4a3216','#6a4c20','#b09040'],honig:['Honig','#2b1704','#553206','#85520b','#e4a632'],gold:['Gold','#4a2a06','#8a5c10','#b88618','#ffd257'],
  oliv:['Oliv','#1e2408','#3a4210','#545e1a','#9aa83c'],gruen:['Grün','#08230f','#0e3b1d','#175a2b','#54b56b'],smaragd:['Smaragd','#042620','#064a3c','#0a6a54','#22b98e'],minze:['Minze','#12403a','#1c6a5e','#2c8c7c','#7fe0c4'],tuerkis:['Türkis','#04222a','#093e49','#0f5e68','#36bcc0'],
  hellblau:['Hellblau','#10345a','#1e5a94','#3282c4','#8fd2ff'],blau:['Blau','#071a3a','#0d2e66','#164a94','#4f9ce4'],nachtblau:['Nachtblau','#070a22','#10163e','#1a2258','#3c4ea8'],grau:['Grau','#141820','#262e3b','#394657','#93a5bb'],schwarz:['Schwarz','#050406','#0e0c12','#1a1620','#4a4452']};
@@ -17858,9 +17858,19 @@ function hDruck(P,i,hut){let x=P[i],y=P[i+1],z=P[i+2];
  else if(hut==='pharao'){if(y>-0.8&&!(z>0.45&&y<0.45)){const l=Math.hypot(x,y,z),g=0.84-0.055*hSm(0.1,0.5,-z)/* hinten liegt das Tuch flach am Kopf */;if(l>g){const f=(g+(l-g)*0.04)/l;x*=f;y*=f;z*=f}}}
  P[i]=x;P[i+1]=y;P[i+2]=z}
 /* hinter den spitzen Ohren: was davor läge, rückt ein Stück nach hinten (nur verschieben, nichts stauchen); die Strähne vor dem Ohr bleibt */
-function hOhr(P,i){const s=P[i]<0?-1:1,ax=P[i]*s-(HRX-0.04),y=P[i+1]+0.2,z=P[i+2]+0.05,u=ax*0.894-z*0.447,w=ax*0.447+z*0.894,
+function hOhr(P,i){const s=P[i]<0?-1:1,ax=P[i]*s-(HRX-0.09),y=P[i+1]+0.28,z=P[i+2]+0.08,u=ax*0.894-z*0.447,w=ax*0.447+z*0.894,
   d=0.21*hSm(-0.14,0.13,u)*(1-hSm(0.45,0.9,u))*(1-hSm(0.08,0.52,Math.abs(y-0.02)))*hSm(-0.42,-0.04,w);
  if(d){P[i]-=s*d*0.447;P[i+2]-=d*0.894}}
+/* kleine runde Ohren liegen ÜBER dem Haar (Nisi, 23.12.: nicht darunter verschwinden): was davor läge, taucht darunter.
+   Nur in die Tiefe verschieben, die Strähnen behalten ihre Form. Lage wie das Ohr in rundOhren (ROHR) */
+const ROHR={y:-0.33,z:-0.08,kipp:0.15,sx:0.95,sy:1.11},rohrX=()=>kopfP(-0.33,Math.PI/2)[0]+0.02,
+ /* dieselbe Lage in den Maßen des alten Eis: dort liegen die Haare, bevor sie auf die Kopfform gezogen werden */
+ HOHR={y:-0.308,z:-0.082,kipp:0.15,sx:1.03,sy:1.03};
+function hOhrRund(P,i,x0){const s=P[i]<0?-1:1,c=Math.cos(HOHR.kipp),n=s*Math.sin(HOHR.kipp),dx=P[i]-s*x0,dy=P[i+1]-HOHR.y,
+  lx=(dx*c-dy*n)/HOHR.sx,ly=(dx*n+dy*c)/HOHR.sy,lz=(P[i+2]-HOHR.z)/HOHR.sx,u=lx*s*0.5-lz*0.866,w=lx*s*0.866+lz*0.5,e=Math.hypot((u-0.07)/0.15,ly/0.19);
+ /* überall gleich weit (nicht plattdrücken, sonst flimmern Vorder- und Rückseite der Strähne), außen weich auslaufend */
+ const d=0.07*(1-hSm(0.95,2.1,e))*hSm(-0.08,-0.035,w)*(1-hSm(0.1,0.17,w));
+ if(d>0){const a=-d*s*0.866*HOHR.sx;P[i]+=a*c;P[i+1]-=a*n;P[i+2]-=d*0.5*HOHR.sx}}
 /* wie hoch die Frisur trägt (für das Namensschild) */
 const HTOP={wellig:0.15,lang:0.12,fee:0.12,halb:0.15,bob:0.15,pixie:0.2,kurz:0.12,pferd:0.15,seite:0.12,twin:0.2,wony:0.2,zopf:0.12,buns:0.45,puffs:0.6,dutt:0.5,locken:0.18,stachel:0.25,vierlocken:0.3,flecht:0.12,flechts:0.12,abenteuer:0.45};
 /* Zöpfe, Dutts und Gummis: wo sie am Kopf sitzen ([Winkel, Höhe]). Dorthin sind auch die Haare gekämmt. */
@@ -17872,7 +17882,7 @@ const hOrt=(az,s,m)=>hP(az,s,m,true).toArray();
 const HSCHWANZ={pferd:()=>[hOrt(180,44,0.85),hOrt(180,44,1.1),hOrt(180,43,1.3),hOrt(180,27,1.41),hOrt(180,3,1.37),hOrt(180,-27,1.3),[0,-0.86,-0.9],[0,-1.15,-1.18]],
  seite:()=>[hOrt(118,-4,0.85),hOrt(118,-8,1.1),hOrt(116,-17,1.26),[0.94,-0.56,-0.25],[0.92,-0.9,-0.07],[0.84,-1.2,0.14],[0.79,-1.46,0.25],[0.86,-1.64,0.3]],
  twin:(s,ohr)=>[hOrt(s*108,42,0.85),hOrt(s*108,42,1.1),hOrt(s*(ohr?111:107),39,1.3),hOrt(s*(ohr?115:103),19,1.39),hOrt(s*(ohr?119:98),-8,ohr?1.34:1.33),hOrt(s*(ohr?116:96),-35,ohr?1.32:1.31),[s*(ohr?0.99:0.97),-0.88,ohr?-0.36:-0.1],[s*1.22,-1.11,ohr?-0.24:-0.06]]};
-const HZOPF=s=>[hOrt(s*112,-8,0.86),hOrt(s*112,-14,1.1),hOrt(s*111,-24,1.25),[s*0.91,-0.66,-0.22],[s*0.94,-0.92,-0.02],[s*0.95,-1.15,0.16],[s*0.97,-1.34,0.28]];
+const HZOPF=(s,az=112)=>[hOrt(s*az,-8,0.86),hOrt(s*az,-14,1.1),hOrt(s*(az-1),-24,1.25),[s*0.91,-0.66,-0.22],[s*0.94,-0.92,-0.02],[s*0.95,-1.15,0.16],[s*0.97,-1.34,0.28]];
 /* lange Flechtzöpfe (Nisis Pilz- und Beeren-Blatt): hinten seitlich angesetzt, fallen nach vorn über die Schultern */
 const HFLECHT=s=>[hOrt(s*123,-23,0.86),hOrt(s*122,-28,1.06),hOrt(s*114,-40,1.13),[s*0.77,-0.75,-0.24],[s*0.77,-0.91,-0.04],[s*0.77,-1.06,0.13],[s*0.78,-1.19,0.25],[s*0.8,-1.29,0.3]];
 /* Ring aus Punkten (Haargummi), N = Richtung weg vom Kopf */
@@ -17985,7 +17995,7 @@ function hSkulpt(B,locks,o){const faden=o.faden??0.9;let F=SKULPT.get(locks);if(
  return[v0,B.pos.length/3]}
 /* Abenteuerzöpfe (Nisis zweites Rundum-Blatt): Mittelscheitel mit Stirnlöckchen, zwei Dutts mit Flechtkranz, Flechtzöpfe und lange S-Locken.
    Die Locken werden wie bei der Lockenfee als eine weiche Form modelliert (hForm); Daten gelten für die Seite x<0 und werden gespiegelt */
-const AB_LINIE=[[0,52],[13,50],[26,47],[40,45],[52,41],[58,30],[70,8],[82,3],[96,4],[106,-10],[122,-30],[150,-44],[180,-46]];
+const AB_LINIE=[[0,30],[13,26],[26,20],[40,14],[52,8],[58,6],[70,4],[82,3],[96,4],[106,-10],[122,-30],[150,-44],[180,-46]];
 let ABL=null,ABP=null;
 /* oben zwei runde Kuppen neben dem Scheitel (Zielbild), die Kopfzöpfe liegen darin eingebettet */
 const abBausch=q=>0.25*hSm(0.5,0.95,q.y)*(1-0.3*hSm(0.45,0.85,q.z))*(0.75+0.25*Math.exp(-Math.pow((Math.abs(q.x)-0.35)/0.3,2)))*(1-0.3*Math.exp(-Math.pow(q.x/0.07,2)))*(1-0.65*hSm(0.42,0.75,q.z)*(1-hSm(0.74,0.95,q.y)));
@@ -18000,16 +18010,28 @@ function abBand(F,weg){const cu=new R.CatmullRomCurve3(weg.map(p=>new R.Vector3(
    q.push(...abAuf(F,p.x-T.y*k*b,p.y+T.x*k*b,w(2)+(k?0:0.007)),r*(k?0.92:1))}return q})}
 /* Untergrund fürs Pony: die Kappe selbst, die Wellen wachsen aus ihr heraus */
 function abGrund(F){const W=180/Math.PI,lage=(x,y,z)=>{const u=x/HRX,v=y/HRY,w=z/HRZ,r=Math.hypot(u,v,w)||1e-6,s=Math.asin(v/r)*W,az=Math.atan2(u,w)*W,low=F.unten(az);return{r,s,low,m:abOben(F,az,s)}};
- return{mn:[-0.7,0.4,0],mx:[0.04,1.04,0.9],
-  d:(x,y,z)=>{if(y<0.45)return 0.5-y;const q=lage(x,y,z);return Math.max((q.r-(q.m-0.022))*0.78,(q.low+4-q.s)*0.012)},
-  verdeckt:(x,y,z)=>{if(y<0.45)return false;const q=lage(x,y,z);return q.s>q.low+5&&q.r<q.m-0.016}}}
-let ABS=null;
-/* das Pony (Nisi, 23.12., nach dem Zielbild): je Seite zwei breite, gerillte Wellen aus dem Mittelscheitel mit feinen Spitzen */
+ return{mn:[-0.76,0.1,0],mx:[0.04,1.04,0.9],
+  d:(x,y,z)=>{if(y<0.14)return 0.19-y;const q=lage(x,y,z);return Math.max((q.r-(q.m-0.022))*0.78,(q.low+4-q.s)*0.012)},
+  verdeckt:(x,y,z)=>{if(y<0.14)return false;const q=lage(x,y,z);return q.s>q.low+5&&q.r<q.m-0.016}}}
+let ABS=null,ABHS=null;
+/* weicher Schatten auf der Stirn (Nisi): jede Hautecke dunkelt, je näher eine Locke oder die Kappe darüber liegt; oben ist die Stirn insgesamt etwas ruhiger */
+function abHautSchatten(){if(ABHS)return ABHS;const g=kopfGeo().clone(),P=g.attributes.position,C=g.attributes.color,F=abForm(),W=180/Math.PI,
+ ei=(x,y,z)=>{const u=x/HRX,v=y/HRY,w=z/HRZ,r=Math.hypot(u,v,w)||1;return[u/r,v/r,w/r]},L=[];
+ /* die Locken auf die Haut gelegt, ein Stück nach unten versetzt: das Licht kommt von oben */
+ for(const q of[...abStirn(),...abPony()])for(let i=0;i<q.length;i+=4){const[a,b,c]=ei(q[i],q[i+1]-0.045,q[i+2]);L.push([a,b,c,q[i+3]],[-a,b,c,q[i+3]])}
+ for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(z<=0||y<-0.42)continue;
+  const f=Math.atan2(x,z),t=y>0?kopfVerh(Math.atan2(y,Math.hypot(x,z)),f):kopfVerh(0,f),o=y>0?[x/t,y/t,z/t]:[x/t,-y*HRY*1.075/KBOT,z/t],[a,b,c]=ei(...o);
+  let k=0;for(const l of L){const d=Math.hypot(a-l[0],b-l[1],c-l[2])*0.78;if(d<l[3]+0.11)k=Math.max(k,1-hSm(l[3]*0.5,l[3]+0.11,d))}
+  const az=Math.atan2(a,c)*W,hoch=Math.asin(b)*W;if(Math.abs(az)<105)k=Math.max(k,hSm(-19,0,hoch-F.unten(az)));
+  k=Math.min(1,k+0.62*hSm(-0.06,0.34,o[1])*(1-k))*hSm(-0.4,-0.04,y)*hSm(0,0.28,z);/* läuft unten und hinten weich aus, sonst bleibt eine Kante auf der Wange */
+  C.setXYZ(i,C.getX(i)*(1-0.135*k),C.getY(i)*(1-0.245*k),C.getZ(i)*(1-0.255*k))}
+ return ABHS=g}
+/* das Pony (Nisi, 23.12., nach ihrem Entwurf, Punkt für Punkt übertragen): tiefer Haaransatz, die Wellen rahmen die Stirn bis zu den Brauen */
 function abStirn(){if(ABS)return ABS;const F=abForm(),
- innen=[[0.0,0.665,0.085,0.035,0.045],[-0.14,0.655,0.21,0.048,0.05],[-0.27,0.585,0.235,0.052,0.05],[-0.355,0.48,0.19,0.045,0.047],[-0.365,0.37,0.13,0.035,0.042],[-0.31,0.29,0.085,0.026,0.036],[-0.31,0.225,0.046,0.018,0.031],[-0.355,0.185,0.038,0.01,0.025],[-0.315,0.15,0.032,0.003,0.017]],
- mitte=[[-0.02,0.86,0.06,0.05,0.045],[-0.22,0.82,0.125,0.068,0.056],[-0.45,0.715,0.21,0.075,0.058],[-0.59,0.55,0.2,0.068,0.052],[-0.65,0.39,0.135,0.056,0.048],[-0.62,0.29,0.085,0.046,0.043],[-0.67,0.19,0.05,0.04,0.041],[-0.74,0.09,0.045,0.03,0.036],[-0.755,-0.02,0.036,0.02,0.03],[-0.725,-0.11,0.028,0.006,0.019]],
- /* quillt mit Schwung unter dem Flechtkranz hervor und legt sich über das Pony (Nisi): von der Seite ohne Kerbe zum Zopf */
- schwung=[[-0.24,0.87,0.04,0.03,0.044],[-0.35,0.85,0.17,0.042,0.052],[-0.49,0.75,0.23,0.048,0.054],[-0.6,0.62,0.275,0.042,0.05],[-0.63,0.5,0.235,0.032,0.044],[-0.66,0.41,0.165,0.02,0.034],[-0.7,0.34,0.11,0.008,0.02]],
+ innen=[[-0.027,0.501,0.043,0.034,0.045],[-0.107,0.463,0.074,0.048,0.05],[-0.181,0.413,0.087,0.051,0.052],[-0.243,0.346,0.081,0.041,0.047],[-0.252,0.28,0.062,0.032,0.042],[-0.231,0.228,0.046,0.027,0.038],[-0.25,0.175,0.031,0.022,0.033],[-0.291,0.136,0.032,0.018,0.027],[-0.293,0.096,0.028,0.01,0.02],[-0.258,0.074,0.026,0.004,0.015]],
+ mitte=[[-0.036,0.609,0.031,0.043,0.045],[-0.152,0.554,0.062,0.066,0.056],[-0.273,0.482,0.092,0.077,0.058],[-0.378,0.401,0.092,0.076,0.054],[-0.454,0.314,0.067,0.068,0.048],[-0.489,0.232,0.045,0.062,0.044],[-0.58,0.15,0.028,0.055,0.042],[-0.695,0.079,0.05,0.042,0.045],[-0.77,0.0,0.072,0.033,0.043],[-0.782,-0.085,0.076,0.027,0.039],[-0.77,-0.16,0.064,0.012,0.024],[-0.74,-0.215,0.06,0.004,0.012]],
+ /* quillt unter dem Flechtkranz hervor und legt sich über das Pony (Nisi): von der Seite ohne Kerbe zum Zopf */
+ schwung=[[-0.119,0.672,0.024,0.021,0.044],[-0.268,0.608,0.084,0.039,0.05],[-0.41,0.521,0.12,0.046,0.052],[-0.515,0.415,0.138,0.041,0.048],[-0.578,0.295,0.114,0.032,0.042],[-0.619,0.182,0.078,0.023,0.032],[-0.685,0.094,0.054,0.004,0.02]],
  /* unsichtbare Unterlage: füllt oben den Platz bis zur Kappe, damit nichts hohl wirkt */
  unter=(w,n)=>abBand(F,w.slice(0,n).map(([x,y,h,b,r])=>[x,y,h*0.45,b*1.15,r*1.15]));
  return ABS=[...abBand(F,innen),...abBand(F,mitte),...abBand(F,schwung),...unter(innen,5),...unter(mitte,6),...unter(schwung,4)]}
@@ -18126,7 +18148,8 @@ function haarBau(st,hc,hut,gc,ohr){const B={pos:[],col:[],hs:[],idx:[],naht:[],f
  const S=(C,o={})=>{nr++;hStraehne(B,C,{w:0.25,th:0.065,ph:(nr*2.3)%6.28,tint:((nr*7)%5-2)*0.006,...o})};
  const Sw=(cps,o,hug,N)=>S(hWeg(cps,hug,N),o);
  /* ---------- Kappe ---------- */
- const ziele=HTIE[st],hoch=!!ziele,kurz=st==='pixie'||st==='kurz';
+ /* bei runden Ohren rückt, was davor hinge, ein Stück nach hinten: Zopfgummi und die seitliche Feen-Bahn */
+ const rO=ohr==='r',zopfAz=rO?121:112,ziele=st==='zopf'?[[zopfAz,-14],[-zopfAz,-14]]:HTIE[st],hoch=!!ziele,kurz=st==='pixie'||st==='kurz';
  hKappe(B,st==='vierlocken'?VL_LINIE:st==='pixie'?[[0,40],[35,38],[58,30],[70,4],[82,-2],[105,-8],[135,-16],[180,-18]]:st==='abenteuer'?AB_LINIE:hoch?[[0,42],[35,38],[58,26],[72,4],[90,-6],[112,-21],[140,-37],[180,-43]]:kurz?[[0,40],[35,38],[58,30],[70,4],[82,-4],[105,-14],[135,-23],[180,-27]]:st==='fee'?[[0,40],[35,38],[58,30],[70,8],[82,4],[95,4],[104,-8],[118,-26],[145,-38],[180,-42]]/* Ohren frei */:[[0,40],[35,38],[58,30],[70,4],[82,-8],[105,-25],[135,-38],[180,-42]],ziele,
   /* Lockenfee: oben zwei runde Kuppen neben dem Scheitel */st==='vierlocken'?vlBausch:st==='abenteuer'?abBausch:null,st==='vierlocken'?vlVorn:null,st==='vierlocken'||st==='abenteuer');
  /* ---------- Pony: ein weicher Schwung, reicht bis knapp über die Augen ---------- */
@@ -18176,7 +18199,7 @@ function haarBau(st,hc,hut,gc,ohr){const B={pos:[],col:[],hs:[],idx:[],naht:[],f
   case'fee':{/* Feenhaar (Nisis Feen-Blätter): glatt und lang, die Ohren schauen heraus, davor eine Strähne; hinten läuft es zur Mitte spitz zu und legt sich an den Rücken */
     for(const s of[-1,1]){Sw([[s*34,80,1.07],[s*58,46,1.12],[s*68,12,1.13],[s*69,-32,1.145],[s*66,-72,1.125],[s*60,-101,1.02]],{w:0.2,th:0.058,spitz:0.45,rund:1.6});
       Sw([[s*30,82,1.065],[s*52,52,1.1],[s*66,28,1.11],[s*70,4,1.11]],{w:0.14,th:0.045,spitz:0.4},true)}
-    const bahn=(az,len,m,w,unten,spitz=0.62,rund=1.7)=>{const s=Math.sign(az),A=Math.abs(az),zu=k=>s*(A+(180-A)*k*hSm(108,140,A));
+    const bahn=(az,len,m,w,unten,spitz=0.62,rund=1.7)=>{if(rO&&Math.abs(az)<120)az+=9*Math.sign(az);const s=Math.sign(az),A=Math.abs(az),zu=k=>s*(A+(180-A)*k*hSm(108,140,A));
       Sw([[az*0.82,85,1.06],[az,50,m-0.012],[az,10,m],[zu(0),-len*0.28,m+0.012],[zu(0.06),-len*0.55,m-0.035],[zu(0.17),-len*0.8,lerp(m,unten,0.75)],[zu(0.3),-len,unten]],{w,th:w*0.27,halo:0.6,spitz,rund,rille:0.07},false,48)};
     /* außen bis zur Schulter, zur Mitte hin immer länger */
     const lg=A=>96+24*Math.pow(clamp((A-108)/72,0,1),1.25),unten=A=>lerp(1.19,0.67,hSm(108,158,A));
@@ -18202,7 +18225,7 @@ function haarBau(st,hc,hut,gc,ohr){const B={pos:[],col:[],hs:[],idx:[],naht:[],f
     for(const[d,bis]of[[1,0.95],[-1,0.89]]){const Q=[0.56,0.7,0.82,bis].map((t,i)=>cu.getPointAt(t).addScaledVector(quer,d*[0.03,0.09,0.13,0.17][i]).toArray());S(hXYZ(Q,24),{w:0.085,th:0.055,quer,halo:0.6,rille:0.06,prof:t=>Math.min(1,0.5+t*2)*Math.pow(Math.max(0,1-t*t*t),0.9)+0.02})}
     B.frei.push([v0,B.pos.length/3]);hGummiKopf(B,118,-8,0.165,0.052,rosa)}break;
   case'twin':{for(const s of[-1,1]){
-      schwanz(HSCHWANZ.twin(s,ohr),1.05,0.11,0.09,new R.Vector3(0,0,-s),[[0,0,0.19],[-1,0.2,0.15],[1,0.2,0.15],[-1.7,0.9,0.11],[1.7,0.9,0.11],[0,1,0.14]]);hGummiKopf(B,s*108,42,0.18,0.058,rosa)}fein(48)}break;
+      schwanz(HSCHWANZ.twin(s,ohr===true),1.05,0.11,0.09,new R.Vector3(0,0,-s),[[0,0,0.19],[-1,0.2,0.15],[1,0.2,0.15],[-1.7,0.9,0.11],[1.7,0.9,0.11],[0,1,0.14]]);hGummiKopf(B,s*108,42,0.18,0.058,rosa)}fein(48)}break;
   case'wony':{for(const s of[-1,1]){
       /* hohe Zöpfe mit weichen S-Wellen: alle Strähnen schwingen fast gleich und trennen sich an den eingerollten Spitzen */
       const mitte=new R.CatmullRomCurve3([hOrt(s*83,43,0.85),hOrt(s*83,43,1.1),hOrt(s*88,39,1.33),hOrt(s*110,19,1.44),[s*1.05,-0.16,-0.52],[s*1.04,-0.6,-0.42],[s*1.07,-1.0,-0.37],[s*1.13,-1.36,-0.31]].map(p=>new R.Vector3(...p)),false,'centripetal'),
@@ -18216,8 +18239,8 @@ function haarBau(st,hc,hut,gc,ohr){const B={pos:[],col:[],hs:[],idx:[],naht:[],f
       /* sanft gewellte Strähne vor dem Ohr */
       Sw([[s*50,62,1.1],[s*70,30,1.13],[s*78,-4,1.125],[s*76,-26,1.125],[s*79,-45,1.11],[s*76,-62,1.09]],{w:0.11,th:0.04,spitz:0.55},false,48)}}break;
   case'zopf':{for(const s of[-1,1]){
-      const cu=new R.CatmullRomCurve3(HZOPF(s).map(p=>new R.Vector3(...p)),false,'centripetal'),v0=B.pos.length/3;
-      hFlecht(B,cu,new R.Vector3(s,0,0),0.18,0.12,0.08);hGummiKopf(B,s*112,-14,0.165,0.05,rosa);
+      const cu=new R.CatmullRomCurve3(HZOPF(s,zopfAz).map(p=>new R.Vector3(...p)),false,'centripetal'),v0=B.pos.length/3;
+      hFlecht(B,cu,new R.Vector3(s,0,0),0.18,0.12,0.08);hGummiKopf(B,s*zopfAz,-14,0.165,0.05,rosa);
       /* Ende: Gummi und Quaste, die nach außen schwingt */
       const e=cu.getPointAt(1),T=cu.getTangentAt(1),u=new R.Vector3(0,0,1).cross(T).normalize(),v=T.clone().cross(u),P=[],N=[];
       for(let i=0;i<24;i++){const a=i/24*PI*2,d=u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v,Math.sin(a));P.push(e.clone().addScaledVector(d,0.1));N.push(d)}hReif(B,P,N,0.045,rosa);
@@ -18246,7 +18269,8 @@ function haarBau(st,hc,hut,gc,ohr){const B={pos:[],col:[],hs:[],idx:[],naht:[],f
   case'flecht':case'flechts':{const bandC=gc??(st==='flechts'?0xf29a32:0x8a5230);
     for(const s of[-1,1]){
       /* weiche Lagen, die von oben in den Zopfansatz laufen */
-      for(const[c,w]of[[[[s*96,66,1.09],[s*101,28,1.14],[s*108,0,1.15],[s*116,-23,1.11]],0.2],[[[s*140,70,1.08],[s*142,30,1.14],[s*132,-4,1.15],[s*118,-25,1.11]],0.24],[[[s*176,62,1.07],[s*170,14,1.11],[s*150,-27,1.13],[s*124,-29,1.09]],0.24]])Sw(c,{w,th:w*0.28,spitz:0.82},false,40);
+      const d=rO?9:0;/* runde Ohren: die vordere Lage läuft hinter dem Ohr */
+      for(const[c,w]of[[[[s*96,66,1.09],[s*(101+d*0.6),28,1.14],[s*(108+d),0,1.15],[s*(116+d*0.6),-23,1.11]],0.2],[[[s*140,70,1.08],[s*142,30,1.14],[s*132,-4,1.15],[s*118,-25,1.11]],0.24],[[[s*176,62,1.07],[s*170,14,1.11],[s*150,-27,1.13],[s*124,-29,1.09]],0.24]])Sw(c,{w,th:w*0.28,spitz:0.82},false,40);
       const cu=new R.CatmullRomCurve3(HFLECHT(s).map(p=>new R.Vector3(...p)),false,'centripetal'),v0=B.pos.length/3;
       hFlecht(B,cu,new R.Vector3(s,0,0),0.19,0.135,0.06);
       /* Ende: Band und Quaste */
@@ -18263,7 +18287,7 @@ function haarBau(st,hc,hut,gc,ohr){const B={pos:[],col:[],hs:[],idx:[],naht:[],f
     for(const s of[-1,1]){Sw([[s*30,82,1.07],[s*62,46,1.12],[s*80,12,1.14],[s*86,-18,1.2]],{w:0.14,th:0.045,spitz:0.35,rund:1.2},true)}
     S(hXYZ([[0,0.8,-0.14],[0.03,0.95,-0.06],[0.17,0.97,0.06],[0.32,0.9,0.18]]),{w:0.15,th:0.05,spitz:0.3,rund:1.2})}break;
  }
- if(hut==='zylinder'&&(st==='pferd'||st==='twin'||st==='wony'||st==='vierlocken'))for(const[a,b]of B.oben||B.frei)for(let i=a;i<b;i++){const q=i*3,w=hSm(-0.45,0.35,B.pos[q+1]);B.pos[q]*=1+(ohr&&st==='twin'?0.11:0.05)*w;B.pos[q+1]-=0.38*w;B.pos[q+2]*=1+0.05*w;const k=Math.cos(HZYL.kipp),n=Math.sin(HZYL.kipp),y=B.pos[q+1]-HZYL.y,z=B.pos[q+2],v=y*n+z*k;let u=y*k-z*n;const rw=Math.hypot(B.pos[q],v),vl=st==='vierlocken',g=vl?1-hSm(1.1,1.34,rw):rw<0.93?1:0;
+ if(hut==='zylinder'&&(st==='pferd'||st==='twin'||st==='wony'||st==='vierlocken'))for(const[a,b]of B.oben||B.frei)for(let i=a;i<b;i++){const q=i*3,w=hSm(-0.45,0.35,B.pos[q+1]);B.pos[q]*=1+(ohr===true&&st==='twin'?0.11:0.05)*w;B.pos[q+1]-=0.38*w;B.pos[q+2]*=1+0.05*w;const k=Math.cos(HZYL.kipp),n=Math.sin(HZYL.kipp),y=B.pos[q+1]-HZYL.y,z=B.pos[q+2],v=y*n+z*k;let u=y*k-z*n;const rw=Math.hypot(B.pos[q],v),vl=st==='vierlocken',g=vl?1-hSm(1.1,1.34,rw):rw<0.93?1:0;
   /* Lockenfee: oben rund bis unter die Krempe (seitlich ist sie hochgebogen), nach außen weich auslaufend, sonst zackt der Rand */
   const k0=vl?0.08*hSm(0.7,1.05,Math.abs(B.pos[q]))-0.16:-0.09;if(g&&u>k0){u+=((vl?k0+0.12*Math.tanh((u-k0)/0.12):k0+(u-k0)*0.06)-u)*g;B.pos[q+1]=HZYL.y+u*k+v*n;B.pos[q+2]=-u*n+v*k}}
  if(hut==='strohhut'&&(st==='pferd'||st==='twin'||st==='wony'||st==='vierlocken'))for(const[a,b]of B.oben||B.frei)for(let i=a;i<b;i++){const q=i*3,l=Math.hypot(B.pos[q],B.pos[q+2])||1,ab=st==='pferd'?0.04:0.1;
@@ -18271,14 +18295,14 @@ function haarBau(st,hc,hut,gc,ohr){const B={pos:[],col:[],hs:[],idx:[],naht:[],f
   B.pos[q]+=B.pos[q]/l*ab;B.pos[q+2]+=B.pos[q+2]/l*ab;B.pos[q+1]-=st==='pferd'?0.68:0.52;
   const k=Math.cos(HSTR.kipp),n=Math.sin(HSTR.kipp),y=B.pos[q+1]-HSTR.y,z=B.pos[q+2],v=y*n+z*k;let u=y*k-z*n;const rw=Math.hypot(B.pos[q],v),vl=st==='vierlocken',g=vl?1-hSm(1.22,1.5,rw):rw<1.3?1:0,k0=vl?-0.175:-0.15;if(g&&u>k0){u+=((vl?k0+0.14*Math.tanh((u-k0)/0.14):k0+(u-k0)*0.05)-u)*g;B.pos[q+1]=HSTR.y+u*k+v*n;B.pos[q+2]=-u*n+v*k}}
  if(hut)for(let i=0;i<B.pos.length/3;i++){if(B.frei.some(([a,b])=>i>=a&&i<b))continue;hDruck(B.pos,i*3,hut)}
- if(ohr)for(let i=0;i<B.pos.length/3;i++){if(B.frei.some(([a,b])=>i>=a&&i<b))continue;hOhr(B.pos,i*3)}
+ if(ohr){const x0=rohrX()*HRX/kum(0,0);for(let i=0;i<B.pos.length/3;i++){if(B.frei.some(([a,b])=>i>=a&&i<b))continue;if(ohr===true)hOhr(B.pos,i*3);else hOhrRund(B.pos,i*3,x0)}}
  const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(B.pos,3));g.setAttribute('color',new R.Float32BufferAttribute(B.col,3));g.setAttribute('aH',new R.Float32BufferAttribute(B.hs,3));g.setIndex(B.idx);g.computeVertexNormals();
  /* Nähte der Rundkörper glätten */
  const no=g.attributes.normal,a=new R.Vector3(),b=new R.Vector3();for(const[v0,W,H]of B.naht)for(let j=0;j<=H;j++){const l=v0+j*(W+1),r=l+W;a.fromBufferAttribute(no,l);b.fromBufferAttribute(no,r);a.add(b).normalize();no.setXYZ(l,a.x,a.y,a.z);no.setXYZ(r,a.x,a.y,a.z)}
  for(const[i,x,y,z]of B.no)no.setXYZ(i,x,y,z);/* modellierte Locken: ihre glatten Normalen */
  g.userData.frei=B.frei;g.computeBoundingSphere();return g}
 /* die letzten 24 Frisuren bleiben gemerkt, ältere geben ihren Grafikspeicher frei */
-function haarNetz(st,c,hut,gc,ohr){hut=HDRUCK[hut]?hut:'';const key=st+'|'+c+'|'+hut+'|'+(gc??'')+(ohr?'|o':'');if(!HAIRGEO[key]){HAIRGEO[key]=haarBau(st,c,hut,gc,ohr);HAIRMERK.push(key);if(HAIRMERK.length>24){const alt=HAIRMERK.shift();HAIRGEO[alt].dispose();delete HAIRGEO[alt]}}return HAIRGEO[key]}
+function haarNetz(st,c,hut,gc,ohr){hut=HDRUCK[hut]?hut:'';const key=st+'|'+c+'|'+hut+'|'+(gc??'')+(ohr?'|'+ohr:'');if(!HAIRGEO[key]){HAIRGEO[key]=haarBau(st,c,hut,gc,ohr);HAIRMERK.push(key);if(HAIRMERK.length>24){const alt=HAIRMERK.shift();HAIRGEO[alt].dispose();delete HAIRGEO[alt]}}return HAIRGEO[key]}
 /* vier Stoffschleifen, jede sitzt AUF ihrem Haargummi (Nisi, 23.12.): Platz aus denselben Daten wie der Gummi-Ring.
    oben links rosa, rechts flieder, unten beide flieder und nach vorne gedreht */
 function lockenSchleifen(h,hut,gc){const oben=hut!=='strohhut'&&hut!=='zylinder';
@@ -18771,13 +18795,13 @@ function fluegelUeberHaar(body,w){const Z=new Map(),p=new R.Vector3(),M=new R.Ma
  w.traverse(o=>{if(o.isMesh)punkte(o,()=>{if(Math.abs(p.x)<0.32&&p.y-w.position.y<0.34)return;/* an der Wurzel darf die Haarspitze darüber liegen */const i=Math.floor(p.x/F),j=Math.floor(p.y/F);let n=-9;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const z=Z.get((i+a)+','+(j+b));if(z!==undefined)n=Math.max(n,p.z-z+0.025)}if(n>0)not_.push(n,Math.max(0,p.y-w.position.y))})});
  w.children.forEach((f,i)=>f.rotation.y=alt[i]);
  if(!not_.length)return;
- let dm=0,weit=9,kosten=9;for(let d=0;d<=0.4801;d+=0.02){let t=0;for(let i=0;i<not_.length;i+=2)t=Math.max(t,not_[i]-d*not_[i+1]);const c=t+0.3*d;if(c<kosten){kosten=c;dm=d;weit=t}}
+ let dm=0,weit=9,kosten=9;for(let d=0;d<=0.6601;d+=0.02){let t=0;for(let i=0;i<not_.length;i+=2)t=Math.max(t,not_[i]-d*not_[i+1]);const c=(t<0.045?0:t)+0.3*d;/* lieber etwas mehr neigen als an Stielen abrücken */if(c<kosten){kosten=c;dm=d;weit=t}}
  const vor=-w.rotation.x,neu=Math.atan(Math.tan(vor)+dm);w.rotation.x=-neu;
  for(const f of w.children){const u=f.getObjectByName('feeUnten');u.rotation.x=u.userData.a=Math.min(1,u.userData.a+neu-vor)}
  weit=Math.min(weit,0.6);if(weit<0.045)return;w.position.z-=weit;/* so wenig verdeckt die Haarspitze ohnehin */
  /* sonst bekommt jeder Flügel seinen eigenen Stiel bis zum Rücken */
  const d=weit/w.scale.x,dy=-Math.sin(neu)*d,dz=Math.cos(neu)*d;/* die Flügel sind geneigt, der Stiel zeigt trotzdem waagerecht zum Rücken */
- for(const f of w.children.filter(o=>o.isGroup))AM(w,PG.s,w.userData.ansatz,f.position.x,0.01+dy/2,dz/2+0.01,0.13,0.14,d+0.1,neu,0,0,0.3)}
+ for(const f of w.children.filter(o=>o.isGroup))AM(w,PG.s,w.userData.ansatz,f.position.x,0.01+dy/2,dz/2+0.01,0.08,0.09,d+0.1,neu,0,0,0.3)}
 function chFluegel(par,art,x0,y0,z0,sc){const g=new R.Group();g.name='ruecken';g.position.set(0,y0,z0);g.scale.setScalar(sc);par.add(g);
  const V=(x,y,z=0)=>new R.Vector3(x,y,z),neu=FEEN_ART[art],fee=art==='feen'||!!neu;if(neu)g.userData.ansatz=new R.Color(neu.innen).getHex();
  for(const s of[-1,1]){const f=new R.Group();f.position.x=s*x0/sc;f.scale.x=s;f.rotation.y=s*0.3;g.add(f);
@@ -19482,7 +19506,7 @@ function gartenKleid(body,f){const V=(x,y,z)=>new R.Vector3(x,y,z),biegen=[],
  grad=p=>{const e=0.004;return V(f(p.x+e,p.y,p.z)-f(p.x-e,p.y,p.z),f(p.x,p.y+e,p.z)-f(p.x,p.y-e,p.z),f(p.x,p.y,p.z+e)-f(p.x,p.y,p.z-e)).normalize()},
  /* Punkt mit Abstand ab über dem Rumpf */
  haut=(p,ab)=>{const q=p.clone();for(let i=0;i<5;i++)q.addScaledVector(grad(q),(ab-f(q.x,q.y,q.z))*0.9);return q},
- vorn=(x,y,ab)=>aufRumpf(f,[x,y,0],[0,0,1],ab),hinten=(x,y,ab)=>aufRumpf(f,[x,y,0],[0,0,-1],ab),
+ vorn=(x,y,ab)=>aufRumpf(f,[x*CH_S,y,0],[0,0,1],ab),hinten=(x,y,ab)=>aufRumpf(f,[x*CH_S,y,0],[0,0,-1],ab),
  flach=(m,c)=>{m.material=pmat2(c);body.add(m);return m};
  const yg=1.55;
  /* Rundausschnitt vom Shirt */
@@ -19709,72 +19733,131 @@ function face3d(h,f){const zs=(x,y)=>HRZ*Math.sqrt(Math.max(0,1-(x/HRX)**2-(y/HR
 const ANI={katze:[0xffb56b,0xffe6cc],hase:[0xfff2ee,0xffb0c8],fuchs:[0xf07a2a,0xffffff],baer:[0xb07a4a,0xf2d2a8],panda:[0xfdfdfb,0x45404e],frosch:[0x82d66a,0xeaffc0]};
 /* Chibi-Kopf: oben genau das alte Ei (Frisuren und Hüte passen weiter), unten volle Wangen und ein weiches Kinn.
    Das Gesicht ist auf kleine Flicken gemalt, die sich an diese Form anschmiegen. */
-/* Punkt [x,z] auf der Höhe y beim Winkel f (0 = Nase, PI/2 = Seite). Hinten bleibt es das Ei, damit die Haare passen;
-   die vollen Bäckchen und das kleine Kinn gibt es nur vorne. */
-const KINN=1.035,kopfP=(y,f,rund)=>{const c=Math.cos(f),si=Math.sin(f),tu=Math.min(1,Math.abs(y)/HRY),ei=Math.sqrt(Math.max(0,1-tu*tu));
- if(rund)return[HRX*ei*si,HRZ*ei*c];
- /* Profil: Stirn rund, darunter etwas flacher, dann ein kleines Kinn */
- const flach=1-0.03*Math.exp(-(((y+0.12)/0.25)**2))+0.035*Math.exp(-(((y+0.55)/0.14)**2)),v=clamp((c+0.05)/0.4,0,1),w=v*v*(3-2*v),vz=c>0?c*c*(3-2*c):0;
- let ah=HRX*ei,av=ah,bh=HRZ*ei,bv=HRZ*ei*flach,k=1;
- if(y<0){const t=Math.min(1,-y/(HRY*KINN)),q=Math.min(1,t/0.35);
-  av=HRX*Math.pow(1-Math.pow(t,3.5),0.56)*(1-0.018*q*q*(3-2*q));bv=HRZ*Math.pow(1-Math.pow(t,4.6),0.45)*flach;
-  if(c>0)k=1-0.04*Math.min(1,t*1.7)**2;
-  /* hinten bleibt es exakt das Ei (sonst blitzt es zwischen Kopf und Haaren), nur ganz unten schließt es sich zum Kinn */
-  ah=Math.min(av,HRX*ei);bh=HRZ*Math.min(ei,av/HRX)}
- const x=(ah+(av-ah)*w)*Math.sign(si)*Math.pow(Math.abs(si),k),z=(bh+(bv-bh)*vz)*Math.sign(c)*Math.pow(Math.abs(c),k);return[x,z]};
+/* Kopf nach Nisis haarlosem Blatt: die Umrisse sind Zeile für Zeile nachgezeichnet, [Bildzeile, halbe Breite, vorne (ohne Nase), hinten] in Bildpunkten.
+   Maße ändern heißt: neu nachzeichnen, nicht den Kopf strecken (dann ziehen sich die Augen mit, Nisi 23.12.) */
+const KUM=[[378,121,129,128],[402,119,128.5,126],[420,117.5,128,121],[440,113.5,128,113],[460,108,127.5,101],[478,102,126.5,84],[490,96,124.5,68],[502,88,120.5,50],[514,76,114,34],[522,62,108,23],[528,48,101,17],[532,37,95,12],[534.5,26,70,8],[536.5,0,0,0]];
+/* weiche Kurve durch Stützpunkte, die nie überschwingt */
+const monoton=(X,Y)=>{const n=X.length,d=[],m=[];for(let i=0;i<n-1;i++)d[i]=(Y[i+1]-Y[i])/(X[i+1]-X[i]);m[0]=d[0];m[n-1]=0;for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:2/(1/d[i-1]+1/d[i]);
+ return x=>{x=Math.min(X[n-1],Math.max(X[0],x));let i=0;while(i<n-2&&x>X[i+1])i++;const h=X[i+1]-X[i],t=(x-X[i])/h,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*Y[i]+(t3-2*t2+t)*h*m[i]+(3*t2-2*t3)*Y[i+1]+(t3-t2)*h*m[i+1]}};
+const KOPFY=0.82,KPX=167.7,KTOP=0.70,KBOT=-0.877,
+ /* Zeilen im Zielbild -> Höhe am Kopf. 0.81 war der Scheitel dort; KTOP liegt tiefer (Nisi: Stirn kürzer), nur die Kuppel wird flacher */
+ kopfZeile=r=>0.81-(r-253.5)/KPX,
+ /* im Quadrat interpoliert, so bleiben Scheitel und Kinn rund */
+ KUMF=[1,2,3].map(k=>{const Z=KUM.slice().reverse();return monoton(Z.map(z=>kopfZeile(z[0])),Z.map(z=>z[k]*z[k]))}),
+ /* k: 0 halbe Breite, 1 vorne, 2 hinten. Über der breitesten Stelle (Zeile 378) eine runde Kuppel */
+ KMITTE=kopfZeile(378),kum=(k,y)=>{if(y<=KMITTE)return Math.sqrt(Math.max(0,KUMF[k](y)))/KPX;const n=k?2.2:2.3,t=Math.min(1,(y-KMITTE)/(KTOP-KMITTE));return KUM[0][k+1]*Math.pow(1-Math.pow(t,n),1/n)/KPX},
+ /* die Stupsnase: wie weit die Spitze je Höhe vorsteht */
+ NASE=[[492,0],[486,0.8],[482,1.8],[478,3.6],[473,5.4],[469,8],[466,9.2],[462,7],[458,4.4],[454,2.3],[450,0.6],[446,0]],nasF=monoton(NASE.map(z=>kopfZeile(z[0])),NASE.map(z=>z[1])),naseH=y=>nasF(y)/KPX,
+ /* Profil nur in der Mitte (Nasenwurzel tiefer, Mund etwas vor): über die ganze Breite gäbe das Lichtstreifen */
+ MITP=[[514,0],[502,0.5],[490,2.5],[478,3],[460,-1.5],[440,-6.5],[420,-4],[402,-2],[378,0]],mitF=monoton(MITP.map(z=>kopfZeile(z[0])),MITP.map(z=>z[1])),mitH=y=>mitF(y)/KPX;
+/* Punkt [x,z] auf der Höhe y beim Winkel f (0 = Nase, PI/2 = Seite) */
+const kopfP=(y,f,rund,glatt)=>{const c=Math.cos(f),si=Math.sin(f);
+ if(rund){const e=Math.sqrt(Math.max(0,1-Math.min(1,Math.abs(y)/HRY)**2));return[HRX*e*si,HRZ*e*c]}
+ /* Querschnitt leicht kantig-rund, hinten unten zum Nacken hin schmaler */
+ const vn=2.4+0.45*hSm(0.15,0.85,-y),hn=2.3-0.35*hSm(0.2,0.85,-y),p=2/(hn+(vn-hn)*hSm(-0.6,0.6,c));
+ /* am Unterkiefer liegt die breiteste Stelle weiter vorne: von schräg schlanker, von vorne und der Seite gleich */
+ const x=kum(0,y)*Math.sign(si)*Math.pow(Math.abs(si),p),z0=Math.min(0.14*hSm(0.38,0.62,-y),0.45*kum(1,y)),z=z0+(c>0?kum(1,y)-z0:-kum(2,y)-z0)*Math.pow(Math.abs(c),p);
+ /* vorne: die Augenpartie sitzt etwas zurück (gleichmäßig, damit die Augen nach außen gewölbt bleiben), dazu die Stupsnase */
+ return[x,c>0?z-(glatt?0:1)*0.072*hSm(0.02,0.2,Math.abs(x))*hSm(-0.8,-0.44,y)*(1-hSm(-0.04,0.22,y))*hSm(0.2,0.62,c)+naseH(y)*Math.exp(-((x/0.05)**2))+mitH(y)*Math.exp(-((x/0.17)**2)):z]};
 /* z der Vorderseite über (x,y) */
-const kopfZ=(x,y,rund)=>{const ax=Math.abs(x);let a=kopfP(y,0,rund);for(let i=1;i<=48;i++){const q=kopfP(y,i/48*Math.PI/2,rund);if(q[0]>=ax){const u=(ax-a[0])/((q[0]-a[0])||1);return a[1]+(q[1]-a[1])*u}a=q}return a[1]};
+const kopfZ=(x,y,rund)=>{const ax=Math.abs(x);let a=kopfP(y,0,rund);for(let i=1;i<=48;i++){const q=kopfP(y,(i/48)**2*Math.PI/2,rund);if(q[0]>=ax){const u=(ax-a[0])/((q[0]-a[0])||1);return a[1]+(q[1]-a[1])*u}a=q}return a[1]};
 let KOPFGE=null;
-function kopfGeo(){if(KOPFGE)return KOPFGE;const NV=44,NU=64,P=[0,HRY,0],I=[];
- for(let j=1;j<NV;j++){const c0=Math.cos(j/NV*Math.PI),y=HRY*c0*(c0<0?KINN:1);for(let i=0;i<NU;i++){const[x,z]=kopfP(y,i/NU*Math.PI*2);P.push(x,y,z)}}
- P.push(0,-HRY*KINN,0);const r=(j,i)=>1+(j-1)*NU+i%NU,u=P.length/3-1;
+function kopfGeo(){if(KOPFGE)return KOPFGE;const NU=96,I=[],P=[0,KTOP,0],Q=[0,1,0],Y=[];
+ for(let j=1;j<56;j++){const c0=Math.cos(j/56*Math.PI);Y.push(c0*(c0<0?-KBOT:KTOP))}
+ /* an der Nase enger geteilt */
+ for(let y=-0.36;y>-0.58;y-=0.016)if(Y.every(v=>Math.abs(v-y)>0.007))Y.push(y);
+ Y.sort((a,b)=>b-a);const NV=Y.length+1;
+ /* Licht aus der glatten Form selbst (ohne Augenmulden), nicht aus den Dreiecken: ungleich enge Reihen gäben sonst Streifen */
+ const pkt=(y,f)=>{const[x,z]=kopfP(y,f,0,1);return[x,y,z]},E=0.004;
+ for(const y of Y)for(let i=0;i<NU;i++){const t=i/NU*Math.PI*2,f=t-0.55*Math.sin(t),[x,z]=kopfP(y,f);P.push(x,y,z);
+  const a=pkt(y,f+E),b=pkt(y,f-E),c=pkt(Math.min(KTOP,y+E),f),d=pkt(Math.max(KBOT,y-E),f),u=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],v=[c[0]-d[0],c[1]-d[1],c[2]-d[2]],
+   n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;Q.push(n[0]/l,n[1]/l,n[2]/l)}
+ P.push(0,KBOT,0);Q.push(0,-1,0);const r=(j,i)=>1+(j-1)*NU+i%NU,u=P.length/3-1;
  for(let i=0;i<NU;i++){I.push(0,r(1,i),r(1,i+1));for(let j=1;j<NV-1;j++)I.push(r(j,i),r(j+1,i),r(j,i+1),r(j,i+1),r(j+1,i),r(j+1,i+1));I.push(r(NV-1,i),u,r(NV-1,i+1))}
- const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return KOPFGE=g}
+ const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setAttribute('normal',new R.Float32BufferAttribute(Q,3));g.setIndex(I);return KOPFGE=schattenFarbe(g,(x,y,z,ny)=>hSm(0.42,0.85,-y)*hSm(-0.15,0.95,-ny))}
 const GM={};
 function malMat(key,w,h,mal){if(GM[key])return GM[key];const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.lineCap=x.lineJoin='round';mal(x,w,h);
  const t=new R.CanvasTexture(c);t.colorSpace=R.SRGBColorSpace;t.anisotropy=4;return GM[key]=new R.MeshStandardMaterial({map:t,transparent:true,roughness:0.55,metalness:0,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0.16,depthWrite:false,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-4})}
 /* Flicken um (cx,cy), Ursprung in der Mitte; z(x,y) ist die Fläche darunter */
+/* Schatten unterm Kinn (Nisi, Zielbild): Farbe je Ecke, auch der Hautschimmer dunkelt mit */
+function schattenFarbe(g,d,s=[0.16,0.3,0.32]){const P=g.attributes.position,N=g.attributes.normal,F=new Float32Array(P.count*3);
+ for(let i=0;i<P.count;i++){const k=d(P.getX(i),P.getY(i),P.getZ(i),N.getY(i));F.set([1-s[0]*k,1-s[1]*k,1-s[2]*k],i*3)}g.setAttribute('color',new R.BufferAttribute(F,3));return g}
+const KINNM={};function kinnMat(c,em){const k=c+'|'+em;if(KINNM[k])return KINNM[k];const h=hautMat(c,em),m=h.clone();m.vertexColors=true;
+ m.onBeforeCompile=s=>{h.onBeforeCompile(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance*=vColor;')};m.customProgramCacheKey=()=>'kinn';return KINNM[k]=m}
+let HALSG=null;const halsGeo=()=>HALSG||(HALSG=schattenFarbe(new R.CylinderGeometry(0.5,0.5,1,20,14),(x,y)=>hSm(-0.46,-0.02,y),[0.42,0.58,0.6]));
+/* Haare, Hüte und Schmuck sind fürs alte Ei (HRX, HRY, HRZ) gebaut. Sie werden Punkt für Punkt auf die Kopfform gezogen:
+   oben strahlenförmig von der Kopfmitte aus (keine Ecken), ab der Mitte abwärts nur waagrecht wie auf Höhe der Mitte (lange Haare folgen nicht dem Kinn) */
+let KOPFV=null;
+/* Verhältnis neue Kopfform : altes Ei in Richtung (Höhenwinkel, Seitenwinkel), einmal als Tabelle */
+function kopfVerh(e,f){if(!KOPFV){KOPFV=[];for(let j=0;j<=36;j++){const w=j/36*Math.PI/2,Z=[];for(let i=0;i<=72;i++){const g=i/72*Math.PI*2,x=Math.cos(w)*Math.sin(g),y=Math.sin(w),z=Math.cos(w)*Math.cos(g);let a=0,b=1.6;
+   for(let n=0;n<22;n++){const r=(a+b)/2,h=r*y;if(h<KTOP&&Math.pow(Math.abs(r*x)/kum(0,h),2.35)+Math.pow(Math.abs(r*z)/kum(z>0?1:2,h),2.35)<1)a=r;else b=r}
+   Z.push(a*Math.hypot(x/HRX,y/HRY,z/HRZ))}KOPFV.push(Z)}}
+ const u=Math.min(35.999,e/(Math.PI/2)*36),v=Math.min(71.999,((f/(Math.PI*2))+1)%1*72),j=u|0,i=v|0,a=u-j,b=v-i,T=KOPFV;
+ return(T[j][i]*(1-b)+T[j][i+1]*b)*(1-a)+(T[j+1][i]*(1-b)+T[j+1][i+1]*b)*a}
+function kopfZieh(p){const q=Math.hypot(p.x,p.z),f=Math.atan2(p.x,p.z);
+ if(p.y>0)return p.multiplyScalar(kopfVerh(Math.atan2(p.y,q),f));
+ const s=kopfVerh(0,f);p.x*=s;p.z*=s;p.y*=-KBOT/(HRY*1.075);return p}
+const WARPG=new Map();
+function kopfWarp(head){const v=new R.Vector3(),geh=(o,M)=>{for(const m of o.children){if(m.userData.sitzt||m.userData.ohr)continue;m.updateMatrix();const W=M.clone().multiply(m.matrix);
+  if(m.geometry&&!m.isSprite&&!m.isInstancedMesh&&Math.abs(W.determinant())>1e-9){const k=m.geometry.uuid+W.elements.map(e=>e.toFixed(3)).join();let g=WARPG.get(k);
+   if(!g){const I=W.clone().invert(),N=new R.Matrix3().getNormalMatrix(W),NI=N.clone().invert();g=m.geometry.clone();const P=g.attributes.position,Q=g.attributes.normal;
+    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(W);const a=v.clone(),b=kopfZieh(v.clone());
+     if(Q){const nx=b.x/(a.x||1e-6),ny=b.y/(a.y||1e-6),nz=b.z/(a.z||1e-6),n=new R.Vector3().fromBufferAttribute(Q,i).applyMatrix3(N).normalize();
+      n.set(n.x/(Math.abs(a.x)>0.02?nx:1),n.y/(Math.abs(a.y)>0.02?ny:1),n.z/(Math.abs(a.z)>0.02?nz:1)).applyMatrix3(NI).normalize();Q.setXYZ(i,n.x,n.y,n.z)}
+     b.applyMatrix4(I);P.setXYZ(i,b.x,b.y,b.z)}
+    g.boundingBox=null;g.computeBoundingSphere();WARPG.set(k,g)}
+   m.geometry=g}
+  geh(m,W)}};geh(head,new R.Matrix4())}
 function flicken(par,mat,cx,cy,w,h,z,ab=0.008,bauch=0){const N=14,P=[],U=[],I=[],z0=z(cx,cy);
  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const x=cx+(i/N-0.5)*w,y=cy+(j/N-0.5)*h;P.push(x-cx,y-cy,z(x,y)+ab+bauch*Math.max(0,1-(2*i/N-1)**2)*Math.max(0,1-(2*j/N-1)**2)-z0);U.push(i/N,j/N)}
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,a+1,b,b,a+1,b+1)}
  const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setAttribute('uv',new R.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
  const m=new R.Mesh(g,mat);m.position.set(cx,cy,z0);m.userData.flach=1;m.renderOrder=1;par.add(m);return m}
 const LID='#2c1730';
-/* Auge nach Zielbild, gezeichnet für das linke Auge (außen = links), 704x672 */
-function augeMat(art,s,farbe){const[,oben,mitte,unten,iris]=AUGEN[farbe]||AUGEN.lila,braun=farbe==='braun'||farbe==='dunkelbraun';return malMat('auge_'+art+s+(farbe in AUGEN?farbe:'lila'),352,336,x=>{
+/* Auge nach Zielbild (25778, Zeile für Zeile nachgezeichnet), linkes Auge (außen = links), 704x672 */
+function augeMat(art,s,farbe){const[,oben,mitte,unten,iris]=AUGEN[farbe]||AUGEN.lila,braun=farbe==='braun'||farbe==='dunkelbraun',lid='#250c2c';return malMat('auge_'+art+s+(farbe in AUGEN?farbe:'lila'),352,336,x=>{
  x.scale(0.5,0.5);x.save();if(s>0){x.translate(704,0);x.scale(-1,1)}
  const form=p=>{x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=6)x.bezierCurveTo(...p.slice(i,i+6));x.closePath()},
-  oval=(cx,cy,rx,ry,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill()},
-  bogen=(p,d)=>{x.strokeStyle=LID;x.lineWidth=d;x.beginPath();x.moveTo(p[0],p[1]);x.bezierCurveTo(...p.slice(2));x.stroke()},
-  zacke=(a,b,c)=>{x.fillStyle=LID;form([...a,...a,...b,...b,...b,...c,...c]);x.fill()};
- if(art==='zu'){bogen([138,392,232,500,520,512,664,386],46);zacke([140,372],[46,372],[176,438]);zacke([186,424],[116,510],[262,466]);x.restore();return}
- if(art==='froh'){bogen([138,450,228,296,522,296,664,450],50);zacke([150,416],[40,398],[132,472]);zacke([190,372],[112,306],[244,344]);x.restore();return}
- /* Augapfel mit dem weißen Halbmond außen */
- form([430,99, 258,100,128,240,128,410, 128,556,272,660,450,656, 570,652,665,530,665,377, 665,226,568,99,430,99]);x.fillStyle='#fbf8f7';x.fill();
- const q=art==='wow'?0.9:1,ix=448,iy=377;
- const g=x.createLinearGradient(0,iy-278*q,0,iy+278*q);g.addColorStop(0,oben);g.addColorStop(0.62,mitte);g.addColorStop(1,unten);
- oval(ix,iy,217*q,278*q,g);
+  oval=(cx,cy,rx,ry,c,w=0)=>{x.fillStyle=c;x.beginPath();x.ellipse(cx,cy,rx,ry,w,0,7);x.fill()},
+  bogen=(p,d)=>{x.strokeStyle=lid;x.lineWidth=d;x.beginPath();x.moveTo(p[0],p[1]);x.bezierCurveTo(...p.slice(2));x.stroke()},
+  zacke=(a,b,c)=>{x.fillStyle=lid;form([...a,...a,...b,...b,...b,...c,...c]);x.fill()},
+  klein=()=>{x.translate(360,377);x.scale(0.9,0.9);x.translate(-360,-377)};
+ if(art==='zu'){klein();bogen([138,392,232,500,520,512,664,386],46);zacke([140,372],[46,372],[176,438]);zacke([186,424],[116,510],[262,466]);x.restore();return}
+ if(art==='froh'){klein();bogen([138,450,228,296,522,296,664,450],50);zacke([150,416],[40,398],[132,472]);zacke([190,372],[112,306],[244,344]);x.restore();return}
+ const q=art==='wow'?0.9:1,ix=451,iy=400;
+ /* Augapfel mit dem weißen Halbmond außen, oben leicht verschattet */
+ const w=x.createLinearGradient(0,150,0,560);w.addColorStop(0,'#c6bac9');w.addColorStop(0.55,'#f6eff5');w.addColorStop(1,'#fffbfd');form([475,174,407,145,318,155,250,213,189,275,165,347,168,418,172,548,298,669,451,671,570,669,647,542,647,373,647,262,577,174,475,174]);x.fillStyle=w;x.fill();
+ const g=x.createLinearGradient(0,iy-268*q,0,iy+268*q);g.addColorStop(0,oben);g.addColorStop(0.62,mitte);g.addColorStop(1,unten);
+ oval(ix,iy,198*q,268*q,g);
  x.save();x.translate(ix,iy);x.scale(q,q);x.translate(-ix,-iy);
- form([330,420, 296,446,276,490,292,528, 322,590,388,616,450,616, 522,616,580,580,600,522, 614,478,602,440,574,420, 552,482,510,512,450,512, 390,512,346,482,330,420]);x.fillStyle=iris;x.fill();x.restore();
- /* Lid mit zwei Wimpernspitzen */
- form([126,442, 114,392,100,346,80,318, 60,286,36,258,10,232, 40,224,70,226,100,232, 86,188,66,140,50,92, 88,102,122,122,154,136, 208,58,292,20,392,20, 534,20,654,128,670,260, 678,270,684,280,690,290, 674,284,658,276,644,264, 608,170,522,101,424,101, 280,104,150,232,126,442]);x.fillStyle=LID;x.fill();
+ /* heller Halbmond: in der Mitte am hellsten, rundum ein feiner dunkler Rand */
+ const h=x.createRadialGradient(ix,iy+165,30,ix,iy+165,200);h.addColorStop(0,iris);h.addColorStop(0.55,iris);h.addColorStop(1,unten);
+ form([287,502,287,581,359,646,451,649,543,649,625,555,627,451,597,435,570,435,550,443,529,490,495,528,451,529,407,528,369,493,358,451,332,457,301,474,287,502]);x.fillStyle=h;x.fill();
+ x.strokeStyle=mitte;x.lineWidth=17;x.globalAlpha=0.85;x.beginPath();x.ellipse(ix,iy,190,260,0,0,7);x.stroke();x.globalAlpha=1;x.restore();
+ /* Lid mit zwei kurzen Wimpernschwüngen und dem feinen Ausläufer außen */
+ form([42,266,66,259,110,264,140,246,120,223,97,197,91,161,120,159,155,174,187,173,243,122,318,87,393,87,516,90,642,191,651,314,653,340,651,360,642,373,642,282,591,174,475,174,407,146,311,158,244,223,190,275,166,340,167,399,168,441,170,467,167,490,141,451,120,399,117,340,93,331,59,308,42,266]);x.fillStyle=lid;x.fill();
  x.restore();
  /* ein Glanzlicht, bei beiden Augen links oben */
- const mx=s>0?704-ix:ix;oval(mx-84*q,iy-129*q,72*q,74*q,'#fdfefc');if(braun&&art!=='wow')oval(mx+88*q,iy+96*q,30*q,30*q,'#fdf3ec')})}
-function mundMat(art,dunkel){const m=malMat('mund_'+art+(dunkel?'_d':''),256,160,x=>{const rot=dunkel?'#3a1710':'#8a4f3a';x.lineCap=x.lineJoin='round';x.strokeStyle=rot;x.lineWidth=8;
+ const mx=s>0?704-ix:ix;oval(mx-66*q,iy-122*q,61*q,81*q,'#fdfefc',0.14);if(braun&&art!=='wow')oval(mx+84*q,iy+90*q,28*q,28*q,'#fdf3ec')})}
+function mundMat(art,dunkel,fein){const m=malMat('mund_'+art+(dunkel?'_d':'')+(fein?'_f':''),256,160,x=>{const rot=dunkel?'#3a1710':'#8a4f3a';x.lineCap=x.lineJoin='round';x.strokeStyle=rot;x.lineWidth=8;
  if(art==='grin'||art==='wow'){x.translate(128,66);x.scale(0.72,0.72);x.translate(128*-1,-60)}
  if(art==='grin'){x.fillStyle='#7a1f3a';x.beginPath();x.moveTo(58,52);x.quadraticCurveTo(128,66,198,52);x.quadraticCurveTo(186,132,128,132);x.quadraticCurveTo(70,132,58,52);x.fill();x.lineWidth=8;x.stroke();x.save();x.clip();x.fillStyle='#ff7f9e';x.beginPath();x.ellipse(128,130,46,28,0,0,7);x.fill();x.restore();return}
  if(art==='wow'){x.fillStyle='#7a1f3a';x.beginPath();x.ellipse(128,82,28,36,0,0,7);x.fill();x.lineWidth=8;x.stroke();return}
  if(art==='cat'){x.beginPath();x.moveTo(70,58);x.quadraticCurveTo(92,104,128,66);x.quadraticCurveTo(164,104,186,58);x.stroke();return}
- x.lineWidth=14;x.beginPath();x.moveTo(62,65);x.bezierCurveTo(92,104,164,104,194,65);x.stroke()});m.emissiveIntensity=0.34;return m}
-const wangeMat=()=>{const m=malMat('wange',128,96,x=>{x.translate(64,48);x.scale(1,0.7);const g=x.createRadialGradient(0,0,0,0,0,62);g.addColorStop(0,'rgba(240,118,138,.74)');g.addColorStop(0.8,'rgba(240,118,138,.68)');g.addColorStop(1,'rgba(240,118,138,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,62,0,7);x.fill()});m.emissiveIntensity=0.34;return m};
+ x.lineWidth=fein?11:14;x.beginPath();x.moveTo(62,65);x.bezierCurveTo(92,104,164,104,194,65);x.stroke()});m.emissiveIntensity=0.34;return m}
+const wangeMat=zart=>{const f=zart?'rgba(244,128,126,':'rgba(240,118,138,',m=malMat(zart?'wangez':'wange',128,96,x=>{x.translate(64,48);x.scale(1,0.7);const g=x.createRadialGradient(0,0,0,0,0,62);g.addColorStop(0,f+(zart?'.58)':'.74)'));g.addColorStop(0.8,f+(zart?'.5)':'.68)'));g.addColorStop(1,f+'0)');x.fillStyle=g;x.beginPath();x.arc(0,0,62,0,7);x.fill()});m.emissiveIntensity=0.34;return m};
+/* Brauen: feiner Bogen in der Haarfarbe, etwas dunkler */
+function braueMat(s,haar){const c=new R.Color(haar??0x8b563b).lerp(new R.Color(0x3a1d14),0.3).getStyle();const m=malMat('braue'+s+c,128,48,x=>{if(s>0){x.translate(128,0);x.scale(-1,1)}
+ x.fillStyle=c;x.beginPath();x.moveTo(12,33);x.bezierCurveTo(36,12,80,8,117,25);x.quadraticCurveTo(121,31,113,32);x.bezierCurveTo(80,19,42,21,15,37);x.quadraticCurveTo(10,37,12,33);x.fill()});m.emissiveIntensity=0.34;return m}
+/* weicher Schatten unter dem Näschen */
+const naseMat=()=>{const m=malMat('nase',96,52,x=>{x.translate(48,24);x.scale(1,0.45);const g=x.createRadialGradient(0,0,0,0,0,40);g.addColorStop(0,'rgba(186,96,76,.5)');g.addColorStop(0.55,'rgba(186,96,76,.28)');g.addColorStop(1,'rgba(186,96,76,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,40,0,7);x.fill()});m.emissiveIntensity=0.34;return m};
 /* Augen zu oder auf (Blinzeln, Kuscheln) */
 function lider(h,zu){for(const e of(h&&h.userData.eyes)||[]){e.userData.auf.visible=!zu;e.userData.zu.visible=zu}}
 /* Haut mit warmem Schimmer von unten: sonst wird der Kinnschatten vom grünlichen Bodenlicht graubraun */
 const HAUT={};function hautMat(c,em){const k=c+'|'+em;if(HAUT[k])return HAUT[k];const m=pmat(c,em).clone();m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n diffuseColor.rgb*=vec3(0.962,0.945,1.015);\n float unten=clamp((0.55-dot(normal,normalize((viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz)))*0.85,0.0,1.0);totalEmissiveRadiance+=diffuseColor.rgb*vec3(0.17,0.05,0.115)*unten;')};m.customProgramCacheKey=()=>'haut';return HAUT[k]=m}
 /* Sonnenbrille: runde Gläser mit Verlauf (die Augen schimmern unten durch), Gestell, Steg und Bügel; alles liegt dem Gesicht an */
 const glasMat=new R.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,roughness:0.16,metalness:0.1});
-function chBrille(h,zs){const V=(x,y,ab)=>new R.Vector3(x,y,zs(x,y)+ab),gestell=0x22202c,MX=0.405,MY=-0.16,rohr=(p,r,zu)=>{const m=new R.Mesh(new R.TubeGeometry(new R.CatmullRomCurve3(p,zu,'centripetal'),p.length*4,r,8,zu),pmat(gestell));h.add(m);return m};
+function chBrille(h,zs){const V=(x,y,ab)=>new R.Vector3(x,y,zs(x,y)+ab),gestell=0x22202c,MX=0.352,MY=-0.254,rohr=(p,r,zu)=>{const m=new R.Mesh(new R.TubeGeometry(new R.CatmullRomCurve3(p,zu,'centripetal'),p.length*4,r,8,zu),pmat(gestell));h.add(m);return m};
  const oben=new R.Color(0x14102a),unten=new R.Color(0x6a5ac8);
  for(const s of[-1,1]){
   /* Umriss: oben gerader, unten rund */
@@ -19786,16 +19869,19 @@ function chBrille(h,zs){const V=(x,y,ab)=>new R.Vector3(x,y,zs(x,y)+ab),gestell=
   /* zwei schräge Glanzstriche */
   for(const[dx,dy,l,r]of[[-0.1,0.055,0.11,0.019],[-0.03,0.075,0.035,0.014]]){const x=s*MX+dx,y=MY+dy,p=[V(x,y-l*0.45,0.068),V(x+l*0.25,y,0.068),V(x+l*0.5,y+l*0.3,0.068)];h.add(new R.Mesh(new R.TubeGeometry(new R.CatmullRomCurve3(p),8,r,6,false),sparkMat(0xffffff)))}
   /* Bügel: vom oberen äußeren Eck nach hinten ins Haar */
-  rohr([V(s*0.645,-0.09,0.056),V(s*0.745,-0.085,0.045),new R.Vector3(s*0.815,-0.1,0.24),new R.Vector3(s*0.83,-0.15,0.02)],0.024,false)}
- rohr([V(-0.165,-0.09,0.056),V(-0.08,-0.06,0.065),V(0,-0.05,0.07),V(0.08,-0.06,0.065),V(0.165,-0.09,0.056)],0.024,false)}
-function chibiFace(h,f,mz,o){const rund=o.tier,zs=(x,y)=>kopfZ(x,y,rund),ab=o.panda?0.045:0.008,AW=0.451,AH=0.431;h.userData.eyes=[];
- for(const s of[-1,1]){const x=s*0.423,y=-0.165,auge=(par,art,g=1)=>flicken(par,augeMat(art,s,o.augen),x,y,AW*g,AH*g,zs,ab),froh=f==='happy'||(f==='wink'&&s<0);
+  rohr([V(s*0.59,MY+0.12,0.056),V(s*0.66,MY+0.13,0.045),new R.Vector3(s*0.735,MY+0.11,0.24),new R.Vector3(s*0.75,MY+0.05,0)],0.022,false)}
+ rohr([V(-0.13,MY+0.11,0.056),V(-0.065,MY+0.135,0.065),V(0,MY+0.145,0.075),V(0.065,MY+0.135,0.065),V(0.13,MY+0.11,0.056)],0.022,false)}
+function chibiFace(h,f,mz,o){const rund=o.tier,zs=(x,y)=>kopfZ(x,y,rund),ab=o.panda?0.045:0.008,AW=0.44,AH=0.44;h.userData.eyes=[];
+ for(const s of[-1,1]){const x=s*0.38,y=-0.225,auge=(par,art,g=1)=>flicken(par,augeMat(art,s,o.augen),x,y,AW*g,AH*g,zs,ab),froh=f==='happy'||(f==='wink'&&s<0);
   if(froh)auge(h,'froh');
   else{const g=new R.Group();h.add(g);g.userData.auf=auge(g,f==='wow'?'wow':'auf',f==='wow'?1.08:1);g.userData.zu=auge(g,'zu');g.userData.zu.visible=false;h.userData.eyes.push(g)}
-  flicken(h,wangeMat(),s*0.52,-0.447,0.24,0.18,zs,ab+0.002)}
+  flicken(h,wangeMat(!rund),s*0.459,-0.523,0.165,0.155,zs,ab+0.002);
+  if(!rund)flicken(h,braueMat(s,o.hairC),s*0.362,0.068,0.36,0.128,zs,ab)}
+ /* die Stupsnase steckt im Kopfnetz (kopfP), darunter nur ein Hauch Schatten */
+ if(!rund)flicken(h,naseMat(),0,-0.49,0.09,0.048,zs,0.004)
  if(f==='cool')chBrille(h,zs);
  const mundZ=mz?(x,y)=>0.61+0.15*Math.sqrt(Math.max(0,1-(x/0.28)**2-((y+0.43)/0.18)**2)):zs;
- flicken(h,mundMat(f,!o.tier&&new R.Color(o.haut).getHSL({}).l<0.3),0,mz?-0.505:-0.49,mz?0.24:0.52,mz?0.15:0.325,mundZ,o.panda?0.02:0.008)}
+ flicken(h,mundMat(f,!o.tier&&new R.Color(o.haut).getHSL({}).l<0.3,!rund),0,mz?-0.505:-0.62/* Nisis Entwurf: Mund nah unter den Augen */,mz?0.24:rund?0.52:0.4,mz?0.15:rund?0.325:0.25,mundZ,o.panda?0.02:rund?0.008:0.004)}
 /* Oberkörper aus einem Guss: Bauch, Rock und Schulterschrägen verschmelzen zu einer Form (hairMesh). Die Arme drehen sich um die Schultermitte und sind dort genauso rund wie die Schulter, so bleibt der Übergang bei jeder Bewegung glatt */
 const RUMPF={},ARMF={};
 const rumpf=(key,f,mn,mx,fein=0.04)=>RUMPF[key]||(RUMPF[key]=hairMesh(f,mn,mx,fein));
@@ -19823,19 +19909,19 @@ function schnitt(geo,h){const P=geo.attributes.position,N=geo.attributes.normal,
  return aus.map(([p,n])=>{const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(p,3));g.setAttribute('normal',new R.Float32BufferAttribute(n,3));g.computeBoundingSphere();g.userData.rund=1;return g})}
 /* Latzhose wie in Nisis Rundumsicht: Hose, Latz und Rückenteil sind ein Stück, die Kante läuft an den Seiten unter den Armen durch. Zwei gerade Träger, Knöpfe und eine Tasche */
 const LATZKANTE=[[0,2.08],[0.31,2.08],[0.34,2.05],[0.365,1.93],[0.4,1.8],[0.45,1.72],[0.52,1.68],[1,1.68]];
-const latzKante=x=>{x=Math.abs(x);for(let i=1;i<LATZKANTE.length;i++){const[a,ya]=LATZKANTE[i-1],[b,yb]=LATZKANTE[i];if(x<=b)return ya+(yb-ya)*(x-a)/(b-a)}return 1.68};
+const latzKante=x=>{x=Math.abs(x)/CH_S;for(let i=1;i<LATZKANTE.length;i++){const[a,ya]=LATZKANTE[i-1],[b,yb]=LATZKANTE[i];if(x<=b)return ya+(yb-ya)*(x-a)/(b-a)}return 1.68};
 function latzhose(body,f,c){
  const W=[0,0.1,0.2,0.28,0.31,0.33,0.345,0.357,0.37,0.385,0.4,0.425,0.45,0.475],xs=[...W.slice(1).reverse().map(x=>-x),...W],
-  kante=v=>xs.map(x=>aufRumpf(f,[x,latzKante(x),0],[0,0,v],0.004)),seite=s=>aufRumpf(f,[0,1.69,0],[s,0,0],0.004);
+  kante=v=>xs.map(x=>aufRumpf(f,[x*CH_S,latzKante(x*CH_S),0],[0,0,v],0.004)),seite=s=>aufRumpf(f,[0,1.69,0],[s,0,0],0.004);
  body.add(paspel([...kante(1),seite(1),...kante(-1).reverse(),seite(-1)],0.014,c));
- const tasche=(u,v,ab)=>aufRumpf(f,[(u*2-1)*(0.2+0.025*Math.min(1,v*3)),1.64+0.25*v,0],[0,0,1],ab);
+ const tasche=(u,v,ab)=>aufRumpf(f,[(u*2-1)*(0.2+0.025*Math.min(1,v*3))*CH_S,1.64+0.25*v,0],[0,0,1],ab);
  body.add(lappen(10,8,(u,v)=>tasche(u,v,0.016),c));
  const rand=[];for(let i=0;i<8;i++)rand.push(tasche(i/8,0,0.018));for(let i=0;i<6;i++)rand.push(tasche(1,i/6,0.018));for(let i=0;i<8;i++)rand.push(tasche(1-i/8,1,0.018));for(let i=0;i<6;i++)rand.push(tasche(0,1-i/6,0.018));body.add(paspel(rand,0.012,c));
  for(const s of[-1,1]){
   /* Träger: ein Bogen von vorn über die Schulter nach hinten, Enden liegen knapp unter der Latzkante */
   const von=14*Math.PI/180,bis=166*Math.PI/180;
-  body.add(lappen(4,56,(u,v)=>{const a=von+(bis-von)*v,rund=u>0&&u<1?0.012:0;return aufRumpf(f,[s*0.255+(u-0.5)*0.11,1.95,0],[0,Math.sin(a),Math.cos(a)],0.008+rund)},c));
-  const k=new R.Mesh(PG.s,pmat(0xffd23f));k.position.copy(aufRumpf(f,[s*0.265,2.02,0],[0,0,1],0.035));k.scale.set(0.12,0.12,0.07);body.add(k)}}
+  body.add(lappen(4,56,(u,v)=>{const a=von+(bis-von)*v,rund=u>0&&u<1?0.012:0;return aufRumpf(f,[(s*0.255+(u-0.5)*0.11)*CH_S,1.95,0],[0,Math.sin(a),Math.cos(a)],0.008+rund)},c));
+  const k=new R.Mesh(PG.s,pmat(0xffd23f));k.position.copy(aufRumpf(f,[s*0.265*CH_S,2.02,0],[0,0,1],0.035));k.scale.set(0.12,0.12,0.07);body.add(k)}}
 /* Umhang: weicher Stoff mit Falten von den Schultern, runder Saum, Kragen mit goldener Schließe. Beim Laufen weht er nach hinten, damit die Beine nicht durchschauen */
 function chUmhang(body,f,col,beine,weit=0,kurz=false,ab=0.03){
  const C=new R.Color(col),futter=C.clone().lerp(new R.Color(0xffffff),0.16).getHex(),borte=C.clone().lerp(new R.Color(0xffffff),0.34).getHex();
@@ -19972,8 +20058,13 @@ const avRad=u=>{if(u<AVP[0].y)return AVP[0].x;for(let i=1;i<AVP.length;i++)if(u<
 /* Körperbau nach Nisis einfacher Rundumsicht (22.12.): kleiner Birnenrumpf, kurze runde Beine, Kugelhände, flache Schuhe.
    chY überträgt die alten Höhen der Kleidung (Latz, Bauchtasche) auf diesen Rumpf */
 const chY=y=>1.62+(y-1.18)*1.33;
-/* Umriss des Rumpfs [Radius, Höhe] von unten nach oben, als glatte Linie */
-const CHP=new R.SplineCurve([[0,1.08],[0.22,1.09],[0.39,1.12],[0.48,1.2],[0.515,1.32],[0.525,1.48],[0.49,1.72],[0.44,1.93],[0.41,2.1],[0.36,2.22],[0.27,2.31],[0.15,2.36],[0,2.38]].map(q=>new R.Vector2(q[0],q[1]))).getPoints(60);
+/* Umriss des Rumpfs [halbe Breite, Höhe] von unten nach oben, als glatte Linie: Tropfenform nach Geminis Blatt (Nisi, 23.12.), oben schmal, unten weich */
+const CHP=new R.SplineCurve([[0,1.08],[0.2,1.09],[0.365,1.13],[0.455,1.21],[0.492,1.31],[0.497,1.41],[0.482,1.52],[0.45,1.63],[0.414,1.76],[0.388,1.9],[0.376,2.02],[0.362,2.13],[0.33,2.23],[0.26,2.32],[0.15,2.39],[0,2.41]].map(q=>new R.Vector2(q[0],q[1]))).getPoints(72);
+/* Tiefe als Anteil der Breite je Höhe [Höhe, Anteil]: vorne ein kleines Bäuchlein, hinten leicht tailliert mit kleinem rundem Po */
+const chTiefe=q=>{const P=new R.SplineCurve(q.map(([y,v])=>new R.Vector2(y,v))).getPoints(80);return y=>{if(y<=P[0].x)return P[0].y;for(let i=1;i<P.length;i++)if(y<=P[i].x){const a=P[i-1],b=P[i];return a.y+(b.y-a.y)*(y-a.x)/((b.x-a.x)||1)}return P[P.length-1].y}};
+const CH_VORN=chTiefe([[1.08,0.56],[1.2,0.61],[1.32,0.68],[1.46,0.78],[1.62,0.89],[1.8,0.95],[1.98,0.93],[2.15,0.86],[2.42,0.8]]),CH_HINTEN=chTiefe([[1.08,0.55],[1.2,0.59],[1.32,0.66],[1.46,0.73],[1.62,0.71],[1.8,0.73],[1.98,0.76],[2.15,0.8],[2.42,0.8]]);
+/* oben ist der Rumpf schmaler als früher: Latz, Träger und Aufnäher rücken im gleichen Maß mit */
+const CH_S=0.89;
 /* Abstand zum gedrehten Umriss (innen negativ) */
 const chRumpfAbst=(r,y)=>{let m=1e9,innen=false;for(let i=1;i<CHP.length;i++){const a=CHP[i-1],b=CHP[i],dx=b.x-a.x,dy=b.y-a.y,t=clamp(((r-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy),0,1),d=(r-a.x-dx*t)**2+(y-a.y-dy*t)**2;if(d<m)m=d;
   if((a.y>y)!==(b.y>y)&&r<a.x+dx*(y-a.y)/dy)innen=!innen}return innen?-Math.sqrt(m):Math.sqrt(m)};
@@ -19990,7 +20081,7 @@ const NAT_BEIN=0.268,
  chNatSt=chLathe(chFein([[0,-1.04],[0.15,-1.02],[0.19,-0.93],[0.228,-0.82],[0.238,-0.55],[NAT_BEIN,-0.24],[NAT_BEIN,-0.13],[NAT_BEIN,-0.1],[0.252,-0.06],[0.19,0.01],[0,0.05]]),64);
 /* Latz der Entdeckerin: oben breit wie im Zielbild, die Seiten laufen schräg in den Gürtel. Latz und Hose sind EIN Netz (keine Fuge); hinten nur bis zum Bund */
 const NAT_KANTE=[[0,2.11],[0.31,2.11],[0.338,2.092],[0.372,2.0],[0.412,1.85],[0.448,1.69],[0.474,1.55],[2,1.55]];
-const natKante=(x,z)=>{if(z<=0)return 1.55;x=Math.abs(x);for(let i=1;i<NAT_KANTE.length;i++){const[a,ya]=NAT_KANTE[i-1],[b,yb]=NAT_KANTE[i];if(x<=b)return ya+(yb-ya)*(x-a)/(b-a)}return 1.55};
+const natKante=(x,z)=>{if(z<=0)return 1.55;x=Math.abs(x)/CH_S;for(let i=1;i<NAT_KANTE.length;i++){const[a,ya]=NAT_KANTE[i-1],[b,yb]=NAT_KANTE[i];if(x<=b)return ya+(yb-ya)*(x-a)/(b-a)}return 1.55};
 const chLatzSt=chLathe(chFein([[0,-1.04],[0.15,-1.02],[0.185,-0.93],[0.214,-0.82],[0.224,-0.55],[0.2405,-0.24],[0.2405,-0.13],[0.2405,-0.1],[0.226,-0.06],[0.17,0.01],[0,0.05]]),64);
 const chHoseSt=chLathe(chFein([[0,-1.04],[0.15,-1.02],[0.185,-0.93],[0.214,-0.82],[0.222,-0.55],[0.236,-0.22],[0.228,-0.08],[0.17,0.05],[0,0.09]]),64);
 const chBein=chLathe(chFein([[0,-1.04],[0.14,-1.02],[0.175,-0.9],[0.185,-0.7],[0.214,-0.3],[0.218,0],[0.17,0.09],[0,0.12]]));
@@ -20118,23 +20209,23 @@ function spitzOhrGeo(){if(OHRG)return OHRG;const V=(x,y)=>new R.Vector3(x,y,0),N
      if(teil)flaeche((r,u)=>vorn(r,u)+0.005,false);else{flaeche(vorn,false);flaeche((r,u)=>-dick(u)*Math.sqrt(Math.max(0,1-r*r)),true)}
      const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g};
  return OHRG=[-1,1].map(seite=>[bau(seite,false),bau(seite,true)])}
-function spitzOhren(head,haut){const G=spitzOhrGeo(),innen=new R.Color(haut).lerp(new R.Color(0xe8766a),0.34).getHex(),x=kopfP(-0.22,Math.PI/2)[0]-0.04;
- [-1,1].forEach((seite,i)=>G[i].forEach((g,n)=>{const m=new R.Mesh(g,pmat(n?innen:haut,n?0.28:0.33));m.position.set(seite*x,-0.2,-0.05);m.userData.ohr=1;head.add(m)}))}
+function spitzOhren(head,haut){const G=spitzOhrGeo(),innen=new R.Color(haut).lerp(new R.Color(0xe8766a),0.34).getHex(),x=kopfP(-0.3,Math.PI/2)[0]-0.04;
+ [-1,1].forEach((seite,i)=>G[i].forEach((g,n)=>{const m=new R.Mesh(g,pmat(n?innen:haut,n?0.28:0.33));m.position.set(seite*x,-0.3,-0.08);m.userData.ohr=1;head.add(m)}))}
 /* kleine runde Ohren (Nisi, 23.12.: richtige Ohren, keine zwei Kreise): ein Stück, weicher Rand, flache Muschel nur etwas wärmer getönt */
 let ROHRG=null;
 function rundOhrGeo(){if(ROHRG)return ROHRG;const V=(x,y)=>new R.Vector3(x,y,0),N=56,J=14,
   um=new R.CatmullRomCurve3([V(-0.064,0.072),V(-0.022,0.142),V(0.064,0.188),V(0.156,0.165),V(0.212,0.092),V(0.218,0.002),V(0.188,-0.085),V(0.122,-0.152),V(0.04,-0.18),V(-0.028,-0.147),V(-0.064,-0.072),V(-0.076,0.008)],true,'centripetal').getSpacedPoints(N),
   mulde=(u,v)=>Math.exp(-(((u-0.052)/0.058)**2+((v+0.008)/0.082)**2));
- return ROHRG=[-1,1].map(seite=>{const P=[],F=[],I=[],U=new R.Vector3(seite*0.55,0,-0.835),W=new R.Vector3(seite*0.835,0,0.55),cu=0.052,cv=0;
+ return ROHRG=[-1,1].map(seite=>{const P=[],F=[],I=[],U=new R.Vector3(seite*0.5,0,-0.866),W=new R.Vector3(seite*0.866,0,0.5),cu=0.052,cv=0;
   for(const vorn of[true,false]){const v0=P.length/3;for(let j=0;j<=J;j++){const r=j/J;for(let i=0;i<=N;i++){const q=um[i%N],u=cu+(q.x-cu)*r,v=cv+(q.y-cv)*r,d=vorn?mulde(u,v):0,
        z=vorn?0.046*Math.sqrt(Math.max(0,1-r**4))-0.034*d+0.016*Math.exp(-(((u+0.006)/0.024)**2+((v+0.036)/0.03)**2))*(1-r**6):-0.038*Math.sqrt(Math.max(0,1-r*r));
      P.push(U.x*u+W.x*z,v,U.z*u+W.z*z);const k=Math.min(1,d*1.15);F.push(1-0.05*k,1-0.19*k,1-0.19*k)}}
    for(let j=0;j<J;j++)for(let i=0;i<N;i++){const a=v0+j*(N+1)+i,b=a+N+1;if((seite>0)===vorn)I.push(a,a+1,b,a+1,b+1,b);else I.push(a,b,a+1,a+1,b,b+1)}}
   const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(P,3));g.setAttribute('color',new R.Float32BufferAttribute(F,3));g.setIndex(I);g.computeVertexNormals();return g})}
 const ROHRM={};
-function rundOhren(head,haut){const G=rundOhrGeo(),x=kopfP(-0.27,Math.PI/2)[0]+0.07/* etwas tiefer und weiter außen, sonst schneiden die Haare oben hinein */,
+function rundOhren(head,haut){const G=rundOhrGeo(),x=rohrX()/* flach am Kopf (Nisi: nicht abstehend) */,
   h=hautMat(haut,0.33),mat=ROHRM[haut]||(ROHRM[haut]=Object.assign(h.clone(),{vertexColors:true,onBeforeCompile:h.onBeforeCompile,customProgramCacheKey:h.customProgramCacheKey}));
- [-1,1].forEach((seite,i)=>{const m=new R.Mesh(G[i],mat);m.position.set(seite*x,-0.27,-0.012);m.userData.ohr=1;head.add(m)})}
+ [-1,1].forEach((seite,i)=>{const m=new R.Mesh(G[i],mat);m.position.set(seite*x,ROHR.y,ROHR.z);m.scale.set(ROHR.sx,ROHR.sy,ROHR.sx);m.rotation.z=-seite*ROHR.kipp;m.userData.ohr=1;head.add(m)})}
 /* ein warmer Pfirsichton für Hals, Schultern, Brust und Arme der Lockenfee (sonst wirken die Schultern von oben gelblich) */
 const blueteHaut=fur=>hautMat(new R.Color(fur).lerp(new R.Color(0xe2906f),0.14).getHex(),0.27);
 /* ---------- Natur-Entdeckerin (Nisis Rundum-Blatt): Cremepulli mit Senfstreifen, Salbei-Latzhose mit Eichelknöpfen und Aufnähern,
@@ -20174,11 +20265,11 @@ function eichelKnopf(par,p,g,dreh){const q=new R.Group();q.position.copy(p);q.ro
 function naturKleid(body,f,hoseF,pulli){const V=(x,y,z)=>new R.Vector3(x,y,z),biegen=[],naht=NAT.naht,dazu=m=>body.add(m),
  grad=p=>{const e=0.004;return V(f(p.x+e,p.y,p.z)-f(p.x-e,p.y,p.z),f(p.x,p.y+e,p.z)-f(p.x,p.y-e,p.z),f(p.x,p.y,p.z+e)-f(p.x,p.y,p.z-e)).normalize()},
  haut=(p,ab)=>{const q=p.clone();for(let i=0;i<5;i++)q.addScaledVector(grad(q),(ab-f(q.x,q.y,q.z))*0.9);return q},
- vorn=(x,y,ab)=>aufRumpf(f,[x,y,0],[0,0,1],ab),hinten=(x,y,ab)=>aufRumpf(f,[x,y,0],[0,0,-1],ab),
+ vorn=(x,y,ab)=>aufRumpf(f,[x*CH_S,y,0],[0,0,1],ab),hinten=(x,y,ab)=>aufRumpf(f,[x*CH_S,y,0],[0,0,-1],ab),
  flach=(m,c)=>{m.material=pmat2(c);body.add(m);return m};
  const yg=1.52;
  /* Hemdkragen mit zwei Spitzen, darauf je ein gesticktes Herbstblättchen; Knopfleiste */
- {const hals=(a,y,ab)=>{const r=0.2+Math.max(0,2.392-y)*0.95;return haut(V(Math.sin(a)*r,y,Math.cos(a)*r*0.86),ab)},hell=chTon(pulli,0.22),kante=chTon(pulli,0.2,0x6a4a20),innen=chTon(pulli,0.1,0x6a4a20);
+ {const hals=(a,y,ab)=>{const r=0.182+Math.max(0,2.392-y)*0.95;return haut(V(Math.sin(a)*r,y,Math.cos(a)*r*0.86),ab)},hell=chTon(pulli,0.22),kante=chTon(pulli,0.2,0x6a4a20),innen=chTon(pulli,0.1,0x6a4a20);
   flach(lappen(60,4,(u,v)=>hals(0.5+u*(2*Math.PI-1.0),lerp(2.418,2.345,v),0.016+0.016*Math.sin(v*Math.PI))),hell);
   body.add(paspel(Array.from({length:40},(_,i)=>hals(0.5+i/39*(2*Math.PI-1.0),2.345,0.018)),0.008,kante,false));
   body.add(paspel(Array.from({length:44},(_,i)=>hals(i/44*2*Math.PI,2.4,0.008)),0.02,innen));
@@ -20191,7 +20282,7 @@ function naturKleid(body,f,hoseF,pulli){const V=(x,y,z)=>new R.Vector3(x,y,z),bi
   for(const y of[2.232,2.142]){const o=new R.Mesh(PG.s,pmat(NAT.druck,0.2));o.position.copy(vorn(0,y,0.014));o.scale.set(0.048,0.048,0.026);body.add(o)}}
  /* Latz: ist Teil des Hosennetzes (natKante), hier nur Saum und Steppnähte */
  {const xs=[0,0.1,0.2,0.27,0.31,0.338,0.355,0.372,0.392,0.412,0.43,0.448,0.462],X=[...xs.slice(1).reverse().map(x=>-x),...xs],
-   kante=(dx,dy,ab)=>X.map(x=>vorn(x*dx,natKante(x,1)-dy,ab));
+   kante=(dx,dy,ab)=>X.map(x=>vorn(x*dx,natKante(x*CH_S,1)-dy,ab));
   body.add(paspel(kante(1,0,0.004),0.016,hoseF,false));
   body.add(stiche(kante(0.93,0.035,0.011),naht,0.0048));body.add(stiche(X.slice(5,-5).map(x=>vorn(x*0.9,2.043,0.011)),naht,0.0048));
   body.add(stiche([2.02,1.985].map(y=>vorn(0,y,0.01)),naht,0.0048));
@@ -20293,20 +20384,21 @@ function naturSchuh(bein,s,m,farbe,dress){const w=dress?0:0.008,V=(x,y,z)=>new R
  (bein.userData.sitzDeko||(bein.userData.sitzDeko=[])).push((g,an,r)=>{zschlauch(g,[an(0.62).toArray(),an(0.67).toArray(),an(0.71).toArray()],[r*0.93,r*0.93,r*0.89],farbe);g.children[g.children.length-1].material=pmat(farbe);
   zschlauch(g,[an(0.54).toArray(),an(0.58).toArray(),an(0.62).toArray()],[r*0.9,r*0.91,r*0.9],socke);g.children[g.children.length-1].material=pmat(socke,0.1)})}
 function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.skin,limb=panda?A[1]:fur,d=k.kleid,wony=d==='wony',DES=DESIGN[d],ROCK=d==='engel'||d==='teufel'||!!FEE_D[d],HOSE=d==='latz'||d==='ninja'||d==='garten'||d==='natur',dress=d==='kleid'||d==='tutu'||wony||ROCK,PI=Math.PI,g=new R.Group();g.rotation.order='YXZ';const body=new R.Group(),wipp=new R.Group();g.add(wipp);wipp.add(body);
- const hood=d==='hoodie',SX=hood?0.43:0.4,SY=2.17,spreiz=d==='tutu'?0.7:wony?0.68:d==='kleid'||ROCK?0.68:hood?0.62:HOSE?0.6:0.56;
+ const hood=d==='hoodie',SX=hood?0.4:0.37,SY=2.17,spreiz=d==='tutu'?0.7:wony?0.68:d==='kleid'||ROCK?0.68:hood?0.62:HOSE?0.6:0.56;
  const form=(x,y,z)=>{const w=hood?1.07:1;
-  /* vorne flacher Bauch, hinten ein kleiner runder Po, nach unten so flach wie die Beine (überhängend sieht es nach Windel aus) */
-  const tief=z>0?0.72-0.2*hSm(1.6,1.14,y):0.84-0.28*hSm(1.38,1.07,y);
+  /* nach unten so flach wie die Beine (überhängend sieht es nach Windel aus) */
+  const tief=z>0?CH_VORN(y):CH_HINTEN(y);
   let q=chRumpfAbst(Math.hypot(x/w,z/(tief*w)),y);
   if(HOSE){
    /* Hose aus einem Zug: ab der Taille hat der Querschnitt die Breite beider Beine, ohne Unterseite und ohne Knick. Seitenprofil: vorne flach, hinten ein kleiner runder Po */
    /* Entdeckerin: weitere Beine (chNatBein), Schritt tiefer, der Po läuft weich ins Bein aus */
    const t=hSm(1.82,1.55,y),NA=d==='natur',tu=NA?0.09:0;
-   if(t>0){const R0=NA?NAT_BEIN:0.2405,D=NA?(z>0?R0+0.08*hSm(1.04,1.5,y):R0+0.125*hSm(0.98,1.46,y)):z>0?R0+0.07*hSm(1.2,1.62,y):R0+0.148*hSm(1.14,1.52,y),
-     e=Math.abs(x)*(1+0.045*hSm(1.24,1.5,y))-0.29,dx=e>0?e:-e*(1-hSm(1.1-tu,1.27-tu,y)),bein=Math.max(Math.hypot(dx,z*R0/D)-R0+0.004*(1-2*hSm(1.135-tu,1.205-tu,y))+0.1*Math.max(0,1.14-tu-y),1.07-tu-y);q+=(bein-q)*t}
-  }else q=hMin(q,hSeg(Math.abs(x),y,z,[0.27,1.38,0],[0.28,1.3,0],0.232,0.232),0.11); /* runder Saum, darunter kommen die Beine heraus */
-  return hMin(q,schultern(x,y,z,[0.08,2.17,0],[SX,SY-0.02,0],0.175,0.165),0.12)};
- let hose=null;const halsForm=(x,y,z)=>{/* gerade, leicht taillierte Form: breiter wird erst der Rock */const s=1-0.15*hSm(2.04,1.74,y)*hSm(1.2,1.42,y);return hMin(form(x/s,y,z/s),hSeg(x,y,z*1.07,[0,2.24,0],[0,2.56,0],0.2,0.19),0.09)};
+   if(t>0){const R0=NA?NAT_BEIN:0.2405,D=NA?(z>0?R0+0.1*hSm(1.04,1.5,y):R0+0.092*hSm(0.98,1.46,y)):z>0?R0+0.1*hSm(1.2,1.62,y):R0+0.1*hSm(1.14,1.52,y),
+     e=Math.abs(x)*(1+0.085*hSm(1.24,1.5,y))-0.29,dx=e>0?e:-e*(1-hSm(1.1-tu,1.27-tu,y)),bein=Math.max(Math.hypot(dx,z*R0/D)-R0+0.004*(1-2*hSm(1.135-tu,1.205-tu,y))+0.1*Math.max(0,1.14-tu-y),1.07-tu-y);q+=(bein-q)*t}
+  }else q=hMin(q,hSeg(Math.abs(x),y,z,[0.27,1.38,0],[0.28,1.3,0],0.228,0.228),0.11); /* runder Saum, darunter kommen die Beine heraus */
+  /* Schultern fallen schräg vom Hals ab, kein Querbalken */
+  return hMin(q,schultern(x,y,z,[0.06,2.24,0],[SX,SY-0.015,0],0.155,0.13),0.14)};
+ let hose=null;const halsForm=(x,y,z)=>{/* gerade, leicht taillierte Form: breiter wird erst der Rock */const s=1-0.07*hSm(2.04,1.74,y)*hSm(1.2,1.42,y);return hMin(form(x/s,y,z/s),hSeg(x,y,z*1.07,[0,2.24,0],[0,2.56,0],0.2,0.19),0.09)};
  {const geo=rumpf('chibi_'+d,form,[-0.9,0.75,-0.8],[0.9,2.55,0.8],0.027);
   geo.userData.rund=true;
   if(HOSE&&!geo.userData.glatt){geo.userData.glatt=1;const P=geo.attributes.position,N=geo.attributes.normal;
@@ -20315,7 +20407,9 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
   else if(d==='natur'){const[u,o]=RUMPF.natteile||(RUMPF.natteile=schnitt(geo,natKante));hose=new R.Mesh(u,pmat(k.pants));body.add(hose,new R.Mesh(o,pmat(k.shirt)))}
   else if(d==='garten'){const[u,o]=RUMPF.garteile||(RUMPF.garteile=schnitt(geo,1.55));hose=new R.Mesh(u,pmat(GAR.hose));body.add(hose,new R.Mesh(o,ringelMat()))}
   else if(d==='bluete'){/* schulterfrei: Hals, Schultern und Brust sind ein Netz in einem Hautton */const g2=rumpf('chibi_bluete_hals',halsForm,[-0.9,0.75,-0.8],[0.9,2.7,0.8],0.027);g2.userData.rund=true;
-   const[u,o]=RUMPF.blueteile||(RUMPF.blueteile=schnitt(g2,1.94));body.add(new R.Mesh(u,pmat(DES.oben,0.05)),new R.Mesh(o,blueteHaut(fur)))}
+   const[u,o]=RUMPF.blueteile||(RUMPF.blueteile=schnitt(g2,1.94));if(!o.attributes.color)schattenFarbe(o,(x,y)=>hSm(2.27,2.45,y)*hSm(0.34,0.2,Math.abs(x)),[0.34,0.49,0.52]);
+   body.add(new R.Mesh(u,pmat(DES.oben,0.05)),new R.Mesh(o,kinnMat(new R.Color(fur).lerp(new R.Color(0xe2906f),0.14).getHex(),0.27)))}
+  else if(hood){/* unter dem Saum ist es schon Hose, sonst sieht der Po nach Windel aus */const[u,o]=RUMPF.hoodteile||(RUMPF.hoodteile=schnitt(geo,1.33));body.add(new R.Mesh(u,pmat(k.pants)),new R.Mesh(o,pmat(k.shirt)))}
   else{const m=new R.Mesh(geo,DES?pmat(DES.oben,d==='engel'?0.14:0.03):pmat(k.shirt));body.add(m);if(HOSE)hose=m}}
  let schwanz=null;if(d==='engel')engelKleid(body,form);if(d==='teufel')schwanz=teufelKleid(body,form);
  if(d==='kleid')chKleid(body,form,k.shirt,k.pants);
@@ -20327,14 +20421,14 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
  if(d==='wald')waldKleid(body,form);if(d==='erdbeer')erdbeerKleid(body,form);if(d==='mond')mondKleid(body,form);
  const gartenBiegen=d==='garten'?gartenKleid(body,form):d==='natur'?naturKleid(body,form,k.pants,k.shirt):[];
  if(hood){chKapuze(body,form,k.shirt,k.pants,k.back);bauchtasche(body,form,k.pants,chY)}
- const HS=0.98,hals=new R.Group(),head=new R.Group();hals.position.y=2.5;body.add(hals);head.position.set(0,0.72,0);head.scale.setScalar(HS);hals.add(head);AM(head,A?PG.s:kopfGeo(),fur,0,0,0,...(A?[1.64,1.52,1.56]:[1,1,1]),0,0,0,0.33);
- if(d!=='bluete'||A){const hals=A?null:new R.Color(fur).lerp(new R.Color(0xd9846e),0.24).getHex(),m=AM(body,PG.y,fur,0,2.45,0,0.4,0.32,0.37,0,0,0,0.33);if(hals!==null)m.material=hautMat(hals,0.24)} /* Hals liegt im Schatten vom Kinn */
+ const HS=0.98,hals=new R.Group(),head=new R.Group();hals.position.y=2.5;body.add(hals);head.position.set(0,A?0.72:KOPFY,0);head.scale.setScalar(HS);hals.add(head);AM(head,A?PG.s:kopfGeo(),fur,0,0,0,...(A?[1.64,1.52,1.56]:[1,1,1]),0,0,0,0.33);
+ if(d!=='bluete'||A){const hals=A?null:new R.Color(fur).lerp(new R.Color(0xd9846e),0.08).getHex(),m=AM(body,A?PG.y:halsGeo(),fur,0,2.45,0,A?0.36:0.38,0.34,A?0.34:0.38,0,0,0,0.33);if(hals!==null)m.material=kinnMat(hals,0.27)} /* Hals liegt im Schatten vom Kinn */
  let top=0,mz=0;
  const spitz=k.ohren==='spitz'||(k.ohren!=='rund'&&!!FEE_OHR[d]),ohrFrei=!A&&k.hat!=='pharao'&&k.hat!=='kopfhoerer';
- if(ohrFrei&&spitz)spitzOhren(head,fur);
- else if(ohrFrei&&!'wellig lang halb bob kurz locken'.split(' ').includes(k.hair))rundOhren(head,fur);
+ const rundO=ohrFrei&&!spitz&&!'wellig lang halb bob kurz locken'.split(' ').includes(k.hair);
+ if(ohrFrei&&spitz)spitzOhren(head,fur);else if(rundO)rundOhren(head,fur);
  const gc=typeof k.gummiC==='number'?k.gummiC:null;
- if(!A)top=hairOn(head,k.hair,k.hairC,k.hat,gc,ohrFrei&&spitz);
+ if(!A)top=hairOn(head,k.hair,k.hairC,k.hat,gc,ohrFrei&&spitz?true:rundO?'r':false);
  else{top=0.3;
   for(const s of[-1,1]){
    if(t==='hase'){AM(head,PG.s,fur,s*0.34,1.15,-0.1,0.38,1.15,0.24,0,0,-s*0.18);AM(head,PG.s,A[1],s*0.34,1.15,0.01,0.2,0.85,0.08,0,0,-s*0.18);top=1}
@@ -20346,7 +20440,8 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
   if(t==='katze')AM(body,PG.s,fur,0.3,1.38,-0.6,0.26,0.26,1,0.6);
   else if(t==='fuchs'){const um=k.back==='umhang',y=um?1.16:1.38,y2=um?1.05:1.67,w=um?-0.26:0.6;AM(body,PG.s,fur,0.34,y,-0.62,0.55,0.55,1.1,w);AM(body,PG.s,0xffffff,0.34,y2,-1.04,0.38,0.38,0.45,w)}
   else if(t!=='frosch')AM(body,PG.s,t==='hase'?0xffffff:limb,0,1.34,-0.45,0.45,0.45,0.45)}
- chibiFace(head,k.face,mz,{tier:!!A,panda,haut:k.skin,hairC:k.hairC,augen:k.augen});top=Math.max(top,hatOn(head,k.hat,k.shirt,k.hairC,k.hair));
+ const ohne=new Set(head.children);chibiFace(head,k.face,mz,{tier:!!A,panda,haut:k.skin,hairC:k.hairC,augen:k.augen});for(const c of head.children)if(!ohne.has(c))c.userData.sitzt=1;
+ top=Math.max(top,hatOn(head,k.hat,k.shirt,k.hairC,k.hair));
  if(k.back==='umhang')chUmhang(body,form,k.pants,()=>[legL,legR],d==='kleid'?0.34:d==='tutu'?0.46:wony?0.4:ROCK?0.42:d==='ninja'?0.22:d==='garten'||d==='natur'?0.2:0,!!A&&t!=='frosch',d==='garten'||d==='natur'?0.085:0.03/* über den gekreuzten Trägern */);
  else if(FEEN_ART[k.back]){chFluegel(body,k.back,0.095,1.82,aufRumpf(form,[0.07,1.82,0],[0,0,-1],0).z-(d==='beeren'?0.045:0.006),1.0)}
  else if(FLUEGEL[k.back]){const fee=k.back==='feen',fy=fee?2.17:2.02;{const x0=k.back==='fluegel'?0.14:0.08;chFluegel(body,k.back,x0,fy,aufRumpf(form,[x0+0.03,fy,0],[0,0,-1],0).z-0.015,fee?1.3:k.back==='fluegel'?1.28:1.05)}}
@@ -20354,6 +20449,7 @@ function chibiAvatar(k){const t=k.tier,A=ANI[t],panda=t==='panda',fur=A?A[0]:k.s
 if(k.back==='ninjatasche')ninjaTasche(body);
  const hand=k.hand&&k.hand!=='passend'?k.hand:d==='ninja'?'ninja':d==='garten'?'garten':d==='bluete'?'bluete':'keine';
  const arm=s=>{const p=new R.Group();p.position.set(s*SX,SY,0);body.add(p);const q=new R.Group();q.rotation.z=s*spreiz;p.add(q);
+  if(!A){const dk=ROCK||d==='ninja'||d==='garten'?0.93:0.87;q.scale.set(dk,1,dk)} /* schlankere Arme samt Ärmel und Hand */
   /* ohne Handschuhe: Haut aus einem Guss (chArmHaut); mit Handschuhen bleibt die runde Hand darunter */
   const frei=hand==='keine'||hand==='bluete',AH=chArmHaut(ROCK||d==='ninja'||d==='garten'),bar=A||ROCK&&d!=='beeren',BH=d==='bluete'&&!A?blueteHaut(fur):null;
   q.add(new R.Mesh(bar?(frei?AH.arm:chArmFell):d==='ninja'?chArmNinja:d==='garten'||d==='natur'?chArmKurz:wony?chArmPuff:chArm,d==='garten'&&!A?ringelMat():pmat(bar?limb:DES&&d!=='natur'?DES.oben:k.shirt,bar&&frei?0.33:0)));if(BH&&frei)q.children[0].material=BH;if(ROCK&&bar&&!frei)q.children[0].scale.set(0.88,1,0.88);
@@ -20366,7 +20462,8 @@ if(k.back==='ninjatasche')ninjaTasche(body);
  /* alle Hautteile bekommen den warmen Schimmer */
  const haut=new Map([[pmat(fur,0.33),hautMat(fur,0.33)],[pmat(limb,0.33),hautMat(limb,0.33)]]);if(dress||A){haut.set(pmat(limb),hautMat(limb,0))}
  g.traverse(m=>{if(m.isMesh&&haut.has(m.material))m.material=haut.get(m.material)});
- castAll(g);head.traverse(m=>{if(m.userData.flach)m.castShadow=m.receiveShadow=false});if(FLUEGEL[k.back])fluegelAnlegen(body,head);if(schwanz){const sw=schwanz.children[0];sw.frustumCulled=false;sw.onBeforeRender=()=>{schwanz.rotation.x=legL.rotation.x+legR.rotation.x<-1.4?0.85:0}}const av={trim:k.pants,ferse:k.back==='umhang'?0.6:d==='kleid'?0.55:d==='tutu'||wony||ROCK?0.65:1,g,body,head,wipp,hals,spreiz,locker:dress?0.1:0.28,armL,armR,legL,legR,bat,top:top*HS-1.18,hoch:0.2,mz:0.7,lang:0.9};rockFaellt(av);return av}
+ if(!A){head.children[0].material=kinnMat(fur,0.33);head.children[0].userData.sitzt=1;if(k.hair==='abenteuer')head.children[0].geometry=abHautSchatten();kopfWarp(head)}
+ castAll(g);head.traverse(m=>{if(m.userData.flach)m.castShadow=m.receiveShadow=false});if(FLUEGEL[k.back])fluegelAnlegen(body,head);if(schwanz){const sw=schwanz.children[0];sw.frustumCulled=false;sw.onBeforeRender=()=>{schwanz.rotation.x=legL.rotation.x+legR.rotation.x<-1.4?0.85:0}}const av={trim:k.pants,ferse:k.back==='umhang'?0.6:d==='kleid'?0.55:d==='tutu'||wony||ROCK?0.65:1,g,body,head,wipp,hals,spreiz,locker:dress?0.1:0.28,armL,armR,legL,legR,bat,top:top*HS*(A?1:KTOP/HRY)+(A?0:KOPFY-0.72)-1.18,hoch:0.2,mz:0.7,lang:0.9};rockFaellt(av);return av}
 /* Größe der Spielfigur: der ganze Körper wird skaliert */
 const GRO={klein:0.8,mittel:1,gross:1.2,riesig:1.4};
 function avatar(k){const r=avatar0(k),sc=GRO[(k&&k.gro)||'mittel']||1;r.top0=r.top;r.sc=sc;if(sc!==1){r.body.scale.setScalar(sc);r.top=r.top*sc+(sc-1)*5.6}return r}

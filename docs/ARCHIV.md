@@ -1696,3 +1696,11 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - Schein in den Kronen nur bei jedem zweiten Stern, Glitzerstaub 170 → 80, Punktgröße höchstens 110, Lichtflecken nur unter Bodensternen.
 - Schein und Flecken nur, wenn die Spielerin in der Nähe ist (< 60 um `KO`); die Nacht-Rechnung in den Shadern wird tags übersprungen.
 - Ursache nicht bewiesen (am Testrechner im Messrauschen). Ruckelt es auch tags oder weit weg, woanders suchen.
+
+## Körper, Gesicht und Ohren nach Nisis Entwurf (23.12., Nisi: „sehr zufrieden“)
+- Körper weniger kastig (Rumpfprofil `CHP`, `CH_VORN`, `CH_HINTEN`), Ohren anliegend und über dem Haar sichtbar. Vorlagen waren Geminis Blätter; wo sie dem Entwurf widersprechen, gilt der Entwurf.
+- Kopf neu aus dem Umriss der Vorlage (`KUM`, `KTOP` 0,70, `KBOT` -0,877), Stupsnase mit Schwung im Profil. Augen aus der Vorlage nachgezeichnet, keine Mulden mehr (die wirkten hohl).
+- Verworfen: Kopfgruppe strecken (zu lang), breiter Unterkiefer, hohe Stirn.
+- Entdeckerin: Haaransatz tiefer (`AB_LINIE`), Wellen rahmen die Stirn bis zu den Brauen (`abStirn`), weicher Schatten auf der Haut (`abHautSchatten`, folgt den Locken von selbst).
+- Mund: -0,63 → -0,56 (zu hoch) → **-0,62** (Nisis Wahl aus drei Höhen). Nase von vorn probeweise weg, dann doch wieder da.
+- Geprüft: `pruefen` ohne Fehler, Gesichter, Hüte, Frisuren, Kleidung und Spielansicht gerendert. Handy nicht.

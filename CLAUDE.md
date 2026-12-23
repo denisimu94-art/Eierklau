@@ -3,19 +3,19 @@
 Browser-Spiel (three.js r160), komplett in `index.html`. Zwei Freundinnen bauen daran (Nisi, Besitzerin des Repos, und Steffi), jede mit ihrem eigenen Claude. Sprache: Deutsch, locker, kurz, ehrlich.
 Live: https://denisimu94-art.github.io/Eierklau/
 
-## Was in diese Datei gehört (vor jedem Eintrag lesen)
-Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter **20.000 Zeichen** bleiben (Nisi, 22.12.). Nicht abwägen: Regel oder Stolperfalle kurz rein, Erzählung ins Archiv.
-- **Hierher:** nur was man wissen muss, bevor man irgendetwas anfasst: Regeln, Wünsche zum Stil, "nicht wieder einbauen", Karte der Gebiete, Stolperfallen, offene Punkte. Ein bis zwei Zeilen pro Punkt.
-- **Ins Archiv** (`docs/ARCHIV.md`, unten anhängen, mit `## Titel (Datum)`): alles, was erzählt, was passiert ist. Protokolle, Maße, Koordinaten im Detail, Runden und Varianten, Testergebnisse, Dreieckszahlen.
-- Nach einem fertigen Feature: Protokoll ins Archiv. Hier nur ergänzen, wenn eine neue Regel, Entscheidung, Stolperfalle oder ein offener Punkt dazukommt.
-- Überholtes hier **löschen oder ersetzen**, nicht mit "ÜBERHOLT" stehen lassen. Erledigte offene Punkte streichen.
+## Was hier rein gehört
+Wird bei **jedem Start** mitgeladen und kostet Limit: unter **20.000 Zeichen** bleiben (Nisi, 22.12.). Nicht abwägen: Regel oder Stolperfalle kurz rein, Erzählung ins Archiv.
+- **Hierher:** was man vor jedem Anfassen wissen muss: Regeln, Wünsche zum Stil, "nicht wieder einbauen", Karte der Gebiete, Stolperfallen, offene Punkte. 1–2 Zeilen pro Punkt.
+- **Ins Archiv** (`docs/ARCHIV.md`, unten anhängen, mit `## Titel (Datum)`): alles Erzählende: Protokolle, Maße, genaue Koordinaten, Varianten, Testergebnisse, Dreieckszahlen.
+- Nach einem Feature: Protokoll ins Archiv. Hier nur neue Regeln, Entscheidungen, Stolperfallen, offene Punkte.
+- Überholtes **löschen oder ersetzen**, Erledigtes streichen.
 - Details: `grep -n "^#" docs/ARCHIV.md` (der jüngere Eintrag gilt).
 
 ## Das Wichtigste (zuerst lesen)
 1. **Nichts überschreiben.** Erst `git pull`, nur auf dem aktuellen `main` bauen. Nie eine alte oder fremde `index.html` drüberkopieren, sondern nur die einzelnen Neuerungen übertragen.
 2. **IMMER erst Bilder, dann fragen, dann erst pushen**: Nichts committen oder pushen, bevor die Person, mit der du gerade chattest, Bilder davon gesehen und **danach** ihr OK gegeben hat. Ein früheres OK gilt nicht für Neues. Nie `push --force`.
 3. **Beide bauen direkt in diesem Repo.** `git pull` vor jeder Arbeit und direkt vor jedem Push. Bei Konflikten beide Änderungen behalten, im Zweifel fragen. Was die andere gebaut hat, nur nach Absprache ändern.
-4. **Sparsam arbeiten** (Pro-Limit): `index.html` nie ganz lesen, mit grep suchen, gezielt Ausschnitte lesen.
+4. **Sparsam arbeiten** (Pro-Limit): `index.html` nie ganz lesen, greppen, Ausschnitte lesen.
 5. **Name:** Das Spiel heißt DreamVale. Repo, Live-Link, `tools/ek.py`, `ek_...`/`EK` und der Spielstand-Schlüssel `eierklau3d_v1` (`KEY`) heißen bewusst weiter so. **Den Schlüssel nie umbenennen**, sonst sind alle Spielstände weg.
 
 ## Stil
@@ -31,14 +31,15 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 ## Arbeitsweise und Testen
 - Vor dem Zeigen rendern: mehrere Winkel, Gesichter nah, Tiere wach und schlafend.
 - `python3 tools/ek.py pruefen` nach Änderungen, muss `'fehler': []` melden. Einmalig einrichten: `cd tools && npm i`, `pip install playwright pillow`, `playwright install chromium`. (Timeout: `tools/node_modules` fehlt.) `node_modules` nicht committen.
-- Weitere Befehle stehen oben in `tools/ek.py` (`tier`, `schlaf`, `liegt`, `waechter`, `spiel`).
+- Weitere Befehle: oben in `tools/ek.py`.
 - Nach Umbauten im Gehege: Zäune, Laufen/Springen gegen Hindernisse und ein Tier-Lauf (alle Arten, Tag und Nacht, kein Fehler/NaN). Handy kann Claude nicht testen, das sagen.
 
 ## Nicht wieder einbauen / bewusst so
 Wiedereinbau erst nach Rückfrage.
-- **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (auch die Trittsteine im Japan-Garten). Abgenommene Wächter (die ersten 9 und die neuen nach Steffis Blättern) nicht ohne Wunsch anfassen.
+- **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (auch die Trittsteine im Japan-Garten). Abgenommene Wächter (erste 9, neue nach Steffis Blättern) nicht ohne Wunsch anfassen.
 - **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (die Himmelslaternen auf der Asien-Terrasse bleiben, Steffis Wunsch), T-Rex als Haustier (jetzt Brachiosaurus), Galaxiedrache als Haustier (jetzt Galaxie-Alien, Steffi 22.12.; der Wächter Sternendrache bleibt), Äffchen (jetzt Mandrill, 23.12.). Tier-Avatare (Katze bis Frosch) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen, Astronaut, Partygast (22.12., Nisi); Hacker und Pirat (Kleidung und Hut), Astronautenhelm, Katzenohren, Rucksack, Jetpack, Prinzessin-Look (23.12., Nisi; die Flaschen am Astronauten-Axolotl bleiben).
 - **Pony (Nisi, 23.12.):** bei den alten Frisuren so lassen, wie es ist. Länger nur bei neuen Frisuren. Alle Feen haben spitze Ohren, sonst kleine echte (`rundOhren`).
+- **Gesicht** (Nisi, 23.12., alle Figuren): ihr Entdeckerin-Entwurf ist das Maß. Stirn niedrig, Mund y -0.62, Stupsnase, Augen nie hohl, Kiefer schmal, nicht birnig.
 - **Figur:** keine Steigbügel/Riemen am Sattel, keine runden Schulterkugeln. Pony lang genug, Augen frei, nichts Strähniges oder "im Wind", keine Würste, Zöpfe und Gummis am Kopf.
 - **Reiten/Boot/Sitzen:** Beine gestreckt, keine geknickten Knie (Nisi, 22.12.).
 - **Füttern** ist Werfen und Fangen: Arm nur drehen (`armDreh`), nie strecken, kein Bücken. **Tier-Menü** `#pbar` sitzt fest unten, neue Knöpfe ins Raster.
@@ -110,9 +111,10 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - **Tiere:** neue Art braucht `VIS_STD` (bestimmt allein die Größe). `netz`-Farbfunktion liefert genau `cols.length-1` Werte, frühere Farben gewinnen. In `feld` nie `wert*(bedingung?1:-1)`. Vogel ohne eigenen Zweig wird zum Kometenvogel. Unter Helligkeit 0.12 werden Schlaf-Lidbögen weiß. Große `netz`-Körper brauchen `userData.fest=1` gegen Kopfknicken.
 - Kleine Kugeln: nicht `zbBall` (über 900 Dreiecke), sondern `diBall` (Auflösung nach Größe).
 - **Lockenfee-Haare** (`vierlocken`): modellierte Netze (`hForm`, Daten `VL_*`), das Pony wächst aus `vlGrund()`, Geometrie gemerkt in `SKULPT`. Zöpfe unter Hutkrempen weich drücken (harte Grenze = Zackenrand). Schleifen sitzen immer AN den Haargummis (Nisi; Platz aus `VL_OBEN`/`VL_UNTEN`). Strähnchen nur über `aH.z` unter -1, sonst ändern sich die alten Frisuren.
-- **Figur (Latzhose):** `form()` (R0 0.2405), `chLatzbein`, `latzKante` und die Drehpunkte in `hoseBiegt` gehören zusammen, sonst sieht man Beinansätze. Ziel: Nisis Rundumsicht.
+- **Figur (Latzhose):** `form()` (R0 0.2405), `chLatzbein`, `latzKante` und die Drehpunkte in `hoseBiegt` gehören zusammen (Rumpf: `CHP`, `CH_S`, `natKante`), sonst sieht man Beinansätze. Ziel: Nisis Rundumsicht.
 - **Arme:** Arm und Hand aus einem Profil (`chArmHaut`, Nisi: nie „draufgesteckt“). Hand = `handMesh(a,arm)`, nicht das letzte Netz.
 - **Schuhe:** Deko = Kind des Oberschuhs; Beinteile brauchen `userData.stiefel` und Bein-Koordinaten (`chKnie`).
+- **Kopf:** Umriss `KUM`, nie strecken. `kopfWarp` zieht Haare/Hüte vom alten Ei drauf (nicht `userData.sitzt`/`ohr`).
 - **Figur (Bewegung):** `lebendig` hält sich beim Sitzen, Reiten, Schwimmen usw. raus; neue Aktivitäten dort als „nicht frei“ eintragen. Umhang: `chUmhang` (kurz bei Tieren mit Schwanz). Neue Röcke/Rückenteile brauchen `a.ferse` (Laufschritt), sonst piekt der Schuh durch. `userData.rock`-Teile nie mit geteilter Form (Sitzen verbiegt sie).
 - **Tiere (Laufen):** `GANG` (Beinlage je Art) muss zur Form passen; sitzende Arten haben ein Steh-Modell (`LAUF`, Lage 3 in `petPose`).
 - Der Seilrutschen-Start (Vulkan-Plattform) zählt zur Zone `moor`, nicht `lava`.
@@ -138,7 +140,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Hüte noch aufzuhübschen: Krone, Kopfhörer, Pharao.
 - Mondwölfchen hüpft noch.
 - Golem Claude: nur „Hallo sagen“. Rätsel mit Kleidung als Belohnung erst mit Steffi und Nisi besprechen.
-- Falls es ruckelt: Asien-Garten Blumen/Bäume schlanker, Urzeit abspecken, Regenbogenschlange Schuppen gröber, Zauberwald-Wesen Dreiecke gröber.
+- Falls es ruckelt abspecken: Asien-Garten (Blumen/Bäume), Urzeit, Regenbogenschlange (Schuppen), Zauberwald-Wesen.
 - Nicht abgenommen: vieles vom 21.12. ab Outback (Archiv), die neue Wüste.
 - Zauberwald-Wesen: Lage 2 zeigt noch die Stehfigur.
 - Idee: tägliche Tierwünsche (Herzen als Lohn), erst mit beiden absprechen.
