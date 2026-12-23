@@ -1494,3 +1494,12 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Von vorne wirkten die Augen gequetscht, weil neben dem schmalen Nasenrücken dunkle Rinnen standen: Rücken breiter, und am Ende des Builders werden nur die Normalen im Gesicht geglättet (auch unterm Kinn, sonst grünlich).
 - Geprüft: Vorschau-Renderer in allen Haltungen (kein NaN), `node --check`. Nicht geprüft: `ek.py pruefen` (`tools/node_modules` fehlt), echtes Spiel, Handy.
 - Steffi hat die Bilder gesehen und das Hochladen freigegeben.
+
+## Kragenechse neu nach Zielbild (23.12., Steffi)
+- Neu gebaut nach Steffis Rundum-Bild (`'Kragenechse'(H)` in `NEU`): Kragenumriss aus der Vorderansicht abgepaust und gefaltet, Rumpfprofil aus der Seitenansicht, vier Beine (`GANG`), geringelter Schwanz. Altes Modell (drei Scheiben) entfernt.
+- Kragen steht jetzt immer offen wie auf dem Bild (vorher klein, klappte nur bei Nähe auf). Kommt man nah: etwas größer, kippt vor, zittert, dreht sich zur Figur, ❗. Zum Schlafen angelegt. Gruppe `ouKragen` bleibt im Ursprung, Drehpunkt in `userData.dreh`.
+- Augen: auf den Kopf projiziert wickelten sie sich um die Backe (schief, von der Seite schmal). Lösung: unter jedem Auge ist `kopfF` eine Kugel.
+- Ca. 185.000 Dreiecke sitzend (erster Stand 235.000, Schuppen und Kragen gröber, kein sichtbarer Unterschied).
+- Noch anders als das Bild: Flankentupfen blasser, Schwanzspitze biegt weniger nach vorn.
+- Geprüft: Vorschau-Renderer in allen Haltungen (kein NaN), `node --check`. Nicht geprüft: `ek.py pruefen` (`tools/node_modules` fehlt), echtes Spiel, Handy.
+- Steffi hat die Bilder gesehen und das Hochladen freigegeben.
