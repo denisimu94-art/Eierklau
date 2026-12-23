@@ -1549,3 +1549,8 @@ Nach Steffis Rundum-Ansicht, von ihr freigegeben („perfekt“). `NEU['Kosmisch
 Magisches Ei jetzt auch im Kosmos, `MAGIE_P` 0.04 → 0.06 (Mondwölfchen und Sternenkeim bleiben bei je 2 %).
 Reittier: `S.mountArt`/`mountArt()`, `HIRSCH_SC` 1.6, gleicher Sattel wie beim Einhorn (ohne Zaumzeug), Auswahl im Shop unter „Reittier“, gesperrt bis geschlüpft. Beim Reiten liegt die Mähne enger an (`reit`).
 Geprüft: Syntax, Vorschau-Bilder (stehen, liegen, schlafen, Reit-Form ohne Sattel), ca. 323.000 Dreiecke. Nicht geprüft: echtes Spiel, Sattel und Reiterin, Handy, `tools/ek.py pruefen` (ging in der Cloud nicht).
+
+## Die fünf Einhörner neu, mit eigenen Sätteln (23.12.)
+Steffi wollte das Regenbogen-Einhorn 1:1 nach ihrem Zielbild (schlanker, magischer, Seidenhaare, längeres weißliches Horn, Glitzer am Körper, feine Hufe, Fesselbehang) und die anderen vier im selben Stil. Abgenommen nach Bildern: Regenbogen, Blüten, Eis, Feuer, Sternen, jedes mit eigenem Sattel (ersetzt für Einhörner die alten Sattel-Stile; die Auswahl „Sattel-Stil“ gibt es nur noch beim Hirsch).
+Technik: `ehKern({tier,pose,sattel})` baut Körper, Haare und Sattel als fertige Netze (Haltung 0 Stehen, 1 Schlafen, 2 wach Liegen), ca. 172.000 bis 194.000 Dreiecke. `ehTier` zeigt bis dahin das alte Einhorn und tauscht dann aus. Bauzeit am Rechner 5 bis 11 s je Netz, danach aus IndexedDB. Laufen über den Gang-Shader (`GANG`, nur der Körper), Reiten mit `ehSitz`.
+Geprüft: Netze gleich wie die abgenommenen, Einbau im Probelauf mit Attrappen, Syntax. Bilder mit eigenem Zeichenprogramm, nicht aus dem Spiel. `tools/ek.py` lief nicht (Werkzeuge ließen sich nicht einrichten).

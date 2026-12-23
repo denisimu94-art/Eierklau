@@ -70,6 +70,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Kosmischer Hirsch** (Steffi, 23.12. „perfekt“, auch Reittier): nicht ohne Wunsch ändern.
 - **Lavagolem** (Steffis Blatt, 22.12.): Fugen und Risse bewusst weich. Nur in `golemNetze` ändern.
 - **Eier** (Steffis Bild, 22.12.): Farbe = Seltenheit, nicht Biom. Ändern nur in `eiNetze`.
+- **Einhörner** (Steffi, 23.12. „wunderschön“): feine Hufe und Fesselbehang gewünscht (Ausnahme zu „Füße simpel“), Sattel je Einhorn. Nicht ohne Wunsch ändern.
 
 ## Gebiete im Gehege
 Draufsicht: rechts = +x, oben = Mauer (kleines z).
@@ -119,23 +120,19 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Bewegung Outback: Känguru hüpft über `kaengHupf` (Gelenke `ouHupf`), Zebrafink fliegt über `zfFlug` (`u.zfL`, `u.flh`; bei `zwei`-Gang zieht `uGang.z` die Füße an), beim Klettern laufen die Beine über `u.klettert` (Tier braucht einen `GANG`-Eintrag).
 - Code ans Ende eines `ZB.<id>` nach dessen echter Klammer setzen (dazwischen stehen fremde Funktionen, sonst Absturz beim Start).
 - Schmale Grate im Gesicht (Nasenrücken) werfen von vorne dunkle Rinnen: nur die Normalen glätten, die Form bleibt (Vorbild Ende von `'Bilby'(H)`).
+- Einhörner: `ehKern` läuft allein im Worker (nichts von außen benutzen), Netze liegen in IndexedDB `dreamvale-netze`; bis dahin steht das alte Einhorn da.
 
 ## Offen
-- Känguru-Hüpfen, Zebrafink-Flug, Beine beim Klettern (22.12., Steffi nach Vorschau-Filmchen freigegeben): im echten Spiel ungetestet.
-- Galaxie-Alien (22.12.): Laufen, Winken, Funken, Haut-Schimmer und Augenfarben noch nie im echten Spiel oder am Handy getestet (ca. 80.000 Dreiecke).
+- Im echten Spiel/Handy ungetestet: Känguru-Hüpfen, Zebrafink-Flug, Klettern-Beine; Galaxie-Alien (Laufen, Winken, Funken, Haut, Augen; 80.000 Dreiecke); Bilby (Laufen, Klettern, Buddeln, Gesichtslicht; 132.000); Kragenechse (Laufen, Klettern, Kragen-Zittern, Schlafen; 185.000); Mandrill, Kapuziner, Stinktier, Hirsch (auch Reiten); Schneeland-Rutschen; Outback-Bäume `ouKletterbaum`/`ouTorbaum`; neue Einhörner (Start, erste Ladezeit, Liegen, Laufen, Reit-Sitz; 180.000).
 - Lange Haare + alte Flügel (Engel, Teufel, Feen): Ansätze verdeckt, erst mit Nisi besprechen.
 - Hüte noch aufzuhübschen: Krone, Kopfhörer, Pharao.
 - Laufen auf vier Beinen, Koala-Klammern und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
-- Bilby (23.12.): Laufen, Klettern, Buddeln und das Gesichtslicht im echten Spiel und am Handy ungetestet (ca. 132.000 Dreiecke).
-- Kragenechse (23.12.): Laufen, Klettern, Kragen-Zittern bei Nähe und Schlafen im echten Spiel und am Handy ungetestet (ca. 185.000 Dreiecke).
-- Mandrill, Kapuziner, Stinktier, Kosmischer Hirsch (auch Reiten mit Sattel): im Spiel/Handy ungetestet.
 - Golem Claude: nur „Hallo sagen“. Rätsel mit Kleidung als Belohnung erst mit Steffi und Nisi besprechen.
-- Schneeland: Rutsch-Bewegung und Handy noch ungetestet.
 - Falls es ruckelt: Asien-Garten Blumen/Bäume schlanker, Urzeit abspecken, Regenbogenschlange Schuppen gröber, Zauberwald-Wesen Dreiecke gröber.
 - Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
 - Zauberwald-Wesen (Steffi): 10 von 11 neu (`wichtNetze`, durchsichtige Flügel: Netz `glas`). Lage 2 (wach sitzend) zeigt noch die Stehfigur.
 - Neue Wüste (22.12.): Nisi und Steffi schauen sie im Spiel an, noch nicht abgenommen.
-- Neue Outback-Bäume (`ouKletterbaum`, `ouTorbaum`, 22.12.): noch nie im echten Spiel oder am Handy getestet (Start ohne Fehler, Ladezeit, Klettern).
 - **Handy-Test** steht fast überall aus (Ruckeln, Ladezeit).
 - Idee: tägliche Tierwünsche (Herzen als Belohnung). Erst mit beiden absprechen.
 - Steffi: evtl. noch Export des alten Spielstands aus ihrer alten Version.
+- 4 weitere Einhörner (Steffi): Nisis Idee kommt noch; Vorschläge Meer, Herbstwald, Zuckerwatte offen.
