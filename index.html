@@ -18264,7 +18264,7 @@ const SNP={rb:{a:28.0,b:21.0,p:3.4,ox:3.1,oz:-0.9,e:[{a:5.8,b:5.0,p:3.0,ox:-19.2
  loch:[15.0,-3.6],ig:{x:-16.65,z:12.66,R:6.0,t:0.75,yaw:2.19},
  zaun:[[0.15,1.3,1.7],[3.7,4.5,1.7]],
  maenner:[[-14.3,-10.0,0.95,0.2,0xd94a4a,0],[-11.7,-11.0,0.7,-0.25,0x4aa8d8,1]],
- schlitten:[-5.0,9.6,2.5],banke:[[8.4,-14.2,-0.3],[-9.6,13.2,Math.PI],[23.8,1.8,-Math.PI/2]],
+ schlitten:[-5.0,9.6,2.5],banke:[[8.4,-14.2,-0.3]],
  krist:[[-17.8,-4.4,0.9],[18.2,-6.2,1.0],[17.0,6.4,0.8],[7.6,13.4,0.7],[-8.4,-16.2,0.7]],baum:[7.2,13.6],bankLicht:[13.2,-11.9,-1.87],lila:[-8.6,-14.2]};
 const snRb1=(q,x,z,w)=>{x-=q.ox;z-=q.oz;return Math.pow(Math.pow(Math.abs(x/q.a),q.p)+Math.pow(Math.abs(z/q.b),q.p),1/q.p)/(w?snF(w,Math.atan2(z/q.b,x/q.a)):1)};
 /* Umriss = Hauptform plus Eckstücke (Ecke hinten links zur Einhorn-Wiese) */
@@ -21943,7 +21943,7 @@ ZB.schnee=(g,H,st)=>{const V=SNP,zr=laubZufall(77),ig=V.ig,lo=V.loch,see=V.see,W
  snEisloch(g,lo[0],lo[1]);
  st.wasser=[{c:lo,rand:t=>[lo[0]+Math.cos(t)*1.05,lo[1]+Math.sin(t)*0.875],y:0.115,f:[0x062c52,0x12679f,0xbdeaff],o:{N:36,M:7,k:1.7},ruhe:0.6}];
  /* Plätze: Schlafmulden im Schnee, Pinguine angeln am Loch, Tiere drehen Runden auf dem Eis */
- for(let k=0,n=0;k<400&&n<5;k++){const x=zr(-22,24),z=zr(-16,16);if(!frei(x,z,0.9)||snRb(x,z)>0.85||[...V.banke.map(b=>[b[0],b[1],4.4]),...V.maenner.map(m=>[m[0],m[1],2.6]),[V.schlitten[0],V.schlitten[1],3.4],...nah.map(q=>[q[0],q[1],2.0])].some(([a,b,r])=>Math.hypot(x-a,z-b)<r))continue;H.sp(x,z,0.05,x,z+1.4,{act:'sleep'});n++;nah.push([x,z])}
+ for(let k=0,n=0;k<400&&n<5;k++){const x=zr(-22,24),z=zr(-16,16);if(!frei(x,z,0.9)||snRb(x,z)>0.85||[...V.banke.map(b=>[b[0],b[1],4.4]),[-9.6,13.2,4.4],[23.8,1.8,4.4],/* frühere Bankplätze (Nisi, 23.12.): weiter frei, damit die Deko bleibt, wo sie ist */...V.maenner.map(m=>[m[0],m[1],2.6]),[V.schlitten[0],V.schlitten[1],3.4],...nah.map(q=>[q[0],q[1],2.0])].some(([a,b,r])=>Math.hypot(x-a,z-b)<r))continue;H.sp(x,z,0.05,x,z+1.4,{act:'sleep'});n++;nah.push([x,z])}
  {const lw=W(lo[0],lo[1]);for(const[e,off]of[[-1,0],[1,4.6]])H.sp(lo[0]+e*2.35,lo[1],0,lo[0]+e*2.5,lo[1]+0.75,{act:'angeln',nur:'Pinguin',spiel:1,em:'🐟',off,hole:lw})}
  for(let k=0;k<3;k++){const p=ROD.auf[0],x=p[0]+(k-1)*0.7,z=p[1]-(k%2)*0.8;H.sp(x,z,0,x,z,{act:'rodeln',nr:k,spiel:1,em:'✨'})}
  {const[x,z]=ROD.auf[0];H.sp(x,z,0,x,z,{act:'rodeln',nr:1,spiel:1,em:'✨',nur:'Pinguin',eigen:'Pinguin'})}
