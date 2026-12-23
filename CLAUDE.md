@@ -36,15 +36,15 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 
 ## Nicht wieder einbauen / bewusst so
 Wiedereinbau erst nach Rückfrage.
-- **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (auch die Trittsteine im Japan-Garten). Die ersten 9 Wächter sind abgenommen, nicht ohne Wunsch anfassen.
+- **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (auch die Trittsteine im Japan-Garten). Abgenommene Wächter (die ersten 9 und die neuen nach Steffis Blättern) nicht ohne Wunsch anfassen.
 - **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (die Himmelslaternen auf der Asien-Terrasse bleiben, Steffis Wunsch), T-Rex als Haustier (jetzt Brachiosaurus), Galaxiedrache als Haustier (jetzt Galaxie-Alien, Steffi 22.12.; der Wächter Sternendrache bleibt), Äffchen (jetzt Mandrill, 23.12.). Tier-Avatare (Katze bis Frosch) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen, Astronaut, Partygast (22.12., Nisi); Hacker und Pirat (Kleidung und Hut), Astronautenhelm, Katzenohren, Rucksack, Jetpack, Prinzessin-Look (23.12., Nisi; die Flaschen am Astronauten-Axolotl bleiben).
 - **Pony (Nisi, 23.12.):** bei den alten Frisuren so lassen, wie es ist. Länger nur bei neuen Frisuren. Alle Feen haben spitze Ohren.
 - **Figur:** keine Steigbügel/Riemen am Sattel, keine runden Schulterkugeln. Pony lang genug, Augen frei, nichts Strähniges oder "im Wind", keine Würste, Zöpfe und Gummis am Kopf.
 - **Reiten/Boot:** Beine gestreckt, keine geknickten Knie (Nisi, 22.12.).
 - **Füttern** ist Werfen und Fangen: Arm nur drehen (`armDreh`), nie strecken, kein Bücken. **Tier-Menü** `#pbar` sitzt fest unten, neue Knöpfe ins Raster.
 - **Tiere:** kein Buckel beim Braunbär, keine Hufe/zu detaillierten Beine, kein Kinnzacken. Nisis eigenen Hermelin-Entwurf nicht hochladen.
-- **Greif:** Kopf (mit Kinn), Augen, Schnabel und Halskrause sind abgenommen (22.12.). Kein runder Klumpenschnabel: hoher Nasenrücken, Haken, kleiner Unterschnabel. Halskrause aus einem Guss und fließend ins Kinn, keine einzeln aufgelegten Federn.
-- **Regenbogenschlange:** Aussehen und Losschlängeln sind abgenommen (22.12., Steffi „perfekt“), nicht ohne Wunsch ändern. Ihr Fels läuft nie mit (`userData.fest`); Sockel-Änderungen auch in `schlangeWeg` (`boden`, `nadel`).
+- **Greif:** Schnabel mit hohem Nasenrücken, Haken, kleinem Unterschnabel, kein Klumpen. Halskrause aus einem Guss, fließend ins Kinn, keine Einzelfedern.
+- **Regenbogenschlange:** Fels läuft nie mit (`userData.fest`); Sockel-Änderungen auch in `schlangeWeg` (`boden`, `nadel`).
 - **Engel, Teufel, Ninja, Gärtnerin** (von Nisi freigegeben). **Flügel** hängen bei allen am Körper. Der Engelsring schwebt absichtlich.
 - **Elefant** (abgenommen): Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
 - **Von Steffi freigegeben (neu nach Bild, 22.12.), nicht auf `_sitz`/`_wicht` zurückbauen:** Tiger, Schimpanse (strubbelig), Panda, Roter Panda, Binturong, alle 12 Zauberwald-Wesen samt Schlafpose (Wurzel-Knirps: Eichel in der Schale; Zweig-Hüpfer 23.12.), Manul (ruhige Mandelaugen, feiner Kajal), Schönlori (nie schielen), Ameisenigel (rundes Kinn, Kopf geht weich in den Rumpf: Ausnahme zu „Klare Formen“), Emu, Känguru, Koala (ohne Zeichenstriche), Dornteufel und Vogelspinne (Stacheln/Zangen wachsen raus, nie draufgeklebt), Zebrafink (Pausbäckchen, Augen flach im Gesicht und nah am Schnabel, Kopf federig statt glatt), Waran (Sattelbänder, runde Tupfen, gegabelte Zunge, Schüppchen), Bilby (23.12.: breiter Nasenrücken, keine Schattenrinnen neben der Nase, runde Augen), Kragenechse (23.12.: Kragen steht immer offen, Augen auf eigener Kugelwölbung in `kopfF`, von vorn und von der Seite rund).
@@ -68,7 +68,7 @@ Wiedereinbau erst nach Rückfrage.
 - **Moor:** nur zwei knochige Bäume (keine weiteren), keine runden Bäume am Südrand.
 - **Galaxie-Alien** (Steffis Bild, 22.12., „perfekt“): Augen flach, alle drei gleich, blass mit rosa Leuchtbogen (gewölbt wirkt von schräg schielig). Nicht ohne Wunsch ändern.
 - **Kosmischer Hirsch** (Steffi, 23.12. „perfekt“, auch Reittier): nicht ohne Wunsch ändern.
-- **Lavagolem** (Steffis Blatt, 22.12.): Fugen und Risse bewusst weich. Nur in `golemNetze` ändern.
+- **Lavagolem** (Steffi, 23.12.): Fugen weich, keine dunklen Umrisse. Form `golemNetze`, Feuer/Asche `golemWaechter`.
 - **Eier** (Steffis Bild, 22.12.): Farbe = Seltenheit, nicht Biom. Ändern nur in `eiNetze`.
 - **Tierschilder** (Nisi, 23.12.): nur über dem angetippten Tier.
 - **Rosa Kakadu** (Steffi, 23.12.): Haube gehört zum Kopfnetz (`kopfH`), nie aufsetzen; Schnabel schlank; Flügel flach.
@@ -114,7 +114,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - **Figur (Bewegung):** `lebendig` hält sich beim Sitzen, Reiten, Schwimmen usw. raus; neue Aktivitäten dort als „nicht frei“ eintragen. Umhang: `chUmhang` (kurz bei Tieren mit Schwanz). Neue Röcke/Rückenteile brauchen `a.ferse` (Laufschritt), sonst piekt der Schuh durch. `userData.rock`-Teile nie mit geteilter Form (Sitzen verbiegt sie).
 - **Tiere (Laufen):** `GANG` (Beinlage je Art) muss zur Form passen; sitzende Arten haben ein Steh-Modell (`LAUF`, Lage 3 in `petPose`).
 - Der Seilrutschen-Start (Vulkan-Plattform) zählt zur Zone `moor`, nicht `lava`.
-- Greif, Sternendrache (Steffi 23.12. abgenommen): `greifNetze`/`drachenNetze` laufen allein im Worker, nichts von außen benutzen.
+- `greifNetze`, `drachenNetze`, `golemNetze` laufen allein im Worker, nichts von außen benutzen.
 - `kacheln(world,32)` (ganz am Ende) teilt große Welt-Netze beim Start in Kacheln: neue große statische Netze davor anlegen, spätere Änderungen müssen die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` statt aller `PSOL`.
 - Wüste: Dünenhöhe aus `wuBoden` (Plätze und Posen mitrechnen). Korbprofil `KORBR` gilt auch für Korbboden und Schlange. Quellfall: `WUD.becken` steuert die Schalen im Fels (`wuFels`) und die Wasserbahnen (`wuFxBau`) zugleich.
 - Wasserfall-Terrassen (`wfTerrassen`): Grundriss in `wfBecken`/`wfDrin` mitpflegen (Wassertiere außen herum).

@@ -1628,3 +1628,8 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - Schläft auf seiner Steinplatte; die Platte bleibt daheim, er läuft dorthin zurück (`userData.heimschlaf`). Feuer wie vorher (`wGlut`). Die alte `drache()` bleibt für den Haustier-Code.
 - Nur mit Node-Simulation getestet, nicht in echtem 3D und nicht am Handy.
 - Rauchschwaden aus den Mundwinkeln (`drachenRauch`, Steffi 23.12. „lad hoch“): weiche durchsichtige Bänder, atmen im 3,4-s-Takt, weg beim Schlafen und Feuerspeien. Nur mit Simulation und eigenem Vorschau-Renderer geprüft.
+
+## Lavagolem nochmal neu: weicher, Feuer wie am Vulkan (23.12., Steffi „sieht fantastisch aus“, hochgeladen)
+- `golemNetze` (Worker, ca. 82.000 Dreiecke): Brocken nach Steffis Blatt, dunkle Umrisse raus („zu comic“), weiche Schatten zwischen den Steinen.
+- `golemWaechter`: Flammen als Shader-Flächen (`GOLEM_FEUER`), Rauch über `vuRauch`, Glutfunken und Ascheflocken, Namensschild höher (`u.h`).
+- Geprüft: Syntax, Wächter-Simulation in Node, Flammen-Shader im Testbrowser, eigener Vorschau-Renderer. `pruefen`, laufendes Spiel und Handy nicht.

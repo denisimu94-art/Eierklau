@@ -1481,196 +1481,397 @@ function skorpionWaechter(){
 
  K.fertig();
  const u=g.userData;u.legs=folge.map(n=>drehen[n]);u.jaw=new R.Object3D();u.rachen=auf;u.r=3.2;u.h=9;return g}
-/* Lavagolem als Wächter. Braucht wKit. */
-/* Lavagolem nach Steffis Rundum-Blatt: kantige Felsbrocken, glühende Fugen, Lavaherz, Vulkankopf.
-   Maße wie im alten Golem (vor der Vergrößerung ×3): Füße bei 0, Kraterrand bei rund 3.9, vorne = +z.
-   Liefert je Teil (body, kiefer, al, ar, bl, br) {stein:{p,n,c}, glut:{p,n,c}} als einzelne Dreiecke. Nichts von außen benutzen. */
+/* Lavagolem, Stein für Stein von Steffis Rundum-Blatt abgezeichnet: jeder Brocken ist ein Umriss aus der Vorder- oder Rückansicht,
+   als gefaster Körper in die Tiefe gezogen (Tiefe aus der Seitenansicht), dazwischen die glühenden Fugen. Maße wie vorher:
+   Füße bei 0, Kraterrand rund 3.9, vorne = +z. Liefert je Teil (body, kiefer, al, ar, bl, br) {stein, glut} als einzelne Dreiecke.
+   Nichts von außen benutzen. */
 function golemNetze(){
-const KOPFVOR=0.13;let sd=71;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,zz=(a,b)=>a+rnd()*(b-a);
-const hx=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],mal=(c,k)=>[Math.min(1,c[0]*k),Math.min(1,c[1]*k),Math.min(1,c[2]*k)];
-const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],kr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>mul(a,1/(Math.hypot(a[0],a[1],a[2])||1e-9));
-const STEIN=hx(0x917a6b),HELL=hx(0xc4aa96),TIEF=hx(0x6c574c),FUGE=hx(0x3a2721),ROT=hx(0xf4480c),ORANGE=hx(0xff7a12),GELB=hx(0xffc832),SAUM=hx(0xb8663c),LAVA=hx(0xf87a24),HERZLICHT=hx(0xffb240),WEISS=hx(0xfff2a8);
-const TEILE={};let T;const teil=n=>{T=TEILE[n]||(TEILE[n]={stein:{p:[],n:[],c:[]},glut:{p:[],n:[],c:[]}})};
-const tri=(m,a,b,c,ca,cb=ca,cc=ca)=>{const n=norm(kr(sub(b,a),sub(c,a))),M=T[m];M.p.push(...a,...b,...c);M.n.push(...n,...n,...n);M.c.push(...ca,...cb,...cc)};
-const viereck=(m,a,b,c,d,col)=>{tri(m,a,b,c,col);tri(m,a,c,d,col)};
-/* Drehung (x, dann z, dann y) */
-const dreh=(p,[rx=0,ry=0,rz=0])=>{let[x,y,z]=p,c=Math.cos(rx),s=Math.sin(rx);[y,z]=[y*c-z*s,y*s+z*c];c=Math.cos(rz);s=Math.sin(rz);[x,y]=[x*c-y*s,x*s+y*c];c=Math.cos(ry);s=Math.sin(ry);[x,z]=[x*c+z*s,-x*s+z*c];return[x,y,z]};
-/* Felsbrocken: Schnittkörper aus Ebenen. Gibt die Flächen zurück, damit Fugen und Risse genau darauf liegen */
-const brocken=(c,r,o={})=>{const E=[];
- for(const a of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])E.push({n:norm(add(a,[zz(-.14,.14),zz(-.14,.14),zz(-.14,.14)])),h:zz(0.8,0.86)});
- const N=o.n||14,ph=rnd()*6.28;for(let i=0;i<N;i++){const y=1-2*(i+0.5)/N,q=Math.sqrt(1-y*y),a=i*2.39996+ph;E.push({n:norm([Math.cos(a)*q+zz(-.2,.2),y+zz(-.2,.2),Math.sin(a)*q+zz(-.2,.2)]),h:zz(0.92,1.03)})}
- const F=[],W=p=>add(dreh([p[0]*r[0],p[1]*r[1],p[2]*r[2]],o.rot||[]),c);
- E.forEach((e,i)=>{const u=norm(kr(Math.abs(e.n[1])<0.9?[0,1,0]:[1,0,0],e.n)),v=kr(e.n,u),m=mul(e.n,e.h);
-  let P=[[-3,-3],[3,-3],[3,3],[-3,3]].map(([a,b])=>({p:add(m,add(mul(u,a),mul(v,b))),k:-1}));
-  for(let j=0;j<E.length&&P.length;j++){if(j===i)continue;const f=E[j],Q=[];for(let k=0;k<P.length;k++){const A=P[k],B=P[(k+1)%P.length],da=dot(A.p,f.n)-f.h,db=dot(B.p,f.n)-f.h;
-     if(da<=0)Q.push(A);if((da<=0)!==(db<=0)){const t=da/(da-db),p=add(A.p,mul(sub(B.p,A.p),t));Q.push({p,k:da<=0?j:A.k})}}P=Q}
-  if(P.length>2){const V=P.map(a=>W(a.p)),mitte=mul(V.reduce(add),1/V.length),n=norm(kr(sub(V[1],V[0]),sub(V[2],V[0])));F.push({i,V,K:P.map(a=>a.k),n,mitte})}});
- const grund=o.farbe||STEIN,hell=zz(0.92,1.1);
- for(const f of F){const h=hell*zz(0.9,1.1),basis=mal(mix(grund,TIEF,Math.max(0,-f.n[1])*0.5),h),mi=mal(mix(basis,HELL,Math.max(0,f.n[1])*0.35),1.04);
-  const weich=(p,w)=>norm(add(mul(f.n,1-w),mul(norm([(p[0]-c[0])/(r[0]*r[0]),(p[1]-c[1])/(r[1]*r[1]),(p[2]-c[2])/(r[2]*r[2])]),w))),bauch=add(f.mitte,mul(f.n,0.022*Math.min(1,Math.min(...r)*3)));
-  for(let k=0;k<f.V.length;k++){const a=f.V[k],b=f.V[(k+1)%f.V.length],M=T.stein;M.p.push(...a,...b,...bauch);M.n.push(...weich(a,0.8),...weich(b,0.8),...weich(bauch,0.45));M.c.push(...basis,...basis,...mi)}
-  f.w=weich;f.col=basis}
- return F};
-/* Streifen entlang einer Kante, liegt in der Fläche; innen = zur Flächenmitte */
-const kante=(f,a,b,w,col,lift,m)=>{if(Math.hypot(...sub(b,a))<0.02)return;let q=norm(kr(f.n,sub(b,a)));if(dot(q,sub(f.mitte,a))<0)q=mul(q,-1);const h=mul(f.n,lift),r=mul(norm(sub(b,a)),w*0.4),A=add(sub(a,r),h),B=add(add(b,r),h),C=add(B,mul(q,w)),D=add(A,mul(q,w));
- if(dot(kr(sub(B,A),sub(C,A)),f.n)>0)viereck(m,A,B,C,D,col);else viereck(m,A,D,C,B,col)};
-/* dunkle Fugen überall, helle Lichtkante oben */
-const kanten=F=>{for(const f of F)for(let k=0;k<f.V.length;k++){const a=f.V[k],b=f.V[(k+1)%f.V.length],g=F.find(q=>q.i===f.K[k]);if(!g)continue;
-  kante(f,a,b,0.006,mix(f.col,FUGE,0.3),0.002,'stein');if(f.n[1]>g.n[1]+0.15)kante(f,add(a,mul(sub(f.mitte,a),0.07)),add(b,mul(sub(f.mitte,b),0.07)),0.009,mix(f.col,HELL,0.3),0.003,'stein')}};
-/* glühende Risse: laufen als Weg über zusammenhängende Kanten */
-const glut=(F,anz,schritte,blick=[0,0,1],w=0.03)=>{const key=p=>p.map(v=>Math.round(v*200)).join(),L=[];
- for(const f of F)for(let k=0;k<f.V.length;k++){const g=F.find(q=>q.i===f.K[k]);if(!g||f.i>f.K[k])continue;const a=f.V[k],b=f.V[(k+1)%f.V.length],s=dot(norm(add(f.n,g.n)),norm(blick));if(Math.hypot(...sub(b,a))>0.04&&s>0.45)L.push({f,g,a,b,s,an:false})}
- const zeichne=(e,br)=>{e.an=true;for(const f of[e.f,e.g]){kante(f,e.a,e.b,br*0.52,SAUM,0.006,'glut');kante(f,e.a,e.b,br*0.26,LAVA,0.008,'glut')}};
- for(let k=0;k<anz&&L.length;k++){const frei=L.filter(e=>!e.an);if(!frei.length)break;frei.sort((x,y)=>y.s-x.s);let e=frei[Math.floor(rnd()*Math.min(frei.length,6))],ende=e.b;zeichne(e,w);
-  for(let s=1;s<schritte;s++){const nx=frei.filter(q=>!q.an&&(key(q.a)===key(ende)||key(q.b)===key(ende)));if(!nx.length)break;const q=nx[Math.floor(rnd()*nx.length)];ende=key(q.a)===key(ende)?q.b:q.a;e=q;zeichne(e,w*(1-s/(schritte+2)))}
-  /* dünner Ausläufer in die Nachbarfläche */
-  const f=e.f,p1=add(ende,mul(sub(f.mitte,ende),0.55)),q=norm(kr(f.n,sub(p1,ende))),pm=add(mul(add(ende,p1),0.5),mul(q,zz(-.05,.05))),h=mul(f.n,0.009);
-  for(const[A,B,a,b]of[[ende,pm,w*0.45,w*0.28],[pm,p1,w*0.28,0.002]]){const l=mul(q,a),r=mul(q,b);viereck('glut',add(sub(A,l),h),add(sub(B,r),h),add(add(B,r),h),add(add(A,l),h),ORANGE)}}};
-const fels=(c,r,o={})=>{const F=brocken(c,r,o);kanten(F);if(o.glut)glut(F,o.glut[0],o.glut[1],o.glut[2],o.glut[3]);return F};
-/* glühender Kern, damit zwischen den Brocken nichts Leeres ist */
-const kern=(c,r,col=ROT)=>{const F=brocken(c,r,{n:10,farbe:TIEF});T.stein.p.length-=0;return F};
+let sd=4711;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,zz=(a,b)=>a+rnd()*(b-a);
+const S=343.6,TEILE={},klemm=(x,a,b)=>x<a?a:x>b?b:x,sanft=(a,b,x)=>{const t=klemm((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],misch=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],mal=(c,k)=>[klemm(c[0]*k,0,1),klemm(c[1]*k,0,1),klemm(c[2]*k,0,1)];
+const STEIN=rgb(0x857166),HELL=rgb(0xa89282),DUNKEL=rgb(0x54443d),RAND=rgb(0x2c1a15),KERN=rgb(0x4a251a),MAUL=rgb(0x3d2119),
+ ROT=rgb(0xb22c06),ORANGE=rgb(0xff6c0c),GELB=rgb(0xffb224),HELLGELB=rgb(0xffe478),WEISS=rgb(0xfff8cc);
+const teil=n=>TEILE[n]||(TEILE[n]={stein:{p:[],n:[],c:[]},glut:{p:[],n:[],c:[]}});
+/* weiches Rauschen für die Maserung */
+const hash=(x,y,z)=>{const h=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return h-Math.floor(h)};
+const rausch=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),f=t=>t*t*(3-2*t),u=f(x-i),v=f(y-j),w=f(z-k),l=(a,b,t)=>a+(b-a)*t;
+ return l(l(l(hash(i,j,k),hash(i+1,j,k),u),l(hash(i,j+1,k),hash(i+1,j+1,k),u),v),l(l(hash(i,j,k+1),hash(i+1,j,k+1),u),l(hash(i,j+1,k+1),hash(i+1,j+1,k+1),u),v),w)};
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],punkt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+ einh=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
 
-const strahl=(o,d)=>{const P=T.stein.p;let best=1e9,nn=null;for(let i=0;i<P.length;i+=9){const e1=[P[i+3]-P[i],P[i+4]-P[i+1],P[i+5]-P[i+2]],e2=[P[i+6]-P[i],P[i+7]-P[i+1],P[i+8]-P[i+2]],h=kr(d,e2),a=dot(e1,h);if(Math.abs(a)<1e-9)continue;
-  const s=[o[0]-P[i],o[1]-P[i+1],o[2]-P[i+2]],u=dot(s,h)/a;if(u<-1e-4||u>1.0001)continue;const q=kr(s,e1),v=dot(d,q)/a;if(v<-1e-4||u+v>1.0001)continue;const t=dot(e2,q)/a;if(t>0&&t<best){best=t;nn=norm(kr(e1,e2))}}
- return nn?add(o,mul(d,best)):null};
-/* Lavariss durch Punkte: von 'von' aus auf die Steine geworfen, spitz auslaufend */
-const riss=(P,blick,w0,w1)=>{const S=[];for(let i=1;i<P.length;i++)for(let k=(i>1?1:0);k<=8;k++){const p=add(P[i-1],mul(sub(P[i],P[i-1]),k/8)),h=strahl(add(p,mul(blick,-3)),blick);S.push(h||p)}
- for(const[f,col,lift]of[[0.8,SAUM,0.014],[0.52,LAVA,0.022],[0.17,HERZLICHT,0.03]]){const R=S.map((p,i)=>{const u=norm(sub(S[Math.min(S.length-1,i+1)],S[Math.max(0,i-1)])),q=norm(kr(blick,u)),b=(w0+(w1-w0)*i/(S.length-1))*f,m=add(p,mul(blick,-lift));return[add(m,mul(q,b)),add(m,mul(q,-b))]});
-  for(let i=1;i<R.length;i++){viereck('glut',R[i-1][0],R[i][0],R[i][1],R[i-1][1],col)}}};
-/* ---- Rumpf ---- */
-teil('body');
-fels([0,2.0,-0.14],[0.8,0.74,0.68],{n:16});
-/* Brustplatten */
-for(const s of[-1,1]){fels([s*0.43,2.2,0.34],[0.47,0.42,0.34],{rot:[0,s*0.3,s*0.18],glut:[1,3,[s*0.6,0.2,1]]});
- fels([s*0.36,1.62,0.32],[0.36,0.3,0.32],{rot:[0,s*0.3,-s*0.3],glut:[1,3,[0,0,1],0.03]});
- fels([s*0.7,1.78,0.02],[0.28,0.36,0.42],{glut:[1,3,[s,0,0.4]]})}
-/* Rücken: große Platten mit dem Y aus Lava dazwischen */
-fels([0,2.54,-0.52],[0.42,0.38,0.42],{rot:[-0.3,0,0],n:12});
-for(const s of[-1,1]){fels([s*0.47,2.12,-0.56],[0.46,0.46,0.4],{rot:[0,-s*0.35,s*0.2],n:12});fels([s*0.38,1.55,-0.46],[0.38,0.34,0.36],{rot:[0,-s*0.3,-s*0.2],n:12})}
-fels([0,1.82,-0.66],[0.34,0.36,0.32],{n:12});
-/* das Y auf dem Rücken */
-for(const s of[-1,1]){const V=[0,0,1];riss([[0,2.05,-1],[s*0.13,2.2,-1],[s*0.24,2.4,-1],[s*0.44,2.52,-1],[s*0.66,2.5,-1]],V,0.055,0.012);riss([[s*0.24,2.4,-1],[s*0.2,2.6,-1],[s*0.28,2.82,-1]],V,0.035,0.008);
- riss([[0,1.66,-1],[s*0.17,1.5,-1],[s*0.36,1.5,-1],[s*0.55,1.36,-1]],V,0.046,0.01);riss([[s*0.46,2.5,-1],[s*0.5,2.28,-1],[s*0.66,2.06,-1],[s*0.7,1.85,-1]],V,0.022,0.006)}
-riss([[0,2.06,-1],[0.02,1.86,-1],[0,1.64,-1]],[0,0,1],0.056,0.05);
-/* Bauch und Becken */
-fels([0,1.3,0.06],[0.45,0.27,0.44],{farbe:mix(STEIN,TIEF,0.25),glut:[1,3]});
-fels([0,1.08,-0.02],[0.5,0.22,0.38],{farbe:TIEF});
-/* Schultern */
-for(const s of[-1,1]){fels([s*1.14,2.55,-0.02],[0.46,0.44,0.48],{rot:[0,0,s*0.3],n:12,glut:[1,3,[s*0.4,0.5,0.8],0.022]});
- fels([s*0.82,2.72,-0.22],[0.3,0.26,0.3],{rot:[0,0,s*0.2]})}
+/* ---- Netz aus Dreiecken: fein genug teilen, Kanten weich (bis zum Knickwinkel), Umriss als dunkle Hülle ---- */
+function fertig(T,tri,farbe,o={}){const L=o.L||0.135,fein=[],ab3=o.abb||(p=>p);
+ const teile=(a,b,c,d)=>{const m=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2],lang=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])>L;
+  const ab=lang(a,b),bc=lang(b,c),ca=lang(c,a),n=ab+bc+ca;
+  if(!n||d>4){fein.push([a,b,c,ton]);return}
+  if(n===3){const x=m(a,b),y=m(b,c),z=m(c,a);teile(a,x,z,d+1);teile(x,b,y,d+1);teile(z,y,c,d+1);teile(x,y,z,d+1);return}
+  let p=a,q=b,r=c,s=[ab,bc,ca];while(!(s[0]&&(n===1||s[1]))){[p,q,r]=[q,r,p];s=[s[1],s[2],s[0]]}
+  if(n===1){const x=m(p,q);teile(p,x,r,d+1);teile(x,q,r,d+1)}else{const x=m(p,q),y=m(q,r);teile(x,q,y,d+1);teile(p,x,y,d+1);teile(p,y,r,d+1)}};
+ let ton=1;for(const t of tri){ton=t[3]||1;teile(t[0],t[1],t[2],0)}
+ for(let i=0;i<fein.length;i++)fein[i]=[ab3(fein[i][0]),ab3(fein[i][1]),ab3(fein[i][2]),fein[i][3]];
+ const key=p=>Math.round(p[0]*2000)+','+Math.round(p[1]*2000)+','+Math.round(p[2]*2000),E=new Map(),FN=[];
+ fein.forEach((t,i)=>{const n=kreuz(sub(t[1],t[0]),sub(t[2],t[0]));FN[i]=einh(n);for(const p of t.slice(0,3)){const k=key(p);let l=E.get(k);if(!l)E.set(k,l=[]);l.push(n)}});
+ const grenz=Math.cos((o.knick||64)*Math.PI/180),M=T.stein;
+ fein.forEach((t,i)=>{const tp=t.slice(0,3),ecke=tp.map(p=>{const l=E.get(key(p));let s=[0,0,0],a=[0,0,0];for(const n of l){const u=einh(n);a=[a[0]+n[0],a[1]+n[1],a[2]+n[2]];if(punkt(u,FN[i])>grenz)s=[s[0]+n[0],s[1]+n[1],s[2]+n[2]]}return{n:einh(s),a:einh(a)}});
+  tp.forEach((p,j)=>{M.p.push(...p);M.n.push(...ecke[j].n);M.c.push(...mal(farbe(p,ecke[j].n),t[3]))})});}
+/* Umriss nach innen rücken */
+function einruecken(P,b){const n=P.length,o=[];for(let i=0;i<n;i++){const a=P[(i+n-1)%n],p=P[i],c=P[(i+1)%n],
+  e=(x,y)=>{const dx=y[0]-x[0],dy=y[1]-x[1],l=Math.hypot(dx,dy)||1;return[-dy/l,dx/l]},n1=e(a,p),n2=e(p,c);let mx=n1[0]+n2[0],my=n1[1]+n2[1];const k=1+n1[0]*n2[0]+n1[1]*n2[1];
+  if(k<0.35){mx*=b/0.6;my*=b/0.6}else{mx*=b/k;my*=b/k}o.push([p[0]+mx,p[1]+my])}return o}
+/* Fläche eines Vielecks in Dreiecke (Ohren abschneiden) */
+function ohren(P){const idx=P.map((_,i)=>i),out=[],fl=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]),
+  drin=(p,a,b,c)=>fl(a,b,p)>1e-9&&fl(b,c,p)>1e-9&&fl(c,a,p)>1e-9;let wache=0;
+ while(idx.length>3&&wache++<500){let weg=false;for(let i=0;i<idx.length;i++){const a=idx[(i+idx.length-1)%idx.length],b=idx[i],c=idx[(i+1)%idx.length];
+   if(fl(P[a],P[b],P[c])<=0)continue;if(idx.some(j=>j!==a&&j!==b&&j!==c&&drin(P[j],P[a],P[b],P[c])))continue;out.push([a,b,c]);idx.splice(i,1);weg=true;break}
+  if(!weg)break}
+ for(let i=1;i+1<idx.length;i++)out.push([idx[0],idx[i],idx[i+1]]);return out}
 
+/* ---- Fugen: Linienzüge aus dem Blatt. Sie glühen und werfen warmes Licht auf die Steinkanten ---- */
+const FUGEN=[],STEINE=[];
+const lok=(sicht,px,py)=>[(px-(sicht==='v'?688:sicht==='b'?690:500))/S,(1740-py)/S];
+/* s: Seitenansicht, w zeigt nach außen; die linke Seite (s-) ist gespiegelt */
+const welt=(sicht,u,v,w)=>sicht==='v'?[u,v,w]:sicht==='b'?[-u,v,-w]:sicht==='s'?[w,v,-u]:[-w,v,-u];
+function abstLinie(u,v,L){let d=9;for(let i=0;i+1<L.length;i++){const a=L[i],b=L[i+1],dx=b[0]-a[0],dy=b[1]-a[1],t=klemm(((u-a[0])*dx+(v-a[1])*dy)/(dx*dx+dy*dy||1),0,1);d=Math.min(d,Math.hypot(u-a[0]-dx*t,v-a[1]-dy*t))}return d}
+/* Ein Stein: Teil, Sicht (v vorn, b hinten), Vorderkante w, halbe Tiefe, Umriss in Bildpunkten */
+function stein(tn,sicht,wv,hz,pts,o={}){
+ const paar=o.einzeln?[0]:[0,1];
+ for(const spiegel of paar){
+  const name=!!spiegel!==(sicht==='b')?{al:'ar',bl:'br'}[tn]||tn:tn;
+  let P=pts.map(([px,py])=>{const[u,v]=lok(sicht,px,py);return[spiegel&&sicht!=='s'?-u:u,v]});
+  let fl=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];fl+=a[0]*b[1]-b[0]*a[1]}if(fl<0)P.reverse();
+  const s={name,sicht,P,wv,hz,o,spiegel};s.fm=form(s);STEINE.push(s)}}
+/* Stein aus der Seitenansicht: einmal rechts, einmal links */
+function seite(tn,wv,hz,pts,o={}){for(const sp of[0,1]){const name=sp?{al:'ar',bl:'br'}[tn]||tn:tn,sicht=sp?'s':'s-';
+  /* sp: rechts (+x) oder links */
+  let P=pts.map(([px,py])=>lok('s',px,py));let fl=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];fl+=a[0]*b[1]-b[0]*a[1]}if(fl<0)P.reverse();
+  const s={name,sicht,P,wv,hz,o,spiegel:0};s.fm=form(s);STEINE.push(s)}}
+function seitenfuge(tn,breite,pts,o={}){for(const sp of[0,1]){const name=sp?{al:'ar',bl:'br'}[tn]||tn:tn;FUGEN.push({name,sicht:sp?'s':'s-',L:pts.map(([px,py])=>lok('s',px,py)),b:breite/S/2,o})}}
+/* Wölbung eines Steins: zur Kante hin flacher, dazu biegt sich der Rumpf zu den Seiten weg */
+function form(s){const{P,o,hz,wv}=s,n=P.length,cu=P.reduce((a,p)=>a+p[0],0)/n,cv=P.reduce((a,p)=>a+p[1],0)/n,
+  ru=Math.max(...P.map(p=>Math.abs(p[0]-cu)))||1,rv=Math.max(...P.map(p=>Math.abs(p[1]-cv)))||1,zc=wv-hz,
+  linse=o.linse===undefined?0.34:o.linse,bieg=o.bieg===undefined?(s.name==='body'||s.name==='kiefer'?0.17:0):o.bieg;
+ return(u,v,w)=>{const du=(u-cu)/ru,dv=(v-cv)/rv,f=Math.max(0.35,1-linse*(du*du+dv*dv));return zc+(w-zc)*f-bieg*u*u}}
+function formen(s){const{name,sicht,P,wv,hz,o}=s,T=teil(name),b=Math.min(o.b||0.055,hz*0.6),n=P.length,
+  cu=P.reduce((a,p)=>a+p[0],0)/n,cv=P.reduce((a,p)=>a+p[1],0)/n;
+ const ring=(Q,w,j)=>Q.map(([u,v])=>[u,v,w+(j?zz(-j,j):0)]);
+ const P0=einruecken(P,b),P1=einruecken(P,b*0.34),wh=wv-2*hz;
+ const Pm=P.map(([u,v])=>[cu+(u-cu)*1.02+zz(-0.014,0.014),cv+(v-cv)*1.02+zz(-0.014,0.014)]);
+ const R=[ring(P0,wv,0.012),ring(P1,wv-b*0.4,0.008),ring(P,wv-b*1.25,0.018),ring(Pm,wv-hz,0.032),ring(P,wh+b*1.25,0.018),ring(P1,wh+b*0.4),ring(P0,wh)];
+ const flaechen=ohren(P),tri=[],fm=form(s),W=p=>[p[0],p[1],p[2]],abb=p=>welt(sicht,p[0],p[1],fm(p[0],p[1],p[2]));
+ /* Vorderseite: zu einer flachen Spitze gezogen, das gibt die kantigen Facetten */
+ let su=o.spitze?lok(sicht,...o.spitze):null;if(su&&s.spiegel)su[0]=-su[0];if(!su)su=[cu+zz(-0.05,0.05),cv+zz(-0.04,0.05)];
+ const h=o.peak===undefined?0.05:o.peak,stern=R[0].every((a,i)=>{const c=R[0][(i+1)%n];return(a[0]-su[0])*(c[1]-su[1])-(c[0]-su[0])*(a[1]-su[1])>0.0004});
+ if(stern){const M=[su[0],su[1],wv+h];for(let i=0;i<n;i++)tri.push([W(M),W(R[0][i]),W(R[0][(i+1)%n]),zz(0.97,1.05)])}
+ else for(const[a,c,d]of flaechen)tri.push([W(R[0][a]),W(R[0][c]),W(R[0][d])]);
+ for(let k=0;k<R.length-1;k++)for(let i=0;i<n;i++){const j=(i+1)%n,a=R[k][i],c=R[k][j],d=R[k+1][j],e=R[k+1][i];tri.push([W(a),W(e),W(d)],[W(a),W(d),W(c)])}
+ for(const[a,c,d]of flaechen)tri.push([W(R[6][a]),W(R[6][d]),W(R[6][c])]);
+ if(sicht==='s-')for(const t of tri){const x=t[1];t[1]=t[2];t[2]=x}
+ const PP=[...P,P[0]],ton=zz(0.9,1.1)*(o.ton||1),warm=zz(-0.03,0.03),nah=FUGEN.filter(f=>f.name===name&&f.sicht===sicht);
+ fertig(T,tri,(p,nn)=>{const u=sicht==='v'?p[0]:sicht==='b'?-p[0]:-p[2],v=p[1],w=sicht==='v'?p[2]:sicht==='b'?-p[2]:sicht==='s'?p[0]:-p[0];
+  let c=[STEIN[0]*(ton+warm),STEIN[1]*ton,STEIN[2]*(ton-warm)];
+  const m=rausch(p[0]*7,p[1]*7,p[2]*7),m2=rausch(p[0]*19+5,p[1]*19,p[2]*19);
+  c=mal(c,0.95+0.1*m+0.04*(m2-0.5));
+  c=mal(c,1+0.24*nn[1]+0.05*nn[0]*(nn[0]<0?-1:0.3));
+  c=mal(c,1+0.1*sanft(0.2,0.45,nn[1])*(1-sanft(0.75,0.95,nn[1])));
+  if(o.dunkel)c=mal(c,o.dunkel);
+  c=mal(c,0.74+0.26*sanft(0,0.085,abstLinie(u,v,PP))); /* weiche Schatten zu den Kanten hin */
+  /* Glutschein an den Kanten neben einer Fuge */
+  if(w>wv-hz){let d=9;for(const f of nah)d=Math.min(d,abstLinie(u,v,f.L)-f.b*0.45);
+   if(d<0.1){const k=1-sanft(0.005,0.1,d);c=misch(c,ORANGE,0.66*k*(w>wv-b*0.3?0.45:1))}}
+  return c},{abb})}
+/* glühende Fuge als weiches Band knapp unter den Steinflächen */
+function fuge(tn,sicht,breite,pts,o={}){const paar=o.einzeln?[0]:[0,1];
+ for(const sp of paar){const name=!!sp!==(sicht==='b')?{al:'ar',bl:'br'}[tn]||tn:tn,L=pts.map(([px,py])=>{const[u,v]=lok(sicht,px,py);return[sp?-u:u,v]});FUGEN.push({name,sicht,L,b:breite/S/2,o})}}
+const imVieleck=(u,v,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>v)!==(b[1]>v)&&u<(b[0]-a[0])*(v-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+function glutBaender(){
+ for(const f of FUGEN){const T=teil(f.name),G=T.glut,st=STEINE.filter(s=>s.name===f.name&&s.sicht===f.sicht),
+   tiefe=(u,v)=>{let w=9,fern=9,wf=0.3;for(const s of st){const d=imVieleck(u,v,s.P)?0:abstLinie(u,v,[...s.P,s.P[0]]);const t=s.fm(u,v,s.wv-(s.o.b||0.055)*1.25);if(d<0.11)w=Math.min(w,t);if(d<fern){fern=d;wf=t}}const r=(w<9?w:wf)-0.004;
+     /* an den Seiten darf die Glut nicht in den vorderen Steinen verschwinden */
+     return f.sicht[0]==='s'&&st.length?Math.max(...st.map(s=>s.wv))-(f.name==='body'?0.13:0.085):r};
+  const L=[];for(let i=0;i+1<f.L.length;i++){const a=f.L[i],b=f.L[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.045));for(let k=0;k<n;k++)L.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}L.push(f.L[f.L.length-1]);
+  const N=L.length,Q=[-1,-0.62,0,0.62,1],F=[ROT,ORANGE,GELB,ORANGE,ROT];
+  const R=L.map((p,i)=>{const a=L[Math.max(0,i-1)],b=L[Math.min(N-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,qx=-(b[1]-a[1])/l,qy=(b[0]-a[0])/l,
+     end=Math.min(1,0.45+Math.min(i,N-1-i)*0.3),br=f.b*(0.85+0.3*rausch(p[0]*13,p[1]*13,3))*(f.o.spitz?end:1),w=tiefe(p[0],p[1]),hl=sanft(0.45,0.8,rausch(p[0]*6,p[1]*6,7));
+     return Q.map((q,j)=>({p:welt(f.sicht,p[0]+qx*br*q,p[1]+qy*br*q,w-Math.abs(q)*(f.sicht[0]==='s'?0:0.02)),c:j===2?misch(GELB,HELLGELB,hl):F[j]}))});
+  const nn=welt(f.sicht,0,0,1),tri=(a,b,c)=>{const n=kreuz(sub(b.p,a.p),sub(c.p,a.p));if(punkt(n,nn)<0)[b,c]=[c,b];for(const e of[a,b,c]){G.p.push(...e.p);G.n.push(...nn);G.c.push(...e.c)}};
+  for(let i=0;i+1<N;i++)for(let j=0;j<4;j++){tri(R[i][j],R[i+1][j],R[i+1][j+1]);tri(R[i][j],R[i+1][j+1],R[i][j+1])}}}
+/* glühende Fläche mit Verlauf (Herz, Augen): Ringe vom Rand zur Mitte */
+function glutFleck(tn,sicht,pts,w,woelb,ringe,mitte){const T=teil(tn),G=T.glut;let P=pts.map(([x,y])=>lok(sicht,x,y));
+ let fl=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];fl+=a[0]*b[1]-b[0]*a[1]}if(fl<0)P.reverse();
+ const c=lok(sicht,...mitte),n=P.length,nn=welt(sicht,0,0,1),tf=typeof w==='function'?w:()=>w;
+ const R=ringe.map(([k,farbe,hh])=>P.map(p=>({p:welt(sicht,c[0]+(p[0]-c[0])*k,c[1]+(p[1]-c[1])*k,tf(c[0]+(p[0]-c[0])*k,c[1]+(p[1]-c[1])*k)+woelb*hh),c:farbe})));
+ const tri=(a,b,d)=>{for(const e of[a,b,d]){G.p.push(...e.p);G.n.push(...nn);G.c.push(...e.c)}};
+ for(let r=0;r+1<R.length;r++)for(let i=0;i<n;i++){const j=(i+1)%n;tri(R[r][i],R[r][j],R[r+1][j]);tri(R[r][i],R[r+1][j],R[r+1][i])}
+ const l=R[R.length-1],m={p:welt(sicht,c[0],c[1],tf(c[0],c[1])+woelb),c:mittelFarbe(ringe)};for(let i=0;i<n;i++)tri(l[i],l[(i+1)%n],m)}
+const mittelFarbe=r=>r[r.length-1][3]||r[r.length-1][1];
+
+/* ================= Fugen (vor den Steinen, damit die Kanten ihr Licht bekommen) ================= */
+/* Brust: Kragen -> Herz, Herz -> Gürtel */
+fuge('body','v',34,[[445,772],[408,808],[400,848],[432,866],[466,884],[466,935],[505,951],[528,978],[570,996]]);
+fuge('body','v',26,[[466,884],[505,862]],{spitz:1});
+fuge('body','v',38,[[592,1134],[534,1160],[510,1196],[528,1228],[545,1274],[568,1298]]);
+fuge('body','v',26,[[510,1196],[462,1202],[432,1192]],{spitz:1});
+fuge('body','v',20,[[510,1196],[476,1158],[446,1128]],{spitz:1});
+/* Oberarm */
+fuge('al','v',34,[[250,968],[212,1014],[196,1052],[188,1088],[146,1082],[134,1066]]);
+fuge('al','v',38,[[188,1088],[212,1134],[240,1162],[298,1146]]);
+/* Unterarm */
+fuge('al','v',32,[[138,1064],[150,1098],[186,1104],[216,1126],[238,1166],[268,1154],[298,1146]]);
+fuge('al','v',30,[[132,1106],[123,1150],[122,1192],[160,1222],[166,1280],[215,1295],[268,1298],[298,1316]]);
+fuge('al','v',22,[[122,1194],[92,1238],[76,1276],[84,1318]],{spitz:1});
+fuge('al','v',42,[[58,1352],[115,1326],[166,1292],[215,1295]]);
+/* Bein */
+fuge('bl','v',22,[[506,1346],[546,1376],[566,1402],[538,1442]],{spitz:1});
+fuge('bl','v',22,[[490,1464],[522,1522],[528,1540],[508,1558],[476,1590],[422,1580]],{spitz:1});
+fuge('bl','v',20,[[528,1532],[580,1526]],{spitz:1});
+fuge('body','v',24,[[520,1244],[566,1292]],{spitz:1});
+/* Rücken */
+fuge('body','b',40,[[542,696],[522,760],[556,810],[562,850],[524,892],[505,930],[495,970]]);
+fuge('body','b',44,[[562,850],[622,870],[692,908]]);
+fuge('body','b',52,[[690,908],[690,1030],[690,1050]],{einzeln:1});
+fuge('body','b',44,[[690,1040],[622,1080],[570,1106],[550,1160],[502,1182],[470,1190]]);
+fuge('body','b',30,[[550,1160],[574,1218],[586,1262]],{spitz:1});
+/* Rückseite der Arme: Ring um den Ellbogen */
+fuge('al','b',30,[[236,972],[212,1020],[196,1062]]);
+fuge('al','b',30,[[196,1062],[232,1082],[238,1130],[198,1160],[150,1140],[146,1090],[196,1062]]);
+fuge('al','b',28,[[150,1140],[112,1180],[96,1230],[108,1300]],{spitz:1});
+fuge('al','b',24,[[238,1130],[290,1150]],{spitz:1});
+
+/* ================= Rumpf vorn ================= */
+/* Nackenbrocken */
+stein('body','v',0.5,0.3,[[384,766],[446,722],[462,800],[420,808],[398,832],[390,798]]);
+stein('body','v',0.66,0.34,[[416,814],[462,808],[500,852],[476,868],[436,858],[416,836]],{peak:0.03});
+/* obere Brustplatte bis zum Herz */
+stein('body','v',0.82,0.42,[[482,876],[506,864],[556,902],[686,940],[686,1012],[652,988],[612,970],[578,975],[556,990],[512,946],[480,918]],{spitze:[590,940]});
+/* großer Brustmuskel */
+stein('body','v',0.9,0.46,[[362,950],[398,866],[428,860],[450,874],[464,946],[500,958],[556,998],[540,1034],[540,1066],[566,1126],[484,1130],[418,1104],[374,1052],[360,1000]],{spitze:[440,975],peak:0.08,b:0.07});
+/* Flanke */
+stein('body','v',0.58,0.4,[[368,1068],[398,1110],[446,1138],[470,1188],[440,1196],[400,1154],[374,1104]]);
+stein('body','v',0.6,0.34,[[456,1140],[500,1172],[482,1196],[456,1188]],{peak:0.02,b:0.035});
+/* Bauch */
+stein('body','v',0.76,0.42,[[574,1136],[600,1172],[648,1214],[686,1232],[686,1298],[574,1294],[530,1208],[542,1166]],{peak:0.06});
+stein('body','v',0.63,0.38,[[462,1214],[504,1216],[538,1276],[536,1286],[488,1280],[462,1240]]);
+/* Gürtel und Becken */
+stein('body','v',0.6,0.52,[[440,1262],[500,1276],[562,1302],[574,1346],[520,1336],[448,1320]],{peak:0.03,b:0.045});
+stein('body','v',0.7,0.5,[[574,1300],[686,1308],[802,1300],[806,1344],[760,1386],[688,1400],[614,1386],[570,1344]],{einzeln:1,spitze:[688,1344],peak:0.07});
+
+/* ================= Rücken ================= */
+stein('body','b',0.86,0.45,[[566,680],[690,622],[814,680],[836,748],[690,722],[544,750]],{einzeln:1,spitze:[690,682],peak:0.09});
+stein('body','b',0.95,0.5,[[548,754],[690,724],[832,754],[794,806],[690,870],[586,806]],{einzeln:1,spitze:[690,790],peak:0.1});
+stein('body','b',0.66,0.36,[[416,740],[470,696],[532,676],[540,706],[512,762],[408,784]]);
+stein('body','b',0.86,0.45,[[386,806],[406,786],[510,772],[548,826],[540,860],[496,928],[482,978],[388,976],[362,904]],{spitze:[450,850],peak:0.08});
+stein('body','b',0.97,0.5,[[578,872],[668,928],[680,1024],[600,1072],[556,1076],[500,996],[506,948],[542,900]],{spitze:[590,962],peak:0.09,b:0.065});
+stein('body','b',0.78,0.45,[[374,988],[484,998],[548,1080],[558,1098],[534,1140],[466,1176],[388,1104],[366,1036]],{peak:0.07});
+stein('body','b',0.8,0.42,[[622,1094],[688,1064],[756,1094],[782,1158],[742,1204],[690,1184],[638,1204],[598,1158]],{einzeln:1,spitze:[690,1130],peak:0.08});
+stein('body','b',0.72,0.4,[[588,1112],[598,1180],[634,1218],[636,1262],[600,1258],[580,1210],[562,1170]],{peak:0.03});
+stein('body','b',0.75,0.38,[[640,1220],[690,1198],[740,1220],[748,1268],[690,1286],[632,1268]],{einzeln:1,peak:0.05});
+stein('body','b',0.62,0.35,[[448,1202],[526,1180],[548,1196],[566,1250],[532,1258],[460,1232]]);
+stein('body','b',0.6,0.3,[[450,1244],[572,1274],[566,1320],[452,1298]],{peak:0.03,b:0.045});
+stein('body','b',0.68,0.34,[[574,1286],[690,1294],[806,1286],[800,1356],[690,1402],[580,1356]],{einzeln:1,spitze:[690,1340],peak:0.06});
+
+/* ================= Arme ================= */
+/* Schulterfels */
+stein('al','v',0.32,0.49,[[134,876],[198,758],[352,697],[404,738],[385,800],[380,872],[355,950],[250,968],[170,958],[142,916]],{spitze:[268,826],peak:0.13,b:0.08});
+/* Oberarm */
+stein('al','v',0.1,0.36,[[130,1054],[142,1000],[172,966],[244,974],[212,1014],[194,1058],[184,1076],[144,1072]],{peak:0.06});
+stein('al','v',0.17,0.37,[[258,974],[350,974],[362,1080],[336,1130],[292,1160],[248,1150],[216,1118],[206,1084],[214,1034]],{spitze:[280,1050],peak:0.1,b:0.07});
+/* Unterarm */
+stein('al','v',0.08,0.45,[[84,1044],[128,1060],[144,1100],[122,1122],[108,1190],[76,1250],[64,1286],[70,1326],[52,1348],[34,1330],[26,1230],[40,1160],[52,1100]],{peak:0.08,b:0.07});
+stein('al','v',0.2,0.46,[[140,1116],[184,1120],[222,1176],[240,1182],[254,1274],[182,1266],[178,1214],[140,1186],[136,1156]],{peak:0.08});
+stein('al','v',0.08,0.42,[[248,1178],[272,1168],[306,1164],[328,1228],[302,1302],[290,1304],[260,1278],[252,1220]],{peak:0.05});
+stein('al','v',0.18,0.38,[[118,1216],[142,1236],[146,1276],[100,1300],[94,1268],[102,1236]],{peak:0.05,b:0.04});
+/* Faust */
+stein('al','v',0.32,0.4,[[68,1372],[120,1346],[170,1318],[256,1322],[246,1380],[252,1436],[200,1446],[142,1470],[96,1482],[60,1486],[52,1380]],{spitze:[160,1370],peak:0.09,b:0.07});
+stein('al','v',0.42,0.2,[[256,1336],[290,1330],[340,1378],[352,1402],[308,1416],[270,1386],[250,1366]],{peak:0.04});
+stein('al','v',0.4,0.2,[[262,1392],[304,1422],[350,1406],[340,1466],[308,1478],[272,1436]],{peak:0.04,b:0.04});
+stein('al','v',0.42,0.22,[[58,1456],[94,1474],[100,1494],[126,1528],[98,1540],[60,1506]],{peak:0.03,b:0.035,dunkel:0.93});
+stein('al','v',0.5,0.24,[[100,1436],[128,1438],[142,1466],[146,1486],[198,1536],[164,1556],[116,1528],[98,1486]],{peak:0.04,b:0.038});
+stein('al','v',0.52,0.25,[[150,1414],[174,1410],[198,1442],[204,1456],[260,1510],[224,1544],[182,1524],[146,1470]],{peak:0.04,b:0.038});
+stein('al','v',0.48,0.24,[[204,1454],[252,1444],[298,1478],[290,1510],[264,1508]],{peak:0.04,b:0.035,dunkel:0.95});
+/* hinten am Ellbogen */
+stein('al','b',0.66,0.14,[[160,1082],[194,1072],[226,1090],[228,1126],[196,1146],[160,1130]],{peak:0.05,b:0.035});
+
+/* ================= Beine ================= */
+stein('bl','v',0.44,0.42,[[450,1318],[502,1344],[540,1392],[528,1446],[496,1458],[442,1450],[402,1482],[396,1438],[412,1376]],{spitze:[462,1392],peak:0.08});
+stein('bl','v',0.3,0.36,[[552,1394],[578,1392],[628,1446],[592,1520],[536,1522],[520,1488],[540,1446]],{peak:0.05});
+stein('bl','v',0.56,0.14,[[442,1458],[492,1464],[514,1536],[476,1572],[428,1570],[410,1514]],{spitze:[462,1500],peak:0.06,b:0.04});
+stein('bl','v',0.36,0.37,[[400,1494],[414,1580],[476,1600],[530,1546],[588,1530],[602,1596],[600,1692],[552,1692],[490,1652],[426,1634],[368,1650],[366,1566]],{spitze:[545,1610],peak:0.06});
+/* Fuß und drei Zehen */
+stein('bl','v',0.46,0.42,[[370,1656],[428,1640],[494,1660],[552,1696],[602,1694],[594,1732],[520,1740],[340,1736],[330,1700]],{peak:0.03});
+stein('bl','v',0.58,0.17,[[320,1708],[332,1676],[364,1660],[386,1676],[368,1702],[368,1734],[336,1730]],{peak:0.04,b:0.035});
+stein('bl','v',0.64,0.19,[[372,1704],[396,1668],[452,1664],[464,1694],[454,1738],[396,1742],[372,1732]],{peak:0.05,b:0.04});
+stein('bl','v',0.6,0.18,[[458,1696],[500,1664],[546,1696],[554,1718],[516,1738],[462,1736]],{peak:0.05,b:0.04});
+
+/* ================= Kopf: Gesicht, Brauen, Kiefer ================= */
+stein('body','v',1.04,0.36,[[454,688],[462,642],[482,600],[522,562],[590,534],[688,526],[786,534],[854,562],[894,600],[914,642],[922,688],[896,698],[858,746],[834,742],[808,742],[781,786],[756,766],[688,768],[620,766],[595,786],[568,742],[542,738],[518,750],[480,698]],{einzeln:1,spitze:[688,668],peak:0.07,ton:1.08,b:0.06,linse:0.2,bieg:0.7});
+stein('kiefer','v',1.2,0.42,[[450,700],[480,712],[516,762],[542,750],[564,754],[596,798],[622,778],[688,780],[754,778],[780,798],[812,754],[834,750],[860,762],[896,712],[926,700],[922,768],[872,842],[826,886],[768,902],[688,906],[608,902],[550,886],[492,840],[462,800]],{einzeln:1,spitze:[688,840],peak:0.08,b:0.075,linse:0.22,bieg:0.62,ton:1.05});
+stein('body','v',1.16,0.2,[[474,576],[494,548],[528,534],[588,560],[580,622],[540,616],[500,620],[476,596]],{peak:0.015,b:0.035,ton:1.17,linse:0.08,bieg:0.66});
+stein('body','v',1.15,0.2,[[596,564],[648,590],[664,626],[640,660],[602,640],[588,624]],{peak:0.015,b:0.035,ton:1.17,linse:0.08,bieg:0.66});
+
+/* ================= Seiten (aus der Seitenansicht) ================= */
+seite('al',1.67,0.19,[[536,706],[686,752],[744,868],[726,945],[592,984],[510,968],[442,958],[406,894],[415,824],[446,774],[492,728]],{peak:0.09,b:0.08,linse:0.3});
+seite('al',1.65,0.17,[[482,1006],[558,1010],[586,1060],[576,1104],[546,1140],[506,1104],[482,1050]],{peak:0.05});
+seite('al',1.65,0.17,[[618,1006],[694,966],[744,1006],[740,1076],[674,1086],[632,1082],[610,1036]],{peak:0.05});
+seite('al',1.95,0.2,[[478,1276],[506,1186],[586,1110],[672,1096],[650,1172],[632,1208],[578,1226],[546,1284]],{peak:0.06,linse:0.22});
+seite('al',1.94,0.2,[[690,1098],[718,1076],[754,1118],[794,1196],[798,1254],[740,1366],[684,1304],[674,1286],[652,1214],[674,1172]],{peak:0.06,linse:0.22});
+seite('al',1.975,0.16,[[562,1286],[596,1230],[640,1228],[662,1294],[626,1338],[584,1322]],{peak:0.05,b:0.035,linse:0.2});
+seite('al',1.93,0.2,[[458,1316],[546,1326],[590,1366],[650,1380],[692,1396],[684,1478],[602,1536],[476,1530],[430,1476],[434,1376]],{peak:0.08,linse:0.3});
+seite('body',0.9,0.3,[[260,1014],[306,988],[342,906],[390,896],[444,1014],[396,1086],[346,1130],[268,1130],[246,1094]],{peak:0.05,linse:0.45,bieg:0.2});
+seite('body',0.76,0.28,[[224,1172],[278,1168],[344,1196],[340,1236],[286,1294],[242,1240],[220,1196]],{peak:0.04,linse:0.45,bieg:0.2});
+seite('body',0.74,0.26,[[366,1214],[406,1204],[466,1214],[462,1254],[368,1282],[352,1242]],{peak:0.04,linse:0.45,bieg:0.2});
+seitenfuge('al',22,[[442,778],[492,824],[508,864]],{spitz:1});
+seitenfuge('al',34,[[560,1004],[598,1024],[600,1060],[616,1106]],{spitz:1});
+seitenfuge('al',36,[[688,1108],[652,1196],[578,1228],[546,1286],[522,1300],[478,1296]]);
+seitenfuge('al',30,[[650,1198],[668,1276],[672,1302],[650,1356]]);
+seitenfuge('al',44,[[546,1294],[586,1348],[650,1370],[696,1394]]);
+seitenfuge('al',20,[[672,1296],[740,1260]],{spitz:1});
+seitenfuge('body',30,[[400,850],[332,900],[300,976],[246,1014]]);
+seitenfuge('body',34,[[242,1142],[300,1152],[358,1194],[404,1182],[418,1118]],{spitz:1});
+seitenfuge('body',28,[[358,1196],[346,1240],[364,1294]],{spitz:1});
+seitenfuge('body',24,[[404,1196],[476,1210]],{spitz:1});
+
+glutBaender();
+for(const s of STEINE)formen(s);
+
+/* ---- Augen: halbe Monde unter den Brauen ---- */
+for(const sp of[0,1]){const m=p=>sp?[1376-p[0],p[1]]:p;
+ const A=[[517,622],[532,625],[550,631],[570,638],[590,646],[612,656],[634,668],[632,684],[626,698],[615,710],[600,718],[578,724],[558,721],[542,714],[529,701],[521,686],[516,668],[514,645]].map(m);
+ glutFleck('body','v',A,(u,v)=>1.092-0.7*u*u,0.012,[[1.14,RAND,0],[1,ROT,0.2],[0.87,ORANGE,0.45],[0.68,GELB,0.75],[0.4,HELLGELB,1,WEISS]],m([578,674]))}
+{const T=teil('kiefer'),G=T.glut,M=[[474,702],[482,706],[515,756],[542,743],[566,747],[596,791],[622,771],[688,773],[754,771],[780,791],[810,747],[834,743],[861,756],[896,704],[904,702]].map(p=>lok('v',...p)),
+  K=STEINE.find(s=>s.name==='kiefer'),Z=(u,v)=>K.fm(u,v,K.wv)+0.004;for(let i=0;i+1<M.length;i++){const a=M[i],b=M[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),h=0.024,nx=-dy/l*h,ny=dx/l*h,ex=dx/l*0.012,ey=dy/l*0.012,
+   q=[[a[0]-ex-nx,a[1]-ey-ny],[b[0]+ex-nx,b[1]+ey-ny],[b[0]+ex+nx,b[1]+ey+ny],[a[0]-ex+nx,a[1]-ey+ny]];for(const j of[0,1,2,0,2,3]){G.p.push(q[j][0],q[j][1],Z(q[j][0],q[j][1]));G.n.push(0,0,1);G.c.push(...MAUL)}}}
 /* ---- Lavaherz ---- */
-{const cy=1.98,Zf=0.8,H=(t,q,z)=>[Math.pow(Math.sin(t),3)*0.43*q,cy+(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16*0.4*q+0.02,z],N=44;
- const ringe=[[1.3,0.45,FUGE,'stein'],[1.2,0.63,mix(STEIN,HELL,0.25),'stein'],[1.06,0.64,FUGE,'stein'],[1.0,0.68,ROT,'glut'],[0.86,0.73,ORANGE,'glut'],[0.56,0.77,GELB,'glut'],[0.24,0.79,WEISS,'glut']];
- for(let k=0;k<ringe.length-1;k++){const[qa,za,ca,ma]=ringe[k],[qb,zb,cb]=ringe[k+1];for(let i=0;i<N;i++){const t=i/N*6.2832,u=(i+1)/N*6.2832,a=H(t,qa,za),b=H(u,qa,za),c=H(u,qb,zb),d=H(t,qb,zb),m=ma,h=m==='stein'?mal(ca,0.9+0.2*((i*7)%5)/4):ca,h2=m==='glut'?cb:h;
-   tri(m,a,c,b,h,h2,h);tri(m,a,d,c,h,h2,h2)}}
- const[q,z,col]=ringe[ringe.length-1];for(let i=0;i<N;i++)tri('glut',H(i/N*6.2832,q,z),[0,cy+0.04,z+0.01],H((i+1)/N*6.2832,q,z),col,WEISS,col);
- /* Glanzlicht */
- viereck('glut',[-0.22,cy+0.15,0.805],[-0.17,cy+0.09,0.805],[-0.09,cy+0.17,0.805],[-0.15,cy+0.21,0.805],WEISS);
- /* Risse vom Herz weg */
- for(const s of[-1,1])for(const[P,w]of[[[[s*0.4,2.16],[s*0.5,2.28],[s*0.62,2.36],[s*0.66,2.52],[s*0.82,2.6]],0.034],[[[s*0.38,1.88],[s*0.55,1.84],[s*0.62,1.7],[s*0.8,1.66]],0.032],[[[s*0.06,1.62],[s*0.2,1.5],[s*0.16,1.36],[s*0.28,1.24]],0.03],[[[s*0.62,2.36],[s*0.82,2.3],[s*0.92,2.14]],0.02]])riss(P.map(([x,y])=>[x,y,0.9]),[0,0,-1],w,0.006)}
+{const h=[[688,1022],[662,998],[624,976],[586,980],[556,1002],[542,1044],[548,1078],[564,1110],[600,1146],[646,1182],[688,1220]],H=[...h,...h.slice(1,-1).reverse().map(p=>[1376-p[0],p[1]])];
+ glutFleck('body','v',H,0.88,0.11,[[1.0,ORANGE,-1.9],[1.08,misch(ORANGE,GELB,0.6),-1.0],[1.09,ORANGE,-0.3],[1.07,RAND,0],[1,ROT,0.25],[0.87,ORANGE,0.6],[0.76,misch(ORANGE,GELB,0.45),0.72],[0.6,GELB,0.88],[0.38,HELLGELB,1,WEISS]],[688,1072])}
+/* ---- Knie hinten: glühende Raute ---- */
+for(const sp of[0,1]){const m=p=>sp?[1380-p[0],p[1]]:p;glutFleck(sp?'bl':'br','b',[[452,1524],[510,1494],[566,1524],[510,1556]].map(m),0.4,0.03,[[1.14,RAND,0],[1,ROT,0.3],[0.72,ORANGE,0.7],[0.36,GELB,1,HELLGELB]],m([510,1524]))}
 
-/* ---- Kopf ---- */
-const K0=['stein','glut'].map(m=>T[m].p.length);
-fels([0,3.0,0.06],[0.56,0.46,0.48],{n:14,glut:[2,3,[0,0.3,-1],0.03]});
-/* Vulkankegel: Ringe mit versetzten Ecken, oben offen */
-{const M=8,RG=[[3.12,0.6,0.5,0.03],[3.38,0.52,0.45,0.02],[3.62,0.41,0.37,0.01],[3.88,0.32,0.3,0]],P=RG.map(([y,rx,rz,z],j)=>Array.from({length:M},(_,i)=>{const w=(i+(j%2)*0.5+zz(-.18,.18))/M*6.2832,k=zz(0.9,1.1),dy=j===3?(i%2?0.07:-0.03):zz(-.04,.04);return[Math.sin(w)*rx*k,y+dy,0.0+z+Math.cos(w)*rz*k]}));
- const fl=[];for(let j=0;j<3;j++)for(let i=0;i<M;i++){const a=P[j][i],b=P[j][(i+1)%M],c=P[j+1][(i+1)%M],d=P[j+1][i];for(const t of j%2?[[a,b,c],[a,c,d]]:[[a,b,d],[b,c,d]]){const n=norm(kr(sub(t[1],t[0]),sub(t[2],t[0])));const col=mal(mix(STEIN,HELL,Math.max(0,n[1])*0.3),zz(0.88,1.12));tri('stein',...t,col);fl.push({V:t,n,mitte:mul(t.reduce(add),1/3)})}}
- for(const f of fl)for(let k=0;k<3;k++)if(rnd()<0.3)kante(f,f.V[k],f.V[(k+1)%3],0.005,mix(STEIN,FUGE,0.35),0.002,'stein');
- /* Rand und glühender Schlund */
- for(let i=0;i<M;i++){const a=P[3][i],b=P[3][(i+1)%M],ai=[a[0]*0.72,a[1]-0.02,a[2]*0.72],bi=[b[0]*0.72,b[1]-0.02,b[2]*0.72];viereck('stein',a,b,bi,ai,mal(TIEF,1.1));viereck('glut',ai,bi,[bi[0]*0.8,3.74,bi[2]*0.8],[ai[0]*0.8,3.74,ai[2]*0.8],ORANGE);tri('glut',[ai[0]*0.8,3.74,ai[2]*0.8],[bi[0]*0.8,3.74,bi[2]*0.8],[0,3.76,0],GELB,GELB,WEISS)}
- /* Lavaadern den Kegel hinunter */
- for(const[w0,tief,br]of[[-0.15,0.55,0.042],[0.55,0.36,0.032],[-1.0,0.42,0.034],[1.6,0.55,0.042],[2.8,0.66,0.046],[-2.5,0.45,0.036]]){let w=w0,y=3.86,pts=[];const Q=(w,y)=>[Math.sin(w)*0.62,y,Math.cos(w)*0.55],bl=[-Math.sin(w0),0,-Math.cos(w0)];for(let i=0;i<=4;i++){pts.push(Q(w,y));w+=zz(-.2,.24);y-=tief/4*zz(.7,1.25)}
-  riss(pts,bl,br,0.007);if(tief>0.4){const a=pts[2],v=rnd()<0.5?-1:1;riss([a,Q(w0+v*0.3,a[1]-0.07),Q(w0+v*0.42,a[1]-0.19)],bl,br*0.5,0.004)}}}
-/* Augen: spitz zur Mitte, glühend */
-for(const s of[-1,1]){const lage=(x,y,z)=>add(dreh([x,y,0],[0,s*0.22,0]),[s*0.285,3.1,0.6+z]),N=20;
- const form=(rx,ry,z,col,mi,m,dz=0)=>{const R=Array.from({length:N},(_,i)=>{const a=i/N*6.2832,x=Math.cos(a)*rx,oben=Math.sin(a)>0,y=Math.sin(a)*ry*(oben?0.72:1)+(x*s/rx)*ry*0.34;return lage(x,y,z)});for(let i=0;i<N;i++)tri(m,R[i],R[(i+1)%N],lage(0,-0.01,z+dz),col,col,mi)};
- form(0.2,0.155,-0.07,FUGE,FUGE,'stein',0.03);form(0.165,0.125,-0.025,ROT,ORANGE,'glut',0.015);form(0.13,0.098,0.0,ORANGE,GELB,'glut',0.02);form(0.07,0.062,0.026,GELB,WEISS,'glut',0.01);
- const g=lage(-0.05,0.025,0.05),r=0.026;viereck('glut',add(g,[0,-r,0]),add(g,[r,0,0]),add(g,[0,r,0]),add(g,[-r,0,0]),[1,1,0.96])}
-/* Brauen: schräge Steinplatten, innen tief */
-for(const s of[-1,1]){fels([s*0.29,3.315,0.56],[0.29,0.095,0.17],{rot:[0.15,s*0.22,s*0.33],n:8,farbe:mix(STEIN,HELL,0.15)});fels([s*0.53,3.14,0.38],[0.13,0.24,0.2],{n:8})}
-fels([0,3.06,0.62],[0.09,0.17,0.11],{n:8,rot:[-0.2,0,0]});
-/* Oberkiefer */
-for(const s of[-1,1])fels([s*0.29,2.86,0.52],[0.33,0.13,0.25],{rot:[0,s*0.34,s*0.08],n:9});
-/* dahinter glüht der Rachen (sieht man nur, wenn der Kiefer aufgeht) */
-{const P=(x,y)=>[x,y,0.5-x*x*0.35];for(let i=0;i<10;i++){const a=-0.44+i*0.088,b=a+0.088;viereck('glut',P(a,2.52),P(b,2.52),P(b,2.77),P(a,2.77),ROT);viereck('glut',P(a*0.7,2.58),P(b*0.7,2.58),P(b*0.7,2.74),P(a*0.7,2.74),ORANGE)}}
+/* ---- Vulkankopf: Steinkegel in sieben Stücken, dazwischen Glut ---- */
+{const T=teil('body'),CZ=0.3,RG=[[2.9,0.66],[3.18,0.625],[3.46,0.545],[3.68,0.47],[3.84,0.435]],N=7,
+  grenzen=[-3.14159,-2.35,-1.42,-0.46,0.46,1.42,2.35,3.14159];   /* Winkel 0 = vorne */
+ const punktK=(a,y,r)=>[Math.sin(a)*r,y,CZ+Math.cos(a)*r*0.94];
+ for(let s=0;s<N;s++){const a0=grenzen[s]+0.012,a1=grenzen[s+1]-0.012,M=4,aus=[],innen=[],hoch=[];
+  for(let k=0;k<=M;k++)hoch[k]=s===3?[-0.04,-0.075,-0.095,-0.075,-0.04][k]:[-0.045,0.012,0.04,0.012,-0.045][k]+zz(-0.012,0.012);
+  for(let i=0;i<RG.length;i++){const[y,r]=RG[i],eng=i===0?0:zz(0,0.025);aus[i]=[];innen[i]=[];
+   for(let k=0;k<=M;k++){const a=a0+eng+(a1-a0-2*eng)*k/M,yy=i===RG.length-1?y+hoch[k]:y+(k%2?zz(-0.04,0.04):0),rr=r+(k===0||k===M?-0.012:zz(-0.006,0.018));aus[i][k]=punktK(a,yy,rr);innen[i][k]=punktK(a,yy,r-0.14)}}
+  const tri=[],v=(a,b,c,d)=>tri.push([a,b,c],[a,c,d]);
+  for(let i=0;i+1<RG.length;i++){for(let k=0;k<M;k++){v(aus[i][k],aus[i][k+1],aus[i+1][k+1],aus[i+1][k]);v(innen[i][k+1],innen[i][k],innen[i+1][k],innen[i+1][k+1])}
+   v(innen[i][0],aus[i][0],aus[i+1][0],innen[i+1][0]);v(aus[i][M],innen[i][M],innen[i+1][M],aus[i+1][M])}
+  const o=RG.length-1;for(let k=0;k<M;k++){v(aus[o][k],aus[o][k+1],innen[o][k+1],innen[o][k]);v(innen[0][k],innen[0][k+1],aus[0][k+1],aus[0][k])}
+  const ton=zz(0.92,1.1);
+  fertig(T,tri,(p,nn)=>{let c=mal(STEIN,ton*(0.9+0.2*rausch(p[0]*7,p[1]*7,p[2]*7))*(1+0.18*nn[1]));
+    const a=Math.atan2(p[0],(p[2]-CZ)/0.94),rr=Math.hypot(p[0],(p[2]-CZ)/0.94),d=Math.min(Math.abs(a-grenzen[s]),Math.abs(grenzen[s+1]-a))*rr;
+    if(d<0.08)c=misch(c,ORANGE,0.4*(1-sanft(0.015,0.08,d))*sanft(3.05,3.5,p[1]));
+    if(nn[1]>0.33&&nn[1]<0.85)c=mal(c,1.12);
+    const innenSeite=nn[0]*p[0]+nn[2]*(p[2]-CZ)<-0.05;if(innenSeite)c=misch(ROT,ORANGE,sanft(3.4,3.86,p[1]));else if(p[1]>3.74)c=misch(c,ORANGE,0.42*sanft(3.76,3.9,p[1]));return c},{knick:58,L:0.12})}
+ /* Glutmantel dahinter, der durch die Spalten leuchtet; oben in Zacken auslaufend */
+ const G=T.glut,nn=[0,1,0],tri=(a,b,c)=>{const m=[(a.p[0]+b.p[0]+c.p[0])/3,0,(a.p[2]+b.p[2]+c.p[2])/3-CZ],q=kreuz(sub(b.p,a.p),sub(c.p,a.p));if(q[0]*m[0]+q[2]*m[2]+q[1]*0.2<0)[b,c]=[c,b];for(const e of[a,b,c]){G.p.push(...e.p);G.n.push(...nn);G.c.push(...e.c)}},M=56,R=[];
+ const zeile=[[2.95,0.57,ORANGE],[3.2,0.535,GELB],[3.45,0.45,ORANGE],[3.62,0.385,ROT]];
+ for(const[y,r,f]of zeile)R.push(Array.from({length:M},(_,k)=>{const a=k/M*6.28319,j=rausch(k*0.9,y*5,1);return{p:punktK(a,y,r),c:misch(f,HELLGELB,sanft(0.6,0.9,j))}}));
+ for(let i=0;i+1<R.length;i++)for(let k=0;k<M;k++){const l=(k+1)%M;tri(R[i][k],R[i][l],R[i+1][l]);tri(R[i][k],R[i+1][l],R[i+1][k])}
+ const mitte={p:[0,3.7,CZ],c:HELLGELB};for(let k=0;k<M;k++)tri(R[3][k],R[3][(k+1)%M],mitte);
+ /* Risse im Kegel wie auf dem Blatt */
+ const riss=(pts,br)=>{const L=pts.map(([a,y])=>{let r=RG[0][1];for(let i=0;i+1<RG.length;i++)if(y>=RG[i][0]){const t=klemm((y-RG[i][0])/(RG[i+1][0]-RG[i][0]),0,1);r=RG[i][1]+(RG[i+1][1]-RG[i][1])*t}return{a,y,r:r+0.022}});
+   for(let i=0;i+1<L.length;i++){const A=L[i],B=L[i+1],w=k=>br*(1-k/(L.length-0.6)),
+     P=(e,q,h)=>({p:punktK(e.a+q/e.r,e.y,e.r-h),c:h?ORANGE:GELB});
+    for(const s of[-1,1]){const a=P(A,0,0),b=P(B,0,0),c=P(B,s*w(i+1),0.02),d=P(A,s*w(i),0.02);tri(a,b,c);tri(a,c,d)}}};
+ riss([[-0.46,3.8],[-0.34,3.66],[-0.4,3.54],[-0.3,3.44]],0.045);riss([[-0.4,3.56],[-0.52,3.42],[-0.56,3.3]],0.026);
+ riss([[0.46,3.8],[0.52,3.64],[0.44,3.52],[0.54,3.4]],0.038);riss([[0.45,3.54],[0.28,3.46]],0.022);
+ riss([[1.42,3.8],[1.3,3.62],[1.42,3.46],[1.28,3.32]],0.036);riss([[-1.42,3.8],[-1.3,3.62],[-1.4,3.46],[-1.26,3.3]],0.036);
+ riss([[2.35,3.8],[2.46,3.6],[2.34,3.44],[2.5,3.3]],0.036);riss([[-2.35,3.8],[-2.48,3.62],[-2.34,3.5]],0.03)}
 
-['stein','glut'].forEach((m,j)=>{for(let i=K0[j]+2;i<T[m].p.length;i+=3)T[m].p[i]+=KOPFVOR});
-/* ---- Unterkiefer (klappt beim Jagen auf) ---- */
-teil('kiefer');
-fels([0,2.64,0.54],[0.5,0.19,0.29],{n:12,farbe:mix(STEIN,HELL,0.08)});
-for(const s of[-1,1])fels([s*0.47,2.7,0.38],[0.21,0.21,0.23],{n:9,rot:[0,s*0.4,s*0.3]});
-fels([0,2.53,0.66],[0.24,0.11,0.17],{n:8});
-/* grimmiger Mund: Zackenlinie, Winkel nach unten, an den Enden spitz */
-{const P=[[-0.43,2.655,0.73],[-0.29,2.755,0.8],[-0.15,2.735,0.84],[-0.05,2.785,0.858],[0.07,2.74,0.855],[0.17,2.77,0.835],[0.29,2.755,0.8],[0.43,2.655,0.73]],W=[0.004,0.02,0.027,0.03,0.03,0.027,0.02,0.004];
- const Q=P.map((p,i)=>{const u=norm(sub(P[Math.min(P.length-1,i+1)],P[Math.max(0,i-1)]));return norm(kr([0,0,1],u))});
- const band=(dy,w0,w1,dz,col)=>{for(let i=1;i<P.length;i++){const e=(k,f)=>add(add(P[k],mul(Q[k],W[k]*f)),[0,dy,dz]);viereck('stein',e(i-1,w0),e(i,w0),e(i,w1),e(i-1,w1),col)}};
- band(0,-1,1,0,FUGE);band(0,-1.9,-1,-0.003,HELL)}
-
-/* ---- Arme mit dicken Fäusten ---- */
-for(const[n,s]of[['al',-1],['ar',1]]){teil(n);
- brocken([s*1.3,2.2,0],[0.16,0.3,0.16],{n:8,farbe:TIEF});
- fels([s*1.33,2.12,0.0],[0.29,0.33,0.3],{rot:[0,0,s*0.25],glut:[2,3,[s*0.6,0,0.8],0.028]});
- brocken([s*1.42,1.84,0.02],[0.19,0.17,0.19],{n:8,farbe:mix(TIEF,ORANGE,0.55)});
- fels([s*1.47,1.54,0.06],[0.41,0.45,0.42],{rot:[0,0,s*0.14],n:15,glut:[2,3,[s*0.3,0,1],0.036]});
- /* Armreif aus Glut */
- {const N=18,R=(i,y,k)=>{const a=i/N*6.2832;return[s*1.49+Math.cos(a)*0.34*k,y+Math.sin(a*3)*0.025+Math.cos(a)*s*0.04,0.07+Math.sin(a)*0.35*k]};for(let i=0;i<N;i++)for(const[ya,yb,k,col]of[[1.14,1.27,0.92,ROT],[1.17,1.24,0.95,ORANGE],[1.19,1.215,0.97,GELB]])viereck('glut',R(i,ya,k),R(i,yb,k),R(i+1,yb,k),R(i+1,ya,k),col)}
- /* Faust: Handrücken, vier Finger vorne, Daumen innen */
- fels([s*1.5,0.94,0.06],[0.36,0.3,0.34],{n:13});
- for(let i=0;i<4;i++)fels([s*(1.27+i*0.155),0.83-Math.abs(i-1.5)*0.012,0.34],[0.092,0.17,0.13],{n:8,rot:[0.25,0,0]});
- for(let i=0;i<4;i++)fels([s*(1.27+i*0.155),0.67,0.25],[0.085,0.095,0.11],{n:7,farbe:mix(STEIN,TIEF,0.3)});
- fels([s*1.17,0.95,0.3],[0.12,0.17,0.13],{n:8,rot:[0,0,-s*0.4]})}
-
-/* ---- Beine und Füße ---- */
-for(const[n,s]of[['bl',-1],['br',1]]){teil(n);
- brocken([s*0.47,1.02,0],[0.17,0.25,0.17],{n:8,farbe:TIEF});
- fels([s*0.5,0.86,0],[0.29,0.29,0.3],{rot:[0,0,s*0.2],glut:[1,3,[s*0.3,0,1],0.03]});
- fels([s*0.58,0.46,-0.01],[0.3,0.3,0.31],{n:13,glut:[1,3,[s,0,-0.3],0.028]});
- /* Kniescheibe: glühendes Sechseck vorne, Raute hinten */
- {const c=[s*0.56,0.66,0.3],K=(i,r,z)=>[c[0]+Math.cos(i/6*6.2832)*r,c[1]+Math.sin(i/6*6.2832)*r,z];for(let i=0;i<6;i++){viereck('glut',K(i,0.17,0.3),K(i+1,0.17,0.3),K(i+1,0.13,0.325),K(i,0.13,0.325),ORANGE);viereck('stein',K(i,0.13,0.325),K(i+1,0.13,0.325),K(i+1,0.1,0.345),K(i,0.1,0.345),mal(STEIN,i<3?1.15:0.9));tri('stein',K(i,0.1,0.345),K(i+1,0.1,0.345),[c[0],c[1],0.375],mal(STEIN,i<3?1.2:0.95))}
-  const h=[s*0.58,0.6,-0.34],D=[[-0.17,0],[0,0.075],[0.17,0],[0,-0.075]].map(([x,y])=>[h[0]+x,h[1]+y,h[2]]);viereck('glut',D[0],D[1],D[2],D[3],ORANGE);const I=D.map(p=>[h[0]+(p[0]-h[0])*0.5,h[1]+(p[1]-h[1])*0.5,h[2]-0.008]);viereck('glut',I[0],I[1],I[2],I[3],GELB)}
- fels([s*0.66,0.19,0.04],[0.37,0.22,0.42],{n:13,farbe:mix(STEIN,TIEF,0.2),rot:[0,s*0.16,0]});
- for(let i=-1;i<=1;i++)fels([s*0.66+i*0.2+s*0.05,0.11,0.4-Math.abs(i)*0.05],[0.115,0.12,0.13],{n:8,rot:[0,s*0.16+i*0.2,0]})}
-for(const m of['stein','glut']){const p=TEILE.kiefer[m].p;for(let i=2;i<p.length;i+=3)p[i]+=KOPFVOR}
+/* ---- dunkle Füllung innen, damit man nirgends durchschaut ---- */
+function fuell(tn,c,r,farbe=KERN){const F=typeof farbe==='function'?farbe:()=>farbe;const G=teil(tn).glut,M=16,N=10,p=(i,k)=>{const t=i/N*Math.PI,a=k/M*6.28319;return[c[0]+r[0]*Math.sin(t)*Math.sin(a),c[1]-r[1]*Math.cos(t),c[2]+r[2]*Math.sin(t)*Math.cos(a)]};
+ for(let i=0;i<N;i++)for(let k=0;k<M;k++){const q=[p(i,k),p(i,k+1),p(i+1,k+1),p(i+1,k)];for(const j of[0,1,2,0,2,3]){G.p.push(...q[j]);G.n.push(0,1,0);G.c.push(...F(q[j]))}}}
+/* Glut im Maul, sieht man beim Aufklappen: oben und außen dunkel, unten in der Mitte hell */
+fuell('body',[0,2.73,0.55],[0.44,0.19,0.34],p=>{const h=sanft(2.84,2.6,p[1])*(1-sanft(0.1,0.42,Math.abs(p[0])));return misch(misch(RAND,ROT,sanft(0,0.3,h)),misch(ORANGE,GELB,sanft(0.6,1,h)),sanft(0.25,0.75,h))});
+fuell('body',[0,2.15,0],[0.66,0.68,0.4]);fuell('body',[0,1.55,0],[0.5,0.3,0.36]);fuell('body',[0,3.02,0.34],[0.5,0.42,0.42]);fuell('body',[0,2.75,0.2],[0.5,0.35,0.34]);
+for(const s of[-1,1]){const a=s<0?'al':'ar',b=s<0?'bl':'br';
+ fuell(a,[s*1.14,2.38,-0.2],[0.24,0.3,0.24]);fuell(a,[s*1.24,1.98,-0.2],[0.2,0.3,0.2]);fuell(a,[s*1.47,1.55,-0.26],[0.24,0.34,0.26]);fuell(a,[s*1.5,1.0,-0.02],[0.24,0.22,0.24]);
+ fuell(b,[s*0.6,0.95,-0.02],[0.19,0.36,0.22]);fuell(b,[s*0.68,0.45,0],[0.2,0.34,0.24])}
 return TEILE}
-function golemZunge(innen){const p=[],c=[],N=12,RG=[[0,0.12,[1,0.95,0.55]],[0.09,0.24,[1,0.88,0.32]],[0.22,0.28,[1,0.74,0.16]],[0.4,0.23,[1,0.56,0.08]],[0.6,0.14,[1,0.42,0.05]],[0.8,0.075,[0.98,0.3,0.04]],[1,0,[0.93,0.2,0.04]]];
- const P=(k,i)=>{const[y,r]=RG[k],a=i/N*6.2832;return[Math.cos(a)*r+0.13*Math.sin(y*4.8)*y,y,Math.sin(a)*r*0.75]};
- for(let k=0;k<RG.length-1;k++)for(let i=0;i<N;i++){const a=P(k,i),b=P(k,i+1),d=P(k+1,i),e=P(k+1,i+1),ca=RG[k][2],cb=RG[k+1][2];p.push(...a,...d,...b,...b,...d,...e);c.push(...ca,...cb,...ca,...ca,...cb,...cb)}
- if(innen)for(let i=0;i<c.length;i+=3){c[i]=1;c[i+1]=Math.min(1,c[i+1]*0.55+0.5);c[i+2]=Math.min(1,c[i+2]*0.6+0.25)}
- return{p,c}}
-/* wo die Zungen im Krater stehen: x,y,z, Höhe sy, Breite sx, Neigung, Takt */
-function golemFlammen(){return[{x:0,y:3.73,z:0.13,sy:0.82,sx:0.92,kipp:0.03,ph:0},{x:-0.13,y:3.74,z:0.18,sy:0.55,sx:0.64,kipp:-0.38,ph:1.7},{x:0.14,y:3.74,z:0.17,sy:0.6,sx:0.66,kipp:0.34,ph:3.1},{x:0.03,y:3.74,z:0.2,sy:0.4,sx:0.52,kipp:0.1,ph:4.4},{x:-0.03,y:3.73,z:-0.01,sy:0.5,sx:0.6,kipp:-0.14,ph:2.3}]}
+/* Kraterfeuer im Stil vom Vulkan: fließendes Rauschen, heller Kern, rote Spitzen. Die Fläche dreht sich immer zur Kamera */
+const GOLEM_FEUER_VS=`uniform float uB,uH,uKipp;varying vec2 vU;
+#include <fog_pars_vertex>
+void main(){vU=position.xy;vec4 mvPosition=modelViewMatrix*vec4(0.0,0.0,0.0,1.0);
+ mvPosition.x+=position.x*uB+uKipp*position.y*position.y*uH;mvPosition.y+=position.y*uH;
+ gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`;
+const golemFeuerFS=()=>`uniform float uT,uSeed;varying vec2 vU;
+#include <fog_pars_fragment>
+`+GLSL_RAUSCH+`
+float fb(vec2 p){return nz(p)*0.55+nz(p*2.13+vec2(3.7,1.9))*0.3+nz(p*4.6+vec2(9.1,4.4))*0.15;}
+void main(){float y=vU.y,t=mod(uT,600.0)+uSeed*3.0;
+ vec2 p=vec2(vU.x*1.9+uSeed*7.3,y*2.3-t*2.2);
+ vec2 w=vec2(fb(p+vec2(0.0,-t*0.6)),fb(p+vec2(5.2,t*0.45)));
+ float n=fb(p*1.15+w*1.9);
+ float x=vU.x+sin(y*4.6-t*4.6+uSeed*6.0)*0.14*y+(w.x-0.5)*0.9*y;
+ float hw=0.9*pow(max(1.0-y,0.0),0.75)+0.02;
+ float f=(1.0-abs(x)/hw)*0.75+(n-0.52)*2.6*(0.2+y)-max(y-0.62,0.0)*0.9;
+ float al=smoothstep(0.0,0.2,f)*smoothstep(0.0,0.06,y)*(1.0-smoothstep(0.88,1.0,y))*(1.0-smoothstep(0.85,1.0,abs(vU.x)));
+ if(al<0.02)discard;
+ float h=clamp(f*0.85+(1.0-y)*0.6-0.32,0.0,1.0);
+ vec3 c=mix(vec3(0.86,0.13,0.02),vec3(1.0,0.38,0.03),smoothstep(0.0,0.22,h));
+ c=mix(c,vec3(1.0,0.7,0.08),smoothstep(0.2,0.48,h));
+ c=mix(c,vec3(1.0,0.92,0.38),smoothstep(0.46,0.72,h));
+ c=mix(c,vec3(1.0,0.99,0.85),smoothstep(0.7,0.95,h));
+ gl_FragColor=vec4(c,al);
+#include <fog_fragment>
+}`;
+/* x, y, z, halbe Breite, Höhe, Neigung, eigener Takt (Maße vor der Vergrößerung ×3) */
+const GOLEM_FEUER=[[0,3.62,0.3,0.56,1.5,0,0.13],[-0.2,3.66,0.24,0.3,1.02,-0.2,0.57],[0.21,3.66,0.26,0.3,1.12,0.22,0.81],[0.02,3.68,0.4,0.34,0.8,0.04,0.35]];
 function golemWaechter(){
- /* Neu (22.12., Steffis Claude, nach Steffis Rundum-Blatt): Felsbrocken mit Lavaherz und Flammenkrater */
- const g=new R.Group(),k=3,T=golemNetze(),c=new R.Color();
- const linear=C=>{const o=[];for(let i=0;i<C.length;i+=3){c.setRGB(C[i],C[i+1],C[i+2],R.SRGBColorSpace);o.push(c.r,c.g,c.b)}return o};
- const netzAus=(p,col,n)=>{const q=new R.BufferGeometry();q.setAttribute('position',new R.Float32BufferAttribute(p,3));if(n)q.setAttribute('normal',new R.Float32BufferAttribute(n,3));q.setAttribute('color',new R.Float32BufferAttribute(linear(col),3));return q};
+ /* Neu (23.12., Steffis Claude): Stein für Stein nach Steffis Rundum-Blatt, mit Lavaherz und Flammenkrater */
+ const g=new R.Group(),k=3,c=new R.Color();
+ const linear=C=>{const o=new Float32Array(C.length);for(let i=0;i<C.length;i+=3){c.setRGB(C[i],C[i+1],C[i+2],R.SRGBColorSpace);o[i]=c.r;o[i+1]=c.g;o[i+2]=c.b}return o};
+ const netzAus=(p,col,n)=>{const q=new R.BufferGeometry();q.setAttribute('position',new R.Float32BufferAttribute(p,3));if(n)q.setAttribute('normal',new R.Float32BufferAttribute(n,3));q.setAttribute('color',new R.BufferAttribute(linear(col),3));return q};
  const stein=new R.MeshLambertMaterial({vertexColors:true});
  stein.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*0.13;')};stein.customProgramCacheKey=()=>'golem_stein';
- const glut=new R.MeshBasicMaterial({vertexColors:true});
+ /* glut leuchtet von selbst */
+ const mats={stein,glut:new R.MeshBasicMaterial({vertexColors:true})};
  /* Teile: Drehpunkte für Arme, Beine und Unterkiefer */
- const gelenk={body:[0,0,0],kiefer:[0,2.78,0.48],al:[-1.22,2.5,0],ar:[1.22,2.5,0],bl:[-0.48,1.25,0],br:[0.48,1.25,0]},teil={};
- for(const n in T){const[px,py,pz]=gelenk[n],o=new R.Group();o.position.set(px*k,py*k,pz*k);g.add(o);teil[n]=o;
-  for(const m in T[n]){const B=T[n][m];if(!B.p.length)continue;o.add(new R.Mesh(netzAus(B.p.map((v,i)=>(v-gelenk[n][i%3])*k),B.c,B.n),m==='glut'?glut:stein))}}
- /* Flammen im Krater: flackern von selbst */
- const fm=new R.MeshBasicMaterial({vertexColors:true,side:R.DoubleSide});
- for(const innen of[false,true]){const Z=golemZunge(innen),q=netzAus(Z.p,Z.c);
-  golemFlammen().forEach(f=>{const m=new R.Mesh(q,fm),s=(innen?0.55:1)*k;m.position.set(f.x*k,f.y*k,(f.z+(innen?0.03:0))*k);m.rotation.z=-f.kipp;m.scale.set(f.sx*s,f.sy*s,f.sx*s);
-   m.onBeforeRender=()=>{const t=performance.now()/1000+f.ph+(innen?0.9:0);m.scale.set(f.sx*s*(1+0.07*Math.sin(t*7)),f.sy*s*(1+0.14*Math.sin(t*9)+0.08*Math.sin(t*15.3)),f.sx*s);m.rotation.z=-f.kipp+0.07*Math.sin(t*5.6)};g.add(m)})}
- /* Funken: kleine Rauten, die aus dem Krater spritzen */
- const funke=new R.OctahedronGeometry(1),fk=new R.MeshBasicMaterial({color:0xff8c14});
- for(let i=0;i<8;i++){const m=new R.Mesh(funke,fk),w=i*2.4;m.frustumCulled=false;
-  m.onBeforeRender=()=>{const u=(performance.now()/1000*0.55+i/8)%1,r=0.12+0.5*u,s=0.05*(1-u)*k;m.position.set(Math.cos(w)*r*k,(3.95+1.5*u-1.2*u*u)*k,(0.13+Math.sin(w)*r*0.6)*k);m.scale.set(s*0.7,s*1.5,s*0.7)};m.onBeforeRender();g.add(m)}
- /* Rauch: zarte Schwaden (keine Kugeln), steigen und verwehen */
- const cv=document.createElement('canvas');cv.width=64;cv.height=128;{const x=cv.getContext('2d');x.lineCap='round';x.strokeStyle='#fff';x.shadowColor='#fff';x.shadowBlur=9;
-  for(const[w,a,d]of[[13,0.35,0],[7,0.55,0],[4,0.4,9]]){x.lineWidth=w;x.globalAlpha=a;x.beginPath();x.moveTo(32+d*0.3,116);x.bezierCurveTo(6+d,90,56+d,66,30+d,46);x.bezierCurveTo(14+d,32,32+d,20,44,12);x.stroke()}}
- const rauch=new R.CanvasTexture(cv);
- for(let i=0;i<3;i++){const sm=new R.SpriteMaterial({map:rauch,color:0x9a9aa2,transparent:true,depthWrite:false,opacity:0}),m=new R.Sprite(sm);m.frustumCulled=false;
-  m.onBeforeRender=()=>{const u=(performance.now()/1000*0.22+i/3)%1;m.position.set(Math.sin(u*5+i*2)*0.16*k,(4.45+0.75*u)*k,0.1*k);m.scale.set((0.35+0.4*u)*k,(0.7+0.6*u)*k,1);sm.opacity=0.75*Math.sin(Math.PI*u)};m.onBeforeRender();g.add(m)}
+ const gelenk={body:[0,0,0],kiefer:[0,2.78,0.48],al:[-1.15,2.5,-0.2],ar:[1.15,2.5,-0.2],bl:[-0.48,1.25,0],br:[0.48,1.25,0]},teil={};
+ for(const n in gelenk){const[px,py,pz]=gelenk[n],o=new R.Group();o.userData.keep=1;o.position.set(px*k,py*k,pz*k);g.add(o);teil[n]=o}
+ const fuellen=T=>{for(const n in teil)for(const m in T[n]){const B=T[n][m];if(!B.p.length)continue;const o=new R.Mesh(netzAus(B.p.map((v,i)=>(v-gelenk[n][i%3])*k),B.c,m==='stein'?B.n:null),mats[m]);o.castShadow=m==='stein';teil[n].add(o)}};
+ /* Das Formen dauert einen Moment: im Hintergrund, damit das Spiel nicht hängt */
+ const sofort=()=>fuellen(golemNetze());
+ if(typeof Worker==='undefined'||navigator.webdriver||globalThis.SOFORT)sofort();
+ else try{const url=URL.createObjectURL(new Blob([golemNetze+'\nonmessage=()=>postMessage(golemNetze())'],{type:'text/javascript'})),w=new Worker(url),ende=()=>{w.terminate();URL.revokeObjectURL(url)};
+   w.onmessage=e=>{ende();fuellen(e.data)};w.onerror=e=>{e.preventDefault();ende();sofort()};w.postMessage(0)}catch(e){sofort()}
+ /* Flammen im Krater */
+ const fl=new R.PlaneGeometry(2,1);fl.translate(0,0.5,0);
+ for(const[x,y,z,b,h,kipp,seed]of GOLEM_FEUER){
+  const m=new R.ShaderMaterial({uniforms:R.UniformsUtils.merge([R.UniformsLib.fog,{uT:{value:0},uSeed:{value:seed},uB:{value:b*k},uH:{value:h*k},uKipp:{value:kipp}}]),vertexShader:GOLEM_FEUER_VS,fragmentShader:golemFeuerFS(),fog:true,transparent:true,depthWrite:false});
+  m.uniforms.uT=WU.uT;const f=new R.Mesh(fl,m);f.position.set(x*k,y*k,z*k);f.frustumCulled=false;f.renderOrder=5;g.add(f)}
+ /* warmer Schein über dem Krater */
+ {const sm=new R.SpriteMaterial({map:punktTex(),color:0xff9628,transparent:true,depthWrite:false,opacity:0.4}),m=new R.Sprite(sm);m.frustumCulled=false;m.position.set(0,4.15*k,0.4*k);m.scale.set(1.5*k,1.4*k,1);
+  m.onBeforeRender=()=>{sm.opacity=0.34+0.08*Math.sin(performance.now()/1000*7)};g.add(m)}
+ /* Rauch wie am Vulkan. Der rechnet in Weltmaßen, darum wandert sein Ursprung mit */
+ {const rauch=vuRauch(16,[0,0,0],{h:5.2,w:[0.55,0.1],s0:0.6,s1:2.1,v:0.14,sp:[0.8,0.7],dreh:0.7,c1:[86,72,80],c2:[192,180,182],g:[255,140,50],op:0.72},7),ort=new R.Vector3();
+  rauch.renderOrder=4;rauch.onBeforeRender=()=>{g.localToWorld(ort.set(0,4.35*k,0.25*k));rauch.material.uniforms.uO.value.copy(ort);rauch.material.uniformsNeedUpdate=true};g.add(rauch)}
+ /* Glutfunken und Ascheflocken rund um ihn */
+ const zufall=n=>{const v=Math.sin(n*91.73)*43758.5453;return v-Math.floor(v)};
+ const flocke=form=>{const cv=document.createElement('canvas');cv.width=cv.height=32;const x=cv.getContext('2d');x.fillStyle='#fff';x.beginPath();form.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.fill();return new R.CanvasTexture(cv)};
+ const schwarm=(n,map,farbe,size,opacity,lauf)=>{const pos=new Float32Array(n*3),ge=new R.BufferGeometry();ge.setAttribute('position',new R.BufferAttribute(pos,3));
+  const pt=new R.Points(ge,new R.PointsMaterial({map,color:farbe,size,transparent:true,depthWrite:false,opacity}));pt.frustumCulled=false;pt.renderOrder=7;
+  const tu=()=>{const t=performance.now()/1000;for(let i=0;i<n;i++){const p=lauf(i,t);pos[i*3]=p[0]*k;pos[i*3+1]=p[1]*k;pos[i*3+2]=p[2]*k}ge.attributes.position.needsUpdate=true};pt.onBeforeRender=tu;tu();g.add(pt)};
+ schwarm(34,punktTex(),0xff8a18,0.44,1,(i,t)=>golemFunke(i,t,zufall));
+ schwarm(20,punktTex(),0xffd54a,0.3,1,(i,t)=>golemFunke(i+34,t,zufall));
+ schwarm(16,flocke([[3,19],[11,9],[24,6],[29,13],[18,18],[9,25]]),0x4e4345,0.46,0.85,(i,t)=>golemAsche(i,t,zufall));
+ schwarm(16,flocke([[9,6],[19,11],[27,23],[20,27],[14,19],[6,15]]),0x857678,0.36,0.8,(i,t)=>golemAsche(i+16,t,zufall));
  /* Maul: beim Jagen klappt der Kiefer auf, dahinter glüht es */
  const u=g.userData,kf=teil.kiefer,y0=kf.position.y;u.legs=['al','bl','ar','br'].map(n=>teil[n]);u.jaw=new R.Object3D();
- u.rachen=w=>{for(const l of u.legs)l.rotation.x*=0.7;const a=Math.min(1,w/0.42);kf.rotation.x=a*0.24;kf.position.y=y0-a*0.13*k};u.r=3.3;u.h=14.4;
+ u.rachen=w=>{for(const l of u.legs)l.rotation.x*=0.7;const a=Math.min(1,w/0.42);kf.rotation.x=a*0.24;kf.position.y=y0-a*0.13*k};u.r=3.3;u.h=16.2/* Namensschild über Flammen und Rauch */;
  let feuer=null;u.show=s=>{if(!feuer){if(s<0)return;feuer=wFunken(g,0,11.7,0.4)}feuer(s)};return g}
+/* ein Funke: die ersten 12 sprühen aus dem Krater, die anderen steigen um ihn herum auf */
+function golemFunke(i,t,z){const u=(t*(0.11+0.1*z(i+1))+z(i+7))%1,a=z(i+13)*6.283;
+ if(i%34<9){const r=0.12+u*(0.45+0.85*z(i+19));return[Math.cos(a)*r,3.95+u*(1.5+1.1*z(i+23))-u*u*0.7,0.3+Math.sin(a)*r*0.7]}
+ const b=a+t*(z(i+29)-0.5)*0.5,r=1.35+0.95*z(i+31)+0.16*Math.sin(t*1.9+i);
+ return[Math.cos(b)*r+0.08*Math.sin(t*3.1+i*2),0.2+z(i+37)*2.2+u*2.4,Math.sin(b)*r*0.75]}
+/* eine Ascheflocke: sinkt langsam und dreht sich um ihn */
+function golemAsche(i,t,z){const u=(t*(0.04+0.035*z(i+101))+z(i+103))%1,a=z(i+107)*6.283+t*0.11*(0.5+z(i+109)),r=1.2+1.35*z(i+113)+0.2*Math.sin(t*0.9+i);
+ return[Math.cos(a)*r,0.25+(1-u)*4.9,Math.sin(a)*r*0.8]}
 /* Riesenkrake als Wächter. Braucht wKit. */
 function octoWaechter(){
  const g=new R.Group(),K=wKit(g,3),{drehen,teile,gelenk,sel,V,D,ell,gitter,on,form,tube}=K;
