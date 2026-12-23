@@ -1585,3 +1585,8 @@ Nisi: Laden dauert lange, es ruckelt; Namen über den Tieren nur noch beim Antip
 ### Offene Tests (Stand 23.12., aus CLAUDE.md hierher)
 - Im echten Spiel/Handy ungetestet: Känguru-Hüpfen, Zebrafink-Flug, Klettern-Beine; Galaxie-Alien (Laufen, Winken, Funken, Haut, Augen; 80.000 Dreiecke); Bilby (Laufen, Klettern, Buddeln, Gesichtslicht; 132.000); Kragenechse (Laufen, Klettern, Kragen-Zittern, Schlafen; 185.000); Mandrill, Kapuziner, Stinktier, Hirsch (auch Reiten); Schneeland-Rutschen; Outback-Bäume `ouKletterbaum`/`ouTorbaum`; neue Einhörner (Start, erste Ladezeit, Liegen, Laufen, Reit-Sitz; 180.000); Rosa Kakadu (Laufen, Fliegen, Duschen, Kopfüber; 205.000); neuer Kosmos.
 - Laufen auf vier Beinen, Koala-Klammern und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
+
+## Kosmos: Boden bis fast an den Zaun, Krater vor dem Glockenspiel, Sterne-Knopf (23.12., Nisi)
+- Mondboden auf der Zaunseite verlängert (bis ca. lokal x -20.9, z -8..19): `koRho` = Kern (`koRhoKern`) weich vereint mit abgerundetem Streifen. Pflanzen und alte Kiesel rechnen weiter mit dem Kern, damit nichts wandert.
+- Sechs neue Krater (`neu:1`) und fünf Bodensterne vor dem Glockenspiel.
+- „Sterne gucken“ reicht jetzt bis oben an die Treppe (Radius `s.r+3.4`). Nisi kam einmal nicht aufs Bett, danach ging es; nicht nachstellbar (Treppe ist gesperrt beim Reiten oder mit Ei).

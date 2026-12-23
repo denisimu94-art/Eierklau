@@ -22096,7 +22096,9 @@ const koSm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 /* Boden: Höhe und Farbe (Mondgestein, graulila, mit Kraterringen) */
 const koRho0=(x,z)=>{const X=(x-KO.ex)/KO.ax,Z=(z-KO.ez)/KO.az,a=Math.atan2(z,x);return Math.pow(Math.abs(X)**3+Math.abs(Z)**3,1/3)*(1+0.014*Math.sin(a*5+1)+0.01*Math.sin(a*9))};
 /* Ecke hinter dem Plateau (zwischen den beiden Zäunen): abgerundetes Rechteck, weich mit dem Oval verschmolzen */
-const koRho=(x,z)=>{const a=koRho0(x,z);if(x>-5||z>-5)return a;const bx=Math.abs(x+12.9)-3.6,bz=Math.abs(z+12.6)-3.4,sd=Math.hypot(Math.max(bx,0),Math.max(bz,0))+Math.min(Math.max(bx,bz),0)-3.0,c=1+sd/16,k=0.12,h=Math.max(k-Math.abs(a-c),0)/k;return Math.min(a,c)-h*h*k/4};
+const koRhoKern=(x,z)=>{const a=koRho0(x,z);if(x>-5||z>-5)return a;const bx=Math.abs(x+12.9)-3.6,bz=Math.abs(z+12.6)-3.4,sd=Math.hypot(Math.max(bx,0),Math.max(bz,0))+Math.min(Math.max(bx,bz),0)-3.0,c=1+sd/16,k=0.12,h=Math.max(k-Math.abs(a-c),0)/k;return Math.min(a,c)-h*h*k/4};
+/* Streifen vor dem Glockenspiel bis fast an den Zaun (Nisi, 23.12.). Die gewürfelte Deko nimmt weiter koRhoKern, damit sie stehen bleibt, wo sie ist */
+const koRho=(x,z)=>{const a=koRhoKern(x,z);if(x>-3)return a;const bx=Math.abs(x+14)-3.9,bz=Math.abs(z-5.5)-10.5,sd=Math.hypot(Math.max(bx,0),Math.max(bz,0))+Math.min(Math.max(bx,bz),0)-3.0,c=1+sd/16,k=0.12,h=Math.max(k-Math.abs(a-c),0)/k;return Math.min(a,c)-h*h*k/4};
 const koHash=(a,b)=>{const q=Math.sin(a*127.1+b*311.7)*43758.5453;return q-Math.floor(q)};
 const koVN=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz),a=koHash(i,j),b=koHash(i+1,j),c=koHash(i,j+1),d=koHash(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
 /* ist an dieser Stelle (Radius r) nichts Festes im Weg? */
@@ -22111,8 +22113,10 @@ function koFrei(x,z,r){const q=KOP,pl=q.pl,U=pl.u;if(Math.hypot(x-pl.x,z-pl.z)<p
 let KOCR=null;
 function koKrater(){if(KOCR)return KOCR;const zr=laubZufall(2024),L=[];
  for(const[a,b,r]of KOP.krater)L.push({x:a,z:b,r,dep:0.34+0.3*r,rim:0.1+0.06*r,s:L.length*1.7+1,gross:1});
- for(let t=0;t<2600&&L.length<30;t++){const r=0.4+Math.pow(zr(0,1),2.4)*1.1,x=zr(-19,33),z=zr(-18,22);if(koRho(x,z)>0.8-r/30||!koFrei(x,z,r))continue;
+ for(let t=0;t<2600&&L.length<30;t++){const r=0.4+Math.pow(zr(0,1),2.4)*1.1,x=zr(-19,33),z=zr(-18,22);if(koRhoKern(x,z)>0.8-r/30||!koFrei(x,z,r))continue;
   let ok=true;for(const c of L)if(Math.hypot(x-c.x,z-c.z)<(r+c.r)*1.05){ok=false;break}if(!ok)continue;L.push({x,z,r,dep:0.05+0.07*r,rim:0.04+0.035*r,s:L.length*1.7+1})}
+ /* Krater vor dem Glockenspiel (hinten angehängt, damit sich die alten nicht verschieben) */
+ for(const[x,z,r]of[[-14.3,6.8,2.0],[-18.6,8.4,1.1],[-12.2,3.2,0.8],[-19.2,3.4,0.7],[-11.0,7.4,0.55],[-19.6,13.4,0.65]])L.push(r>=1?{x,z,r,dep:0.34+0.3*r,rim:0.1+0.06*r,s:L.length*1.7+1,gross:1,neu:1}:{x,z,r,dep:0.05+0.07*r,rim:0.04+0.035*r,s:L.length*1.7+1,neu:1});
  return KOCR=L}
 function koH(x,z){const rho=koRho(x,z),e=1-koSm(0.86,0.98,rho),ar=1-koSm(0.9,1.0,rho);let h=0.2*ar;
  /* sanfte Hügel und Mulden im Großen, darüber feineres Relief */
@@ -22156,8 +22160,8 @@ function koFarbe(x,z,rho,c){const{cB,cL,cD,cR,cK,cP,cT}=KOC;
 function koFarbeW(wx,wz,c){const lx=(wx-KO.x)/(KO.r*KO.s),lz=(wz-KO.z)/(KO.r*KO.s);return koFarbe(lx,lz,koRho(lx,lz),c)}
 /* Kosmos-Netz: zum Schnee hin dieselbe Mischung wie im Schnee-Netz (uebFarbeS), damit die Netze nahtlos zusammenpassen */
 function uebFarbeK(wx,wz,c){if(wx<58||wx>100)return;const a=uebA2(wx,wz);if(a<0.999){const lx=wx-SN.x,lz=wz-SN.z,rb=snRb(lx,lz),rho=snRho(lx,lz);snFarbe(lx,lz,snH(lx,lz,Math.min(rb,1+uebX(wx,wz)/28)),rho,Math.min(rb,1+uebX(wx,wz)/28),UEBS);c.lerp(UEBS,1-a)}}
-function koBoden(g){const AX=KO.ax*1.06,AZ=KO.az*1.06,d=0.3,nx=Math.round(2*AX/d),nz=Math.round(2*AZ/d),P_=[],C=[],I=[],idx=new Int32Array((nx+1)*(nz+1)).fill(-1),c=new R.Color(),e=0.22,LX=0.55,LZ=0.83;
- for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=KO.ex-AX+i*d,z=KO.ez-AZ+j*d,rho=koRho(x,z);if(rho>1.0)continue;const h=koH(x,z);idx[j*(nx+1)+i]=P_.length/3;P_.push(x,h,z);
+function koBoden(g){const AX=KO.ax*1.06,AZ=KO.az*1.06,d=0.3,X0=Math.min(KO.ex-AX,-21.2),nx=Math.round((KO.ex+AX-X0)/d),nz=Math.round(2*AZ/d),P_=[],C=[],I=[],idx=new Int32Array((nx+1)*(nz+1)).fill(-1),c=new R.Color(),e=0.22,LX=0.55,LZ=0.83;
+ for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=X0+i*d,z=KO.ez-AZ+j*d,rho=koRho(x,z);if(rho>1.0)continue;const h=koH(x,z);idx[j*(nx+1)+i]=P_.length/3;P_.push(x,h,z);
   koFarbe(x,z,rho,c);{const w=koW(x,z);uebFarbeK(w[0],w[1],c)}
   /* gebackenes Licht: Hänge zur Lichtseite hell, abgewandte dunkel (Krater werden lesbar) */
   const gx=(koH(x+e,z)-koH(x-e,z))/(2*e),gz=(koH(x,z+e)-koH(x,z-e))/(2*e),sh=clamp(1-2.9*(gx*LX+gz*LZ),0.58,1.38);c.multiplyScalar(sh*(1-clamp((0.08-h)*0.26,0,0.26)));
@@ -22166,10 +22170,11 @@ function koBoden(g){const AX=KO.ax*1.06,AZ=KO.az*1.06,d=0.3,nx=Math.round(2*AX/d
  const ge=netzGe(P_,C,I);ge.computeVertexNormals();const m=new R.Mesh(ge,BM);m.userData.weich=1;g.add(m)}
 /* Kiesel und kleine Brocken: ein einziges Netz, kantig (flat), am Kraterrand dichter */
 let KOKM=null;
-function koKiesel(g){const zr=laubZufall(909),ic=new R.IcosahedronGeometry(1,1).toNonIndexed(),pa=ic.attributes.position,P_=[],C=[],kr=koKrater(),v=new R.Vector3(),col=new R.Color(),k1=new R.Color(0x9a92b2),k2=new R.Color(0xd6d1e4);let n=0;
- for(let t=0;t<5000&&n<190;t++){let x,z,s;
-  if(t%2===0){const k=kr[Math.floor(zr(0,kr.length))%kr.length];if(k.r<0.8)continue;const a=zr(0,6.28),rr=k.r*zr(1.0,1.4);x=k.x+Math.cos(a)*rr;z=k.z+Math.sin(a)*rr;s=zr(0.07,t%14?0.22:0.45)}else{if(t%5)continue;x=zr(-19,33);z=zr(-18,22);s=zr(0.05,0.15)}
-  if(koRho(x,z)>0.86||!koFrei(x,z,0.3))continue;
+function koKiesel(g){const zr=laubZufall(909),ic=new R.IcosahedronGeometry(1,1).toNonIndexed(),pa=ic.attributes.position,P_=[],C=[],kr=koKrater().filter(c=>!c.neu),neu=koKrater().filter(c=>c.neu),v=new R.Vector3(),col=new R.Color(),k1=new R.Color(0x9a92b2),k2=new R.Color(0xd6d1e4);let n=0;
+ for(let t=0;t<5000+neu.length*9;t++){let x,z,s;
+  if(t>=5000){const k=neu[Math.floor((t-5000)/9)],a=zr(0,6.28),rr=k.r*zr(1.0,1.4);x=k.x+Math.cos(a)*rr;z=k.z+Math.sin(a)*rr;s=zr(0.07,(t-5000)%9?0.2:0.42)}
+  else if(n>=190)continue;else if(t%2===0){const k=kr[Math.floor(zr(0,kr.length))%kr.length];if(k.r<0.8)continue;const a=zr(0,6.28),rr=k.r*zr(1.0,1.4);x=k.x+Math.cos(a)*rr;z=k.z+Math.sin(a)*rr;s=zr(0.07,t%14?0.22:0.45)}else{if(t%5)continue;x=zr(-19,33);z=zr(-18,22);s=zr(0.05,0.15)}
+  if((t<5000?koRhoKern(x,z)>0.86:koRho(x,z)>0.9)||!koFrei(x,z,0.3))continue;
   const y=koH(x,z),ry=zr(0,6.28),sx=s*zr(0.9,1.4),sy=s*zr(0.45,0.7),sz=s*zr(0.9,1.3),tone=zr(0.9,1.12),cs=Math.cos(ry),sn=Math.sin(ry);
   for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);const h=koHash(Math.round(v.x*50)+n*7,Math.round(v.y*50)+Math.round(v.z*50)*3),k=1+0.24*(h-0.5),X=v.x*k*sx,Y=v.y*k*sy,Z=v.z*k*sz;
    P_.push(x+X*cs+Z*sn,y+Y+sy*0.3,z-X*sn+Z*cs);col.copy(k1).lerp(k2,(0.5+0.5*v.y)*0.7).multiplyScalar(tone*(0.86+0.28*h));C.push(col.r,col.g,col.b)}
@@ -22585,7 +22590,7 @@ ZB.kosmos=(g,H,st)=>{const Q=KOP,pl=Q.pl,[U0,U1]=pl.u,zr=laubZufall(4242),W=(x,z
  KOPILZ.forEach(([x,z,c],i)=>{WEICH++;const G_=auf(x,z);zpilzGross(G_,0,0,0.75+0.12*(i%3),0.5,c,0xfff4e6,i+5,1);zpilzGross(G_,0.55,0.25,0.42,0.3,c,0xfff4e6,i+8,1);WEICH--});
  [[-10.0,-14.2],[7.0,-13.6],[27.4,-12.2],[30.6,10.0],[-17.6,1.0]].forEach(([x,z],i)=>kri(x,z,0.85+0.2*(i%3),i));
  /* ---- kleine Kosmos-Pflanzen: in Gruppen auf den Moos-Inseln (feste Zufallsfolge) ---- */
- {const pz_=laubZufall(777),kr=koKrater().filter(c=>c.gross),frei=(x,z,r)=>koRho(x,z)<0.89&&koFrei(x,z,r)&&!kr.some(c=>Math.hypot(x-c.x,z-c.z)<c.r*1.15);
+ {const pz_=laubZufall(777),kr=koKrater().filter(c=>c.gross&&!c.neu),frei=(x,z,r)=>koRhoKern(x,z)<0.89&&koFrei(x,z,r)&&!kr.some(c=>Math.hypot(x-c.x,z-c.z)<c.r*1.15);
   const PAL=['tuerkis','rosa','blau','lila'],GR=['tuerkis','lila','blau','pink'],PC=[0xc99aff,0x7fd8f0,0xff9ad0],L=[];
   KOMOOS.forEach(([mx,mz,rx,rz],m)=>{const pal=PAL[m%4],gr=GR[m%4];let n=0;const soll=Math.round(rx*rz*0.36)+2;
    for(let t=0;t<260&&n<soll;t++){const a=pz_(0,6.28),d=Math.sqrt(pz_(0,1))*0.92,x=mx+Math.cos(a)*rx*d,z=mz+Math.sin(a)*rz*d;if(!frei(x,z,0.35)||L.some(q=>Math.hypot(x-q[0],z-q[1])<1.25))continue;L.push([x,z]);const b=pz_(0,6.28),sc=pz_(0.85,1.2),art=n++%3;
@@ -22593,7 +22598,7 @@ ZB.kosmos=(g,H,st)=>{const Q=KOP,pl=Q.pl,[U0,U1]=pl.u,zr=laubZufall(4242),W=(x,z
     else if(art===1){koBlume(g,x,z,sc,pal,(m+n)%3,m*9+n);koGras(g,x+Math.cos(b)*0.55,z+Math.sin(b)*0.55,0.6*sc,gr)}
     else{WEICH++;const c=PC[m%3];koPilzchen(g,x,z,0.55*sc,0.33*sc,c);koPilzchen(g,x+Math.cos(b)*0.5,z+Math.sin(b)*0.5,0.33*sc,0.2*sc,c);koGras(g,x+Math.cos(b+2.6)*0.55,z+Math.sin(b+2.6)*0.55,0.5*sc,gr);WEICH--}}})}
  /* ---- Sternchen auf dem Boden, locker verteilt ---- */
- {const zs=laubZufall(311),L=[],kr=koKrater();for(let t=0;t<2500&&L.length<30;t++){const x=zs(-17,31),z=zs(-14,20);if(koRho(x,z)>0.86||!koFrei(x,z,0.4)||kr.some(c=>Math.hypot(x-c.x,z-c.z)<c.r*1.2)||L.some(q=>Math.hypot(x-q[0],z-q[1])<5))continue;L.push([x,z]);
+ {const zs=laubZufall(311),L=[],kr=koKrater().filter(c=>!c.neu),neu=[[-17.2,7.0],[-19.6,1.0],[-12.0,9.2],[-18.4,15.0],[-16.4,3.6]];for(let t=0;t<2500+neu.length&&(t<2500||t-2500<neu.length);t++){const f=t>=2500,x=f?neu[t-2500][0]:zs(-17,31),z=f?neu[t-2500][1]:zs(-14,20);if(!f&&(L.length>=30||koRhoKern(x,z)>0.86||!koFrei(x,z,0.4)||kr.some(c=>Math.hypot(x-c.x,z-c.z)<c.r*1.2)||L.some(q=>Math.hypot(x-q[0],z-q[1])<5)))continue;L.push([x,z]);
    const e=0.35,n=new R.Vector3(-(koH(x+e,z)-koH(x-e,z))/(2*e),1,-(koH(x,z+e)-koH(x,z-e))/(2*e)).normalize(),gr=L.length%4?zs(0.24,0.34):zs(0.42,0.52),m=new R.Mesh(koStarGe(),mat([0xffe27a,0xffd860,0xfff0b0][L.length%3],0.5));
    m.position.set(x,koH(x,z)+0.06,z);m.quaternion.setFromUnitVectors(_Yv,n).multiply(new R.Quaternion().setFromEuler(new R.Euler(-Math.PI/2,0,zs(0,6.28))));m.scale.set(gr,gr,gr*0.7);m.userData.weich=1;g.add(m);
    if(L.length%3===0){const fx=x+zs(-0.9,0.9),fz=z+0.6;koFunkel(g,fx,koH(fx,fz)+0.05,fz,0.17,0xffffff,0,1,0)}}}
@@ -22779,7 +22784,7 @@ const koStern=()=>{const st=ST.find(q=>q.id==='kosmos');if(!st||!st.stern)return
 function koAct(px,pz){const st=ST.find(q=>q.id==='kosmos');if(!st||Pl.carrying||rideOn())return null;
  if(KOS.mode==='glocken')return{t:'gloEnde',l:'Aufhören'};if(KOS.mode==='sterne')return{t:'sterneEnde',l:'Aufstehen'};if(SCHWEB)return{t:'landen',l:'Landen'};
  if(Math.hypot(px-KO.x,pz-KO.z)>KO.R+3)return null;
- const s=koStern();if(s&&Pl.pos.y>1.0&&Math.hypot(px-s.x,pz-s.z)<s.r+0.9)return{t:'sterne',l:'Sterne gucken'};
+ const s=koStern();if(s&&Pl.pos.y>1.0&&Math.hypot(px-s.x,pz-s.z)<s.r+3.4)return{t:'sterne',l:'Sterne gucken'}; /* auf der ganzen Plattform, auch schon oben an der Treppe */
  if(Pl.pos.y<0.7){if(Math.hypot(px-KOG.x,pz-KOG.z)<5)return{t:'glocken',l:'Glockenspiel'};const nb=koNeb();if(Math.hypot(px-nb.x,pz-nb.z)<nb.R-0.3)return{t:'schweben',l:'Schweben'}}
  return null}
 function koAus(){if(KOS.mode){KOS.mode=null;try{figurFrei()}catch(e){}Pl.g.rotation.order='XYZ'}schwebEnde()}
