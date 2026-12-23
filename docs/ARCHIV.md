@@ -1521,3 +1521,11 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Krone bei der Lockenfee schmaler und höher, damit sie nicht in die Schleifen sticht.
 - Geprüft: `ek.py pruefen`, Schleifen ganz nah auch mit Hüten. Nicht geprüft: Handy.
 - Nisi hat die Bilder gesehen und das Hochladen freigegeben.
+
+## Mandrill, Kapuzineräffchen und Stinktier neu (23.12.)
+Steffi, drei Zielbilder. Kapuziner und Stinktier überarbeitet, das „Äffchen“ durch ein Mandrillbaby ersetzt (gleicher Platz in `PETS`, Spielstände passen weiter).
+- Bewegungen: alle drei laufen auf vier Beinen (`GANG`), Lage 3 ist das Steh-Modell. Die Sitzfigur hat Gelenke `ouKopf`, `ouArm` (`dvPose`, `dvSpiel`).
+- Aktivitäten: Mandrill im Laub wühlen (`wuehlen`) und Fellpflege (`pflege`); Kapuziner Nüsse knacken (`knacken`) und mit Blättern einreiben (`einreiben`); Stinktier Warntanz im Handstand (`handstand`) und Käfer am Baumstumpf suchen (`stoebern`). Plätze in `dvDschungel` / `dvWald`.
+- Der Mandrill übernimmt Trommeln, Banane usw. vom Äffchen; die Liane gehört jetzt dem Kapuziner.
+- Runden: Stinktier-Backen erst spitz, dann zu dick, jetzt schlank mit Fransen; Nase von Kugel auf anliegende Kappe. Mandrill-Bart von Weißgelb zu Hellbraun, an die Backen angebunden; Backenfell erst dicke Locken, dann feine Härchen in Fellfarbe. Der Bart hat eine eigene Zufallsfolge, damit er so bleibt.
+- Geprüft nur mit Vorschau-Renderer (Standbilder, Bildfolgen) und einem Ersatz-Starttest (Skript lädt ganz durch). `ek.py pruefen` ging nicht (kein three.js auf dem Rechner).

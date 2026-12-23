@@ -37,7 +37,7 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 ## Nicht wieder einbauen / bewusst so
 Vor dem Wiedereinbauen immer fragen.
 - **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (auch die Trittsteine im Japan-Garten). Die ersten 9 Wächter sind abgenommen, nicht ohne Wunsch anfassen.
-- **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (die Himmelslaternen auf der Asien-Terrasse bleiben, Steffis Wunsch), T-Rex als Haustier (jetzt Brachiosaurus), Galaxiedrache als Haustier (jetzt Galaxie-Alien, Steffi 22.12.; der Wächter Sternendrache bleibt). Tier-Avatare (Katze bis Frosch) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen, Astronaut, Partygast (22.12., Nisi); Hacker und Pirat (Kleidung und Hut), Astronautenhelm, Katzenohren, Rucksack, Jetpack (23.12., Nisi; die Flaschen am Astronauten-Axolotl bleiben).
+- **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (die Himmelslaternen auf der Asien-Terrasse bleiben, Steffis Wunsch), T-Rex als Haustier (jetzt Brachiosaurus), Galaxiedrache als Haustier (jetzt Galaxie-Alien, Steffi 22.12.; der Wächter Sternendrache bleibt), Äffchen (jetzt Mandrill, 23.12.). Tier-Avatare (Katze bis Frosch) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen, Astronaut, Partygast (22.12., Nisi); Hacker und Pirat (Kleidung und Hut), Astronautenhelm, Katzenohren, Rucksack, Jetpack (23.12., Nisi; die Flaschen am Astronauten-Axolotl bleiben).
 - **Pony (Nisi, 23.12.):** bei den alten Frisuren so lassen, wie es ist. Länger nur bei neuen Frisuren. Alle Feen haben spitze Ohren.
 - **Figur:** keine Steigbügel/Riemen am Sattel, keine runden Schulterkugeln. Pony lang genug, Augen frei, nichts Strähniges oder "im Wind", keine Würste, Zöpfe und Gummis am Kopf.
 - **Reiten/Boot:** Beine gestreckt, keine geknickten Knie (Nisi, 22.12.).
@@ -48,6 +48,7 @@ Vor dem Wiedereinbauen immer fragen.
 - **Engel, Teufel, Ninja, Gärtnerin** (von Nisi freigegeben). **Flügel** hängen bei allen am Körper. Der Engelsring schwebt absichtlich.
 - **Elefant** (abgenommen): Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
 - **Von Steffi freigegeben (neu nach Bild, 22.12.), nicht auf `_sitz`/`_wicht` zurückbauen:** Tiger, Schimpanse (strubbelig), Panda, Roter Panda, Binturong, Borken-Kerl, Blüten-Spross, Zapfen-Wesen, Moos-Kerlchen, Pilz-Knirps, Herbst-Späher, Eichel-Wächter, Ranken-Zwerg, Zauber-Spross und Wurzel-Knirps (Eichel in der Schale; alle samt Schlafpose), Sternenkeim (12. Wichtel), Manul (ruhige Mandelaugen, feiner Kajal), Schönlori (nie schielen), Ameisenigel (rundes Kinn, Kopf geht weich in den Rumpf: Ausnahme zu „Klare Formen“), Emu, Känguru, Koala (ohne Zeichenstriche), Dornteufel und Vogelspinne (Stacheln/Zangen wachsen raus, nie draufgeklebt), Zebrafink (Pausbäckchen, Augen flach im Gesicht und nah am Schnabel, Kopf federig statt glatt), Waran (Sattelbänder, runde Tupfen, gegabelte Zunge, Schüppchen), Bilby (23.12.: breiter Nasenrücken, keine Schattenrinnen neben der Nase, runde Augen), Kragenechse (23.12.: Kragen steht immer offen, Augen auf eigener Kugelwölbung in `kopfF`, von vorn und von der Seite rund).
+- **Mandrill, Kapuziner, Stinktier** (Steffi, 23.12. abgenommen): Mandrill-Bart hellbraun mit Strähnen, Backenfell fein; Stinktier schlanke Fransenbacken, keine Kugelnase.
 - **Sichuan-Takin** (von Steffi freigegeben): kleine runde Klauen. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
 - **Nashorn** (Baby, abgenommen): Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien.
 - **Indischer Riesenflughund** (Baby, abgenommen): Schlafend in die Flügel gewickelt.
@@ -114,6 +115,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Zweibeiner (`GANG` `zweibein`, `zweiGang`): bewegliche Teile brauchen `userData.alien` und liegen unter Drehpunkten.
 - Gelenke an Vierbeinern (Waran `ouMann`): Gruppe bleibt im Ursprung, Drehpunkt in `userData.dreh` (`waranUm`), sonst rechnet der Gang falsch.
 - Bewegung Outback: Känguru hüpft über `kaengHupf` (Gelenke `ouHupf`), Zebrafink fliegt über `zfFlug` (`u.zfL`, `u.flh`; bei `zwei`-Gang zieht `uGang.z` die Füße an), beim Klettern laufen die Beine über `u.klettert` (Tier braucht einen `GANG`-Eintrag).
+- Code ans Ende eines `ZB.<id>` nach dessen echter Klammer setzen (dazwischen stehen fremde Funktionen, sonst Absturz beim Start).
 - Schmale Grate im Gesicht (Nasenrücken) werfen von vorne dunkle Rinnen: nur die Normalen glätten, die Form bleibt (Vorbild Ende von `'Bilby'(H)`).
 
 ## Offen
@@ -124,6 +126,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Laufen auf vier Beinen, Koala-Klammern und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
 - Bilby (23.12.): Laufen, Klettern, Buddeln und das Gesichtslicht im echten Spiel und am Handy ungetestet (ca. 132.000 Dreiecke).
 - Kragenechse (23.12.): Laufen, Klettern, Kragen-Zittern bei Nähe und Schlafen im echten Spiel und am Handy ungetestet (ca. 185.000 Dreiecke).
+- Mandrill, Kapuziner, Stinktier: Laufen und Aktivitäten im Spiel/Handy ungetestet. Mandrill-Hände treffen die Trommel nicht ganz.
 - Golem Claude: nur „Hallo sagen“. Rätsel mit Kleidung als Belohnung erst mit Steffi und Nisi besprechen.
 - Schneeland: Rutsch-Bewegung und Handy noch ungetestet.
 - Falls es ruckelt: Asien-Garten Blumen/Bäume schlanker, Urzeit abspecken, Regenbogenschlange Schuppen gröber, Zauberwald-Wesen Dreiecke gröber.
