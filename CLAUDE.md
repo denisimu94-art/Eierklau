@@ -67,7 +67,7 @@ Wiedereinbau erst nach Rückfrage.
 - **Zauberbaum:** geschlossene Augen, keine Zähne, keine Rune, keine Eule, keine Laternen am Boden. Laternen, Kissen, Schaukel sind abgenommen.
 - **Moor:** nur zwei knochige Bäume (keine weiteren), keine runden Bäume am Südrand.
 - **Galaxie-Alien** (Steffis Bild, 22.12., „perfekt“): Augen flach, alle drei gleich, blass mit rosa Leuchtbogen (gewölbt wirkt von schräg schielig). Nicht ohne Wunsch ändern.
-- **Kosmischer Hirsch** (Reittier) und **Dschungel** (`DJ`, ohne Rutsche), Steffi 23.12.: nicht ohne Wunsch ändern.
+- **Kosmischer Hirsch** (Reittier), **Yeti** und **Dschungel** (`DJ`, ohne Rutsche), Steffi 23.12.: nicht ohne Wunsch ändern.
 - **Lavagolem** (Steffi, 23.12.): Fugen weich, keine dunklen Umrisse. Form `golemNetze`, Feuer/Asche `golemWaechter`.
 - **T-Rex** (Steffi, 23.12.): Spielstil wie die anderen Wächter, nicht realistisch (keine Sprenkelhaut). `trexNetze`; `trexWaechter` biegt Beine, Hals und Schwanz pro Bild (Schwanz nie als eigenes Glied: Lücke).
 - **Eier** (Steffis Bild, 22.12.): Farbe = Seltenheit, nicht Biom. Ändern nur in `eiNetze`.
@@ -116,7 +116,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - **Figur (Bewegung):** `lebendig` hält sich beim Sitzen, Reiten, Schwimmen usw. raus; neue Aktivitäten dort als „nicht frei“ eintragen. Umhang: `chUmhang` (kurz bei Tieren mit Schwanz). Neue Röcke/Rückenteile brauchen `a.ferse` (Laufschritt), sonst piekt der Schuh durch. `userData.rock`-Teile nie mit geteilter Form (Sitzen verbiegt sie).
 - **Tiere (Laufen):** `GANG` (Beinlage je Art) muss zur Form passen; sitzende Arten haben ein Steh-Modell (`LAUF`, Lage 3 in `petPose`).
 - Der Seilrutschen-Start (Vulkan-Plattform) zählt zur Zone `moor`, nicht `lava`.
-- `greifNetze`, `drachenNetze`, `golemNetze`, `trexNetze` laufen allein im Worker, nichts von außen benutzen.
+- `greifNetze`, `drachenNetze`, `golemNetze`, `trexNetze`, `yetiNetze` laufen allein im Worker, nichts von außen benutzen.
 - `kacheln(world,32)` (ganz am Ende) teilt große Welt-Netze beim Start in Kacheln: neue große statische Netze davor anlegen, spätere Änderungen müssen die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` statt aller `PSOL`.
 - Wüste: Dünenhöhe aus `wuBoden` (Plätze und Posen mitrechnen). Korbprofil `KORBR` gilt auch für Korbboden und Schlange. Quellfall: `WUD.becken` steuert die Schalen im Fels (`wuFels`) und die Wasserbahnen (`wuFxBau`) zugleich.
 - Wasserfall-Terrassen (`wfTerrassen`): Grundriss in `wfBecken`/`wfDrin` mitpflegen (Wassertiere außen herum).

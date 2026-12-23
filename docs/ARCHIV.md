@@ -1654,3 +1654,9 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - Blüten-Einhorn: Blumenhalskette höher, Schmuck liegt auf den Locken.
 - Wald-Einhorn: neu modellierter Blumenkranz passend zur Frisur.
 - Am Handy und beim Reiten nicht getestet.
+
+## Yeti-Wächter neu (23.12., Steffi „der ist fantastisch“, hochgeladen)
+- Nach Steffis 360°-Blatt: flauschiger Körper mit Fellkapuze, hellblaues Gesicht, leuchtende Augen, Eishörner, drei Stirnkristalle, Schulterplatten und Armschienen mit Rauten-Rune, Seilkette mit Kristallzähnen, blaue Hände und Zehen, Puschelschwanz. Der alte wKit-Yeti ist raus, der Gorilla unverändert.
+- `yetiNetze` (Worker, ca. 174.000 Dreiecke, in Node ca. 4 s), `yetiWaechter`: Körper wiegt um die Hüfte (`wiege`), Beine drehen nur dort, damit keine Beinkante vor dem Bauch steht; Arme schwingen gegengleich, Vorführung mit hochgerissenen Armen und Brüllen, eigenes Blinzeln.
+- Unterschiede zum Blatt: keine gezeichneten Umrisse, Schulterplatten etwas seitlicher.
+- Geprüft: Syntax, Wächter-Simulation in Node, `yetiNetze` läuft für sich allein, eigener Vorschau-Renderer. `pruefen`, laufendes Spiel und Handy nicht.
