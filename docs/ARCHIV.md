@@ -1570,6 +1570,9 @@ Nach ihren Zielbildern (Kristallbäume, Sternenbett), drei Runden.
 - Schwerelos-Strudel: facettierter Steinrand mit Leuchtlinie und Kristallen (`koNebRand`), neue Nebeltextur (1024, sRGB), Glitzerstaub (`koGlitzBau`), Wirbelbänder (`koWirbel`), kleine Planeten, Mond und Sterne (`koHimmel`).
 - Geprüft: `ek.py pruefen`, Laufen/Treppe, Glockenspiel, Sterne gucken, Schweben, Tierplätze Tag/Nacht. Nicht geprüft: echtes Spiel, Handy.
 
+## Schneeland: zwei Bänke raus (23.12., Nisi)
+Die Bank mit den Kissen am Iglu und die beim lila Baum am Teich sind samt Picknick-Tischchen entfernt (`SNP.banke` hat nur noch die Bank am alten Platz der Schlittschuhbude). Die früheren Plätze bleiben bei den Schlafmulden ausgespart, damit sich nichts anderes verschiebt. Laternen unverändert.
+
 ## Tempo: Schatten, Bündeln, Tierschilder, Ladezeit (23.12.)
 Nisi: Laden dauert lange, es ruckelt; Namen über den Tieren nur noch beim Antippen. Von vier Vorschlägen gewählt: 1 (Schatten) und 3 (Einzelteile zusammenfassen). Nicht gewählt, noch möglich: schlankere Figur/Tiere (2), Tiere erst nach dem Startbildschirm laden mit Ladebalken (4).
 - Tierschilder: `s.lab` nur für das angetippte Tier (`petsSchritt`).

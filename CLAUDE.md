@@ -58,7 +58,7 @@ Wiedereinbau erst nach Rückfrage.
 - **Kosmos** (Nisi, 23.12. freigegeben): kein Platz mit goldenem Stern in der Mitte, keine Trittsteine, ein Kuschelkissen; Pflanzen in Moosinseln (`KOMOOS`), nicht nur am Rand.
 - **Vulkan** (gefällt Nisi sehr, alte Versionen nicht zurück): keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter. Quellenablauf ist ein kurzer Fall von Becken zu Becken, kein langes Band übers Wasser.
 - **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden.
-- **Schneeland** (Nisi, 23.12. freigegeben): kein gefrorener Wasserfall, See mit Buchten, Rodelhügel (`ROD`; Tiere auf dem Bauch, Spielerin auf dem Po), Schlitten nur Deko, keine Schlittschuhbude.
+- **Schneeland** (Nisi, 23.12. freigegeben): kein gefrorener Wasserfall, See mit Buchten, Rodelhügel (`ROD`; Tiere auf dem Bauch, Spielerin auf dem Po), Schlitten nur Deko, keine Bude, nur eine Bank.
 - **Moor-Wasserfälle** (Nisi, 23.12.): waren schon schön, nur Fehler richten. Keine Steinstufen.
 - **Wüste:** eine Pyramide mit Steinspitze (nichts Goldenes) und nur einer kleinen ausgebrochenen Öffnung, kein großer Eingang (Steffi, 23.12.), keine Blumen/Büsche, keine Steintürme, kein roter Ball, keine Sternschnuppen (nur Kosmos, Nisi). Pyramidensteine: Mittelding aus glatt (Nisi) und rau (Steffi), `WU_PYR_MIX`.
 - **Känguru:** keine Seitenlage beim Kuscheln.
@@ -71,7 +71,6 @@ Wiedereinbau erst nach Rückfrage.
 - **Lavagolem** (Steffis Blatt, 22.12.): Fugen und Risse bewusst weich. Nur in `golemNetze` ändern.
 - **Eier** (Steffis Bild, 22.12.): Farbe = Seltenheit, nicht Biom. Ändern nur in `eiNetze`.
 - **Tierschilder** (Nisi, 23.12.): nur über dem angetippten Tier.
-- **Schatten** (Nisi, 23.12.): werfen nur Figur, Tiere, Wächter und Bäume, der Rest absichtlich nicht (Tempo).
 - **Rosa Kakadu** (Steffi, 23.12.): Haube gehört zum Kopfnetz (`kopfH`), nie aufsetzen; Schnabel schlank; Flügel flach.
 - **Einhörner** (Steffi, 23.12. „wunderschön“): feine Hufe und Fesselbehang gewünscht (Ausnahme zu „Füße simpel“), Sattel je Einhorn. Nicht ohne Wunsch ändern.
 
@@ -125,7 +124,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Code ans Ende eines `ZB.<id>` nach dessen echter Klammer setzen (dazwischen stehen fremde Funktionen, sonst Absturz beim Start).
 - Schmale Grate im Gesicht (Nasenrücken) werfen von vorne dunkle Rinnen: nur die Normalen glätten, die Form bleibt (Vorbild Ende von `'Bilby'(H)`).
 - Einhörner: `ehKern` läuft allein im Worker (nichts von außen benutzen), Netze liegen in IndexedDB `dreamvale-netze`; bis dahin steht das alte Einhorn da.
-- **Schatten:** `schattenSparen` schaltet sie nach dem Bauen ab. Neuer Baum-Baustein → `alsBaum`-Liste (oder `baumAb`), neues Wesen → `alsTier`.
+- **Schatten** (Nisi): nur Figur, Tiere, Wächter, Bäume (Tempo), `schattenSparen` schaltet den Rest ab. Neuer Baum-Baustein → `alsBaum`/`baumAb`, neues Wesen → `alsTier`.
 - **Bündeln** (`buTakt`, `BUENDEL_AN`): kleine Teile werden zusammen gezeichnet, Originale liegen auf Ebene 1 (neue Kameras/Strahlen beachten).
 - Die Gebiete baut beim Start nur `featuresLoad()`; kein zweites `stBuild()` (Ladezeit).
 
