@@ -47,7 +47,7 @@ Wiedereinbau erst nach Rückfrage.
 - **Regenbogenschlange:** Aussehen und Losschlängeln sind abgenommen (22.12., Steffi „perfekt“), nicht ohne Wunsch ändern. Ihr Fels läuft nie mit (`userData.fest`); Sockel-Änderungen auch in `schlangeWeg` (`boden`, `nadel`).
 - **Engel, Teufel, Ninja, Gärtnerin** (von Nisi freigegeben). **Flügel** hängen bei allen am Körper. Der Engelsring schwebt absichtlich.
 - **Elefant** (abgenommen): Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
-- **Von Steffi freigegeben (neu nach Bild, 22.12.), nicht auf `_sitz`/`_wicht` zurückbauen:** Tiger, Schimpanse (strubbelig), Panda, Roter Panda, Binturong, Borken-Kerl, Blüten-Spross, Zapfen-Wesen, Moos-Kerlchen, Pilz-Knirps, Herbst-Späher, Eichel-Wächter, Ranken-Zwerg, Zauber-Spross und Wurzel-Knirps (Eichel in der Schale; alle samt Schlafpose), Sternenkeim (12. Wichtel), Manul (ruhige Mandelaugen, feiner Kajal), Schönlori (nie schielen), Ameisenigel (rundes Kinn, Kopf geht weich in den Rumpf: Ausnahme zu „Klare Formen“), Emu, Känguru, Koala (ohne Zeichenstriche), Dornteufel und Vogelspinne (Stacheln/Zangen wachsen raus, nie draufgeklebt), Zebrafink (Pausbäckchen, Augen flach im Gesicht und nah am Schnabel, Kopf federig statt glatt), Waran (Sattelbänder, runde Tupfen, gegabelte Zunge, Schüppchen), Bilby (23.12.: breiter Nasenrücken, keine Schattenrinnen neben der Nase, runde Augen), Kragenechse (23.12.: Kragen steht immer offen, Augen auf eigener Kugelwölbung in `kopfF`, von vorn und von der Seite rund).
+- **Von Steffi freigegeben (neu nach Bild, 22.12.), nicht auf `_sitz`/`_wicht` zurückbauen:** Tiger, Schimpanse (strubbelig), Panda, Roter Panda, Binturong, alle 12 Zauberwald-Wesen samt Schlafpose (Wurzel-Knirps: Eichel in der Schale; Zweig-Hüpfer 23.12.), Manul (ruhige Mandelaugen, feiner Kajal), Schönlori (nie schielen), Ameisenigel (rundes Kinn, Kopf geht weich in den Rumpf: Ausnahme zu „Klare Formen“), Emu, Känguru, Koala (ohne Zeichenstriche), Dornteufel und Vogelspinne (Stacheln/Zangen wachsen raus, nie draufgeklebt), Zebrafink (Pausbäckchen, Augen flach im Gesicht und nah am Schnabel, Kopf federig statt glatt), Waran (Sattelbänder, runde Tupfen, gegabelte Zunge, Schüppchen), Bilby (23.12.: breiter Nasenrücken, keine Schattenrinnen neben der Nase, runde Augen), Kragenechse (23.12.: Kragen steht immer offen, Augen auf eigener Kugelwölbung in `kopfF`, von vorn und von der Seite rund).
 - **Mandrill, Kapuziner, Stinktier** (Steffi, 23.12. abgenommen): Mandrill-Bart hellbraun mit Strähnen, Backenfell fein; Stinktier schlanke Fransenbacken, keine Kugelnase.
 - **Sichuan-Takin** (von Steffi freigegeben): kleine runde Klauen. Kinnbart voll, haarig, in Fellfarbe: keine Löcher zwischen den Strähnen, kein glatter „Kragen“, nicht heller als das Fell drumherum.
 - **Nashorn** (Baby, abgenommen): Panzerfalten ja, aber keine losen Striche an Stirn, Schnute, Brust oder Knien.
@@ -118,7 +118,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - `kacheln(world,32)` (ganz am Ende) teilt große Welt-Netze beim Start in Kacheln: neue große statische Netze davor anlegen, spätere Änderungen müssen die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` statt aller `PSOL`.
 - Wüste: Dünenhöhe aus `wuBoden` (Plätze und Posen mitrechnen). Korbprofil `KORBR` gilt auch für Korbboden und Schlange. Quellfall: `WUD.becken` steuert die Schalen im Fels (`wuFels`) und die Wasserbahnen (`wuFxBau`) zugleich.
 - Wasserfall-Terrassen (`wfTerrassen`): Grundriss in `wfBecken`/`wfDrin` mitpflegen (Wassertiere außen herum).
-- Zweibeiner (`GANG` `zweibein`, `zweiGang`): bewegliche Teile brauchen `userData.alien` und liegen unter Drehpunkten.
+- Zweibeiner (`GANG` `zweibein`, `zweiGang`/`huepferGang`): bewegliche Teile brauchen `userData.alien` und liegen unter Drehpunkten.
 - Gelenke an Vierbeinern (Waran `ouMann`): Gruppe bleibt im Ursprung, Drehpunkt in `userData.dreh` (`waranUm`), sonst rechnet der Gang falsch.
 - Bewegung Outback: Känguru hüpft über `kaengHupf` (Gelenke `ouHupf`), Zebrafink fliegt über `zfFlug` (`u.zfL`, `u.flh`; bei `zwei`-Gang zieht `uGang.z` die Füße an), beim Klettern laufen die Beine über `u.klettert` (Tier braucht einen `GANG`-Eintrag).
 - Frisur `abenteuer`: Flechtkranz und Stirnlocken stehen bewusst nicht in `B.frei`, sonst verschwinden Kappe und Blumenkranz im Haar.
@@ -130,16 +130,16 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Die Gebiete baut beim Start nur `featuresLoad()`; kein zweites `stBuild()` (Ladezeit).
 
 ## Offen
-- Am Handy ist fast alles seit 22.12. ungetestet (Archiv, 23.12.), auch Schatten/Bündeln gegen Ruckeln. Speicher ca. 900 MB.
+- Am Handy ist fast alles seit 22.12. ungetestet (Archiv, 23.12.), auch Schatten/Bündeln. Speicher ca. 900 MB.
 - Lange Haare + alte Flügel (Engel, Teufel, Feen): Ansätze verdeckt, erst mit Nisi besprechen.
 - Hüte noch aufzuhübschen: Krone, Kopfhörer, Pharao.
 - Mondwölfchen hüpft noch.
 - Golem Claude: nur „Hallo sagen“. Rätsel mit Kleidung als Belohnung erst mit Steffi und Nisi besprechen.
 - Falls es ruckelt: Asien-Garten Blumen/Bäume schlanker, Urzeit abspecken, Regenbogenschlange Schuppen gröber, Zauberwald-Wesen Dreiecke gröber.
 - Nicht abgenommen: vieles vom 21.12. ab Outback (Archiv), die neue Wüste.
-- Zauberwald-Wesen (Steffi): 10 von 11 neu (`wichtNetze`, Flügel: Netz `glas`). Lage 2 zeigt noch die Stehfigur.
+- Zauberwald-Wesen: Lage 2 zeigt noch die Stehfigur.
 - Idee: tägliche Tierwünsche (Herzen als Belohnung). Erst mit beiden absprechen.
-- Steffi: evtl. noch Export des alten Spielstands aus ihrer alten Version.
-- Weitere Einhörner (Steffi): Wald ist da (Nisi, 23.12.); Vorschläge Meer, Herbstwald, Zuckerwatte offen.
+- Steffi: evtl. Export des Spielstands aus ihrer alten Version.
+- Weitere Einhörner (Steffi): Meer, Herbstwald, Zuckerwatte vorgeschlagen.
 - Entdeckerin (`natur`, Frisur `abenteuer`) braucht noch Feinschliff (Nisi, 23.12.).
 - Reiten (Nisi, 23.12.): Figur schwebt über dem Sattel, Zügel an der Schnauze und in den Händen falsch.

@@ -1601,3 +1601,9 @@ Nisi: Laden dauert lange, es ruckelt; Namen über den Tieren nur noch beim Antip
 - Ein erster Entwurf (Senfstreifen, Wuschelzopf) wurde auf Nisis Wunsch ersetzt.
 - Wald-Einhorn (`EH_ART` 'wald', `UNIV`-Gewicht 14 von 100; Regenbogen 30, Blüten 22, Eis 13, Feuer 13, Sternen 8): eigener Sattel ohne Zaumzeug, lockerer Blumenkranz mit Ranke, Blätter in den Haaren, Goldsterne. Kopfänderungen nur im Block `if(TIER==='wald')` in `ehKern`; die fünf anderen Einhörner sind unverändert. Schlüpfen aus dem Ei im Test geprüft.
 - Offen: Feinschliff an der Entdeckerin; im Spiel/Handy ungetestet.
+
+## Zweig-Hüpfer neu nach Steffis Zielbild (23.12., „absolut perfekt“, hochgeladen)
+- `wichtNetze` Art 10 (Art 11 bleibt der Sternenkeim): Birkenrinde, Ästchen aus dem Kopf gewachsen, Blätterschopf, Blattkragen, Ranke, Eichel-Rassel, Schlafpose im Sitzen. Maße aus dem Rundum-Blatt, 474 Bildpunkte = 1. Ca. 152.000 Dreiecke. Der alte `NEU._wicht`-Builder dieses Wesens ist raus.
+- Teile g, kopf, armM/armP (Rassel), beinM/beinP mit Drehpunkten in `T.piv`; `wichtKind` macht daraus Gelenk-Gruppen. Freu-Gesicht auch über `userData.frohBis`.
+- `huepferGang`: tippelt, winkt, wenn man nah ist. `ZH_ACT`: `rasseln` (Tanz mit der Eichel, dann horchen) und `hopsen` (drei Sprünge, der dritte mit Drehung, Blättchen). Zwei eigene Plätze vor dem Zauberbaum (lokal -3.0, 6.5 und 3.2, 6.2).
+- Geprüft: Syntax, keine NaN, ganzes Skript lädt im Ersatztest (Kosmos-Deko nur in der Testkopie überbrückt), Eichel und Hand gehen bei keinem Ablauf in den Kopf. `tools/ek.py pruefen` lief nicht (kein `node_modules`). Im Spiel und am Handy ungetestet.
