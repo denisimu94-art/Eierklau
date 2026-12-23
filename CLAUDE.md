@@ -4,7 +4,7 @@ Browser-Spiel (three.js r160), komplett in `index.html`. Zwei Freundinnen bauen 
 Live: https://denisimu94-art.github.io/Eierklau/
 
 ## Was in diese Datei gehört (vor jedem Eintrag lesen)
-Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter **20.000 Zeichen** bleiben (Nisi, 22.12.). Nicht lange abwägen: Regel oder Stolperfalle kurz rein, Erzählung ins Archiv.
+Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter **20.000 Zeichen** bleiben (Nisi, 22.12.). Nicht abwägen: Regel oder Stolperfalle kurz rein, Erzählung ins Archiv.
 - **Hierher:** nur was man wissen muss, bevor man irgendetwas anfasst: Regeln, Wünsche zum Stil, "nicht wieder einbauen", Karte der Gebiete, Stolperfallen, offene Punkte. Ein bis zwei Zeilen pro Punkt.
 - **Ins Archiv** (`docs/ARCHIV.md`, unten anhängen, mit `## Titel (Datum)`): alles, was erzählt, was passiert ist. Protokolle, Maße, Koordinaten im Detail, Runden und Varianten, Testergebnisse, Dreieckszahlen.
 - Nach einem fertigen Feature: Protokoll ins Archiv. Hier nur ergänzen, wenn eine neue Regel, Entscheidung, Stolperfalle oder ein offener Punkt dazukommt.
@@ -124,7 +124,8 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Frisur `abenteuer`: Flechtkranz und Stirnlocken stehen bewusst nicht in `B.frei`, sonst verschwinden Kappe und Blumenkranz im Haar.
 - Code ans Ende eines `ZB.<id>` nach dessen echter Klammer setzen (dazwischen stehen fremde Funktionen, sonst Absturz beim Start).
 - Schmale Grate im Gesicht (Nasenrücken) werfen von vorne dunkle Rinnen: nur die Normalen glätten, die Form bleibt (Vorbild Ende von `'Bilby'(H)`).
-- Einhörner: `ehKern` läuft allein im Worker (nichts von außen benutzen), Netze liegen in IndexedDB `dreamvale-netze`; bis dahin steht das alte Einhorn da.
+- Reiten: Sitzhöhe = Po (`PO_Y`) auf gemessener Sattelfläche, nie nach `unten(a)` (Röcke schweben sonst). Zügel neuer Einhörner: `zuegelNeu`. Testbilder zweimal rendern (`rockFaellt` greift erst im 2. Bild).
+- Einhörner: `ehKern` läuft allein im Worker (nichts von außen benutzen), Netze in IndexedDB `dreamvale-netze`. Nie das alte als Platzhalter (Nisi).
 - **Schatten** (Nisi): nur Figur, Tiere, Wächter, Bäume (Tempo), `schattenSparen` schaltet den Rest ab. Neuer Baum-Baustein → `alsBaum`/`baumAb`, neues Wesen → `alsTier`.
 - **Bündeln** (`buTakt`, `BUENDEL_AN`): kleine Teile werden zusammen gezeichnet, Originale liegen auf Ebene 1 (neue Kameras/Strahlen beachten).
 - Die Gebiete baut beim Start nur `featuresLoad()`; kein zweites `stBuild()` (Ladezeit).
@@ -142,4 +143,3 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Steffi: evtl. Export des Spielstands aus ihrer alten Version.
 - Weitere Einhörner (Steffi): Meer, Herbstwald, Zuckerwatte vorgeschlagen.
 - Entdeckerin (`natur`, Frisur `abenteuer`) braucht noch Feinschliff (Nisi, 23.12.).
-- Reiten (Nisi, 23.12.): Figur schwebt über dem Sattel, Zügel an der Schnauze und in den Händen falsch.

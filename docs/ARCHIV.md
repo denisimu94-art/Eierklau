@@ -1607,3 +1607,18 @@ Nisi: Laden dauert lange, es ruckelt; Namen über den Tieren nur noch beim Antip
 - Teile g, kopf, armM/armP (Rassel), beinM/beinP mit Drehpunkten in `T.piv`; `wichtKind` macht daraus Gelenk-Gruppen. Freu-Gesicht auch über `userData.frohBis`.
 - `huepferGang`: tippelt, winkt, wenn man nah ist. `ZH_ACT`: `rasseln` (Tanz mit der Eichel, dann horchen) und `hopsen` (drei Sprünge, der dritte mit Drehung, Blättchen). Zwei eigene Plätze vor dem Zauberbaum (lokal -3.0, 6.5 und 3.2, 6.2).
 - Geprüft: Syntax, keine NaN, ganzes Skript lädt im Ersatztest (Kosmos-Deko nur in der Testkopie überbrückt), Eichel und Hand gehen bei keinem Ablauf in den Kopf. `tools/ek.py pruefen` lief nicht (kein `node_modules`). Im Spiel und am Handy ungetestet.
+
+## Reiten: richtig im Sattel, Zügel in den Händen (23.12.)
+Nisi (mit Screenshot): Figur schwebte, Riemen am Maul und Zügel falsch.
+- Ursache Schweben: Sitzhöhe nach tiefstem Kleidungsstück (`unten(a)`), bei Röcken bis 0,5 zu hoch. Jetzt Po-Unterseite `PO_Y=1.09` (× Größe) auf der Sattelfläche (neue Einhörner `ehSitz[0]*RIDE_SC-0.13`, Hirsch `2.195*HIRSCH_SC`).
+- Beine hängen gestreckt seitlich herunter (`REITBEIN`), nicht mehr wie auf einem Stuhl. Röcke fallen über die Beine (`rockFaellt`, Zweig `reit`): je Spalte wird der Saum über den Oberschenkel gehoben, nach oben auslaufend, dadurch bleiben Borten dick. Erster Versuch (jede Ecke einzeln hochschieben) gab Fetzen. `r=0.335`: das schräge Bein ist senkrecht gemessen dicker als sein Radius.
+- Nasenriemen schräg nach Nisis Linie (oben vor dem Auge, unten hinten am Kiefer), Ringe unten hinten.
+- Zügel nicht mehr im Sattelnetz: `zuegelNeu` zeichnet sie jedes Bild vom Ring (`Z.zaum`) außen an der Mähne in die Hände (`griff`), Bogen zwischen den Händen. Mit Ei hängen sie über dem Knauf.
+- Wald-Einhorn und Hirsch haben weiterhin kein Zaumzeug.
+
+## Einhorn sprang zwischen alt und neu (23.12.)
+Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
+- Ursache: Jedes neue Netz (Stehen, Schlafen, Liegen, Reittier) wird erst beim ersten Gebrauch gebaut (hier 1,6–3,3 s je Netz, am Handy vermutlich länger). Solange stand das alte Einhorn als Platzhalter da. Nach jeder Änderung an `ehKern` wird alles neu gebaut.
+- Jetzt: kein Platzhalter mehr (nur Funkeln), Schlaf-/Liegehaltung wechselt erst, wenn das Netz da ist (`ehBereit`), `rideOn` wartet auf das Reittiernetz, das bei vorhandenem Sattel vorab geholt wird.
+- Absicherung: IndexedDB nach 2,5 s aufgeben, Worker nach 60 s selbst bauen.
+- Test mit echtem Ladeweg (`navigator.webdriver` überschrieben), erste und zweite Sitzung.

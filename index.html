@@ -5693,7 +5693,10 @@ function einkuscheln(g,A,S_,c1,art){g.updateMatrixWorld(true);const lider=[];g.t
 /* wie: 0 stehen, 1 schlafen, 2 wach hingekuschelt (Beine eingeklappt, Kopf oben, Augen offen) */
 /* Testversion gegen Ruckeln (22.12.): ein neues Liege-/Schlafmodell wird nur in Spielernähe und höchstens alle 0,6 s gebaut; bis dahin bleibt das Tier stehen. Abschalten: POSE_SPAR=false. */
 const POSE_SPAR=true,POSE_NAH=30,POSE_PAUSE=600;let POSE_T=-1e9;
-function petPoseSpar(s,wie){const u=s.obj.userData;if(!POSE_SPAR||!wie||u.lagen&&u.lagen[wie]){petPose(s,wie);return}/* die Lauf-Haltung (3) wird auch weiter weg gebaut, sonst rutscht das Tier sitzend durchs Gehege */
+function petPoseSpar(s,wie){const u=s.obj.userData;
+ /* Einhörner: Schlaf- und Liegenetz erst im Hintergrund bauen, bis dahin bleibt die jetzige Haltung */
+ if((wie===1||wie===2)&&s.c.p.u&&!(u.lagen&&u.lagen[wie])&&!ehBereit(EH_ART[s.c.p.uv||0]+'/'+wie))return;
+ if(!POSE_SPAR||!wie||u.lagen&&u.lagen[wie]){petPose(s,wie);return}/* die Lauf-Haltung (3) wird auch weiter weg gebaut, sonst rutscht das Tier sitzend durchs Gehege */
  const Q=s.obj.position;if(performance.now()-POSE_T<POSE_PAUSE||wie!==3&&Math.hypot(Q.x-Pl.pos.x,Q.z-Pl.pos.z)>POSE_NAH){if(u.pose)petPose(s,0);return}
  petPose(s,wie);POSE_T=performance.now()}
 function petPose(s,wie){const o=s.obj,u=o.userData,L=u.lagen||(u.lagen={});
@@ -13592,25 +13595,25 @@ if(thema==='regen'){
    quaste(0.3,s*0.522,0.14,TH.quaste,TH.gold);quaste(-0.358,s*0.542,0.16,TH.quaste,TH.gold)});
 }
 
-/* ---------- Zaumzeug: Nasenriemen mit Biese, Ringe mit Schmuck, geflochtene Zügel ---------- */
+/* ---------- Zaumzeug: Nasenriemen mit Biese, Ringe mit Schmuck (die Zügel zeichnet das Spiel, damit sie in den Händen liegen) ---------- */
+let zaum=null;
 if(!WALD){const kk=p=>Math.min(rumpfF(p),kopfF(p)),Y0=(1147-mzp[1]+1)*U,Z0=(1320-(mzp[0]+9))*U;
-const rand=(a,dz=0,h=0.012)=>{const d=[Math.cos(a),Math.sin(a)];let r=0.02;while(r<0.5&&kopfF([d[0]*r,Y0+d[1]*r,Z0+dz+0.012*d[1]])<h)r+=0.002;return[d[0]*r,Y0+d[1]*r,Z0+dz+0.012*d[1]]};
-const [zc1,zc2]=TH.zuegel.map(H),flecht=(s,w)=>fr(s*26+w/PI)<0.5?zc1:zc2;
-rohr(Array.from({length:65},(_,i)=>rand(i/64*2*PI)),0.016,zc1,'leder');
-for(const dz of[-0.017,0.017])rohr(Array.from({length:65},(_,i)=>rand(i/64*2*PI,dz,0.011)),0.0048,GO,'gold',6);
-for(const s of[-1,1]){const a0=s>0?-0.2:PI+0.2,g=rand(a0),m=[g[0]+s*0.016,g[1],g[2]];
+/* Nasenriemen schräg (Nisi): oben weiter vorn, vor dem Auge, dann nach hinten unten zum Kiefer */
+const rand=(a,dz=0,h=0.012)=>{const d=[Math.cos(a),Math.sin(a)],z=Z0-0.026+0.155*Math.tanh(1.7*d[1])+dz;let r=0.02;while(r<0.55&&kopfF([d[0]*r,Y0+d[1]*r,z])<h)r+=0.002;return[d[0]*r,Y0+d[1]*r,z]};
+const [zc1,zc2]=TH.zuegel.map(H);zaum={r:[],c:[zc1,zc2]};
+const band=Array.from({length:65},(_,i)=>rand(i/64*2*PI));rohr(band,0.017,zc1,'leder');
+/* Biesen: auf der Oberfläche links und rechts neben dem Riemen, auch in den Schrägen */
+for(const q of[-0.018,0.018])rohr(band.map((p,i)=>{const e=0.004,n=norm([0,1,2].map(k=>{const o=p.slice(),u=p.slice();o[k]+=e;u[k]-=e;return kopfF(o)-kopfF(u)})),t=norm(sub(band[(i+1)%64],band[(i+63)%64])),v=add(p,mul(norm(kr(t,n)),q));return add(v,mul(n,0.011-kopfF(v)))}),0.0048,GO,'gold',6);
+for(const s of[-1,1]){const a0=s>0?-0.62:PI+0.62,g=rand(a0),m=[g[0]+s*0.016,g[1],g[2]];zaum.r.push([m[0]+s*0.004,m[1]-0.014,m[2]-0.033]);
  rohr(Array.from({length:25},(_,i)=>{const a=i/24*2*PI;return[m[0],m[1]+Math.cos(a)*0.038,m[2]+Math.sin(a)*0.038]}),0.0085,GO,'gold');
  const F={p:(x,y,z)=>[m[0]+s*(z+0.008),m[1]+y,m[2]-s*x],n:[s,0,0],ex:[0,0,-s],ey:[0,1,0]};F.d=(x,y,z)=>norm(sub(F.p(x,y,z),F.p(0,0,0)));
  if(thema==='regen')form(F,herzQ(0.027),0.006,0.01,H(TH.stein),'stein');
  else if(thema==='blueten')bluete(F,0.033,H(0xff7fb2),H(0xffe4ee),0.3);
  else if(thema==='eis')form(F,sternP(0,0,0.033,0.012,PI,6),0.006,0.01,H(0xbfeaff),'stein');
  else if(thema==='feuer')stein(F,0.02,0.02,H(TH.stein),GO,8,0.9);
- else sternF(F,0.033,GO);
- const aussen=(y,z)=>{let x=0;while(x<0.8&&kk([s*x,y,z])<0.024)x+=0.004;return[s*x,y,z]};
- const Q=[[m[0],m[1]-0.034,m[2]-0.012],aussen((1147-740)*U,(1320-1162)*U),aussen((1147-761)*U,(1320-1213)*U),aussen((1147-774)*U,(1320-1253)*U),aussen(P(0.3,0.1,0.06)[1]-0.01,zc+0.33),P(0.19,s*0.07,0.085)];
- rohr(catm(Q,14),0.0135,flecht,'leder',10)}}
+ else sternF(F,0.033,GO);}}
 const sh=(x,z)=>0.17+0.11*Math.exp(-(((z-(zc+0.18))/0.08)**2)-((x/0.1)**2))+0.1*Math.exp(-(((z-(zc-0.21))/0.07)**2))*(1-0.3*(x/0.24)**2);
-globalThis.SATTELTEX=TEX;return{M,SA:{zc,unten:top-0.52,top,sh,torsoF:rumpfF}};
+globalThis.SATTELTEX=TEX;return{M,SA:{zc,unten:top-0.52,top,sh,torsoF:rumpfF,zaum}};
 };
 
 function einhornNetze(pose){
@@ -14324,7 +14327,7 @@ function packen(A){const nv=A.length/15;if(!nv)return null;
   I[i]=j}
  return{p:P.slice(0,n*3),n:N.slice(0,n*3),c:C.slice(0,n*3),uv:UV.slice(0,n*2),eh:E.slice(0,n*4),i:I}}
 const SA=T0.hilf.sattel;
-return{k:packen(G.k),h:packen(G.h),s:packen(G.s),tex,sitz:SA?[SA.top+0.17-H.boden,SA.zc-0.02]:null}}
+return{k:packen(G.k),h:packen(G.h),s:packen(G.s),tex,sitz:SA?[SA.top+0.17-H.boden,SA.zc-0.02]:null,zaum:SA&&SA.zaum?{r:SA.zaum.r.map(([x,y,z])=>[x,y-H.boden,z]),c:SA.zaum.c}:null}}
 /* Wann gebaut wird: ehTier() liefert sofort eine Gruppe (so lange mit dem alten Einhorn darin); ehKern() formt das neue im Worker, fertige Netze merkt sich der Browser (IndexedDB). */
 const EH_ART=['regen','blueten','eis','feuer','sternen','wald'],EH_GEO={},EH_WARTE={},EH_REIHE=[];
 let EH_W=null,EH_URL=null,EH_LAEUFT=0,EH_DB=null,EH_VER='',EH_HAAR=null,EH_MATS=null;
@@ -14332,7 +14335,7 @@ let EH_W=null,EH_URL=null,EH_LAEUFT=0,EH_DB=null,EH_VER='',EH_HAAR=null,EH_MATS=
 function ehVersion(){if(!EH_VER){const s=ehKern.toString();let h=0;for(let i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;EH_VER=(h>>>0).toString(36)}return EH_VER}
 function ehDB(){return EH_DB||(EH_DB=new Promise(ok=>{try{const q=indexedDB.open('dreamvale-netze',1);q.onupgradeneeded=()=>q.result.createObjectStore('eh');q.onerror=()=>ok(null);
   q.onsuccess=()=>{const db=q.result;try{const st=db.transaction('eh','readwrite').objectStore('eh'),k=st.getAllKeys();k.onsuccess=()=>{for(const n of k.result)if(!String(n).startsWith(ehVersion()+'/'))st.delete(n)}}catch(e){}ok(db)}}catch(e){ok(null)}}))}
-const ehLies=key=>ehDB().then(db=>new Promise(ok=>{if(!db)return ok(null);try{const q=db.transaction('eh').objectStore('eh').get(ehVersion()+'/'+key);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}catch(e){ok(null)}}));
+const ehLies=key=>Promise.race([new Promise(ok=>setTimeout(ok,2500,null)),ehDB().then(db=>new Promise(ok=>{if(!db)return ok(null);try{const q=db.transaction('eh').objectStore('eh').get(ehVersion()+'/'+key);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}catch(e){ok(null)}}))]);
 const ehSchreib=(key,r)=>ehDB().then(db=>{if(db)try{db.transaction('eh','readwrite').objectStore('eh').put(r,ehVersion()+'/'+key)}catch(e){}});
 /* key: 'regen/0' steht, /1 schläft, /2 liegt; '…/s' mit Sattel (Reittier) */
 const ehOpt=key=>{const[tier,pose,s]=key.split('/');return{tier,pose:+pose,sattel:s==='s'}};
@@ -14354,18 +14357,22 @@ function ehMat(map){const m=new R.MeshLambertMaterial({vertexColors:true,map:map
 function ehGeo(d){if(!d)return null;const q=new R.BufferGeometry();q.setAttribute('position',new R.BufferAttribute(d.p,3));q.setAttribute('normal',new R.BufferAttribute(d.n,3,true));q.setAttribute('color',new R.BufferAttribute(d.c,3,true));
  q.setAttribute('uv',new R.BufferAttribute(d.uv,2));q.setAttribute('aEh',new R.BufferAttribute(d.eh,4,true));q.setIndex(new R.BufferAttribute(d.i,1));q.computeBoundingSphere();return q}
 function ehDa(key,r){const M=EH_MATS||(EH_MATS={k:ehMat(null),h:ehMat(ehStraehnen())});
- EH_GEO[key]={k:ehGeo(r.k),h:ehGeo(r.h),s:ehGeo(r.s),mk:M.k,mh:M.h,ms:r.s?ehMat(ehTex(r.tex)):null,sitz:r.sitz};const L=EH_WARTE[key]||[];delete EH_WARTE[key];for(const f of L)f()}
+ EH_GEO[key]={k:ehGeo(r.k),h:ehGeo(r.h),s:ehGeo(r.s),mk:M.k,mh:M.h,ms:r.s?ehMat(ehTex(r.tex)):null,sitz:r.sitz,zaum:r.zaum};const L=EH_WARTE[key]||[];delete EH_WARTE[key];for(const f of L)f()}
 function ehWeiter(){if(EH_LAEUFT||!EH_REIHE.length)return;const key=EH_REIHE.shift();EH_LAEUFT=1;
- const fertig=r=>{EH_LAEUFT=0;ehSchreib(key,r);ehDa(key,r);ehWeiter();if(!EH_LAEUFT&&EH_W){EH_W.terminate();URL.revokeObjectURL(EH_URL);EH_W=null}};
- const hier=()=>setTimeout(()=>fertig(ehKern(ehOpt(key))),200);
+ let wach=0,aus=false;const fertig=r=>{if(aus)return;aus=true;clearTimeout(wach);EH_LAEUFT=0;if(r){ehSchreib(key,r);ehDa(key,r)}else delete EH_WARTE[key];ehWeiter();if(!EH_LAEUFT&&EH_W){EH_W.terminate();URL.revokeObjectURL(EH_URL);EH_W=null}};
+ const hier=()=>setTimeout(()=>{let r=null;try{r=ehKern(ehOpt(key))}catch(e){console.error(e)}fertig(r)},200);
+ /* antwortet der Helfer gar nicht (Handy knapp an Speicher), baut das Spiel selbst */
+ wach=setTimeout(()=>{if(EH_W){EH_W.terminate();EH_W=null}hier()},60000);
  try{if(!EH_W){EH_URL=URL.createObjectURL(new Blob([ehKern.toString()+';onmessage=e=>{const r=ehKern(e.data),T=[];for(const g of[r.k,r.h,r.s])if(g)for(const a of Object.values(g))T.push(a.buffer);if(r.tex)T.push(r.tex.data.buffer);postMessage(r,T)}'],{type:'text/javascript'}));EH_W=new Worker(EH_URL)}
-  EH_W.onmessage=e=>fertig(e.data);EH_W.onerror=e=>{e.preventDefault();EH_W.terminate();EH_W=null;hier()};EH_W.postMessage(ehOpt(key))}catch(e){hier()}}
+  EH_W.onmessage=e=>fertig(e.data);EH_W.onerror=e=>{e.preventDefault();clearTimeout(wach);EH_W.terminate();EH_W=null;hier()};EH_W.postMessage(ehOpt(key))}catch(e){hier()}}
 function ehHol(key,f){if(EH_GEO[key]){f();return}
  if(typeof Worker==='undefined'||navigator.webdriver||globalThis.SOFORT){ehDa(key,ehKern(ehOpt(key)));f();return}
  /* das Reittier kommt in der Reihe nach vorn */
  const vor=()=>{const i=EH_REIHE.indexOf(key);if(i>0&&key.endsWith('/s')){EH_REIHE.splice(i,1);EH_REIHE.unshift(key)}};
  if(EH_WARTE[key]){EH_WARTE[key].push(f);vor();return}
  EH_WARTE[key]=[f];ehLies(key).then(r=>{if(r){ehDa(key,r);return}EH_REIHE.push(key);vor();ehWeiter()})}
+/* ist das Netz da? wenn nicht, im Hintergrund bestellen */
+function ehBereit(key){if(EH_GEO[key])return true;if(!EH_WARTE[key])ehHol(key,()=>{});return!!EH_GEO[key]}
 function ehTier(p,sc){const i=p.uv||0,pose=p.schlaf===2?2:p.schlaf?1:0,key=EH_ART[i]+'/'+pose+(p.mount?'/s':''),g=new R.Group(),leib=new R.Group(),u=g.userData;leib.userData.keep=1;g.add(leib);
  /* das Glitzern wie bisher; Fusions-Mutationen funkeln bunt */
  {const mut=p.mut,cols=mut?['#ff7ad8','#ffe24a','#7ad8ff','#ffffff','#9aff9a']:[UNIV[i].lc,'#ffffff',UNIV[i].lc],n=mut?12:7,spk=new R.Group();spk.userData.keep=1;
@@ -14375,8 +14382,8 @@ function ehTier(p,sc){const i=p.uv||0,pose=p.schlaf===2?2:p.schlaf?1:0,key=EH_AR
   for(const c of[...leib.children]){c.traverse(o=>{if(o.userData.merged)o.geometry.dispose()});leib.remove(c)}delete u.legs;leib.position.y=0;
   const mach=(q,m,schatten)=>{if(!q)return;const o=new R.Mesh(q,m);o.castShadow=schatten;leib.add(o);return o};
   mach(Z.k,Z.mk,true).userData.merged=1;/* nur der Körper läuft mit (GANG) */mach(Z.h,Z.mh,false);mach(Z.s,Z.ms,false);
-  u.ehSitz=Z.sitz;u.ehFertig=1;for(let q=g,n=0;q&&n<6;q=q.parent,n++)delete q.userData.hgt});
- if(!u.ehFertig){const alt=makePet({...p,alt:1},1);for(const c of[...alt.children])if(c!==alt.userData.spark)leib.add(c);if(alt.userData.legs)u.legs=alt.userData.legs;leib.position.y=-(alt.userData.tief||0);leib.traverse(o=>{if(o.isMesh)o.userData.gang=1})}
+  u.ehSitz=Z.sitz;u.ehZaum=Z.zaum||null;u.ehFertig=1;for(let q=g,n=0;q&&n<6;q=q.parent,n++)delete q.userData.hgt});
+ /* kein Platzhalter im alten Look: bis das Netz da ist, funkelt es nur (22./23.12., Nisi: sprang zwischen alt und neu) */
  return g}
 function makePet(p,sc=1){if(p.u&&!p.alt)return ehTier(p,sc);SCHLAF=p.schlaf?{beine:[],sitz:0,wach:p.schlaf===2}:null;LAUF=!!p.lauf;const sp=spOf(p),g=new R.Group(),F=(sp.f||'').split(' '),has=k=>F.includes(k),opt=k=>{const x=F.find(f=>f.startsWith(k+':'));return x?x.split(':')[1]:null};
  let c1=sp.c[0],c2=sp.c[1];const mu=null,mut=p.mut;/* Mutation (Fusion): Tier behält seine Farbe, nur Glitzer um sich (siehe unten) */
@@ -18070,16 +18077,24 @@ const rockTeil=(body,n,lage)=>{for(let i=n;i<body.children.length;i++)body.child
 /* Beim Sitzen und Reiten legt sich der Rock über die Oberschenkel: alles, was darunter hinge, wandert obendrauf */
 function rockFaellt(a){const M=a.body.children.filter(m=>m.userData.rock!==undefined);if(!M.length)return;
  for(const m of M){const g=m.geometry;g.computeBoundingBox();m.userData.p0=g.attributes.position.array.slice();m.userData.n0=g.attributes.normal.array.slice()}
- let alt='';const v=new R.Vector3();
- M[0].frustumCulled=false;M[0].onBeforeRender=()=>{let C=[];
+ let alt='';const v=new R.Vector3();let unten_=9,oben_=0;for(const m of M){unten_=Math.min(unten_,m.geometry.boundingBox.min.y);oben_=Math.max(oben_,m.geometry.boundingBox.max.y)}
+ const bein=l=>{v.set(0,-1.15*l.scale.y,0).applyQuaternion(l.quaternion);const q=l.position;return[q.x,q.y,q.z,q.x+v.x,q.y+v.y,q.z+v.z,0.25]};
+ M[0].frustumCulled=false;M[0].onBeforeRender=()=>{let C=[],reit=false;
   if(a.sb&&a.sb.visible)C=a.sbCap;
-  else if(a.legL.rotation.x+a.legR.rotation.x<-1.4)C=[a.legL,a.legR].map(l=>{v.set(0,-1.15*l.scale.y,0).applyQuaternion(l.quaternion);const q=l.position;return[q.x,q.y,q.z,q.x+v.x,q.y+v.y,q.z+v.z,0.25]});
+  else if(a.legL.rotation.x+a.legR.rotation.x<-1.4)C=[a.legL,a.legR].map(bein);
+  else if(Math.abs(a.legL.rotation.z)>0.5){C=[a.legL,a.legR].map(bein);reit=true}
   const key=C.map(c=>c.map(n=>n.toFixed(2))).join();if(key===alt)return;alt=key;
   for(const m of M){const g=m.geometry,P_=g.attributes.position,p0=m.userData.p0;
    for(let i=0;i<P_.count;i++){let x=p0[3*i],y=p0[3*i+1],z=p0[3*i+2];
     /* die Schürze legt sich beim Sitzen als glattes Stück über den Schoß: nach vorn, und zwischen den Beinen nicht durchhängen */
+    /* Reiten: der Stoff fällt weich über die Beine. Je Spalte wird der Saum bis über den Oberschenkel gehoben, nach oben hin immer weniger;
+       so bleiben die Reihen und die Borten so dick, wie sie sind, und der Stoff steht dort etwas weiter ab */
+    if(reit){const dick=m.userData.rock,hub=(x,z)=>{let L=0;for(const[ax,ay,az,bx,by,bz]of C){const hx=bx-ax,hz=bz-az,t=clamp(((x-ax)*hx+(z-az)*hz)/(hx*hx+hz*hz||1),0,1),d=Math.hypot(x-ax-hx*t,z-az-hz*t),r=0.335+dick/* das schräge Bein ist senkrecht gemessen dicker als sein Radius */;
+        if(d<r+0.34){const q=clamp(1-(d-r)/0.34,0,1);L=Math.max(L,(ay+(by-ay)*t+Math.sqrt(Math.max(0,r*r-d*d*0.8))-unten_)*q*q*(3-2*q))}}return Math.min(L,(oben_-unten_)*0.75)};
+      const anteil=clamp((oben_-y)/(oben_-unten_),0,1);let D=hub(x,z)*anteil;if(D>0){const l=Math.hypot(x,z)||1;x+=x/l*0.42*D;z+=z/l*0.42*D;y+=hub(x,z)*anteil}
+      P_.array[3*i]=x;P_.array[3*i+1]=y;P_.array[3*i+2]=z;continue}
     if(m.userData.schuerze&&C.length){z+=0.24*clamp((1.55-y)/0.55,0,1)*clamp(z/0.3,0,1);if(z>0.1&&Math.abs(x)<0.3)x=x<0?-0.3:0.3}
-    P_.array[3*i+2]=z;
+    P_.array[3*i]=x;P_.array[3*i+2]=z;
     for(const[ax,ay,az,bx,by,bz,r0]of C){const hx=bx-ax,hz=bz-az,t=clamp(((x-ax)*hx+(z-az)*hz)/(hx*hx+hz*hz||1),0,1),d=Math.hypot(x-ax-hx*t,z-az-hz*t),r=r0+m.userData.rock;
      if(d<r+0.24){const q=clamp(1-(d-r)/0.24,0,1),ziel=ay+(by-ay)*t+Math.sqrt(Math.max(0,r*r-d*d));if(y<ziel)y+=(ziel-y)*q*q*(3-2*q)}}
     P_.array[3*i+1]=y}
@@ -28345,7 +28360,8 @@ function botUpdate(b,dt){let dx=0,dz=0;
 const SADDLE_COST=250000,SADDLE_TREAD=3,RIDE_M=1.4,RIDE_SC=1.8,HIRSCH_SC=1.6;
 /* welches Tier gerade geritten wird; der Hirsch erst, wenn er aus dem magischen Ei geschlüpft ist */
 const mountArt=()=>S.mountArt==='hirsch'&&S.idx.includes('8-11')?'hirsch':'einhorn';
-const rideOn=()=>!!(S.saddle&&S.riding&&Pl.rag<=0);
+const reittierNetz=()=>EH_ART[S.mountUv|0]+'/0/s',reittierDa=()=>mountArt()==='hirsch'||!!EH_GEO[reittierNetz()];
+const rideOn=()=>!!(S.saddle&&S.riding&&Pl.rag<=0&&reittierDa());
 let mnt=null,mntPh=0,wasRide=false,mntSt=0;
 function mountLegs(g){const ch=[...g.children],L=[];
  for(const m of ch)if(m.isMesh&&m.geometry===PG.y&&Math.abs(m.position.x)>0.3&&m.position.y<0.8&&m.scale.y>1&&Math.abs(m.rotation.x)<0.01)L.push(m);
@@ -28396,7 +28412,7 @@ function mountBuild(uv,typ,art){const hi=art==='hirsch',u=makePet(hi?{b:8,s:11,r
  if(hi){sd.scale.set(0.53,0.62,1);sd.position.y=0.967} /* Hirschrücken: schmaler und höher als der vom Einhorn */
  const g=new R.Group();g.add(u);castAll(g);world.add(g);return{g,u,sd,uv,typ:typ||S.sattel||'leder',art:hi?'hirsch':'einhorn'}}
 function rideToggle(){if(VOG.flug)return;if(!S.saddle){chat('Sattel gibt es im Shop unter „Reittier“','#ffd23f');return}
- if(S.riding){S.riding=0;chat('Abgestiegen','#cfc8ff')}else{if(Pl.rag>0||Pl.tread||Pl.trapped>0)return;S.riding=1;chat('Aufgestiegen: schneller, und Eier bremsen dich nur halb so stark','#7dffa6')}save()}
+ if(S.riding){S.riding=0;chat('Abgestiegen','#cfc8ff')}else{if(Pl.rag>0||Pl.tread||Pl.trapped>0)return;S.riding=1;chat(reittierDa()?'Aufgestiegen: schneller, und Eier bremsen dich nur halb so stark':'Dein Einhorn kommt gleich angetrabt ✨','#7dffa6')}save()}
 /* Hände der Reiterin im Koordinatensystem des Reittiers (je nach Figur und Größe verschieden) */
 /* Unterkante des Körpers ohne Beine (in der Sitzpose): damit sitzt jedes Outfit auf dem Sattel auf. Runde Bäuche sinken etwas ein, sonst sieht man darunter durch */
 function unten(a){let y=a.legL.position.y+0.08;for(const o of a.body.children)if(o.isMesh&&o.visible&&!o.userData.schuerze/* legt sich beim Sitzen auf die Beine, sitzt also nicht auf */){o.geometry.boundingBox||o.geometry.computeBoundingBox();o.updateMatrix();y=Math.min(y,o.geometry.boundingBox.clone().applyMatrix4(o.matrix).min.y+(o.geometry.type==='SphereGeometry'||o.geometry.userData.rund?0.12:0))}return y*(a.sc||1)}
@@ -28420,8 +28436,43 @@ function sitzBeine(a){
   castAll(g);a.body.add(g);a.sb=g;a.sbkz=kz;a.sbCap=[a.legL,a.legR].map(l=>{const lm=l.children[0],x=l.position.x,r=lm.userData.r||0.23,y=sitz+r*0.8;return[x,y,0,x*1.08,y-0.04,kz,r*1.12]})}
  a.sb.visible=true;a.legL.visible=a.legR.visible=false}
 const handMesh=(a,arm)=>{const m=arm.children[0].children.filter(o=>o.isMesh);return a.wipp?m[1]:m[m.length-1]};
-function haende(a,ry){a.g.updateMatrixWorld(true);return[a.armL,a.armR].map(arm=>{const v=a.g.worldToLocal(handMesh(a,arm).getWorldPosition(new R.Vector3()));return[v.x/RIDE_SC,(v.y+ry)/RIDE_SC,(v.z-1.08)/RIDE_SC]})}
+/* dy, hinten: wo die Figur gegenüber dem Reittier sitzt; ziel: in wessen Koordinaten (Tier oder alter Sattel) */
+const _hm=new R.Matrix4();
+function haende(a,dy,hinten,ziel){const P=a.g;P.updateMatrixWorld(true);mnt.u.updateMatrix();_hm.copy(mnt.u.matrix);if(ziel!==mnt.u){ziel.updateMatrix();_hm.multiply(ziel.matrix)}_hm.invert();
+ return[a.armL,a.armR].map(arm=>{const v=P.worldToLocal(handMesh(a,arm).localToWorld(griff(a,arm).clone()));v.y+=dy;v.z-=hinten;return v.applyMatrix4(_hm).toArray()})}
+/* wo die Hand zugreift: Mitte vom unteren Ende des Arms (im Arm hängt er nach unten), je Netz einmal ausgerechnet */
+function griff(a,arm){const m=handMesh(a,arm);if(m.userData.griff)return m.userData.griff;arm.updateWorldMatrix(true,true);const M=new R.Matrix4().copy(arm.matrixWorld).invert().multiply(m.matrixWorld),P=m.geometry.attributes.position,v=new R.Vector3();
+ let lo=1e9,hi=-1e9;for(let i=0;i<P.count;i++){const y=v.fromBufferAttribute(P,i).applyMatrix4(M).y;lo=Math.min(lo,y);hi=Math.max(hi,y)}
+ const mitte=new R.Vector3();let n=0;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);if(v.clone().applyMatrix4(M).y<lo+(hi-lo)*0.2){mitte.add(v);n++}}return m.userData.griff=mitte.divideScalar(n)}
+/* ---------- Zügel am neuen Einhorn: vom Ring am Maul außen an Hals und Mähne vorbei in die Hände, leicht durchhängend; zwischen den Händen ein kleiner Bogen ---------- */
+/* wie weit Hals und Mähne seitlich ausladen (einmal je Reittier abgetastet) */
+function zaumRand(u){const G=new Map(),k=(s,y,z)=>(s>0?1:0)+2*(Math.round(y*20)+200*Math.round(z*20));
+ u.traverse(o=>{if(!o.isMesh||o.userData.zuegel)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(z<-0.1||z>1.2||y<1.7)continue;const q=k(x,y,z),w=Math.abs(x);if(!(G.get(q)>=w))G.set(q,w)}});
+ return(s,y,z)=>{let m=0;for(const dy of[-0.05,0,0.05])for(const dz of[-0.05,0,0.05]){const w=G.get(k(s,y+dy,z+dz));if(w>m)m=w}return m}}
+const ZN=48,ZR=6;let zaumMat=null;
+function zaumSchlauch(g,farben){const n=(ZN+1)*(ZR+1),geo=new R.BufferGeometry(),idx=[];for(const k of['position','normal','color'])geo.setAttribute(k,new R.BufferAttribute(new Float32Array(n*3),3));
+ for(let i=0;i<ZN;i++)for(let j=0;j<ZR;j++){const a=i*(ZR+1)+j,b=a+ZR+1;idx.push(a,b,a+1,b,b+1,a+1)}geo.setIndex(idx);
+ const m=new R.Mesh(geo,zaumMat||(zaumMat=new R.MeshLambertMaterial({vertexColors:true})));m.userData={zuegel:1,f:farben.map(c=>c.map(x=>Math.pow(x,2.2)))};m.frustumCulled=false;m.castShadow=false;g.add(m);return m}
+const _za=new R.Vector3(),_zb=new R.Vector3(),_zc=new R.Vector3(),_zd=new R.Vector3();
+function zaumForm(m,pts,r){const c=new R.CatmullRomCurve3(pts.map(q=>new R.Vector3(...q)),false,'centripetal'),g=m.geometry,P=g.attributes.position,N=g.attributes.normal,C=g.attributes.color,L=c.getLength();
+ for(let i=0;i<=ZN;i++){const t=i/ZN;c.getPointAt(t,_za);c.getTangentAt(t,_zb);_zc.set(0,1,0);if(Math.abs(_zb.y)>0.9)_zc.set(1,0,0);_zc.crossVectors(_zb,_zc).normalize();_zd.crossVectors(_zb,_zc);
+  for(let j=0;j<=ZR;j++){const w=j/ZR*Math.PI*2,nx=_zc.x*Math.cos(w)+_zd.x*Math.sin(w),ny=_zc.y*Math.cos(w)+_zd.y*Math.sin(w),nz=_zc.z*Math.cos(w)+_zd.z*Math.sin(w),v=i*(ZR+1)+j,f=m.userData.f[((t*L*26+w/Math.PI)%1)<0.5?0:1];
+   P.setXYZ(v,_za.x+nx*r,_za.y+ny*r,_za.z+nz*r);N.setXYZ(v,nx,ny,nz);C.setXYZ(v,f[0],f[1],f[2])}}
+ P.needsUpdate=N.needsUpdate=C.needsUpdate=true}
+/* hand: [links,rechts] in Tier-Koordinaten oder null (Ei in den Armen: Zügel hängen über dem Sattelknauf) */
+function zuegelNeu(mnt,hand){const Z=mnt.u.userData.ehZaum;if(!Z){if(mnt.zg)mnt.zg.visible=false;return}
+ if(!mnt.zg||mnt.zg.userData.Z!==Z){if(mnt.zg){mnt.u.remove(mnt.zg);for(const m of mnt.zg.children)m.geometry.dispose()}const g=mnt.zg=new R.Group();g.userData={keep:1,Z};for(let i=0;i<3;i++)zaumSchlauch(g,Z.c);mnt.zr=zaumRand(mnt.u);mnt.u.add(g)}
+ mnt.zg.visible=true;const S_=mnt.u.userData.ehSitz;
+ [-1,1].forEach((s,i)=>{const a=Z.r[i],h=hand?hand[i]:[s*0.045,S_[0]+0.1,S_[1]+0.22],X=[];
+  const punkt=t=>{const y=lerp(a[1],h[1],t)-0.1*4*t*(1-t),z=lerp(a[2],h[2],t);return[y,z]};
+  for(let k=1;k<10;k++){const t=k/10,[y,z]=punkt(t),gerade=lerp(Math.abs(a[0]),Math.abs(h[0]),t),aussen=mnt.zr(s,y,z),w=clamp((1-t)/0.18,0,1);X.push(gerade+Math.max(0,aussen+0.022-gerade)*w)}
+  for(let n=0;n<2;n++){const Y=X.slice();for(let k=0;k<9;k++)X[k]=Math.max(Y[k],((Y[k-1]??Math.abs(a[0]))+Y[k]+(Y[k+1]??Math.abs(h[0])))/3)}
+  zaumForm(mnt.zg.children[i],[a,...[1,2,3,5,7,8,9].map(k=>{const[y,z]=punkt(k/10);return[s*X[k-1],y,z]}),h],0.0145)});
+ const mitte=mnt.zg.children[2],[p,q]=hand||[-1,1].map(s=>[s*0.045,S_[0]+0.1,S_[1]+0.22]),d=hand?[-0.075,0.055]:[0.035,-0.01],m=(t,f)=>[lerp(p[0],q[0],t),lerp(p[1],q[1],t)+d[0]*f,lerp(p[2],q[2],t)+d[1]*f];
+ zaumForm(mitte,[p,m(0.18,0.6),m(0.5,1),m(0.82,0.6),q],0.0145)}
+const PO_Y=1.09,REITBEIN=[-0.65,0.9];
 function rideUpdate(dt){const b=$('bRide');if(b){b.style.display=S.saddle?'grid':'none';b.style.opacity=S.riding?1:0.55}
+ if(S.saddle&&mountArt()!=='hirsch')ehBereit(reittierNetz()); /* schon mal holen, damit Aufsteigen sofort geht */
  const on=rideOn()&&!Pl.tread&&!Pl.sitz&&!schauk&&!Pl.boot&&!(modalOpen()&&MS.kind==='skins'),a=Pl.av;
  if(!on){if(mnt)mnt.g.visible=false;if(wasRide){wasRide=false;sitzen(a,false);a.body.rotation.x=0;Pl.sh.scale.setScalar(1)}return}
  if(!mnt||mnt.uv!==S.mountUv||mnt.typ!==(S.sattel||'leder')||mnt.art!==mountArt()){if(mnt){world.remove(mnt.g);mnt.g.traverse(o=>{if(o.userData.merged)o.geometry.dispose()})}mnt=mountBuild(S.mountUv,null,mountArt())}
@@ -28434,10 +28485,14 @@ function rideUpdate(dt){const b=$('bRide');if(b){b.style.display=S.saddle?'grid'
  if(EH){const u=mnt.u.userData;if(mnt.sd.parent)mnt.u.remove(mnt.sd);u.mv=mv&&!air;gangSchritt({obj:mnt.u},GANG[UNIV[mnt.uv].n],dt,5);if(u.gU){u.gPh=mntPh;u.gU.value.x=mntPh}}
  mnt.g.visible=true;mnt.g.position.set(Pl.pos.x,Pl.pos.y,Pl.pos.z);mnt.g.rotation.y=Pl.yaw;mnt.u.position.y=bob;mnt.u.rotation.x=mv&&!air?Math.sin(mntPh*2)*0.03:0;
  sitzen(a,true);if(a.unten===undefined)a.unten=unten(a);
- const ry=(hi?2.195*HIRSCH_SC:EH?EH[0]*RIDE_SC:1.98*RIDE_SC)-a.unten,hinten=hi?0.96:EH?-EH[1]*RIDE_SC:1.08;Pl.g.position.y=Pl.pos.y+ry+bob;Pl.g.position.x-=Math.sin(Pl.yaw)*hinten;Pl.g.position.z-=Math.cos(Pl.yaw)*hinten;
+ /* im Sattel hängen die Beine gestreckt seitlich herunter (nicht wie auf einem Stuhl nach vorn) */
+ for(const[l,s]of[[a.legL,-1],[a.legR,1]]){l.rotation.x=REITBEIN[0];l.rotation.z=s*REITBEIN[1]}
+ /* Po auf die Sitzfläche (bei jedem Outfit gleich; Röcke fallen über den Sattel): flaeche = gemessene Sitzhöhe, PO_Y = Unterseite der Figur */
+ const flaeche=hi?2.195*HIRSCH_SC:EH?EH[0]*RIDE_SC-0.13:1.98*RIDE_SC,ry=flaeche-PO_Y*(a.sc||1),hinten=hi?0.96:EH?-EH[1]*RIDE_SC:1.08;Pl.g.position.y=Pl.pos.y+ry+bob;Pl.g.position.x-=Math.sin(Pl.yaw)*hinten;Pl.g.position.z-=Math.cos(Pl.yaw)*hinten;
  a.body.rotation.x=mv?0.1:0.02;
  if(!Pl.carrying){a.armL.rotation.x=a.armR.rotation.x=-0.95;a.armL.rotation.z=0.12;a.armR.rotation.z=-0.12}
- if(!hi&&!EH){const k=a.g.uuid+(Pl.carrying?'c':mv?'m':'s')+Math.round((Pl.lk||0)*25);if(mnt.zk!==k){mnt.zk=k;mnt.sd.userData.zuegel(Pl.carrying?null:haende(a,ry))}}
+ if(EH)zuegelNeu(mnt,Pl.carrying?null:haende(a,ry,hinten,mnt.u));
+ else{if(mnt.zg)mnt.zg.visible=false;const k=a.g.uuid+(Pl.carrying?'c':mv?'m':'s')+Math.round((Pl.lk||0)*25);if(mnt.zk!==k){mnt.zk=k;mnt.sd.userData.zuegel(Pl.carrying?null:haende(a,ry,hinten,mnt.sd))}}
  Pl.sh.scale.setScalar(2.4)}
 /* ---------- Bewegung ---------- */
 /* Höhe dessen, worauf man unter einem Punkt steht (0 = Boden) */
