@@ -1691,3 +1691,8 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - `koNachtBau` baut beim ersten Nachtwerden zwei Netze: Schein mit Strahlen samt Glitzerstaub (Punkte) und Lichtflecken am Boden. Tags unsichtbar.
 - Kristallkronen, Stämme und Sternkissen leuchten nachts mit (`koGemMat` hat dafür zwei Werte). Die Mondschaukel hat keinen Schein (bewegt sich).
 - Testrechner nachts: 505 → 518 Zeichenaufträge. Am Handy ungetestet.
+
+## Kosmos-Nachtlicht sparsamer (23.12., Nisi: „es ruckelt wieder mehr“)
+- Schein in den Kronen nur bei jedem zweiten Stern, Glitzerstaub 170 → 80, Punktgröße höchstens 110, Lichtflecken nur unter Bodensternen.
+- Schein und Flecken nur, wenn die Spielerin in der Nähe ist (< 60 um `KO`); die Nacht-Rechnung in den Shadern wird tags übersprungen.
+- Ursache nicht bewiesen (am Testrechner im Messrauschen). Ruckelt es auch tags oder weit weg, woanders suchen.
