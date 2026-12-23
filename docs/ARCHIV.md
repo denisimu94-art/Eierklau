@@ -1641,3 +1641,8 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - Wege: Wurzelaufgang, beide Brücken und Steg sind EIN `b`-Pfad in `st.klettern` (bei getrennten hing man an den Nahtstellen).
 - Tempo: abgespeckt auf ca. 705.000 Dreiecke (alter Dschungel ca. 746.000, Vorschau-Zählung). Schatten werfen nur Stämme, Äste, Kronen (ca. 118.000 statt 285.000): neue Teile ohne `baum:1`, wenn es kein Baum ist.
 - Geprüft: Syntax, unbekannte Namen (tsc), Wege und Erreichbarkeit nachgerechnet, eigener Vorschau-Renderer (ohne Tiere und Schatten). `pruefen`, laufendes Spiel, Schwingen/Schaukeln in Bewegung und Handy nicht.
+
+## T-Rex-Wächter neu (23.12., Steffi „den können wir so nehmen“, hochgeladen)
+- Erste Version realistisch (Steffi: passt stilistisch nicht zu Mondwolf und Waldweisem), dann im Spielstil: klare Rot-Braun-Flächen, großer Kopf, Bernsteinaugen mit Schlitzpupillen, Brauen, Kratznarben, weniger und größere Fangzähne mit Zahnfleischrand.
+- `trexNetze` (Worker, ca. 151.000 Dreiecke), `trexWaechter`: Beine mit Hüfte, Knie, Ferse, Zehen (Füße folgen dem echten Weg), Schwanz und Rumpf ein Netz mit Welle, Hals dreht weich mit. Die Netze werden pro Bild verbogen (Node ca. 1,5 ms), nur solange sichtbar.
+- Geprüft: Syntax, Wächter-Simulation in Node, Zähne dringen nirgends ein, eigener Vorschau-Renderer mit dem echten Spielcode. `pruefen`, laufendes Spiel und Handy nicht.
