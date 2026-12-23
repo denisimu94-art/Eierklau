@@ -56,7 +56,7 @@ Wiedereinbau erst nach Rückfrage.
 - **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
 - **Kosmos** (Nisi, 23.12. freigegeben): kein Platz mit goldenem Stern in der Mitte, keine Trittsteine, ein Kuschelkissen; Pflanzen in Moosinseln (`KOMOOS`), nicht nur am Rand.
-- **Vulkan:** Alte Versionen (zu roh) nicht zurückholen. Die neue gefällt Nisi sehr: keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter. Quellenablauf ist ein kurzer Fall von Becken zu Becken, kein langes Band übers Wasser.
+- **Vulkan** (gefällt Nisi sehr, alte Versionen nicht zurück): keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter. Quellenablauf ist ein kurzer Fall von Becken zu Becken, kein langes Band übers Wasser.
 - **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden.
 - **Schneeland** (Nisi, 23.12. freigegeben): kein gefrorener Wasserfall, See mit Buchten, Rodelhügel (`ROD`; Tiere auf dem Bauch, Spielerin auf dem Po), Schlitten nur Deko, keine Schlittschuhbude.
 - **Moor-Wasserfälle** (Nisi, 23.12.): waren schon schön, nur Fehler richten. Keine Steinstufen.
@@ -70,6 +70,8 @@ Wiedereinbau erst nach Rückfrage.
 - **Kosmischer Hirsch** (Steffi, 23.12. „perfekt“, auch Reittier): nicht ohne Wunsch ändern.
 - **Lavagolem** (Steffis Blatt, 22.12.): Fugen und Risse bewusst weich. Nur in `golemNetze` ändern.
 - **Eier** (Steffis Bild, 22.12.): Farbe = Seltenheit, nicht Biom. Ändern nur in `eiNetze`.
+- **Tierschilder** (Nisi, 23.12.): nur über dem angetippten Tier.
+- **Schatten** (Nisi, 23.12.): werfen nur Figur, Tiere, Wächter und Bäume, der Rest absichtlich nicht (Tempo).
 - **Rosa Kakadu** (Steffi, 23.12.): Haube gehört zum Kopfnetz (`kopfH`), nie aufsetzen; Schnabel schlank; Flügel flach.
 - **Einhörner** (Steffi, 23.12. „wunderschön“): feine Hufe und Fesselbehang gewünscht (Ausnahme zu „Füße simpel“), Sattel je Einhorn. Nicht ohne Wunsch ändern.
 
@@ -113,7 +115,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - **Figur (Bewegung):** `lebendig` hält sich beim Sitzen, Reiten, Schwimmen usw. raus; neue Aktivitäten dort als „nicht frei“ eintragen. Umhang: `chUmhang` (kurz bei Tieren mit Schwanz). Neue Röcke/Rückenteile brauchen `a.ferse` (Laufschritt), sonst piekt der Schuh durch. `userData.rock`-Teile nie mit geteilter Form (Sitzen verbiegt sie).
 - **Tiere (Laufen):** `GANG` (Beinlage je Art) muss zur Form passen; sitzende Arten haben ein Steh-Modell (`LAUF`, Lage 3 in `petPose`).
 - Der Seilrutschen-Start (Vulkan-Plattform) zählt zur Zone `moor`, nicht `lava`.
-- Greif: `greifNetze` läuft auch allein im Worker, dort nichts von außen benutzen (ca. 50.000 Dreiecke, für alle Greife geteilt).
+- Greif: `greifNetze` läuft auch allein im Worker, dort nichts von außen benutzen.
 - `kacheln(world,32)` (ganz am Ende) teilt große Welt-Netze beim Start in Kacheln: neue große statische Netze davor anlegen, spätere Änderungen müssen die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` statt aller `PSOL`.
 - Wüste: Dünenhöhe aus `wuBoden` (Plätze und Posen mitrechnen). Korbprofil `KORBR` gilt auch für Korbboden und Schlange. Quellfall: `WUD.becken` steuert die Schalen im Fels (`wuFels`) und die Wasserbahnen (`wuFxBau`) zugleich.
 - Wasserfall-Terrassen (`wfTerrassen`): Grundriss in `wfBecken`/`wfDrin` mitpflegen (Wassertiere außen herum).
@@ -123,18 +125,19 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Code ans Ende eines `ZB.<id>` nach dessen echter Klammer setzen (dazwischen stehen fremde Funktionen, sonst Absturz beim Start).
 - Schmale Grate im Gesicht (Nasenrücken) werfen von vorne dunkle Rinnen: nur die Normalen glätten, die Form bleibt (Vorbild Ende von `'Bilby'(H)`).
 - Einhörner: `ehKern` läuft allein im Worker (nichts von außen benutzen), Netze liegen in IndexedDB `dreamvale-netze`; bis dahin steht das alte Einhorn da.
+- **Schatten:** `schattenSparen` schaltet sie nach dem Bauen ab. Neuer Baum-Baustein → `alsBaum`-Liste (oder `baumAb`), neues Wesen → `alsTier`.
+- **Bündeln** (`buTakt`, `BUENDEL_AN`): kleine Teile werden zusammen gezeichnet, Originale liegen auf Ebene 1 (neue Kameras/Strahlen beachten).
+- Die Gebiete baut beim Start nur `featuresLoad()`; kein zweites `stBuild()` (Ladezeit).
 
 ## Offen
-- Im echten Spiel/Handy ungetestet: Känguru-Hüpfen, Zebrafink-Flug, Klettern-Beine; Galaxie-Alien (Laufen, Winken, Funken, Haut, Augen; 80.000 Dreiecke); Bilby (Laufen, Klettern, Buddeln, Gesichtslicht; 132.000); Kragenechse (Laufen, Klettern, Kragen-Zittern, Schlafen; 185.000); Mandrill, Kapuziner, Stinktier, Hirsch (auch Reiten); Schneeland-Rutschen; Outback-Bäume `ouKletterbaum`/`ouTorbaum`; neue Einhörner (Start, erste Ladezeit, Liegen, Laufen, Reit-Sitz; 180.000); Rosa Kakadu (Laufen, Fliegen, Duschen, Kopfüber; 205.000); neuer Kosmos.
+- Am Handy und im echten Spiel ist fast alles seit 22.12. ungetestet (Liste im Archiv, 23.12.), auch ob Schatten/Bündeln gegen das Ruckeln helfen. Speicher ca. 900 MB.
 - Lange Haare + alte Flügel (Engel, Teufel, Feen): Ansätze verdeckt, erst mit Nisi besprechen.
 - Hüte noch aufzuhübschen: Krone, Kopfhörer, Pharao.
-- Laufen auf vier Beinen, Koala-Klammern und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
+- Mondwölfchen hüpft noch.
 - Golem Claude: nur „Hallo sagen“. Rätsel mit Kleidung als Belohnung erst mit Steffi und Nisi besprechen.
 - Falls es ruckelt: Asien-Garten Blumen/Bäume schlanker, Urzeit abspecken, Regenbogenschlange Schuppen gröber, Zauberwald-Wesen Dreiecke gröber.
-- Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback und vieles vom 21.12. (siehe Archiv).
+- Noch nicht abgenommen: die Tiere, Wächter und Biome ab Outback vieles vom 21.12. (siehe Archiv), die neue Wüste.
 - Zauberwald-Wesen (Steffi): 10 von 11 neu (`wichtNetze`, durchsichtige Flügel: Netz `glas`). Lage 2 (wach sitzend) zeigt noch die Stehfigur.
-- Neue Wüste (22.12.): Nisi und Steffi schauen sie im Spiel an, noch nicht abgenommen.
-- **Handy-Test** steht fast überall aus (Ruckeln, Ladezeit).
 - Idee: tägliche Tierwünsche (Herzen als Belohnung). Erst mit beiden absprechen.
 - Steffi: evtl. noch Export des alten Spielstands aus ihrer alten Version.
 - 4 weitere Einhörner (Steffi): Nisis Idee kommt noch; Vorschläge Meer, Herbstwald, Zuckerwatte offen.

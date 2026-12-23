@@ -1569,3 +1569,16 @@ Nach ihren Zielbildern (Kristallbäume, Sternenbett), drei Runden.
 - Glockenspiel schräg und drehbar (`KOP.gate.yaw`, `KOG.pt`), Position nach ihrer Linie (-9, 12.6).
 - Schwerelos-Strudel: facettierter Steinrand mit Leuchtlinie und Kristallen (`koNebRand`), neue Nebeltextur (1024, sRGB), Glitzerstaub (`koGlitzBau`), Wirbelbänder (`koWirbel`), kleine Planeten, Mond und Sterne (`koHimmel`).
 - Geprüft: `ek.py pruefen`, Laufen/Treppe, Glockenspiel, Sterne gucken, Schweben, Tierplätze Tag/Nacht. Nicht geprüft: echtes Spiel, Handy.
+
+## Tempo: Schatten, Bündeln, Tierschilder, Ladezeit (23.12.)
+Nisi: Laden dauert lange, es ruckelt; Namen über den Tieren nur noch beim Antippen. Von vier Vorschlägen gewählt: 1 (Schatten) und 3 (Einzelteile zusammenfassen). Nicht gewählt, noch möglich: schlankere Figur/Tiere (2), Tiere erst nach dem Startbildschirm laden mit Ladebalken (4).
+- Tierschilder: `s.lab` nur für das angetippte Tier (`petsSchritt`).
+- Gebiete wurden beim Start zweimal gebaut; jetzt nur noch in `featuresLoad()`. `golemInit` hält die Golem-Kollision auch beim Neubau.
+- `schattenSparen`: castShadow aus, außer `userData.baum`/`userData.tier`.
+- `buTakt`: sucht alle 60 Bilder neue Gruppen, fasst Teile gleicher Materialart je 32-m-Kachel zusammen (nur bis 2.500 Punkte), löst geänderte Teile wieder heraus.
+- Gemessen mit 80 Tieren (vorher → nachher, Stand 3f13fce): Zeichenaufträge Start 1132→625, Mitte 1775→888, Asien 1799→941, Wüste 1870→989, Kosmos 2003→1126, Biom 747→522. Dreiecke (Mio): 5,37→3,00 / 6,94→4,34 / 10,17→7,59 / 8,65→5,86 / 10,44→8,26 / 1,99→1,82. Speicher 895→928 MB. Laden auf dem Testrechner 69→51 s.
+- `tools/ek.py pruefen` läuft hier in `Page.goto: Timeout` (Laden über 30 s); geprüft mit längerem Zeitlimit.
+
+### Offene Tests (Stand 23.12., aus CLAUDE.md hierher)
+- Im echten Spiel/Handy ungetestet: Känguru-Hüpfen, Zebrafink-Flug, Klettern-Beine; Galaxie-Alien (Laufen, Winken, Funken, Haut, Augen; 80.000 Dreiecke); Bilby (Laufen, Klettern, Buddeln, Gesichtslicht; 132.000); Kragenechse (Laufen, Klettern, Kragen-Zittern, Schlafen; 185.000); Mandrill, Kapuziner, Stinktier, Hirsch (auch Reiten); Schneeland-Rutschen; Outback-Bäume `ouKletterbaum`/`ouTorbaum`; neue Einhörner (Start, erste Ladezeit, Liegen, Laufen, Reit-Sitz; 180.000); Rosa Kakadu (Laufen, Fliegen, Duschen, Kopfüber; 205.000); neuer Kosmos.
+- Laufen auf vier Beinen, Koala-Klammern und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
