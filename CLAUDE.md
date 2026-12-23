@@ -58,7 +58,8 @@ Vor dem Wiedereinbauen immer fragen.
 - **Kosmos:** kein Platz mit goldenem Stern in der Mitte.
 - **Vulkan:** Alte Versionen (zu roh) nicht zurückholen. Die neue gefällt Nisi sehr: keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter. Quellenablauf ist ein kurzer Fall von Becken zu Becken, kein langes Band übers Wasser.
 - **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden.
-- **Schneeland** (Nisi, 23.12. freigegeben): kein gefrorener Wasserfall (sah aus wie Würmer), See mit Buchten statt Oval, Rodelhügel (`ROD`, Pinguine rutschen auf dem Bauch aufs Eis), Schlitten nur Deko.
+- **Schneeland** (Nisi, 23.12. freigegeben): kein gefrorener Wasserfall (sah aus wie Würmer), See mit Buchten, Rodelhügel (`ROD`; Tiere auf dem Bauch, Spielerin auf dem Po), Schlitten nur Deko, keine Schlittschuhbude.
+- **Moor-Wasserfälle** (Nisi, 23.12.): waren schon schön, nur Fehler richten. Keine Steinstufen.
 - **Wüste:** eine Pyramide mit Steinspitze (nichts Goldenes) und nur einer kleinen ausgebrochenen Öffnung, kein großer Eingang (Steffi, 23.12.), keine Blumen/Büsche, keine Steintürme, kein roter Ball, keine Sternschnuppen (nur Kosmos, Nisi). Pyramidensteine: Mittelding aus glatt (Nisi) und rau (Steffi), `WU_PYR_MIX`.
 - **Känguru:** keine Seitenlage beim Kuscheln (Nisi: „Totenstarre“).
 - **Outback:** kein Bumerang, keine blauen Kristalle, keine Felsmalereien; naturell, nicht mehr Blumen.

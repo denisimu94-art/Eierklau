@@ -1536,3 +1536,10 @@ Steffi. Der Mandrill traf die Trommel nicht: Arme sind nur gedreht, nicht mehr g
 - `dvSpiel` rechnet den Armwinkel aus Trommelhöhe und `userData.hand`. Platz: 1.25+0.95*Größe (`trPlatz`) hinter der Trommel; die Gebiets-Plätze stehen jetzt genauso (vorher viel zu weit weg).
 - `affeGreif` (alter Greif-Code) fasst nur noch Zahlen an, sonst setzt er die neuen Gelenk-Arme zurück.
 - Gemessen und gerendert mit dem Vorschau-Renderer, nicht im echten Spiel.
+
+## Bank, Rodeln für die Spielerin, Moor-Wasserfälle (23.12., Nisi)
+- Schlittschuhbude (`schGestell`, `schSchuh`) entfernt. Die Bank steht schräg an ihrem Platz (`SNP.banke`), Laterne mit Abstand (`SNP.bankLicht`), lila Baum am alten Bankplatz (`SNP.lila`).
+- Rodeln: Knopf „Rodeln!“ am Hügel (`rodelPlatz`, `rodelSpieler`), Stufen hoch, sitzend runter aufs Eis. Erst auf dem Bauch gebaut, Nisi wollte auf den Po wie bei den anderen Rutschen.
+- Wasserfälle: Erster Versuch mit Steinstufen und Felswänden war nicht gewollt und ist komplett raus. Gemeint war: oben lief das Wasser „abgehakt“ rein. Jetzt endet das Teichwasser sauber unter dem Fall (ohne weißen Zackenrand), der Fall blendet weich ein und biegt rund über die Kante, das Ufer an der Kante ist etwas höher (`uvH`).
+- Kleiner Fall: oben am Austritt wenig breiter (`uvRinne`). Ein Ufersteinchen am Steilhang hing in der Luft und sitzt jetzt tiefer (`uvRinneUfer`).
+- Geprüft: `ek.py pruefen`, Tier-Lauf Tag/Nacht, Laufen/Springen. Nicht geprüft: echtes Spiel, Handy.
