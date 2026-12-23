@@ -1503,3 +1503,13 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Noch anders als das Bild: Flankentupfen blasser, Schwanzspitze biegt weniger nach vorn.
 - Geprüft: Vorschau-Renderer in allen Haltungen (kein NaN), `node --check`. Nicht geprüft: `ek.py pruefen` (`tools/node_modules` fehlt), echtes Spiel, Handy.
 - Steffi hat die Bilder gesehen und das Hochladen freigegeben.
+
+## Sechs Wünsche rund um Wüste, Outback und Urzeit (23.12., Nisi)
+- Wüsten- und Outback-Boden reichen bis an die Zäune (`wuD` mit Schalter `zaun`, `ouZaun`).
+- Outback: Lehmhügel ist jetzt ein Ameisenhaufen (`AH`, `ouAmeisenhaufen`, 45 Ameisen als InstancedMesh, `ouAmeisenFx`). `ouKathedrale` gelöscht.
+- Känguru: Seitenlage `lummel` (sah aus wie Totenstarre) raus, die zwei Plätze nutzen die Schlafpose.
+- Moorteich: Nordufer von z ca. 15,4 auf ca. 18 zurück (`UV.TE` z 21.7, rz 3.9, `uvTF`), nach Nisis eingezeichneter Linie, neu bepflanzt.
+- Koi füttern: Futter liegt erst in der Hand und wird geworfen (`gaWurf`, `armDreh`). Vorher kam es aus dem Bauch.
+- Pyramide: Steinspitze statt Gold (samt Funkeln), vorn eine kleine ausgebrochene Öffnung mit dunklem Gang (`wuOeffnung`, `WU_LOCH`), man kann nicht rein.
+- Geprüft: `ek.py pruefen`, Tier-Lauf Tag/Nacht, Laufen/Springen an den geänderten Stellen (gleich wie vorher). Nicht geprüft: echtes Spiel, Handy.
+- Nisi hat die Bilder gesehen und das Hochladen freigegeben.

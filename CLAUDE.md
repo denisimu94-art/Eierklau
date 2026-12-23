@@ -58,7 +58,8 @@ Vor dem Wiedereinbauen immer fragen.
 - **Vulkan:** Alte Versionen (zu roh) nicht zurückholen. Die neue gefällt Nisi sehr: keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter. Quellenablauf ist ein kurzer Fall von Becken zu Becken, kein langes Band übers Wasser.
 - **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden.
 - **Schneeland** (Nisi, 23.12. freigegeben): kein gefrorener Wasserfall (sah aus wie Würmer), See mit Buchten statt Oval, Rodelhügel (`ROD`, Pinguine rutschen auf dem Bauch aufs Eis), Schlitten nur Deko.
-- **Wüste:** eine Pyramide ohne Eingang (Steffi), keine Blumen/Büsche, keine Steintürme, kein roter Ball, keine Sternschnuppen (nur Kosmos, Nisi). Pyramidensteine: Mittelding aus glatt (Nisi) und rau (Steffi), `WU_PYR_MIX`.
+- **Wüste:** eine Pyramide mit Steinspitze (nichts Goldenes) und nur einer kleinen ausgebrochenen Öffnung, kein großer Eingang (Steffi, 23.12.), keine Blumen/Büsche, keine Steintürme, kein roter Ball, keine Sternschnuppen (nur Kosmos, Nisi). Pyramidensteine: Mittelding aus glatt (Nisi) und rau (Steffi), `WU_PYR_MIX`.
+- **Känguru:** keine Seitenlage beim Kuscheln (Nisi: „Totenstarre“).
 - **Outback:** kein Bumerang, keine blauen Kristalle, keine Felsmalereien; naturell, nicht mehr Blumen.
 - **Outback-Bäume** (Steffi, 22.12., nach Vorschaubildern freigegeben): Flussbaum niedrig und natürlich, keine Stelzenwurzeln, keine aufgeklebten Rindenstriche. Rinde immer detailliert (`ouHolz`).
 - **Zauberbaum:** geschlossene Augen, keine Zähne, keine Rune, keine Eule, keine Laternen am Boden. Laternen, Kissen, Schaukel sind abgenommen.
@@ -93,6 +94,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - `mergeGroup` verliert UVs und `weich` und kann keine Material-Arrays.
 - `lookAt` rechnet in Weltkoordinaten. Für Neigungen an `Pl.g` gilt Rotationsreihenfolge 'YXZ'.
 - Neue hohe Bauten: Höhen der Rundflug-Route (`rundStart`) anpassen.
+- Bewegliches in einer Zone (z. B. Ameisen) in einem `st.anim`-Bau erzeugen (`art`): `stSpiel()` leert `OUF`, was im Zonen-Builder dort landet, ist weg.
 - Gehört zusammen: `bsSteg` + `stegFuell`, Vogelbaum-Treppe + Laufstreifen + Geländer, `armForm`-Radius an beiden Stellen, Hüte + `hDruck`, Wonyoung-Schleife auf dem Gummi (abgenommen): `HTIE.wony`, Zopfpunkte, `ort`.
 - `userData.fw` ist das Flugobjekt der Vögel, nie als Zähler oder Schalter überschreiben.
 - Seltenheit 6 „Magisch“ (`p:0`, `MAGIE_P` in `resetEggs`) ist nur fürs Mondwölfchen (Asien) und den Sternenkeim (Zauberwald, `wichtNetze` 11; Art 10 = Zweig-Hüpfer) und zählt nicht zum Biom-Bonus (`biomVoll`).
