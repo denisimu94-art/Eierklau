@@ -1560,3 +1560,12 @@ Letzter Platzhalter im Outback. Vorlage: "Rosa Kakadu, Rundum-Ansicht". Erste Fa
 Haube: Federn als Abstandsfelder (`KAMM`, `feder_`), weich mit dem Kopf verschmolzen (`kopfH`), ein Netz, am Ansatz genau die Kopffarbe. Schnabel: Umriss aus dem Zielbild nachgezeichnet, als Fläche zwischen Firstlinie und Schneide (`schale`). Flügel: Dicke läuft zur Schulter auf null, viele kleine Federreihen, Brustflaum über der Vorderkante. Offene Flügel: eigene Form `kkFluegelGe` (der Fink bleibt wie er war).
 Bewegungen: tippelt, flattert in Runden (`zfFlug`), Duschen mit ausgebreiteten Flügeln, Kopfüber am Ast (`kkFluegel`).
 Geprüft: ca. 205.000 Dreiecke, keine NaN in allen Haltungen, Aufbau etwa so lang wie beim Zebrafinken, ganzes Skript im Probelauf mit Attrappen durchgelaufen. Bilder mit eigenem Zeichenprogramm, nicht aus dem Spiel; `tools/ek.py` lief nicht (kein `node_modules`, Netz gesperrt). Handy ungetestet.
+
+## Kosmos neu gestaltet (23.12., Nisi)
+Nach ihren Zielbildern (Kristallbäume, Sternenbett), drei Runden.
+- Boden: acht große Krater (`KOP.krater`) plus kleine, Moosinseln (`KOMOOS`) als Pflanzplätze, Bodensternchen. Trampelpfade erst gebaut, dann auf ihren Wunsch entfernt.
+- Bäume, Büsche (`KOBUSCH`) und Pilze (`KOPILZ`) im Kristallstil, Bäume auch in der Fläche, großer bunter Baum hinter dem Glockenspiel.
+- Sternenbett: Felsplattform mit Steintreppe (`koPlattform`), Holz-Doppelbogen mit Mond und Ranken, rundes Flicken-Bett, Zaun, Fernrohr. Sterne-gucken-Kamera liegt über dem Bogen. Mittleres Kissen und Hocker entfernt, ein großes Kuschelkissen (`KODECKE2`).
+- Glockenspiel schräg und drehbar (`KOP.gate.yaw`, `KOG.pt`), Position nach ihrer Linie (-9, 12.6).
+- Schwerelos-Strudel: facettierter Steinrand mit Leuchtlinie und Kristallen (`koNebRand`), neue Nebeltextur (1024, sRGB), Glitzerstaub (`koGlitzBau`), Wirbelbänder (`koWirbel`), kleine Planeten, Mond und Sterne (`koHimmel`).
+- Geprüft: `ek.py pruefen`, Laufen/Treppe, Glockenspiel, Sterne gucken, Schweben, Tierplätze Tag/Nacht. Nicht geprüft: echtes Spiel, Handy.

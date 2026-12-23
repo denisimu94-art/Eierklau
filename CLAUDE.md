@@ -35,7 +35,7 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 - Nach Umbauten im Gehege: Zäune, Laufen/Springen gegen Hindernisse und ein Tier-Lauf (alle Arten, Tag und Nacht, kein Fehler/NaN). Handy kann Claude nicht testen, das sagen.
 
 ## Nicht wieder einbauen / bewusst so
-Vor dem Wiedereinbauen immer fragen.
+Wiedereinbau erst nach Rückfrage.
 - **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (auch die Trittsteine im Japan-Garten). Die ersten 9 Wächter sind abgenommen, nicht ohne Wunsch anfassen.
 - **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (die Himmelslaternen auf der Asien-Terrasse bleiben, Steffis Wunsch), T-Rex als Haustier (jetzt Brachiosaurus), Galaxiedrache als Haustier (jetzt Galaxie-Alien, Steffi 22.12.; der Wächter Sternendrache bleibt), Äffchen (jetzt Mandrill, 23.12.). Tier-Avatare (Katze bis Frosch) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen, Astronaut, Partygast (22.12., Nisi); Hacker und Pirat (Kleidung und Hut), Astronautenhelm, Katzenohren, Rucksack, Jetpack (23.12., Nisi; die Flaschen am Astronauten-Axolotl bleiben).
 - **Pony (Nisi, 23.12.):** bei den alten Frisuren so lassen, wie es ist. Länger nur bei neuen Frisuren. Alle Feen haben spitze Ohren.
@@ -55,15 +55,15 @@ Vor dem Wiedereinbauen immer fragen.
 - **Jedes neue Tier** (Steffi, 22.12.) bewegt sich passend (Vögel tippeln/flattern, Vierbeiner laufen, kein Hüpfen) und bekommt 1–2 arttypische Beschäftigungen (Vorbild `OU_ACT`).
 - **Mondwölfchen:** Augen klein und dunkel (beim Freuen ^^). Abgelehnt: große goldene Kulleraugen, Strich unter den Augen.
 - **Berg und See:** keine Spitzen auf den Gipfeln, kein kantiges flach schattiertes Design, keine Uferdeko-Steine und keine Steg-Leiter bei den Seerosen.
-- **Kosmos:** kein Platz mit goldenem Stern in der Mitte.
+- **Kosmos** (Nisi, 23.12. freigegeben): kein Platz mit goldenem Stern in der Mitte, keine Trittsteine, ein Kuschelkissen; Pflanzen in Moosinseln (`KOMOOS`), nicht nur am Rand.
 - **Vulkan:** Alte Versionen (zu roh) nicht zurückholen. Die neue gefällt Nisi sehr: keine Eier in der Höhle, keine Wiese auf der Platte, Rauch nie als Bubbles, Kante als durchgehende Felswand (keine losen Steine drüber, keine glatten Schrägen), Felsen kantig mit Struktur (nicht weich oder aufgeklebt; alle über `vuMat`), Kante zur Wiese klar statt verschwommen (`vuZG`/`vuXO`), Geysire aus demselben Stein wie die Quelle (keine bunten Sinterteller, Kompromiss Nisi/Steffi) mit Abstand zur Leiter. Quellenablauf ist ein kurzer Fall von Becken zu Becken, kein langes Band übers Wasser.
 - **Urzeit:** Langhals steht oben, der Schwanz ist die Rutsche nach unten; Nest unten; Baby ohne abstehende Augen; Flugsaurier-Fels in der unteren Ecke rechts am Zaun (nicht vor die Treppe); kein dunkler Rand am Boden.
-- **Schneeland** (Nisi, 23.12. freigegeben): kein gefrorener Wasserfall (sah aus wie Würmer), See mit Buchten, Rodelhügel (`ROD`; Tiere auf dem Bauch, Spielerin auf dem Po), Schlitten nur Deko, keine Schlittschuhbude.
+- **Schneeland** (Nisi, 23.12. freigegeben): kein gefrorener Wasserfall, See mit Buchten, Rodelhügel (`ROD`; Tiere auf dem Bauch, Spielerin auf dem Po), Schlitten nur Deko, keine Schlittschuhbude.
 - **Moor-Wasserfälle** (Nisi, 23.12.): waren schon schön, nur Fehler richten. Keine Steinstufen.
 - **Wüste:** eine Pyramide mit Steinspitze (nichts Goldenes) und nur einer kleinen ausgebrochenen Öffnung, kein großer Eingang (Steffi, 23.12.), keine Blumen/Büsche, keine Steintürme, kein roter Ball, keine Sternschnuppen (nur Kosmos, Nisi). Pyramidensteine: Mittelding aus glatt (Nisi) und rau (Steffi), `WU_PYR_MIX`.
-- **Känguru:** keine Seitenlage beim Kuscheln (Nisi: „Totenstarre“).
+- **Känguru:** keine Seitenlage beim Kuscheln.
 - **Outback:** kein Bumerang, keine blauen Kristalle, keine Felsmalereien; naturell, nicht mehr Blumen.
-- **Outback-Bäume** (Steffi, 22.12., nach Vorschaubildern freigegeben): Flussbaum niedrig und natürlich, keine Stelzenwurzeln, keine aufgeklebten Rindenstriche. Rinde immer detailliert (`ouHolz`).
+- **Outback-Bäume** (Steffi, 22.12.): Flussbaum niedrig und natürlich, keine Stelzenwurzeln, keine aufgeklebten Rindenstriche. Rinde immer detailliert (`ouHolz`).
 - **Zauberbaum:** geschlossene Augen, keine Zähne, keine Rune, keine Eule, keine Laternen am Boden. Laternen, Kissen, Schaukel sind abgenommen.
 - **Moor:** nur zwei knochige Bäume (keine weiteren), keine runden Bäume am Südrand.
 - **Galaxie-Alien** (Steffis Bild, 22.12., „perfekt“): Augen flach, alle drei gleich, blass mit rosa Leuchtbogen (gewölbt wirkt von schräg schielig). Nicht ohne Wunsch ändern.
@@ -97,6 +97,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - **Wasser** nie vor `DECOR` bauen. Mulden brauchen eine Stencil-Maske (`BODENMAT`).
 - **Natur** mit den weichen Bausteinen (`zkr`, `zstamm`, `zpine`, `zfrond`, `zpalm`, `zfels`, `laubGe`/`zlaub`), nicht `ico`/`dod`. `zlaub` färbt Grüntöne um. `zkr`/`wm` drehen zufällig (lange Teile: `ry=0`).
 - `mergeGroup` verliert UVs und `weich` und kann keine Material-Arrays.
+- Canvas-Texturen: `colorSpace=SRGBColorSpace`, sonst blass.
 - `lookAt` rechnet in Weltkoordinaten. Für Neigungen an `Pl.g` gilt Rotationsreihenfolge 'YXZ'.
 - Neue hohe Bauten: Höhen der Rundflug-Route (`rundStart`) anpassen.
 - Bewegliches in einer Zone (z. B. Ameisen) in einem `st.anim`-Bau erzeugen (`art`): `stSpiel()` leert `OUF`, was im Zonen-Builder dort landet, ist weg.
@@ -124,7 +125,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Einhörner: `ehKern` läuft allein im Worker (nichts von außen benutzen), Netze liegen in IndexedDB `dreamvale-netze`; bis dahin steht das alte Einhorn da.
 
 ## Offen
-- Im echten Spiel/Handy ungetestet: Känguru-Hüpfen, Zebrafink-Flug, Klettern-Beine; Galaxie-Alien (Laufen, Winken, Funken, Haut, Augen; 80.000 Dreiecke); Bilby (Laufen, Klettern, Buddeln, Gesichtslicht; 132.000); Kragenechse (Laufen, Klettern, Kragen-Zittern, Schlafen; 185.000); Mandrill, Kapuziner, Stinktier, Hirsch (auch Reiten); Schneeland-Rutschen; Outback-Bäume `ouKletterbaum`/`ouTorbaum`; neue Einhörner (Start, erste Ladezeit, Liegen, Laufen, Reit-Sitz; 180.000); Rosa Kakadu (Laufen, Fliegen, Duschen, Kopfüber; 205.000).
+- Im echten Spiel/Handy ungetestet: Känguru-Hüpfen, Zebrafink-Flug, Klettern-Beine; Galaxie-Alien (Laufen, Winken, Funken, Haut, Augen; 80.000 Dreiecke); Bilby (Laufen, Klettern, Buddeln, Gesichtslicht; 132.000); Kragenechse (Laufen, Klettern, Kragen-Zittern, Schlafen; 185.000); Mandrill, Kapuziner, Stinktier, Hirsch (auch Reiten); Schneeland-Rutschen; Outback-Bäume `ouKletterbaum`/`ouTorbaum`; neue Einhörner (Start, erste Ladezeit, Liegen, Laufen, Reit-Sitz; 180.000); Rosa Kakadu (Laufen, Fliegen, Duschen, Kopfüber; 205.000); neuer Kosmos.
 - Lange Haare + alte Flügel (Engel, Teufel, Feen): Ansätze verdeckt, erst mit Nisi besprechen.
 - Hüte noch aufzuhübschen: Krone, Kopfhörer, Pharao.
 - Laufen auf vier Beinen, Koala-Klammern und Schönlori-Tippeln/Flügelschlag (22.12.): Test im Spiel offen (Ruckeln beim ersten Loslaufen). Mondwölfchen hüpft noch.
