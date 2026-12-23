@@ -1595,3 +1595,9 @@ Nisi: Laden dauert lange, es ruckelt; Namen über den Tieren nur noch beim Antip
 - Kleiner Silberbaum neben dem Glockenspiel (lokal -12.6, 3.0) mit eigener Moosinsel; der kleine Krater dort ist nach (-16.0, 1.4) gewandert.
 - Eckbaum hinter dem Sternenbett (-17, -15) jetzt großer bunter Baum wie die beiden anderen (Höhe 10.4, unter 11, sonst bekäme er die Mondschaukel).
 - Nebenbei gesehen, war schon vorher so: ein Netz am Ursprung hat NaN-Werte (Konsole: `computeBoundingSphere`), ohne sichtbare Folge; noch nicht untersucht.
+
+## Entdeckerin und Wald-Einhorn (23.12.)
+- Prinzessin-Look raus, dafür „Entdeckerin“ nach Nisis zweitem Rundum-Blatt: Kleidung `natur` (Latzhose, Hemd mit Kragen und gekrempelten Ärmeln, Flechtgürtel, geblümte Umschläge), Schuhe Wanderstiefel, Frisur `abenteuer` („Abenteuerzöpfe“: Kürbis-Dutts, Flechtkranz, sechs Zöpfe, S-Locken per `hSkulpt`, Blätter alle grün). Code: `abFrisur`, `abSchmuck`, `naturKleid`, `naturBein`, `naturAermel`, `naturSchuh`.
+- Ein erster Entwurf (Senfstreifen, Wuschelzopf) wurde auf Nisis Wunsch ersetzt.
+- Wald-Einhorn (`EH_ART` 'wald', `UNIV`-Gewicht 14 von 100; Regenbogen 30, Blüten 22, Eis 13, Feuer 13, Sternen 8): eigener Sattel ohne Zaumzeug, lockerer Blumenkranz mit Ranke, Blätter in den Haaren, Goldsterne. Kopfänderungen nur im Block `if(TIER==='wald')` in `ehKern`; die fünf anderen Einhörner sind unverändert. Schlüpfen aus dem Ei im Test geprüft.
+- Offen: Feinschliff an der Entdeckerin; im Spiel/Handy ungetestet.
