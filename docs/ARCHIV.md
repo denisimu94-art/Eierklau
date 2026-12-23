@@ -1674,3 +1674,14 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - Glanz in `ehMatGlanz`: Sternenglanz Perlschimmer Silber/Champagner plus Glitzerstaub; Nordlicht langsam wandernde Polarlichtfarben im Haar; Mitternacht funkelnde Sterne.
 - Verworfen (Steffi): Aurora auf dem Körper, Regenbogentöne beim Sternenglanz, wehende Polarlicht-Schleier („zu krass“, Sorge ums Ruckeln), auch die zarte Schleier-Variante. Nordlicht-Körper dämmerblau statt weiß.
 - Geprüft: Syntax, Starttest mit Platzhaltern, 800 Spieltage `resetEggs` und Schlüpfen der drei, alle Posen ohne NaN, die alten sechs Netze unverändert, eigener Vorschau-Renderer. `pruefen`, laufendes Spiel, Reiten und Handy nicht.
+
+## Sitzen mit geraden Beinen, kleine Ohren, Entdeckerin nach Zielblatt (23.12., Nisi „I love it“, hochgeladen)
+- Sitzen auf Bänken, Schaukeln usw. (`sitzBeine`): Beine gerade. Nisi: geknickt wirken sie viel zu groß, dafür ist die Figur zu klein.
+- Ohren: `rundOhrGeo`/`rundOhren` für alle Figuren mit runden Ohren, vorher nur zwei Kreise („furchtbar“).
+- Entdeckerin (`natur`): Latz oben breiter und aus einem Netz mit der Hose (`natKante`, `NAT_BEIN`, `chNatBein`), flache Gesäßtaschen, Gürtel enger, Riegel liegt am Ärmel (`naturAermel`).
+- Frisur `abenteuer`, 5 Runden nach dem Zielblatt mit 5 Ansichten: feine Kopfzöpfe; Pony aus dem Mittelscheitel, quillt mit Schwung unter dem Flechtkranz hervor (`abStirn` mit `schwung`, `abBausch`, `AB_LINIE`); über dem Ohr fließt es nach hinten (`abZurueck`); lange Strähne beginnt unter dem Kranz (`abPony`); Rücken flach am Kopf (`vor` in `abLocken`); die Locken tauchen oben unter den Kranz ein, sonst stehen runde Enden frei.
+- Nisi zu den hängenden Zöpfen: „schön wie sie sind“, nicht dünner machen.
+- Kränze (Blumen, Wald, Erdbeer, Beeren, Mondkrone) dürfen bei dieser Frisur bis 1,42 statt 1,27 Kopfradien nach außen, sonst versinken sie im Pony.
+- Hat geholfen: Zielblatt per SIFT (OpenCV) deckungsgleich auf den Render legen und halb und halb ansehen, da sieht man jede Kerbe im Umriss.
+- `tools/ek.py`: lädt mit `wait_until='commit'` und langer Geduld (ohne Grafikkarte über 30 s).
+- Geprüft: `pruefen` ohne Fehler, Kappe und Blumenkranz mit der Frisur gerendert. Handy nicht.

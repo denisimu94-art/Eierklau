@@ -69,8 +69,8 @@ async def main(was,arg):
             elif u.startswith('http://page.test/'): await r.fulfill(body=html,content_type='text/html; charset=utf-8')
             else: await r.abort()
         await pg.route('**/*',route)
-        await pg.add_init_script('window.__EK_TEST=true'); await pg.goto('http://page.test/',wait_until='domcontentloaded')
-        await pg.wait_for_function('!!window.EK',timeout=90000)
+        await pg.add_init_script('window.__EK_TEST=true'); await pg.goto('http://page.test/',wait_until='commit')   # ohne Grafikkarte dauert das Laden inzwischen über 30 s
+        await pg.wait_for_function('!!window.EK',timeout=450000,polling=500)
         if was=='pruefen': print(await pg.evaluate(JS[was]))
         elif was=='tiere': blatt(await pg.evaluate(JS[was],arg),'tiere_'+('auswahl' if arg and ',' in arg else arg or 'alle'),6)
         elif was=='schlaf': blatt(await pg.evaluate(JS[was],arg),'schlaf_'+('auswahl' if arg and ',' in arg else arg or 'alle'),8)

@@ -30,7 +30,7 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 
 ## Arbeitsweise und Testen
 - Vor dem Zeigen rendern: mehrere Winkel, Gesichter nah, Tiere wach und schlafend.
-- `python3 tools/ek.py pruefen` nach Änderungen, muss `'fehler': []` melden. Einmalig einrichten: `cd tools && npm i`, `pip install playwright pillow`, `playwright install chromium`. (`Page.goto: Timeout`: `tools/node_modules` fehlt.) `node_modules` nicht committen.
+- `python3 tools/ek.py pruefen` nach Änderungen, muss `'fehler': []` melden. Einmalig einrichten: `cd tools && npm i`, `pip install playwright pillow`, `playwright install chromium`. (Timeout: `tools/node_modules` fehlt.) `node_modules` nicht committen.
 - Weitere Befehle stehen oben in `tools/ek.py` (`tier`, `schlaf`, `liegt`, `waechter`, `spiel`).
 - Nach Umbauten im Gehege: Zäune, Laufen/Springen gegen Hindernisse und ein Tier-Lauf (alle Arten, Tag und Nacht, kein Fehler/NaN). Handy kann Claude nicht testen, das sagen.
 
@@ -38,14 +38,14 @@ Diese Datei wird bei **jedem Start** mitgeladen und kostet Limit. Sie soll unter
 Wiedereinbau erst nach Rückfrage.
 - **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (auch die Trittsteine im Japan-Garten). Abgenommene Wächter (die ersten 9 und die neuen nach Steffis Blättern) nicht ohne Wunsch anfassen.
 - **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (die Himmelslaternen auf der Asien-Terrasse bleiben, Steffis Wunsch), T-Rex als Haustier (jetzt Brachiosaurus), Galaxiedrache als Haustier (jetzt Galaxie-Alien, Steffi 22.12.; der Wächter Sternendrache bleibt), Äffchen (jetzt Mandrill, 23.12.). Tier-Avatare (Katze bis Frosch) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen, Astronaut, Partygast (22.12., Nisi); Hacker und Pirat (Kleidung und Hut), Astronautenhelm, Katzenohren, Rucksack, Jetpack, Prinzessin-Look (23.12., Nisi; die Flaschen am Astronauten-Axolotl bleiben).
-- **Pony (Nisi, 23.12.):** bei den alten Frisuren so lassen, wie es ist. Länger nur bei neuen Frisuren. Alle Feen haben spitze Ohren.
+- **Pony (Nisi, 23.12.):** bei den alten Frisuren so lassen, wie es ist. Länger nur bei neuen Frisuren. Alle Feen haben spitze Ohren, sonst kleine echte (`rundOhren`).
 - **Figur:** keine Steigbügel/Riemen am Sattel, keine runden Schulterkugeln. Pony lang genug, Augen frei, nichts Strähniges oder "im Wind", keine Würste, Zöpfe und Gummis am Kopf.
-- **Reiten/Boot:** Beine gestreckt, keine geknickten Knie (Nisi, 22.12.).
+- **Reiten/Boot/Sitzen:** Beine gestreckt, keine geknickten Knie (Nisi, 22.12.).
 - **Füttern** ist Werfen und Fangen: Arm nur drehen (`armDreh`), nie strecken, kein Bücken. **Tier-Menü** `#pbar` sitzt fest unten, neue Knöpfe ins Raster.
 - **Tiere:** kein Buckel beim Braunbär, keine Hufe/zu detaillierten Beine, kein Kinnzacken. Nisis eigenen Hermelin-Entwurf nicht hochladen.
 - **Greif:** Schnabel mit hohem Nasenrücken, Haken, kleinem Unterschnabel, kein Klumpen. Halskrause aus einem Guss, fließend ins Kinn, keine Einzelfedern.
 - **Regenbogenschlange:** Fels läuft nie mit (`userData.fest`); Sockel-Änderungen auch in `schlangeWeg` (`boden`, `nadel`).
-- **Engel, Teufel, Ninja, Gärtnerin** (von Nisi freigegeben). **Flügel** hängen bei allen am Körper. Der Engelsring schwebt absichtlich.
+- **Engel, Teufel, Ninja, Gärtnerin, Entdeckerin** (von Nisi freigegeben). **Flügel** hängen bei allen am Körper. Der Engelsring schwebt absichtlich.
 - **Elefant** (abgenommen): Mund klein, nur zwischen den Stoßzähnen: kein breites Grinsen, kein offenes Staunemaul.
 - **Von Steffi freigegeben (neu nach Bild, 22.12.), nicht auf `_sitz`/`_wicht` zurückbauen:** Tiger, Schimpanse (strubbelig), Panda, Roter Panda, Binturong, alle 12 Zauberwald-Wesen samt Schlafpose (Wurzel-Knirps: Eichel in der Schale; Zweig-Hüpfer 23.12.), Manul (ruhige Mandelaugen, feiner Kajal), Schönlori (nie schielen), Ameisenigel (rundes Kinn, Kopf geht weich in den Rumpf: Ausnahme zu „Klare Formen“), Emu, Känguru, Koala (ohne Zeichenstriche), Dornteufel und Vogelspinne (Stacheln/Zangen wachsen raus, nie draufgeklebt), Zebrafink (Pausbäckchen, Augen flach im Gesicht und nah am Schnabel, Kopf federig statt glatt), Waran (Sattelbänder, runde Tupfen, gegabelte Zunge, Schüppchen), Bilby (23.12.: breiter Nasenrücken, keine Schattenrinnen neben der Nase, runde Augen), Kragenechse (23.12.: Kragen steht immer offen, Augen auf eigener Kugelwölbung in `kopfF`, von vorn und von der Seite rund), Storch (23.12.).
 - **Mandrill, Kapuziner, Stinktier** (Steffi, 23.12. abgenommen): Mandrill-Bart hellbraun mit Strähnen, Backenfell fein; Stinktier schlanke Fransenbacken, keine Kugelnase.
@@ -123,7 +123,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Zweibeiner (`GANG` `zweibein`, `zweiGang`/`huepferGang`): bewegliche Teile brauchen `userData.alien` und liegen unter Drehpunkten.
 - Gelenke an Vierbeinern (Waran `ouMann`): Gruppe bleibt im Ursprung, Drehpunkt in `userData.dreh` (`waranUm`), sonst rechnet der Gang falsch.
 - Bewegung Outback: Känguru hüpft über `kaengHupf` (Gelenke `ouHupf`), Zebrafink fliegt über `zfFlug` (`u.zfL`, `u.flh`; bei `zwei`-Gang zieht `uGang.z` die Füße an), beim Klettern laufen die Beine über `u.klettert` (Tier braucht einen `GANG`-Eintrag).
-- Frisur `abenteuer`: Flechtkranz und Stirnlocken stehen bewusst nicht in `B.frei`, sonst verschwinden Kappe und Blumenkranz im Haar.
+- Frisur `abenteuer`: Flechtkranz und Stirnlocken stehen bewusst nicht in `B.frei`, sonst verschwinden Kappe und Blumenkranz im Haar. Pony, Kranzzopf und `kranzRadius` passen zusammen.
 - Code ans Ende eines `ZB.<id>` nach dessen echter Klammer setzen (dazwischen stehen fremde Funktionen, sonst Absturz beim Start).
 - Schmale Grate im Gesicht (Nasenrücken) werfen von vorne dunkle Rinnen: nur die Normalen glätten, die Form bleibt (Vorbild Ende von `'Bilby'(H)`).
 - Reiten: Sitzhöhe = Po (`PO_Y`) auf gemessener Sattelfläche, nie nach `unten(a)` (Röcke schweben sonst). Zügel neuer Einhörner: `zuegelNeu`. Testbilder zweimal rendern (`rockFaellt` greift erst im 2. Bild).
@@ -143,4 +143,3 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Zauberwald-Wesen: Lage 2 zeigt noch die Stehfigur.
 - Idee: tägliche Tierwünsche (Herzen als Lohn), erst mit beiden absprechen.
 - Steffi: evtl. Export des Spielstands aus ihrer alten Version.
-- Entdeckerin (`natur`, Frisur `abenteuer`) braucht noch Feinschliff (Nisi, 23.12.).
