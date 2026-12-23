@@ -1513,3 +1513,11 @@ Falle: Flamingos waten im Flachwasser und sind dort nie `nass`, deshalb läuft `
 - Pyramide: Steinspitze statt Gold (samt Funkeln), vorn eine kleine ausgebrochene Öffnung mit dunklem Gang (`wuOeffnung`, `WU_LOCH`), man kann nicht rein.
 - Geprüft: `ek.py pruefen`, Tier-Lauf Tag/Nacht, Laufen/Springen an den geänderten Stellen (gleich wie vorher). Nicht geprüft: echtes Spiel, Handy.
 - Nisi hat die Bilder gesehen und das Hochladen freigegeben.
+
+## Lockenfee-Feinschliff: Schleifen, Haarstruktur, Jetpack raus (23.12., Nisi)
+- Die vier Schleifen schwebten neben den Zöpfen. Jetzt kommt ihr Platz aus denselben Daten wie der Gummi-Ring (`lockenSchleifen`); oben legt sich die äußere Schlaufe über den Zopf. Unter Zylinder und Strohhut oben keine (Krempe).
+- Haarstruktur: feine Rillen je Locke (`hForm`, zweite Rille `zweit` in den Zöpfen), Kappe hinten zum oberen Gummi gekämmt. Shader `haar4`: `aH.z` unter -1 = Glanzhaar mit Strähnchen. Die alten Frisuren sind pixelgleich.
+- Jetpack aus den Skins entfernt, alte Spielstände werden auf „Nichts“ gestellt.
+- Krone bei der Lockenfee schmaler und höher, damit sie nicht in die Schleifen sticht.
+- Geprüft: `ek.py pruefen`, Schleifen ganz nah auch mit Hüten. Nicht geprüft: Handy.
+- Nisi hat die Bilder gesehen und das Hochladen freigegeben.
