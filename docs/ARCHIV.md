@@ -1646,3 +1646,11 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - Erste Version realistisch (Steffi: passt stilistisch nicht zu Mondwolf und Waldweisem), dann im Spielstil: klare Rot-Braun-Flächen, großer Kopf, Bernsteinaugen mit Schlitzpupillen, Brauen, Kratznarben, weniger und größere Fangzähne mit Zahnfleischrand.
 - `trexNetze` (Worker, ca. 151.000 Dreiecke), `trexWaechter`: Beine mit Hüfte, Knie, Ferse, Zehen (Füße folgen dem echten Weg), Schwanz und Rumpf ein Netz mit Welle, Hals dreht weich mit. Die Netze werden pro Bild verbogen (Node ca. 1,5 ms), nur solange sichtbar.
 - Geprüft: Syntax, Wächter-Simulation in Node, Zähne dringen nirgends ein, eigener Vorschau-Renderer mit dem echten Spielcode. `pruefen`, laufendes Spiel und Handy nicht.
+
+## Einhörner mit dicken Locken, etwas breiter, neuer Waldkranz (23.12., Steffi „alle hochladen“, hochgeladen)
+- Nisi: Haare wirkten wie Zuckerwatte. Jede Strähne ist jetzt ein runder Strang mit Rillen und eingerollter Spitze (`locken()` in `ehKern`), darunter eine dünnere glatte Unterlage.
+- Im Schlaf (pose 1) Locken dünner und ohne Einrollen, sonst verknäulen sie sich.
+- Figur: Mittelding zwischen der alten und der Breite vom Zielbild.
+- Blüten-Einhorn: Blumenhalskette höher, Schmuck liegt auf den Locken.
+- Wald-Einhorn: neu modellierter Blumenkranz passend zur Frisur.
+- Am Handy und beim Reiten nicht getestet.

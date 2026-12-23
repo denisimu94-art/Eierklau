@@ -73,7 +73,7 @@ Wiedereinbau erst nach Rückfrage.
 - **Eier** (Steffis Bild, 22.12.): Farbe = Seltenheit, nicht Biom. Ändern nur in `eiNetze`.
 - **Tierschilder** (Nisi, 23.12.): nur über dem angetippten Tier.
 - **Rosa Kakadu** (Steffi, 23.12.): Haube gehört zum Kopfnetz (`kopfH`), nie aufsetzen; Schnabel schlank; Flügel flach.
-- **Einhörner** (Steffi, 23.12. „wunderschön“): feine Hufe und Fesselbehang gewünscht (Ausnahme zu „Füße simpel“), Sattel je Einhorn. Nicht ohne Wunsch ändern.
+- **Einhörner** (Steffi, 23.12. „wunderschön“): dicke Locken (Nisi), feine Hufe, Fesselbehang (Ausnahme zu „Füße simpel“), Sattel je Einhorn. Nicht ohne Wunsch ändern.
 
 ## Gebiete im Gehege
 Draufsicht: rechts = +x, oben = Mauer (kleines z).

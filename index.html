@@ -6668,7 +6668,7 @@ function hirschGang(s,G,dt,v){const o=s.obj,u=o.userData,Q=o.position,sc=u.sc,t=
  if(K>0.01)o.rotation.z=Math.sin(p)*0.018*K}
 GANG['Kosmischer Hirsch']={zweibein:1,hirsch:1,A:0.37,L:0,beinL:1.55,hub:0.08,tempo:[0.8,1.1]};
 /* HIRSCH-GANG-ENDE */
-for(const v of UNIV)GANG[v.n]={v:[0.22,0.74],h:[0.29,-0.875],hy:1.25,r:0.24,zl:0.08};/* die neuen Einhörner traben */
+for(const v of UNIV)GANG[v.n]={v:[0.242,0.74],h:[0.311,-0.875],hy:1.195,r:0.25,zl:0.08};/* die neuen Einhörner traben */
 const GANG_A=new WeakMap();
 /* je Ecke: wie stark sie zum Bein gehört, ihr Taktversatz und die Lage der Hüfte */
 function gangAttr(G,pos,off){let a=GANG_A.get(pos);if(a)return a;const A=new Float32Array(pos.count*3),ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -14546,20 +14546,20 @@ const kegel=(a,b,ra,rb,sx=1)=>p=>{const q=[(p[0])/sx,p[1],p[2]],ab=sub(b,a),t=kl
 const smin=(a,b,k)=>{const h=kl(0.5+0.5*(b-a)/k);return b+(a-b)*h-k*h*(1-h)};
 const verein=(F,k)=>p=>{let d=F[0](p);for(let i=1;i<F.length;i++)d=smin(d,F[i](p),k);return d};
 const E=(px,py,xp,rx,ry,rz)=>ell(RUMPFL(S(px,py,xp)),[L(rx),L(ry),L(rz)]);
-const rumpfTeile=[E(1228,858,0,65,69,80),kegel(RUMPFL(S(1248,856)),RUMPFL(S(1372,848)),L(71),L(73),0.94),E(1390,842,0,80,83,77),E(1204,862,0,57,63,54)];
+const rumpfTeile=[E(1228,864,0,70,75,81),kegel(RUMPFL(S(1248,861.5)),RUMPFL(S(1372,852.5)),L(76.5),L(78),0.945),E(1390,845.5,0,82.5,86.5,78),E(1204,865,0,65.5,67.5,56.5)];
 const halsUnten=RUMPFL(S(1224,842)),halsMitte=liegt&&schlaf?mul(add(RUMPFL(S(1215,775)),KOPF(S(1205,745))),0.5):null,halsOben=KOPF(S(1172,688));
-if(halsMitte)rumpfTeile.push(kegel(halsUnten,halsMitte,L(54),L(40),0.8),kegel(halsMitte,halsOben,L(40),L(33),0.85));
-else rumpfTeile.push(kegel(halsUnten,halsOben,L(55),L(33),0.82));
+if(halsMitte)rumpfTeile.push(kegel(halsUnten,halsMitte,L(57),L(43),0.84),kegel(halsMitte,halsOben,L(43),L(35.5),0.885));
+else rumpfTeile.push(kegel(halsUnten,halsOben,L(58.5),L(36),0.86));
 const torsoF=verein(rumpfTeile,L(30));
 const cat=(P,N)=>{const M=P.length-1,o=[];for(let i=0;i<=N;i++){const u=i/N*M,k=Math.min(M-1,Math.floor(u)),t=u-k,a=P[Math.max(0,k-1)],b=P[k],c=P[k+1],d=P[Math.min(M,k+2)];
   o.push(b.map((_,q)=>0.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t*t+(3*b[q]-a[q]-3*c[q]+d[q])*t*t*t)))}return o};
 /* Beine: eine glatte Linie mit sanft abnehmender Dicke, weich mit dem Rumpf verbunden */
 const glattR=r=>{const o=r.slice();for(let i=1;i<r.length-1;i++)o[i]=(r[i-1]+2*r[i]+r[i+1])/4;return o};
-const BEIN={v:[[1208,880,27],[1198,912,24],[1200,950,17],[1202,996,12.4],[1202,1012,13],[1199,1040,10.4],[1195,1066,10.4],[1189,1092,11.4],[1184,1112,11]],
-            h:[[1400,868,44],[1416,910,36],[1436,954,23],[1459,988,16.5],[1464,1014,13],[1464,1048,10.6],[1465,1076,10.6],[1461,1100,12.4],[1458,1114,11.4]]};
-const BEINL={v:[[0.2,0.62,0.66,0.17],[0.26,0.4,0.92,0.135],[0.29,0.31,1.1,0.11],[0.34,0.32,0.95,0.09],[0.35,0.38,0.76,0.084]],h:[[0.22,0.7,-0.68,0.27],[0.39,0.48,-0.54,0.2],[0.47,0.35,-0.32,0.135],[0.5,0.3,-0.06,0.098],[0.5,0.38,0.14,0.084]]};
+const BEIN={v:[[1208,882,29.5],[1198,914,26.5],[1200,951,19.2],[1202,996,14.2],[1202,1012,14.8],[1199,1040,12],[1195,1066,12],[1189,1092,13],[1184,1112,12.4]],
+            h:[[1400,870,46],[1416,911,38.5],[1436,954,25.5],[1459,988,18.2],[1464,1014,14.7],[1464,1048,12.2],[1465,1076,12.2],[1461,1100,14],[1458,1114,12.8]]};
+const BEINL={v:[[0.215,0.62,0.66,0.18],[0.28,0.4,0.92,0.148],[0.315,0.31,1.1,0.121],[0.365,0.32,0.95,0.101],[0.375,0.38,0.76,0.094]],h:[[0.235,0.7,-0.68,0.28],[0.41,0.48,-0.54,0.213],[0.495,0.35,-0.32,0.148],[0.53,0.3,-0.06,0.109],[0.53,0.38,0.14,0.094]]};
 const beinPfad=(k,xp)=>liegt?BEINL[k].map(([x,y,z,r])=>[x*Math.sign(xp),y,z,r]):BEIN[k].map(([px,py,r],i)=>[...S(px,kurz(py),xp),L(r*(i?1.24:1))]);
-const BEINE=[];for(const k of['v','h'])for(const s of[-1,1]){let K=cat(beinPfad(k,s*(k==='v'?35:47)),22);for(let it=0;it<6;it++){const r=glattR(K.map(v=>v[3]));K=K.map((v,i)=>[v[0],v[1],v[2],r[i]])}BEINE.push({k,s,K})}
+const BEINE=[];for(const k of['v','h'])for(const s of[-1,1]){let K=cat(beinPfad(k,s*(k==='v'?38.5:50.5)),22);for(let it=0;it<6;it++){const r=glattR(K.map(v=>v[3]));K=K.map((v,i)=>[v[0],v[1],v[2],r[i]])}BEINE.push({k,s,K})}
 const kette=K=>{const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const v of K)for(let q=0;q<3;q++){mn[q]=Math.min(mn[q],v[q]-v[3]);mx[q]=Math.max(mx[q],v[q]+v[3])}
  const n=K.length-1,T=new Float64Array(n*16);for(let i=0;i<n;i++){const a=K[i],b=K[i+1],x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],r1=a[3],r2=b[3],l2=x*x+y*y+z*z,rr=r1-r2;T.set([a[0],a[1],a[2],x,y,z,r1,r2,l2,rr,l2-rr*rr,1/l2,a[0]+x/2,a[1]+y/2,a[2]+z/2,Math.sqrt(l2)/2+Math.max(r1,r2)+1e-6],i*16)}
  const mnx=mn[0],mny=mn[1],mnz=mn[2],mxx=mx[0],mxy=mx[1],mxz=mx[2];
@@ -14617,7 +14617,7 @@ const rumpfFarbe=(p,n)=>{let c=fellFarbe(p,n);const px=1320-p[2]/U,py=1147-p[1]/
  c=mix(c,hx(0xdccadf),0.55*ss(958,1100,py)*ss(0.1,-0.7,n[2]));
  return c};
 /* ---- Rumpf mit Hals ---- */
-netz(rumpfF,[-L(112),L(10),-L(175)],[L(112),L(545)+0.1,L(245)],0.022,rumpfFarbe,0.01);
+netz(rumpfF,[-L(140),-L(14),-L(182)],[L(140),L(545)+0.1,L(245)],0.022,rumpfFarbe,0.01);
 /* ---- Kopf: eigenes Netz, so bleibt die Kinnlinie sichtbar ---- */
 const RUMPF_ENDE=T.fell.p.length/9;
 {const MZ=S(VA.mzp[0]-11,VA.mzp[1]+1),backe=[-1,1].map(s=>KOPF(S(1127,702+VA.ey,s*42)));
@@ -14957,7 +14957,7 @@ const STILE={
  4:{K:0.05,sig:0.018,a1:0,a2:0,f1:1,s1:1,tief:0,hell:0,glanz:0.15,weiss:0.04,em:0.36},                /* Federweich */
  5:{K:0.03,sig:0.01,a1:0.0035,a2:0.001,f1:8,s1:5,tief:0.14,hell:0.3,glanz:0.6,weiss:0,em:0.34}};     /* wie gezeichnet */
 const S0={...STILE[ST],...(globalThis.S0X||{})};
-function huelle(S,h,{menge,seed}){saat=seed;const SPI=globalThis.SPIEL;if(SPI)h*=SPI.haar;
+function huelle(S,h,{menge,seed,glatt}){saat=seed;const SPI=globalThis.SPIEL;if(SPI)h*=SPI.haar;
  const seg=[];S.forEach((s,si)=>{let l=0;const Fr=rahmen(s.P);for(let j=0;j<s.P.length-1;j++){const a=s.P[j],b=s.P[j+1],d=len(sub(b,a));seg.push({a,b,ra:s.R[j],rb:s.R[j+1],si,l,d,F:Fr[j],ph:s.ph,k:s.k});l+=d}});
  const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const g of seg)for(const p of[g.a,g.b])for(let q=0;q<3;q++){mn[q]=Math.min(mn[q],p[q]-Math.max(g.ra,g.rb)-0.05);mx[q]=Math.max(mx[q],p[q]+Math.max(g.ra,g.rb)+0.05)}
  const n=mn.map((v,q)=>Math.ceil((mx[q]-v)/h)+1),[nx,ny,nz]=n,V=new Float32Array(nx*ny*nz).fill(0.06),I=(i,j,k)=>i+nx*(j+ny*k);
@@ -14994,6 +14994,7 @@ function huelle(S,h,{menge,seed}){saat=seed;const SPI=globalThis.SPIEL;if(SPI)h*
  const farbe=info.map((o,v)=>{const hell=Math.pow(Math.max(0,o.w1),5)*S0.hell+Math.pow(Math.max(0,o.w2),6)*S0.hell*0.6,tief=Math.pow(Math.max(0,-o.w1),2)*S0.tief,g=schein(N[v])*(0.75+0.25*o.w1);
    return o.c.map(x=>kl(misch(x*(1-tief),255,Math.min(0.85,S0.weiss+hell+g))/255))});
  const nh=N.map(nn=>norm3(add(nn,[0,0.3,0.1],1)));
+ if(glatt)for(const c of farbe)for(let q=0;q<3;q++)c[q]*=q===1?0.93:0.96; /* Unterlage zwischen den Locken: etwas dunkler */
  const tri=(p,n,c)=>{const f=vx(sub(p[1],p[0]),sub(p[2],p[0]));const o=dot(f,add(n[0],n[1]))<0?[0,2,1]:[0,1,2],t={p:[],n:[],c:[],g:[0,0,0],em:S0.em};for(const i of o){t.p.push(...p[i]);t.n.push(...n[i]);t.c.push(...c[i])}haar.push(t)};
  const tri2=(p,m,c)=>{for(const o of[[0,1,2],[0,2,1]]){const t={p:[],n:[],c:[],g:[0,0,0],em:S0.em};for(const i of o){t.p.push(...p[i]);t.n.push(...m);t.c.push(...c[i])}haar.push(t)}};
  if(SPI){const um=(v,g)=>{const p=P[v],ab=sub(g.b,g.a),t=dot(sub(p,g.a),ab)/(g.d*g.d+1e-12),r=sub(p,add(g.a,ab,t));return[Math.atan2(dot(r,g.F.e2),dot(r,g.F.e1))/6.2832,(g.l+t*g.d)*1.6]};
@@ -15012,7 +15013,7 @@ function huelle(S,h,{menge,seed}){saat=seed;const SPI=globalThis.SPIEL;if(SPI)h*
    let alt=null;for(let j=0;j<=ns;j++){const u=j/ns,tg=norm3(sub(W[Math.min(ns,j+1)],W[Math.max(0,j-1)])),e=norm3(vx(tg,ns2[j])),b=br*Math.max(0,Math.sin(Math.PI*(0.12+0.88*u)))**0.7*(u>1-sp?(1-u)/sp:1)+0.0002,m=norm3(add(ns2[j],[0,0.3,0.1],1)),
        hier={l:add(W[j],e,-b),r:add(W[j],e,b),m,c:c(u,schein(ns2[j]))};
      if(alt){tri([alt.l,alt.r,hier.r],[alt.m,alt.m,hier.m],[alt.c,alt.c,hier.c]);tri([alt.l,hier.r,hier.l],[alt.m,hier.m,hier.m],[alt.c,hier.c,hier.c])}alt=hier}};
- if(ST===1){/* Seide: lange, ganz feine Haare in Flussrichtung */
+ if(ST===1&&!glatt){/* Seide: lange, ganz feine Haare in Flussrichtung */
    wurzeln(SPI?SPI.st:7000,w=>{const x=(zuf()-0.42)*0.34,hb=0.004+0.012*zuf()*zuf();schmieg(w,{L:(0.11+0.12*zuf())*(SPI?1.1:1),br:(0.0022+0.001*zuf())*(SPI?SPI.stB:1),seg:SPI?4:6,hub:u=>hb*(0.4+u)*(SPI?0.4:1),c:(u,g)=>ton(ton(w.col,SPI?x*0.4:x),g*0.7+0.1*u),sp:0.5,frei:!SPI&&zuf()<0.06?0.7:0})})}
  if(ST===2){/* Zuckerwatte: hauchfeiner, kringelnder Flaum */
    wurzeln(15000,w=>{let p=add(w.p,w.n,-0.003),d=norm3(add(add(w.t,w.n,0.25+0.8*zuf()),[zuf()-0.5,zuf()-0.5,zuf()-0.5],1.7));const L=0.04+0.07*zuf()*zuf()+0.01,br=0.0011+0.0007*zuf(),
@@ -15030,7 +15031,7 @@ function huelle(S,h,{menge,seed}){saat=seed;const SPI=globalThis.SPIEL;if(SPI)h*
      for(let s=0;s<5;s++)for(let i=0;i<2;i++){const a=R[s],b=R[s+1];tri([a.pts[i],a.pts[i+1],b.pts[i+1]],[a.m,a.m,b.m],[cf(a,i),cf(a,i+1),cf(b,i+1)]);tri([a.pts[i],b.pts[i+1],b.pts[i]],[a.m,b.m,b.m],[cf(a,i),cf(b,i+1),cf(b,i)])}})}
  if(ST===5){/* wie gezeichnet: glatte Strähnchen mit hellen und dunklen Linien, Glanz, spitze Enden */
    wurzeln(1300,w=>{const r=zuf(),x=r<0.4?-0.1-0.06*zuf():r<0.75?0.3+0.2*zuf():0.06,hb=0.004+0.005*zuf();schmieg(w,{L:0.16+0.2*zuf(),br:0.0032+0.0035*zuf(),seg:10,hub:u=>hb,c:(u,g)=>ton(ton(w.col,x),g*0.8),sp:0.55,frei:zuf()<0.05?0.75:0})})}
- if(ST===1)spitzen(S,menge);
+ if(ST===1&&!glatt)spitzen(S,menge);
  console.log('huelle: Netz',T.length)}
 /* feine, spitz zulaufende Haarspitzen am Ende jeder Strähne */
 function spitzen(S,menge){const SPI=globalThis.SPIEL;const tri2=(p,m,c)=>{for(const o of[[0,1,2],[0,2,1]]){const q={p:[],n:[],c:[],g:[0,0,0],em:S0.em};for(const i of o){q.p.push(...p[i]);q.n.push(...m);q.c.push(...c[i])}haar.push(q)}};S.forEach(s=>{const n=s.P.length-1,achse=v=>{const x=kl(v)*n,i=Math.min(n-1,Math.floor(x));return[lp(s.P[i],s.P[i+1],x-i),misch(s.R[i],s.R[i+1],x-i)]},
@@ -15043,15 +15044,81 @@ function spitzen(S,menge){const SPI=globalThis.SPIEL;const tri2=(p,m,c)=>{for(co
    const x=(zuf()-0.45)*0.22,c=u=>col.map(v=>kl(x+0.12*u>0?misch(v,1,x+0.12*u):v*(1+x+0.12*u)));let alt=null;
    for(let j=0;j<=ns;j++){const u=j/ns,tg=norm3(sub(pts[Math.min(ns,j+1)],pts[Math.max(0,j-1)])),e=norm3(vx(tg,nn[j])),b=0.0031*(1-u**2)*(SPI?SPI.spB:1)+0.0002,h={l:add(pts[j],e,-b),r:add(pts[j],e,b),m:nn[j],c:c(u)};
      if(alt){tri2([alt.l,alt.r,h.r],h.m,[alt.c,alt.c,h.c]);tri2([alt.l,h.r,h.l],h.m,[alt.c,h.c,h.c])}alt=h}}})}
+/* ---- Dicke Locken wie bei der Spielfigur (23.12.): jede Strähne ein eigener runder Strang mit Rillen und eingerollter Spitze ---- */
+function locken(S,{dick=1,curl=1,M=12}={}){
+ const LI=norm3([0.15,0.8,0.6]),schein=n=>Math.pow(Math.max(0,dot(n,LI)),9)*0.55;
+ S.forEach((s,si)=>{const n0=s.P.length-1;let ges=0;for(let j=0;j<n0;j++)ges+=len(sub(s.P[j+1],s.P[j]));
+   if(ges<0.06)return;
+   const ende=[],re=[];const rMax=Math.max(...s.R);
+   /* eingerollte Spitze: vom Körper weg, in sich zurück */
+   if(curl&&ges>0.34&&rMax>0.042&&s.P[n0][1]<2.55){const a=s.P[n0],t0=norm3(sub(a,s.P[n0-2])),aus=grad3(a);let o=sub(aus,mal(t0,dot(aus,t0)));o=norm3(len(o)<1e-4?[1,0,0]:o);
+     const rk=Math.min(0.064,0.03+rMax*0.42)*curl;for(let i=1;i<=12;i++){const u=i/12,w=u*4.3,rr=rk*(1-0.55*u);
+       ende.push(add(add(a,t0,Math.sin(w)*rr),o,rk-Math.cos(w)*rr));re.push(s.R[n0])}}
+   const P=s.P.concat(ende),Rr=s.R.concat(re),n=P.length-1,L=[0];for(let j=1;j<=n;j++)L.push(L[j-1]+len(sub(P[j],P[j-1])));const GL=L[n];
+   const N=Math.max(12,Math.min(52,Math.round(GL/0.031)));const C=[],R=[],Sx=[];let k=0;
+   for(let j=0;j<=N;j++){const x=GL*j/N;while(k<n-1&&L[k+1]<x)k++;const f=kl((x-L[k])/(L[k+1]-L[k]||1));C.push(lp(P[k],P[k+1],f));
+     const v=j/N,duenn=s.f?misch(s.f[Math.min(k,n0)],s.f[Math.min(k+1,n0)],f):1;let r=misch(Rr[k],Rr[k+1],f);r=Math.max(r,rMax*0.74)*(0.42+0.58*SS(0,0.18,v))*(1-(rMax>0.042?0.86:0.8)*Math.pow(SS(0.74,1,v),1.4));R.push(Math.max(0.008,r*dick*duenn));Sx.push(x)}
+   const Fr=rahmen(C),V=[];
+   for(let j=0;j<=N;j++){const v=j/N,F=Fr[j];let r=R[j],ring;
+     for(let it=0;it<4;it++){ring=[];for(let i=0;i<M;i++){const th=i/M*6.2832,q=Math.cos(3*th+Sx[j]*7.5+si*2.1),rr=r*(1+0.095*q);
+           ring.push({p:add(add(C[j],F.e1,Math.cos(th)*rr),F.e2,Math.sin(th)*rr),q,th})}
+       if(!ring.some(a=>imAuge(a.p)))break;r*=0.62}
+     V.push(ring)}
+   const col=FARBE[s.k].map(x=>x/255);
+   for(let j=0;j<=N;j++){const v=j/N,aussen=grad3(C[j]);for(let i=0;i<M;i++){const a=V[j][i],du=sub(V[Math.min(N,j+1)][i].p,V[Math.max(0,j-1)][i].p),dv=sub(V[j][(i+1)%M].p,V[j][(i+M-1)%M].p);
+       let nn=norm3(vx(du,dv));if(dot(nn,sub(a.p,C[j]))<0)nn=mal(nn,-1);a.n=norm3(add(nn,[0,0.16,0.05],1));
+       const hell=Math.pow(Math.max(0,a.q),3)*0.2+schein(nn)*0.42+0.18*SS(0.55,1,v)+0.07,tief=Math.pow(Math.max(0,-a.q),1.4)*0.11+(1-SS(0,0.16,v))*0.06+Math.max(0,-dot(nn,aussen))*0.07;
+       a.c=col.map((x,q)=>kl(misch(x*(1-tief*(q===1?1.25:1)),1,Math.min(0.7,hell))))}}
+   const eck=[],aus=(a,b,c)=>{const p=[a.p,b.p,c.p],nn=[a.n,b.n,c.n],cc=[a.c,b.c,c.c],f=vx(sub(p[1],p[0]),sub(p[2],p[0])),o=dot(f,add(nn[0],nn[1]))<0?[0,2,1]:[0,1,2],t={p:[],n:[],c:[],g:[0,0,0],em:0.3,tx:[],locke:1};
+     const uv=[a,b,c].map(x=>[x.u,x.w]);for(const i of[1,2]){if(uv[i][0]-uv[0][0]>0.5)uv[i][0]-=1;if(uv[0][0]-uv[i][0]>0.5)uv[i][0]+=1}
+     for(const i of o){t.p.push(...p[i]);t.n.push(...nn[i]);t.c.push(...cc[i]);t.tx.push(uv[i])}haar.push(t)};
+   for(let j=0;j<=N;j++)for(let i=0;i<M;i++){V[j][i].u=i/M;V[j][i].w=Sx[j]*1.6}
+   for(let j=0;j<N;j++)for(let i=0;i<M;i++){const a=V[j][i],b=V[j][(i+1)%M],c=V[j+1][(i+1)%M],d=V[j+1][i];aus(a,b,c);aus(a,c,d)}
+   /* Enden zu */
+   for(const[j,r]of[[0,-1],[N,1]]){const t=norm3(sub(C[Math.min(N,j+1)],C[Math.max(0,j-1)])),m={p:add(C[j],t,r*R[j]*0.9),n:mal(t,r),c:V[j][0].c,u:0.5,w:Sx[j]*1.6};
+     for(let i=0;i<M;i++){const a=V[j][i],b=V[j][(i+1)%M];m.u=(i+0.5)/M;aus(a,b,{...m})}}})}
 /* mit Sattel: oben am Hals auffüllen, damit die Mähne nicht gerade abgeschnitten wirkt */
 if(globalThis.SATTEL){for(const[Q,F,R,ph]of[
   [[[0.06,3.22,0.78],[0.12,3.02,0.5],[0.15,2.8,0.43],[0.18,2.58,0.46],[0.2,2.36,0.41],[0.24,2.14,0.45],[0.27,1.98,0.38]],['t','b','t'],[0.03,0.062,0.07,0.066,0.058,0.042,0.008],0.4],
   [[[0.0,3.18,0.72],[0.04,2.96,0.45],[0.06,2.72,0.4],[0.08,2.5,0.37],[0.1,2.3,0.41],[0.12,2.1,0.39],[0.14,1.96,0.33]],['l','t'],[0.025,0.055,0.062,0.06,0.05,0.036,0.006],2.6],
   [[[0.17,3.1,0.7],[0.23,2.9,0.47],[0.27,2.68,0.48],[0.29,2.46,0.42],[0.31,2.24,0.49],[0.33,2.04,0.44]],['g','r','g'],[0.022,0.05,0.058,0.05,0.034,0.006],4.3]]){
   const C=glatt3(Q,56);locke(mähne,{C,R:v=>lin(R,v),F,amp:v=>0.05*SS(0.08,0.4,v)*(1-0.4*SS(0.8,1,v)),dreh:3,phase:ph})}}
-huelle(mähne,0.011,{menge:1,seed:11});
+/* Strähnen anheben: was in Hals, Körper oder Sattel steckte, liegt jetzt obendrauf (gilt für Unterlage und Locken) */
+function heben(S){const NAMEN={sattel:1,samt:1,leder:1,gold:1,stein:1,seide:1,tex:1},SG=new Map(),SK=(x,y,z)=>x+','+y+','+z;
+ if(globalThis.SATTEL)for(const[mm,B]of Object.entries(T0.rumpf)){if(!NAMEN[mm])continue;for(let i=0;i<B.p.length;i+=3){const v=[B.p[i],B.p[i+1],B.p[i+2]],h=koerper(v);if(h>0.3)continue;const f=add(v,grad3(v),-h),k=SK(Math.floor(f[0]/0.12),Math.floor(f[1]/0.12),Math.floor(f[2]/0.12));let L_=SG.get(k);if(!L_)SG.set(k,L_=[]);L_.push([f,h])}}
+ const satt=(c,d,r)=>{if(!SG.size)return 0;const f=add(c,grad3(c),-d),g=f.map(v=>Math.floor(v/0.12));let h=0;
+   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let e=-1;e<2;e++)for(const[p,q]of SG.get(SK(g[0]+a,g[1]+b,g[2]+e))||[])if(q>h&&len(sub(p,f))<r+0.05)h=q;return h};
+ S.forEach((s,si)=>{const n=s.P.length-1;if(n<3)return;const L_=[0];for(let j=1;j<=n;j++)L_.push(L_[j-1]+len(sub(s.P[j],s.P[j-1])));const GL=L_[n]||1;
+   const H_=s.P.map((c,j)=>{const d=koerper(c);if(d>0.45)return 0;const r=s.R[j],h=satt(c,d,r),soll=h>0?h+r*1.05:r*0.75;return Math.max(0,soll+(si%4)*0.014-d)*SS(0.02,0.16,L_[j]/GL)});
+   for(let it=0;it<8;it++){const o=H_.slice();for(let j=1;j<n;j++)H_[j]=Math.max(o[j]*0.92,(o[j-1]+o[j]+o[j+1])/3)}
+   s.P=s.P.map((c,j)=>H_[j]>0.001?add(c,grad3(c),H_[j]):c)})}
+/* Pony-Linie von der Seite und weiche Kante vor dem Sattel: auf die Bahnen angewandt (Maße wie unten für die Unterlage) */
+function ausweichen(S){const zF=y=>y<3.13?1.43:y<3.25?1.43+(y-3.13)*0.08:y<3.36?1.44-(y-3.25)*0.45:1.39-(y-3.36)*1.0,
+ TB=[[1.0,0.27],[2.0,0.33],[2.2,0.36],[2.45,0.31],[2.92,0.30],[3.12,0.40],[3.35,0.62],[3.6,0.62]],zb=y=>{let i=0;while(i<TB.length-2&&y>TB[i+1][0])i++;const[a,u]=TB[i],[b,v]=TB[i+1];return u+(v-u)*Math.max(0,Math.min(1,(y-a)/(b-a)))+0.032*Math.sin(y*17+0.6)};
+ for(const s of S)s.P=s.P.map((p,a)=>{let[x,y,z]=p;const r=s.R[a];
+   if(y>2.62&&y<3.8){const F=zF(y),an=F-0.24,zz=z+r*0.8;if(zz>an)z-=(zz-(an+(F-an)*Math.tanh((zz-an)/(F-an))))*SS(2.62,2.86,y)}
+   if(T0.hilf.sattel&&y>1.2&&y<3.4){const B=zb(y),za=B+0.1,zz=z-r*0.8;if(zz<za){const w_=za-B+0.035;z+=za-w_*Math.tanh((za-zz)/w_)-zz}}
+   return[x,y,z]})}
+ausweichen(mähne);
+heben(mähne);heben(schwanz);
+function entzerren(S){const kr_=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],da=[];
+ S.forEach((s,si)=>{const n=s.P.length-1;
+   for(const t of da)if(t.k===s.k){let z=0;s.P.forEach((p,a)=>{if(t.P.some((v,b)=>len(sub(p,v))<0.03&&Math.abs(s.R[a]-t.R[b])<0.025))z++});if(z>s.P.length*0.7)return}
+   da.push(s)});
+ /* Stränge, die fast mittig ineinander steckten, flimmerten: der dünnere macht sich dort klein und verschwindet im dickeren (dicke zuerst) */
+ const fertig=[];
+ for(const s of[...da].sort((a,b)=>Math.max(...b.R)-Math.max(...a.R))){const n=s.P.length-1;
+   let f=s.P.map((p,a)=>{let g=1;const ri=s.R[a];for(const t of fertig){let best=0.12,b_=-1;for(let b=0;b<t.P.length;b++){const d=len(sub(p,t.P[b]));if(d<best){best=d;b_=b}}
+       if(b_<0)continue;const rj=t.R[b_]*t.f[b_],raus=best+1.25*ri*g-1.08*rj;
+       if(best<0.55*rj&&raus<0.045)g=Math.min(g,Math.max(0.08,(1.0*rj-best)/(1.25*ri)))}return g});
+   for(let it=0;it<3;it++){const o=f;f=o.map((v,a)=>Math.min(v,(o[Math.max(0,a-1)]+2*v+o[Math.min(n,a+1)])/4))}
+   s.f=f;fertig.push(s)}
+ S.length=0;S.push(...da)}
+entzerren(mähne);entzerren(schwanz);
+const duenner=S=>S.map(s=>({...s,R:s.R.map(r=>r*0.45)}));
+huelle(duenner(mähne),0.0145,{menge:1,seed:11,glatt:1});locken(mähne,{dick:pose===1?0.9:1.24,curl:pose===1?0:1});
 globalThis.MAEHNE_ENDE=haar.length;
-huelle(schwanz,0.016,{menge:0.75,seed:23});
+huelle(duenner(schwanz),0.021,{menge:0.75,seed:23,glatt:1});locken(schwanz,{dick:1.12,curl:pose===1?0.5:1.15,M:15});
 }
 
 const KG=+(process.env.KG||1.07),KP=[0,(1147-712)*U,(1320-1165)*U];
@@ -15080,15 +15147,15 @@ for(const teil of[TL.rumpf,...TL.beine])for(const[mm,gl,em,gz]of[['fell',0,0.16,
 /* Pony von der Seite flacher (Steffis Linie): nur nach hinten, von vorne bleibt er gleich */
 {const zF=y=>y<3.13?1.43:y<3.25?1.43+(y-3.13)*0.08:y<3.36?1.44-(y-3.25)*0.45:1.39-(y-3.36)*1.0,
  kf=p=>T0.hilf.koerper(p);
- for(const t of haar.slice(0,globalThis.MAEHNE_ENDE))for(let i=0;i<3;i++){const x=t.p[3*i],y=t.p[3*i+1],z=t.p[3*i+2];if(y<2.62||y>3.8)continue;const F=zF(y),an=F-0.24;if(z<=an)continue;
+ for(const t of haar.slice(0,globalThis.MAEHNE_ENDE))if(!t.locke)for(let i=0;i<3;i++){const x=t.p[3*i],y=t.p[3*i+1],z=t.p[3*i+2];if(y<2.62||y>3.8)continue;const F=zF(y),an=F-0.24;if(z<=an)continue;
   const w=SS(2.62,2.86,y),ziel=an+(F-an)*Math.tanh((z-an)/(F-an));let q=z+(ziel-z)*w;while(q<z&&kf([x,y,q])<0.014)q+=0.004;t.p[3*i+2]=Math.min(q,z)}}
 if(T0.hilf.sattel){const S_=T0.hilf.sattel,f=S_.torsoF;
  /* mit Sattel: die Mähne endet in einer weichen Wellenlinie vor dem Sattel (der Schweif bleibt) */
  const TB=[[1.0,0.27],[2.0,0.33],[2.2,0.36],[2.45,0.31],[2.92,0.30],[3.12,0.40],[3.35,0.62],[3.6,0.62]],zb=y=>{let i=0;while(i<TB.length-2&&y>TB[i+1][0])i++;const[a,u]=TB[i],[b,v]=TB[i+1];return u+(v-u)*Math.max(0,Math.min(1,(y-a)/(b-a)))+0.032*Math.sin(y*17+0.6)};
  const maehne=haar.slice(0,globalThis.MAEHNE_ENDE);
- for(const t of maehne)for(let i=0;i<3;i++){const y=t.p[3*i+1],z=t.p[3*i+2],B=zb(y),za=B+0.1;if(y>1.2&&y<3.4&&z<za){const r=za-B+0.035;t.p[3*i+2]=za-r*Math.tanh((za-z)/r)}}
+ for(const t of maehne)if(!t.locke)for(let i=0;i<3;i++){const y=t.p[3*i+1],z=t.p[3*i+2],B=zb(y),za=B+0.1;if(y>1.2&&y<3.4&&z<za){const r=za-B+0.035;t.p[3*i+2]=za-r*Math.tanh((za-z)/r)}}
 const SS_=(a,b,x)=>{const q=Math.min(1,Math.max(0,(x-a)/(b-a)));return q*q*(3-2*q)};
- for(const t of maehne)for(let i=0;i<3;i++){const p=[t.p[3*i],t.p[3*i+1],t.p[3*i+2]],dz=Math.abs(p[2]-S_.zc);if(dz>0.62||p[2]<S_.zc-0.36||p[1]<S_.unten-0.2||Math.abs(p[0])>0.8)continue;
+ for(const t of maehne)if(!t.locke)for(let i=0;i<3;i++){const p=[t.p[3*i],t.p[3*i+1],t.p[3*i+2]],dz=Math.abs(p[2]-S_.zc);if(dz>0.62||p[2]<S_.zc-0.36||p[1]<S_.unten-0.2||Math.abs(p[0])>0.8)continue;
   const b=f(p),e=hyp(p[0]/0.4,(p[2]-S_.zc)/0.44),innenSitz=(1-SS_(0.95,1.3,e))*(1-SS_(S_.zc+0.3,S_.zc+0.41,p[2])),innenDecke=(1-SS_(0.4,0.55,dz))*SS_(S_.unten-0.18,S_.unten+0.02,p[1]);
   const vorne=SS_(S_.zc+0.36,S_.zc+0.46,p[2]),ziel=Math.max((0.095-0.08*vorne)*innenDecke,(S_.sh(p[0],p[2])+0.02)*innenSitz);if(b>=ziel||ziel<=0)continue;
   const g=[0,1,2].map(k=>{const a=p.slice(),c=p.slice();a[k]+=0.01;c[k]-=0.01;return f(a)-f(c)}),l=hyp(...g)||1,d=ziel-b+Math.max(0,Math.min(0.02,b*0.3));
@@ -15101,9 +15168,12 @@ ziel=G.k;
 const V3={add:(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],x:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],n:a=>{const l=hyp(...a)||1;return a.map(v=>v/l)}};
 const{add,sub,dot,x:kx,n:no}=V3,H=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],mi=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const alle=[];for(const t of haar)alle.push(t.p);for(const k of['fell']){const B=T0.rumpf[k];for(let i=0;i<B.p.length;i+=9)alle.push(B.p.slice(i,i+9))}
-const treffer=(o,d)=>{let best=1e9;for(const p of alle){const e1x=p[3]-p[0],e1y=p[4]-p[1],e1z=p[5]-p[2],e2x=p[6]-p[0],e2y=p[7]-p[1],e2z=p[8]-p[2],hx=d[1]*e2z-d[2]*e2y,hy=d[2]*e2x-d[0]*e2z,hz=d[0]*e2y-d[1]*e2x,a=e1x*hx+e1y*hy+e1z*hz;if(a>-1e-12&&a<1e-12)continue;const f=1/a,sx=o[0]-p[0],sy=o[1]-p[1],sz=o[2]-p[2],u=f*(sx*hx+sy*hy+sz*hz);if(u<0||u>1)continue;const qx=sy*e1z-sz*e1y,qy=sz*e1x-sx*e1z,qz=sx*e1y-sy*e1x,v=f*(d[0]*qx+d[1]*qy+d[2]*qz);if(v<0||u+v>1)continue;const t=f*(e2x*qx+e2y*qy+e2z*qz);if(t>0&&t<best)best=t}return best<1e9?add(o,d,best):null};
+const treffer=(o,d,liste=alle)=>{let best=1e9;for(const p of liste){const e1x=p[3]-p[0],e1y=p[4]-p[1],e1z=p[5]-p[2],e2x=p[6]-p[0],e2y=p[7]-p[1],e2z=p[8]-p[2],hx=d[1]*e2z-d[2]*e2y,hy=d[2]*e2x-d[0]*e2z,hz=d[0]*e2y-d[1]*e2x,a=e1x*hx+e1y*hy+e1z*hz;if(a>-1e-12&&a<1e-12)continue;const f=1/a,sx=o[0]-p[0],sy=o[1]-p[1],sz=o[2]-p[2],u=f*(sx*hx+sy*hy+sz*hz);if(u<0||u>1)continue;const qx=sy*e1z-sz*e1y,qy=sz*e1x-sx*e1z,qz=sx*e1y-sy*e1x,v=f*(d[0]*qx+d[1]*qy+d[2]*qz);if(v<0||u+v>1)continue;const t=f*(e2x*qx+e2y*qy+e2z*qz);if(t>0&&t<best)best=t}return best<1e9?add(o,d,best):null};
 /* Stelle aus Bildkoordinaten: s=Seite (+1/-1), schräg = wie weit der Strahl von vorne kommt */
-const ort=(px,py,s,vorn=0)=>{const SA_=process.env.SATTEL&&T0.hilf.sattel;if(SA_&&px>1245&&px<1300&&py<900)px=1238;const ziel=[0,(1147-py)*U,(1320-px)*U],d=no([-s,0,-vorn]),o=add(ziel,d,-2.5),p=treffer(o,d);if(!p)return null;if(SA_&&p[1]>SA_.unten-0.12&&p[2]<SA_.zc+0.43&&p[2]>SA_.zc-0.6)return null;const n=no([s,0.12,vorn]);return{p,n}};
+const ort=(px,py,s,vorn=0)=>{const SA_=process.env.SATTEL&&T0.hilf.sattel;if(SA_&&px>1245&&px<1300&&py<900)px=1238;const ziel=[0,(1147-py)*U,(1320-px)*U],d=no([-s,0,-vorn]),o=add(ziel,d,-2.5);let p=treffer(o,d);if(!p)return null;
+ /* Schmuck auf den Locken: obenauf, nicht in der Rille zwischen zwei Strängen */
+ {const HA=alle.slice(0,haar.length),h0=treffer(o,d,HA);if(h0&&Math.abs(dot(sub(h0,p),d))<0.002){const[e1,e2]=rahmen(d),t0=dot(sub(p,o),d);let tm=t0;for(let k=0;k<8;k++){const a=k*0.785,h=treffer(add(add(o,e1,Math.cos(a)*0.045),e2,Math.sin(a)*0.045),d,HA);if(h){const th=dot(sub(h,o),d);if(th<tm&&th>t0-0.09)tm=th}}p=add(o,d,tm)}}
+ if(SA_&&p[1]>SA_.unten-0.12&&p[2]<SA_.zc+0.43&&p[2]>SA_.zc-0.6)return null;const n=no([s,0.12,vorn]);return{p,n}};
 const rahmen=n=>{const e1=no(kx([0,1,0],n));return[e1,kx(n,e1)]};
 const dreieck=(a,b,c,n,ca,cb,cc,em,unlit)=>{for(const o of[[a,b,c,ca,cb,cc],[a,c,b,ca,cc,cb]]){ecke(o[0],n,o[3],em,unlit);ecke(o[1],n,o[4],em,unlit);ecke(o[2],n,o[5],em,unlit)}};
 let z=5;const zu=()=>(z=(z*16807)%2147483647)/2147483647;
@@ -15118,18 +15188,47 @@ const kuppel=(c,n,r,col,hell,em)=>{const[e1,e2]=rahmen(n),M=14,R=5,P=(i,j)=>{con
 const zacken=(c,n,r,ecken,innen,mitte,aussen,dreh=0)=>{const[e1,e2]=rahmen(n),Q=(k)=>{const a=dreh+k/(ecken*2)*6.2832+1.5708,rr=k%2?r*innen:r;return add(add(c,e1,Math.cos(a)*rr),e2,Math.sin(a)*rr)};
  for(let k=0;k<ecken*2;k++)dreieck(add(c,n,0.004),Q(k),Q(k+1),n,mitte,k%2?mitte:aussen,(k+1)%2?mitte:aussen,0,1)};
 if(TIER==='wald'){
- const BLATT=[[H(0x356b28),H(0x76ac44)],[H(0x4c8a32),H(0x9ccc5c)],[H(0x40782c),H(0x88bc4c)]];
- const BLUETE=[[H(0xffe9a8),H(0xffffff)],[H(0xf79aa8),H(0xffdede)],[H(0xf6b42c),H(0xffec9c)]];
- const laub=(p,n,w,len,k)=>{const[c0,c1]=BLATT[k%3];blatt(p,n,w,len,len*0.36,c0,c1,0.012,0.2);
-  const[e1,e2]=rahmen(n),d=add(e1.map(v=>v*Math.cos(w)),e2,Math.sin(w)),q=kx(n,d),a=add(add(p,n,0.006),d,len*0.06),b=add(add(p,n,0.012),d,len*0.78);
-  dreieck(add(a,q,len*0.028),add(a,q,-len*0.028),b,n,c0,c0,c0,0.2,0)};
- /* Blüte: fünf runde Blütenblätter mit Kerbe, gewölbte Mitte mit Staubgefäßen */
- const rundblatt=(c,n,w,len,br,c0,c1,heb)=>{const[e1,e2]=rahmen(n),d=add(e1.map(v=>v*Math.cos(w)),e2,Math.sin(w)),q=kx(n,d),N=10,
-   rand=s=>Array.from({length:N+1},(_,i)=>{const t=i/N,b=br*Math.sqrt(Math.max(0,1-((t-0.57)/0.45)**2))+0.004*(t<0.2?1:0),l=t-(1-Math.abs(s))*0.07*t**4;return add(add(add(c,d,len*l),q,b*s),n,heb*t*t+0.006*Math.abs(s)*t)}),L=rand(1),M=rand(0),R=rand(-1);
-  for(let i=0;i<N;i++){const f=k=>mi(c0,c1,Math.min(1,k/N*1.5)),n1=no(add(n,q,0.3)),n2=no(add(n,q,-0.3));
-   dreieck(M[i],L[i],L[i+1],n1,f(i),f(i),f(i+1),0.32,0);dreieck(M[i],L[i+1],M[i+1],n1,f(i),f(i+1),f(i+1),0.32,0);dreieck(M[i],R[i+1],R[i],n2,f(i),f(i+1),f(i),0.32,0);dreieck(M[i],M[i+1],R[i+1],n2,f(i),f(i+1),f(i+1),0.32,0)}};
- const bluemchen=(p,n,r,f,dreh)=>{const[c0,c1]=BLUETE[f],[e1,e2]=rahmen(n);for(let k=0;k<5;k++)rundblatt(add(p,n,k*0.0009),n,dreh+k*1.2566,r,r*0.56,c0,c1,r*0.3);
-  kuppel(add(p,n,0.01),n,r*0.24,H(0xe89a18),H(0xffe060),0.32);for(let k=0;k<6;k++){const w=dreh+k*1.047+0.5;kuppel(add(add(add(p,e1,Math.cos(w)*r*0.31),e2,Math.sin(w)*r*0.31),n,0.013),n,r*0.065,H(0xd98018),H(0xffc840),0.3)}};
+ const BLATT=[[H(0x2f6a2a),H(0x7fb648)],[H(0x437f2e),H(0xa6d45e)],[H(0x5a8a30),H(0xc2da72)]];
+ /* Blütenfarben: 0 weiß, 1 rosé, 2 buttergelb (je [innen, außen]) */
+ const BLUETE=[[H(0xffd976),H(0xfffdf6)],[H(0xf58c94),H(0xffd9d2)],[H(0xf8ae2c),H(0xffe9a0)]];
+ const ROSE=[[H(0xe96f74),H(0xf9a79e)],[H(0xf28a86),H(0xffc3b6)],[H(0xf8a596),H(0xffe0d4)]];
+ /* 23.12. (Nisi): alles am Kranz ist jetzt rund und dick modelliert wie die Locken, nichts mehr hauchdünn.
+    Grundform: ein plattgedrückter Schlauch entlang einer Achse. form_(u,cos,sin) gibt den Punkt. */
+ const wulst=(NU,NP,form_,farbe,mitte,em)=>{const P=[],N=[];
+  for(let i=0;i<=NU;i++){const u=i/NU;P.push([]);for(let j=0;j<NP;j++){const a=j/NP*6.2832;P[i].push(form_(u,Math.cos(a),Math.sin(a)))}}
+  for(let i=0;i<=NU;i++){N.push([]);const m=mitte(Math.min(0.97,Math.max(0.03,i/NU)));for(let j=0;j<NP;j++){
+    const du=sub(P[Math.min(NU,i+1)][j],P[Math.max(0,i-1)][j]),dv=sub(P[i][(j+1)%NP],P[i][(j+NP-1)%NP]);let n_=kx(dv,du);
+    if(hyp(...n_)<1e-9)n_=sub(P[i][j],m);n_=no(n_);if(dot(n_,sub(P[i][j],m))<0)n_=n_.map(v=>-v);N[i].push(n_)}}
+  const tri=(A,B,C)=>{const a=P[A[0]][A[1]],b=P[B[0]][B[1]],c=P[C[0]][C[1]];const f=kx(sub(b,a),sub(c,a));if(hyp(...f)<1e-10)return;
+    const s=add(add(N[A[0]][A[1]],N[B[0]][B[1]],1),N[C[0]][C[1]],1),l=dot(f,s)<0?[A,C,B]:[A,B,C];
+    for(const[i,j]of l)ecke(P[i][j],N[i][j],farbe(i/NU,Math.cos(j/NP*6.2832),Math.sin(j/NP*6.2832)),em,0)};
+  for(let i=0;i<NU;i++)for(let j=0;j<NP;j++){const k=(j+1)%NP;tri([i,j],[i+1,j],[i+1,k]);tri([i,j],[i+1,k],[i,k])}};
+ const rahmenW=(n,w)=>{const[e1,e2]=rahmen(n),d=add(e1.map(v=>v*Math.cos(w)),e2,Math.sin(w));return{d,q:kx(n,d)}};
+ /* Blütenblatt: löffelförmig, gewölbt, Spitze mit kleiner Kerbe */
+ const petal=(c,n,w,len,br,c0,c1,heb)=>{const{d,q}=rahmenW(n,w),th=br*0.2,
+   B=u=>br*(Math.sqrt(Math.max(0,1-((u-0.55)/0.45)**2))+0.2*Math.max(0,1-u/0.35)*Math.min(1,u*12)),
+   A=u=>add(add(c,d,len*u),n,heb*u*u);
+  wulst(9,14,(u,co,si)=>{const b=B(u),k=Math.sqrt(Math.max(0,b/br)),kerbe=0.07*(1-Math.abs(co))*u**5;
+    return add(add(add(c,d,len*(u-kerbe)),n,heb*u*u+b*0.34*co*co*u+th*k*si*(si>0?1:0.6)),q,b*co)},
+   (u,co,si)=>{const f=mi(c0,c1,Math.min(1,Math.max(0,(u-0.12)*1.55)));return si<-0.2?mi(f,c0,0.28):f},A,0.3)};
+ /* dickes Blatt: spitz, mit Mittelrippe, aufgebogenen Rändern und weichen Zacken */
+ const dickblatt=(p,n,w,len,br,c0,c1,heb)=>{const{d,q}=rahmenW(n,w),th=br*0.26,
+   B=u=>br*Math.sin(Math.PI*Math.min(1,Math.pow(u,0.78)))**0.85*(1-0.14*u)*(1+0.1*Math.sin(u*21)*Math.sin(Math.PI*u)),
+   A=u=>add(add(p,d,len*u),n,heb*u*u+0.004);
+  wulst(9,12,(u,co,si)=>{const b=B(u),k=Math.sqrt(Math.max(0,b/br)),rippe=si>0?th*0.75*Math.exp(-((co/0.3)**2)):0;
+    return add(add(A(u),n,b*0.42*co*co+th*k*si*(si>0?1:0.5)-rippe*k),q,b*co)},
+   (u,co,si)=>{const f=mi(c0,c1,Math.min(1,u*1.1));return si<-0.2?mi(f,c0,0.45):Math.abs(co)<0.3&&u<0.86?mi(f,H(0xe4f2a8),0.45):f},A,0.22)};
+ const laub=(p,n,w,len,k)=>{const[c0,c1]=BLATT[k%3];dickblatt(p,n,w,len,len*0.36,c0,c1,0.014)};
+ const perle=(p,n,r,c0,c1)=>{const{d}=rahmenW(n,0);wulst(5,7,(u,co,si)=>{const s=Math.sin(Math.PI*u)*r;return add(add(add(p,n,r*(1-Math.cos(Math.PI*u))),d,s*co),kx(n,d),s*si)},u=>mi(c0,c1,u),u=>add(p,n,r*(1-Math.cos(Math.PI*u))),0.34)};
+ /* Blüte: fünf dicke Blätter, gewölbte Mitte mit Staubgefäßen */
+ const bluemchen=(p,n,r,f,dreh)=>{const[c0,c1]=BLUETE[f],{d,q}=rahmenW(n,dreh);
+  for(let k=0;k<5;k++)petal(add(p,n,k*0.0011),n,dreh+k*1.2566,r*1.02,r*0.6,c0,c1,r*0.34);
+  kuppel(add(p,n,r*0.17),n,r*0.25,H(0xe79616),H(0xffd848),0.34);
+  for(let k=0;k<7;k++){const w=k*0.898+0.3;perle(add(add(add(p,d,Math.cos(w)*r*0.28),q,Math.sin(w)*r*0.28),n,r*0.2),n,r*0.075,H(0xf0a81c),H(0xffee9a))}};
+ /* kleine Rose: drei Lagen, innen aufrecht und dunkler */
+ const rose=(p,n,r,dreh)=>{const lage=(zahl,l,b,heb,versatz,f,hoch)=>{for(let k=0;k<zahl;k++)petal(add(p,n,hoch+k*0.0011),n,dreh+versatz+k*6.2832/zahl,r*l,r*b,ROSE[f][0],ROSE[f][1],r*heb)};
+  lage(5,1.02,0.66,0.42,0,2,0);lage(4,0.7,0.52,0.62,0.6,1,r*0.1);lage(3,0.44,0.36,0.58,1.5,0,r*0.2);
+  perle(add(p,n,r*0.14),n,r*0.2,H(0xd95a66),H(0xf2828a))};
  /* goldener Stern, plastisch mit Kante */
  const goldstern=(c,n,r,dreh)=>{const[e1,e2]=rahmen(n),Q=k=>{const a=dreh+k*Math.PI/5+Math.PI/2,rr=k%2?r*0.52:r;return add(add(add(c,e1,Math.cos(a)*rr),e2,Math.sin(a)*rr),n,0.014)},M=add(c,n,0.014+r*0.42),G=H(0xf4b52c),HG=H(0xffdc62),HH=H(0xfff0b0),D=H(0xc48a16);
   for(let k=0;k<10;k++){const A=Q(k),B=Q(k+1);let nn=no(kx(sub(A,M),sub(B,M)));if(dot(nn,n)<0)nn=nn.map(v=>-v);dreieck(M,A,B,no(add(nn,n,0.5)),HH,k%2?G:HG,k%2?HG:G,0.3,0);
@@ -15138,53 +15237,93 @@ if(TIER==='wald'){
  const NR=40,ring=[];
  for(let i=0;i<NR;i++){const w=i/NR*6.2832,vor=Math.cos(w),d=[-Math.sin(w),0,-Math.cos(w)],ziel=[0,3.245+0.062*vor+0.012*Math.sin(w*3),0.95];
   const p=treffer(add(ziel,d,-1.6),d);if(p){const n=no([Math.sin(w),0.34,Math.cos(w)]);ring.push({p:add(p,n,0.012),n,w,i})}}
- /* zwei dünne, umeinander gedrehte Ranken */
- for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length];if(hyp(...sub(a.p,b.p))>0.34)continue;
-  const q=no(kx(a.n,no(sub(b.p,a.p))));
-  for(const[ph,col]of[[0,H(0x4c6e26)],[3.14,H(0x749a3c)]]){const A=add(add(a.p,q,0.016*Math.sin(i*1.25+ph)),a.n,0.004*Math.cos(i*1.25+ph)),B=add(add(b.p,q,0.016*Math.sin(i*1.25+1.25+ph)),a.n,0.004*Math.cos(i*1.25+1.25+ph));
-   dreieck(add(A,q,0.0065),add(A,q,-0.0065),add(B,q,-0.0065),a.n,col,col,col,0.2,0);dreieck(add(A,q,0.0065),add(B,q,-0.0065),add(B,q,0.0065),a.n,col,col,col,0.2,0)}}
+ /* zwei dicke, umeinander gedrehte Zweige (wie die Locken) */
+ {const SP=5,NS=8,M=ring.length;
+  for(const[ph,c0,c1]of[[0,H(0x6b4a26),H(0x8a6434)],[3.1416,H(0x4f7426),H(0x7ea23e)]]){const Q=[];
+   for(let i=0;i<M;i++){const a=ring[i],b=ring[(i+1)%M],weit=hyp(...sub(a.p,b.p))>0.34;
+    for(let s=0;s<SP;s++){const t=s/SP,p=add(a.p,sub(b.p,a.p),t),n=no(add(a.n,sub(b.n,a.n),t)),q=no(kx(n,no(sub(b.p,a.p)))),th=(i+t)*1.35+ph;
+     Q.push(weit&&s?null:{c:add(add(p,q,0.017*Math.sin(th)),n,0.006+0.011*Math.cos(th)),n,q})}}
+   const L=Q.filter(x=>x),R=L.map((a,i)=>{const b=L[(i+1)%L.length],v=L[(i+L.length-1)%L.length],t=no(sub(b.c,v.c)),x=no(kx(t,a.n)),y=kx(x,t);
+     return Array.from({length:NS},(_,k)=>{const w=k/NS*6.2832,m=add(x.map(z=>z*Math.cos(w)),y,Math.sin(w));return{p:add(a.c,m,0.0125),n:m,c:k%3?c1:c0}})});
+   for(let i=0;i<R.length;i++){const A=R[i],B=R[(i+1)%R.length];if(hyp(...sub(L[i].c,L[(i+1)%L.length].c))>0.3)continue;
+    for(let k=0;k<NS;k++){const l=(k+1)%NS;let v=[A[k],B[k],B[l],A[k],B[l],A[l]];for(let t=0;t<6;t+=3){const[a,b,c]=v.slice(t,t+3),f=kx(sub(b.p,a.p),sub(c.p,a.p)),o=dot(f,a.n)<0?[a,c,b]:[a,b,c];for(const e of o)ecke(e.p,e.n,e.c,0.2,0)}}}}}
  const winkel=(n,d)=>{const[e1,e2]=rahmen(n);return Math.atan2(dot(d,e2),dot(d,e1))};
  /* am Ring: nächster Punkt zum Winkel w, mit Laufrichtung und "nach oben" auf der Fläche */
  const stelle=w=>{let i=0,best=9;ring.forEach((q,k)=>{const dw=Math.abs(Math.atan2(Math.sin(q.w-w),Math.cos(q.w-w)));if(dw<best){best=dw;i=k}});
   const a=ring[i],t=no(sub(ring[(i+1)%ring.length].p,ring[(i+ring.length-1)%ring.length].p));let u=no(kx(a.n,t));if(u[1]<0)u=u.map(v=>-v);return{a,t,u}};
- /* gezacktes Blatt: Mittelblatt mit zwei Paar Zacken und feinen Adern */
- const zack=(p,n,w,len,k)=>{len*=1.5;const[c0,c1]=BLATT[k%3],[e1,e2]=rahmen(n),d=add(e1.map(v=>v*Math.cos(w)),e2,Math.sin(w)),q=kx(n,d);
-  blatt(p,n,w,len,len*0.3,c0,c1,0.022,0.2);
-  for(const[t,l]of[[0.2,0.5],[0.45,0.38]])for(const z of[1,-1])blatt(add(add(p,d,len*t),n,0.002),n,w+z*0.72,len*l,len*l*0.3,c0,c1,0.006,0.2);
-  const ader=(von,ri,l,br)=>{const qq=kx(n,ri),A=add(von,n,0.0065),B=add(add(von,n,0.0105),ri,l);dreieck(add(A,qq,br),add(A,qq,-br),B,n,c0,c0,c0,0.2,0)};
-  ader(p,d,len*0.82,len*0.026);for(const t of[0.22,0.45,0.66])for(const z of[1,-1])ader(add(p,d,len*t),add(d.map(v=>v*0.6),q,z*0.8),len*0.2,len*0.011)};
- /* farnartiger Zweig: Stiel mit kleinen Fiederblättchen */
- const zweig=(w,vor,hoch,len)=>{const{a,t,u}=stelle(w),d=no(add(t.map(v=>v*vor),u,hoch)),Q=k=>add(add(a.p,d,len*k/6),a.n,0.008+0.012*Math.sin(k/6*3.14)),wd=winkel(a.n,d),q=kx(a.n,d),st=H(0x55752c);
-  for(let k=0;k<6;k++){dreieck(add(Q(k),q,0.0055),add(Q(k),q,-0.0055),add(Q(k+1),q,-0.004),a.n,st,st,st,0.2,0);dreieck(add(Q(k),q,0.0055),add(Q(k+1),q,-0.004),add(Q(k+1),q,0.004),a.n,st,st,st,0.2,0)}
-  for(let k=1;k<=5;k++)for(const z of[1,-1])blatt(Q(k),a.n,wd+z*0.95,0.052-k*0.004,0.014,BLATT[1][0],BLATT[1][1],0.005,0.2);
-  blatt(Q(6),a.n,wd,0.038,0.012,BLATT[1][0],BLATT[1][1],0.005,0.2)};
- /* Blattbüschel mit Lücken dazwischen, damit man die Ranke sieht */
- for(const[i,[w,len,drei]]of[[0.14,0.105,0],[0.62,0.135,1],[1.05,0.125,0],[1.48,0.14,1],[1.98,0.11,0],[2.55,0.095,0],[3.42,0.095,0],[4.5,0.115,1],[5.14,0.13,0],[5.68,0.14,1]].entries()){
-  const{a,t,u}=stelle(w),wt=winkel(a.n,t),sg=Math.sign(dot(rahmen(a.n)[1],u)*Math.cos(wt)-dot(rahmen(a.n)[0],u)*Math.sin(wt))||1;
-  zack(add(a.p,a.n,0.008),a.n,wt+sg*0.72,len,i);zack(add(a.p,a.n,0.012),a.n,wt+3.14159-sg*0.8,len*0.9,i+1);
-  if(drei)zack(add(a.p,a.n,0.005),a.n,wt-sg*1.05,len*0.76,i+2)}
- zweig(0.9,0.7,0.75,0.15);zweig(1.45,-0.9,-0.45,0.14);zweig(5.42,-0.7,0.75,0.15);zweig(4.75,0.9,-0.4,0.13);zweig(3.0,1,0.55,0.11);
- /* Blüten: [Winkel, Farbe, Größe], vorn und seitlich eine große mit kleinen daneben, hinten nur kleine */
- for(const[w,f,r,hoch]of[[0.66,0,0.082,0],[0.98,2,0.05,0.022],[0.36,0,0.038,-0.012],[1.3,1,0.058,-0.016],[1.66,0,0.046,0.012],[2.15,0,0.04,0.012],[2.85,1,0.046,-0.008],[3.2,0,0.036,0.014],[3.75,0,0.044,0],[4.55,1,0.052,0],[5.3,2,0.076,0],[5.62,1,0.054,0.02],[6.02,0,0.044,-0.008],[0.02,1,0.036,0.01]]){
-  const{a,u}=stelle(w);bluemchen(add(add(a.p,u,hoch),a.n,0.032),a.n,r*1.12,f,zu()*6.28)}
+ /* Zweiglein mit kleinen Blättchen und weißen Beeren */
+ const zweig=(w,vor,hoch,len)=>{const{a,t,u}=stelle(w),d=no(add(t.map(v=>v*vor),u,hoch)),Q=k=>add(add(a.p,d,len*k/4),a.n,0.012+0.014*Math.sin(k/4*3.14)),wd=winkel(a.n,d);
+  for(let k=1;k<=3;k++)for(const z of[1,-1])dickblatt(Q(k),a.n,wd+z*0.9,0.062-k*0.006,0.021-k*0.0015,BLATT[1][0],BLATT[1][1],0.008);
+  dickblatt(Q(4),a.n,wd,0.055,0.019,BLATT[2][0],BLATT[2][1],0.008)};
+ const beeren=(w,hoch)=>{const{a,t,u}=stelle(w),m=add(add(a.p,u,hoch),a.n,0.022);for(const[x,y,z]of[[0,0.022,0.004],[0.021,-0.008,0],[-0.02,-0.01,0.008]])perle(add(add(add(m,t,x),u,y),a.n,z),a.n,0.017,H(0xf6dcc8),H(0xffffff))};
+ /* Blattbüschel mit Lücken dazwischen, damit man die Zweige sieht */
+ for(const[i,[w,len,drei]]of[[0.14,0.11,0],[0.66,0.17,1],[1.16,0.14,0],[1.55,0.15,1],[2.05,0.12,0],[2.6,0.11,0],[3.45,0.11,0],[4.45,0.13,1],[5.1,0.15,0],[5.6,0.17,1],[6.08,0.11,0],[1.86,0.125,1],[2.34,0.14,0],[3.08,0.13,1],[3.96,0.14,1],[4.8,0.12,0]].entries()){
+  const{a,t,u}=stelle(w),wt=winkel(a.n,t),sg=Math.sign(dot(rahmen(a.n)[1],u)*Math.cos(wt)-dot(rahmen(a.n)[0],u)*Math.sin(wt))||1,[c0,c1]=BLATT[i%3],[e0,e1]=BLATT[(i+1)%3];
+  dickblatt(add(a.p,a.n,0.006),a.n,wt+sg*0.68,len,len*0.31,c0,c1,0.022);dickblatt(add(a.p,a.n,0.01),a.n,wt+3.14159-sg*0.76,len*0.9,len*0.29,e0,e1,0.022);
+  if(drei)dickblatt(add(a.p,a.n,0.004),a.n,wt-sg*1.05,len*0.78,len*0.25,c0,c1,0.016)}
+ zweig(0.95,0.7,0.75,0.13);zweig(1.45,-0.9,-0.45,0.12);zweig(5.3,-0.7,0.78,0.14);zweig(4.75,0.9,-0.4,0.12);zweig(3.0,1,0.55,0.1);
+ /* Blüten: [Winkel, Art (0 weiß, 1 rosé, 2 gelb, 'r' Rose), Größe, hoch]: vorn und seitlich große mit kleinen daneben, hinten kleine */
+ for(const[w,f,r,hoch]of[[0.62,0,0.104,0.004],[1.04,'r',0.078,0.016],[0.26,2,0.046,-0.004],[1.44,0,0.058,-0.012],[5.58,'r',0.096,0.006],[5.12,0,0.074,0.012],[6.02,0,0.052,-0.006],[2.2,1,0.05,0.008],[2.9,0,0.056,-0.006],[3.3,2,0.04,0.014],[2.55,'r',0.042,-0.004],[3.7,'r',0.052,0.002],[4.45,2,0.056,0]]){
+  const{a,u}=stelle(w),p=add(add(a.p,u,hoch),a.n,0.034);if(f==='r')rose(p,a.n,r,zu()*6.28);else bluemchen(p,a.n,r,f,zu()*6.28)}
+ beeren(1.74,0.012);beeren(4.86,-0.02);beeren(0.02,0.006);
+ /* Schmuck in Mähne und Schweif muss mit seiner ganzen Fläche auf dem Haar liegen: Richtung und Größe probieren */
+ const haelt=(c,n,w,len,br,stellen)=>{const{d,q}=rahmenW(n,w),m=n.map(v=>-v);for(const[f,s]of stellen){const x=add(add(c,d,len*f),q,br*s),h=treffer(add(x,n,0.3),m);if(!h)return false;const t=dot(sub(h,x),n);if(t<-0.075||t>0.06)return false}return true};
+ const MITTIG=[[-0.45,0],[-0.2,1],[-0.2,-1],[0.2,1],[0.2,-1],[0.45,0]];
+ const mLaub=(p,n,w,len,k)=>{const ab=winkel(n,[0,-1,0]);for(const l of[len,len*0.82,len*0.66,len*0.52])for(const a of[w,ab+0.5,ab-0.5,ab,ab+3.14,ab+1.57,ab-1.57]){
+   if(haelt(p,n,a,l,l*0.22,MITTIG)){laub(add(p,rahmenW(n,a).d,-l*0.5),n,a,l,k);return}}};
  /* ---- Mähne: Blätter, weiße Blüten, Goldsterne, nur auf dem Haar ---- */
  const nurHaar=alle.slice(0,haar.length),fellAlle=alle.splice(haar.length);
  const aufHaar=(px,py,vorn)=>{for(const dx of[0,12,24,36,-12,48]){const o=ort(px+dx,py,1,vorn);if(o)return o}return null};
- for(const[px,py,vorn,art,r,w]of[[1192,655,0.25,'s',0.078,0.1],[1232,708,0,'l',0.17,-1.9],[1204,748,0.6,'l',0.16,-1.25],[1214,800,0.45,'b',0.084,0],[1248,790,0,'l',0.15,-2.5],[1196,856,0.6,'l',0.15,-1.9],[1240,862,0.05,'l',0.17,-1.0],[1222,908,0.35,'b',0.07,1],[1262,752,0,'s',0.056,0.5]]){
+ for(const[px,py,vorn,art,r,w]of[[1192,655,0.25,'s',0.078,0.1],[1232,708,0,'l',0.17,-1.9],[1204,748,0.6,'l',0.16,-1.25],[1214,800,0.45,'b',0.084,0],[1248,790,0,'l',0.15,-2.5],[1196,856,0.6,'l',0.15,-1.9],[1240,862,0.05,'l',0.17,-1.0],[1222,908,0.35,'b',0.07,1],[1262,752,0,'s',0.056,0.5],[1220,772,0.2,'l',0.13,-1.6],[1196,690,0.3,'l',0.13,-2.0],[1250,830,0,'l',0.13,-1.2],[1212,882,0.45,'l',0.12,-1.8],[1228,735,0.5,'l',0.12,-1.0]]){
   const o=aufHaar(px,py,vorn);if(!o)continue;const p=add(o.p,o.n,0.016);
-  if(art==='s')goldstern(p,o.n,r,w);else if(art==='b'){laub(add(p,o.n,-0.004),o.n,-2.4,r*1.7,0);laub(add(p,o.n,-0.004),o.n,0.5,r*1.6,1);bluemchen(add(p,o.n,0.008),o.n,r,0,w)}else laub(p,o.n,w,r,Math.round(py/10))}
+  if(art==='s')goldstern(p,o.n,r,w);else if(art==='b'){laub(add(p,o.n,-0.004),o.n,-2.4,r*1.7,0);laub(add(p,o.n,-0.004),o.n,0.5,r*1.6,1);bluemchen(add(p,o.n,0.008),o.n,r,0,w)}else mLaub(p,o.n,w,r,Math.round(py/10))}
  alle.push(...fellAlle);
  /* ---- Schweif: von beiden Seiten und von hinten ---- */
  for(const[px,py,s,art,r,w]of[[1530,852,1,'l',0.18,-1.9],[1532,945,1,'s',0.085,0.15],[1508,1006,1,'s',0.064,-0.3],[1522,862,-1,'l',0.17,-1.2],[1530,958,-1,'s',0.076,-0.1]]){
-  const o=ort(px,py,s,0);if(o){const p=add(o.p,o.n,0.012);if(art==='s')goldstern(p,o.n,r,w);else laub(p,o.n,w,r,1)}}
+  const o=ort(px,py,s,0);if(o){const p=add(o.p,o.n,0.012);if(art==='s')goldstern(p,o.n,r,w);else mLaub(p,o.n,w,r,1)}}
  for(const[x,py,art,r,w]of[[0.09,868,'l',0.17,-1.9],[0.05,962,'s',0.08,0],[-0.05,1020,'s',0.06,0.4]]){
-  const d=[0,0,1],p0=treffer([x,(1147-py)*U,-3],d);if(p0){const n=no([x*1.5,0.15,-1]),p=add(p0,n,0.014);if(art==='s')goldstern(p,n,r,w);else laub(p,n,w,r,0)}}
+  const d=[0,0,1],p0=treffer([x,(1147-py)*U,-3],d);if(p0){const n=no([x*1.5,0.15,-1]),p=add(p0,n,0.014);if(art==='s')goldstern(p,n,r,w);else mLaub(p,n,w,r,0)}}
 }
 if(TIER==='blueten'){
  for(const s of[-1,1])for(let[px,py,r,f]of[[1168,612,0.082,0],[1222,742,0.092,1],[1262,842,0.07,0],[1505,808,0.082,1],[1538,920,0.06,0]]){const o=ort(px,py,s,px<1200?0.55:0);if(!o)continue;const p=add(o.p,o.n,0.012),dreh=zu()*6.28;r*=1.45;
   for(const k of[0.6,3.7])blatt(add(p,o.n,-0.006),o.n,dreh+k,r*1.55,r*0.38,H(0x5fae5a),H(0xb6e89a),-0.006,0.18);
   for(let k=0;k<5;k++)blatt(p,o.n,dreh+k*1.2566,r,r*0.5,f?H(0xfff0f6):H(0xf884b4),f?H(0xffb0d0):H(0xffd6e8),r*0.34,0.24);
-  kuppel(add(p,o.n,0.008),o.n,r*0.27,H(0xf4b230),H(0xfff0a0),0.3)}}
+  kuppel(add(p,o.n,0.008),o.n,r*0.27,H(0xf4b230),H(0xfff0a0),0.3)}
+ /* ---- Blumenkette um den Hals (23.12., Steffi): liegt auf Brust und Hals, unter der Mähne läuft nur die Ranke ---- */
+ {ziel=G.h; /* wie die Haare: läuft nicht mit den Beinen mit */
+  const K=T0.hilf.koerper,[h0,h1]=T0.hilf.hals,ax=no(sub(h1,h0)),vor=no([0,-ax[2],ax[1]]);
+  const grad=p=>no([0,1,2].map(q=>{const a=p.slice(),b=p.slice();a[q]+=0.008;b[q]-=0.008;return K(a)-K(b)}));
+  const fell=alle.slice(haar.length),haare=alle.slice(0,haar.length);
+  /* Punkt auf dem Fell beim Winkel w (0 = vorn): vorn tief auf der Brust, im Nacken höher */
+  const punkt=w=>{const c=Math.cos(w),h=0.45-0.27*Math.pow((1+c)/2,1.35),m=add(h0,ax,h),d=no(add(vor.map(v=>v*c),[1,0,0],Math.sin(w)));
+    let t=1.3;for(let i=0;i<200;i++){const f=K(add(m,d,t));if(f<0.004)break;t-=Math.max(0.004,f*0.6)}const p=add(m,d,t);return{p,n:grad(p),w}};
+  const NK=96,R=Array.from({length:NK},(_,i)=>punkt(i/NK*6.2832)),L=[0];for(let i=1;i<=NK;i++)L.push(L[i-1]+hyp(...sub(R[i%NK].p,R[i-1].p)));const GL=L[NK];
+  const bei=x=>{x=((x%GL)+GL)%GL;let i=0;while(i<NK-1&&L[i+1]<x)i++;const f=(x-L[i])/(L[i+1]-L[i]||1),a=R[i],b=R[(i+1)%NK],n=no(mi(a.n,b.n,f));return{p:mi(a.p,b.p,f),n,t:no(sub(b.p,a.p))}};
+  /* liegt Haar darüber? */
+  const unterHaar=(p,n,r)=>{let best=1e9;const o=add(p,n,0.9),d=n.map(v=>-v);for(const q of haare){if(Math.abs(q[0]-p[0])>0.9||Math.abs(q[1]-p[1])>0.9)continue;
+      const e1=[q[3]-q[0],q[4]-q[1],q[5]-q[2]],e2=[q[6]-q[0],q[7]-q[1],q[8]-q[2]],h=kx(d,e2),a=dot(e1,h);if(Math.abs(a)<1e-12)continue;const f=1/a,s=[o[0]-q[0],o[1]-q[1],o[2]-q[2]],u=f*dot(s,h);if(u<0||u>1)continue;const k=kx(s,e1),v=f*dot(d,k);if(v<0||u+v>1)continue;const t=f*dot(e2,k);if(t>0&&t<best)best=t}
+    return best<0.9-r*0.35};
+  /* Ranke: zwei umeinander gedrehte Stiele */
+  const NS=110,rohr=(Q,r,col,N_)=>{const S_=6,ring=Q.map((q,j)=>{const t=no(sub(Q[(j+1)%Q.length],Q[(j+Q.length-1)%Q.length])),e1=no(kx(N_[j],t)),e2=kx(t,e1);return Array.from({length:S_},(_,i)=>{const a=i/S_*6.2832,d=add(e1.map(v=>v*Math.cos(a)),e2,Math.sin(a));return{p:add(q,d,r),n:d}})});
+    for(let j=0;j<Q.length;j++)for(let i=0;i<S_;i++){const a=ring[j][i],b=ring[j][(i+1)%S_],c=ring[(j+1)%Q.length][(i+1)%S_],e=ring[(j+1)%Q.length][i];dreieck(a.p,b.p,c.p,a.n,col,col,col,0.2,0);dreieck(a.p,c.p,e.p,a.n,col,col,col,0.2,0)}};
+  for(const[ph,col]of[[0,H(0x4f9a48)],[3.14,H(0x86c468)]]){const Q=[],N_=[];for(let j=0;j<NS;j++){const s=bei(GL*j/NS),q=no(kx(s.n,s.t));Q.push(add(add(s.p,q,0.016*Math.sin(j*0.55+ph)),s.n,0.014+0.01*Math.cos(j*0.55+ph)));N_.push(s.n)}rohr(Q,0.0105,col,N_)}
+  /* runde Blütenblätter, gewölbt, mit Goldmitte */
+  const rundblatt=(c,n,w,len,br,c0,c1,heb)=>{const[e1,e2]=rahmen(n),d=add(e1.map(v=>v*Math.cos(w)),e2,Math.sin(w)),q=kx(n,d),N=11,
+    rand=s=>Array.from({length:N+1},(_,i)=>{const t=i/N,b=br*Math.sqrt(Math.max(0,1-((t-0.55)/0.452)**2))+0.004*(t<0.2?1:0),l=t-(1-Math.abs(s))*0.13*t**6;return add(add(add(c,d,len*l),q,b*s),n,heb*t*t+0.007*Math.abs(s)*t)}),A=rand(1),M=rand(0),B=rand(-1);
+    for(let i=0;i<N;i++){const f=k=>mi(c0,c1,Math.min(1,k/N*1.45)),n1=no(add(n,q,0.3)),n2=no(add(n,q,-0.3));
+     dreieck(M[i],A[i],A[i+1],n1,f(i),f(i),f(i+1),0.3,0);dreieck(M[i],A[i+1],M[i+1],n1,f(i),f(i+1),f(i+1),0.3,0);dreieck(M[i],B[i+1],B[i],n2,f(i),f(i+1),f(i),0.3,0);dreieck(M[i],M[i+1],B[i+1],n2,f(i),f(i+1),f(i+1),0.3,0)}};
+  const SORTE=[[H(0xe8548e),H(0xff9cc4)],[H(0xffd9e8),H(0xfffdfd)],[H(0xff86b6),H(0xffc4dc)],[H(0xffd86a),H(0xfff3bc)]];
+  const blume=(p,n,r,f,dreh)=>{const[c0,c1]=SORTE[f];for(let k=0;k<5;k++)rundblatt(add(p,n,k*0.001),n,dreh+k*1.2566,r,r*0.53,c0,c1,r*0.32);
+    kuppel(add(p,n,0.012),n,r*0.3,f===3?H(0xe8742a):H(0xf0a018),f===3?H(0xffb040):H(0xffe566),0.32)};
+  const n_=Math.round(GL/0.15),folge=[0,1,2,1,0,3,2,1];
+  for(let i=0;i<n_;i++){const x=GL*i/n_,s=bei(x),gross=i%2===0,r=gross?0.1:0.074,p=add(s.p,s.n,gross?0.044:0.036);
+   const q=no(kx(s.n,s.t)),wt=Math.atan2(dot(s.t,rahmen(s.n)[1]),dot(s.t,rahmen(s.n)[0]));
+   /* Blätter zwischen den Blüten, abwechselnd nach oben und unten */
+   const zw=bei(x+GL/n_*0.5),wz=Math.atan2(dot(zw.t,rahmen(zw.n)[1]),dot(zw.t,rahmen(zw.n)[0]));
+   if(!unterHaar(zw.p,zw.n,0.06))for(const z of[1,-1])blatt(add(zw.p,zw.n,0.02),zw.n,wz+z*(1.45+0.3*(zu()-0.5)),0.095+0.02*zu(),0.033,H(0x3f9446),H(0xa4dc80),0.012,0.2);
+   if(!unterHaar(p,s.n,r))blume(p,s.n,r,folge[i%folge.length],zu()*6.28)}
+   ziel=G.k}
+}
 const flocke=(c,n,r)=>{r*=1.35;const[e1,e2]=rahmen(n),W=H(0xf4fbff),B=H(0x3f9cf0),balken=(a,b,br)=>{const d=no(sub(b,a)),q=kx(n,d);dreieck(add(a,q,br),add(a,q,-br),add(b,q,-br*0.5),n,W,W,B,0,1);dreieck(add(a,q,br),add(b,q,-br*0.5),add(b,q,br*0.5),n,W,B,B,0,1)};
  for(let k=0;k<6;k++){const a=k*1.0472+0.52,d=add(e1.map(v=>v*Math.cos(a)),e2,Math.sin(a)),sp=add(c,d,r);balken(c,sp,r*0.12);const m=add(c,d,r*0.55);for(const s of[-1,1]){const a2=a+s*0.85,d2=add(e1.map(v=>v*Math.cos(a2)),e2,Math.sin(a2));balken(m,add(m,d2,r*0.34),r*0.085)}}
  zacken(add(c,n,0.003),n,r*0.26,6,0.8,W,B)};
@@ -15226,6 +15365,8 @@ function packen(A){const nv=A.length/15;if(!nv)return null;
   I[i]=j}
  return{p:P.slice(0,n*3),n:N.slice(0,n*3),c:C.slice(0,n*3),uv:UV.slice(0,n*2),eh:E.slice(0,n*4),i:I}}
 const SA=T0.hilf.sattel;
+/* Kopf runder und breiter (23.12., Nisis Zielbild): stufenlos um die Kopfmitte, so bleibt alles verbunden */
+{const m=TL.hilf.kopfT([0,2.97,1.11]),breit=(y,z)=>{const t=Math.min(1,Math.max(0,(hyp(y-m[1],z-m[2])-0.72)/0.5));return 1+0.0425*(1-t*t*(3-2*t))};for(const A of[G.k,G.h,G.s])for(let i=0;i<A.length;i+=15){const f=breit(A[i+1]+H.boden,A[i+2]);A[i]*=f;A[i+3]/=f}if(SA&&SA.zaum)SA.zaum.r=SA.zaum.r.map(([x,y,z])=>[x*breit(y,z),y,z])}
 return{k:packen(G.k),h:packen(G.h),s:packen(G.s),tex,sitz:SA?[SA.top+0.17-H.boden,SA.zc-0.02]:null,zaum:SA&&SA.zaum?{r:SA.zaum.r.map(([x,y,z])=>[x,y-H.boden,z]),c:SA.zaum.c}:null}}
 /* Wann gebaut wird: ehTier() liefert sofort eine Gruppe (so lange mit dem alten Einhorn darin); ehKern() formt das neue im Worker, fertige Netze merkt sich der Browser (IndexedDB). */
 const EH_ART=['regen','blueten','eis','feuer','sternen','wald'],EH_GEO={},EH_WARTE={},EH_REIHE=[];
