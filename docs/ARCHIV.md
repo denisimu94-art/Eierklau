@@ -1685,3 +1685,9 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - Hat geholfen: Zielblatt per SIFT (OpenCV) deckungsgleich auf den Render legen und halb und halb ansehen, da sieht man jede Kerbe im Umriss.
 - `tools/ek.py`: lädt mit `wait_until='commit'` und langer Geduld (ohne Grafikkarte über 30 s).
 - Geprüft: `pruefen` ohne Fehler, Kappe und Blumenkranz mit der Frisur gerendert. Handy nicht.
+
+## Kosmos leuchtet nachts (23.12., Nisi: „Wunderschön“)
+- Sterne und Monde haben eigenes Material `koSternMat` (Funkeln im Shader, wird nicht gebündelt); `koLicht` merkt sie für den Schein.
+- `koNachtBau` baut beim ersten Nachtwerden zwei Netze: Schein mit Strahlen samt Glitzerstaub (Punkte) und Lichtflecken am Boden. Tags unsichtbar.
+- Kristallkronen, Stämme und Sternkissen leuchten nachts mit (`koGemMat` hat dafür zwei Werte). Die Mondschaukel hat keinen Schein (bewegt sich).
+- Testrechner nachts: 505 → 518 Zeichenaufträge. Am Handy ungetestet.

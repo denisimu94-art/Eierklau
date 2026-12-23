@@ -25125,7 +25125,52 @@ function koMondGe(Ro,ri,d,tief){const ys=(Ro*Ro-ri*ri+d*d)/(2*d),xs=Math.sqrt(Ma
  for(let i=0;i<=N;i++){const a=a1-(Math.PI+2*a1)*i/N,x=Math.cos(a)*Ro,y=Math.sin(a)*Ro;i?sh.lineTo(x,y):sh.moveTo(x,y)}
  const pl=Math.atan2(ys-d,-xs);let pr=Math.atan2(ys-d,xs);if(pr<pl)pr+=Math.PI*2;for(let i=0;i<=N;i++){const a=pl+(pr-pl)*i/N;sh.lineTo(Math.cos(a)*ri,d+Math.sin(a)*ri)}sh.closePath();
  const ge=new R.ExtrudeGeometry(sh,{depth:tief,bevelEnabled:true,bevelThickness:Math.min(0.12,Ro*0.1),bevelSize:Math.min(0.12,Ro*0.1),bevelSegments:3,curveSegments:10});ge.translate(0,0,-tief/2);return ge}
-const koStar=(g,x,y,z,s,c,em,fx,fy,fz)=>{const m=new R.Mesh(koStarGe(),mat(c||0xffe27a,em===undefined?0.9:em));m.position.set(x,y,z);m.scale.setScalar(s);if(fx!==undefined)m.quaternion.setFromUnitVectors(new R.Vector3(0,0,1),new R.Vector3(fx,fy,fz).normalize());g.add(m);return m};
+/* ---- Nachtlicht: alle Sterne und Monde im Kosmos schimmern und bekommen einen weichen Schein ---- */
+const KOHALO=[],KOSTM={};
+/* eigenes Sternen-Material: nachts läuft ein Funkeln darüber (rechnet die Grafikkarte; wird dadurch auch nicht gebündelt) */
+const koSternMat=(c,em=0.9)=>KOSTM[c+'|'+em]||(KOSTM[c+'|'+em]=(()=>{const m=new R.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:em,flatShading:true});
+ m.onBeforeCompile=sh=>{sh.uniforms.uNacht=WU.uNacht;sh.uniforms.uT=WU.uT;
+  sh.vertexShader='varying vec3 vKoW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vKoW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  sh.fragmentShader='uniform float uNacht,uT;varying vec3 vKoW;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n float koF=pow(0.5+0.5*sin(uT*2.2+vKoW.x*2.7+vKoW.z*3.3+vKoW.y*1.9),4.0);\n totalEmissiveRadiance*=1.0+uNacht*(0.08+0.34*koF);\n totalEmissiveRadiance+=uNacht*koF*vec3(0.16,0.14,0.09);')};
+ m.customProgramCacheKey=()=>'kostern';return m})());
+/* merkt sich Sterne für den Schein (art 1: liegt am Boden, 2: hängt, beide werfen Licht auf den Boden) */
+const koLicht=(m,art=0)=>{KOHALO.push([m,art]);return m};
+/* wird erst in der ersten Nacht gebaut: ein Punktnetz für Schein und Glitzerstaub, ein Netz für die Lichtflecken am Boden */
+function koNachtBau(){const P_=[],S_=[],F_=[],C=[],D=[],boden=[],gesehen=new Set(),zr=laubZufall(909),c=new R.Color();
+ const punkt=(x,y,z,s,farbe,drift)=>{P_.push(x,y,z);S_.push(s);F_.push(zr(0,6.28));c.set(farbe);C.push(c.r,c.g,c.b);D.push(drift)};
+ for(const[m,art]of KOHALO){if(m.userData.ohneHalo)continue;const e=m.matrixWorld.elements,x=e[12],y=e[13],z=e[14],g=Math.hypot(e[0],e[1],e[2]),key=Math.round(x*5)+','+Math.round(y*5)+','+Math.round(z*5);if(gesehen.has(key))continue;gesehen.add(key);
+  const f=m.material.color,mond=m.geometry!==KOSTAR&&m.geometry!==KOFUNKEL;
+  punkt(x,y,z,Math.min(mond?3.0:1.9,Math.max(0.55,g*(mond?2.8:5.2))),f,0);
+  if(art===1)boden.push([x,z,1.5,f,0.55]);else if(art===2)boden.push([x,z,1.7,f,0.3])}
+ /* feiner Glitzerstaub über dem ganzen Gebiet */
+ for(let i=0,n=0;i<900&&n<170;i++){const lx=zr(-20,32),lz=zr(-17,21);if(koRhoKern(lx,lz)>0.92)continue;n++;const[x,z]=koW(lx,lz);punkt(x,koBodenW(x,z)+zr(0.3,4.6),z,zr(0.22,0.55),[0xfff2b0,0xffc4ec,0xbfe8ff,0xd8c4ff,0xffffff][n%5],1)}
+ const ge=new R.BufferGeometry();[['position',P_,3],['aS',S_,1],['aPh',F_,1],['aC',C,3],['aD',D,1]].forEach(([k,a,n])=>ge.setAttribute(k,new R.Float32BufferAttribute(a,n)));
+ const mt=new R.ShaderMaterial({uniforms:{uT:WU.uT,uN:WU.uNacht,uH:{value:800}},transparent:true,depthWrite:false,blending:R.AdditiveBlending,
+  vertexShader:`attribute float aS,aPh,aD;attribute vec3 aC;uniform float uT,uN,uH;varying vec3 vC;varying float vA,vR;
+void main(){vec3 p=position;p.x+=aD*0.3*sin(uT*0.45+aPh*2.0);p.y+=aD*0.3*sin(uT*0.7+aPh);
+ float bl=0.5+0.5*sin(uT*(1.2+fract(aPh*0.37)*1.6)+aPh);vR=pow(bl,3.0);vA=uN*(0.55+0.45*bl);vC=aC;
+ vec4 mv=modelViewMatrix*vec4(p,1.0);mv.xyz*=1.0-0.5/max(1.0,length(mv.xyz));gl_Position=projectionMatrix*mv;
+ gl_PointSize=min(200.0,aS*(0.85+0.3*vR)*projectionMatrix[1][1]*uH*0.5/max(0.1,-mv.z));}`,
+  fragmentShader:`varying vec3 vC;varying float vA,vR;
+void main(){vec2 u=gl_PointCoord*2.0-1.0;float schein=pow(max(0.0,1.0-length(u)),1.8);
+ float strahl=max(0.0,1.0-abs(u.x)*11.0)*pow(max(0.0,1.0-abs(u.y)),1.6)+max(0.0,1.0-abs(u.y)*11.0)*pow(max(0.0,1.0-abs(u.x)),1.6);
+ float hof=schein*(0.22+0.2*vR)*smoothstep(0.0,0.32,length(u));
+ gl_FragColor=vec4(mix(vC,vec3(1.0),min(1.0,strahl*0.45)),min(1.0,hof+schein*0.08+strahl*(0.1+0.75*vR))*vA);
+ #include <colorspace_fragment>
+}`});
+ const pts=new R.Points(ge,mt);pts.frustumCulled=false;pts.raycast=()=>{};pts.onBeforeRender=r=>{mt.uniforms.uH.value=r.domElement.height};
+ /* Lichtflecken: liegen auf dem Boden auf (folgen den Kratern) */
+ const V=[],U=[],K=[],A=[],I=[];
+ for(const[x,z,r,f,a]of boden){const n0=V.length/3;for(let j=0;j<=4;j++)for(let i=0;i<=4;i++){const px=x+(i/2-1)*r,pz=z+(j/2-1)*r;V.push(px,koBodenW(px,pz)+0.07,pz);U.push(i/2-1,j/2-1);K.push(f.r,f.g,f.b);A.push(a)}
+  for(let j=0;j<4;j++)for(let i=0;i<4;i++){const q=n0+j*5+i;I.push(q,q+5,q+1,q+1,q+5,q+6)}}
+ const bg=new R.BufferGeometry();[['position',V,3],['uv',U,2],['aC',K,3],['aA',A,1]].forEach(([k,a,n])=>bg.setAttribute(k,new R.Float32BufferAttribute(a,n)));bg.setIndex(I);
+ const bm=new R.ShaderMaterial({uniforms:{uN:WU.uNacht},transparent:true,depthWrite:false,blending:R.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+  vertexShader:`attribute vec3 aC;attribute float aA;varying vec3 vC;varying vec2 vU;varying float vA;void main(){vC=aC;vU=uv;vA=aA;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader:`uniform float uN;varying vec3 vC;varying vec2 vU;varying float vA;void main(){float k=pow(max(0.0,1.0-length(vU)),1.6);gl_FragColor=vec4(vC,k*vA*uN);
+ #include <colorspace_fragment>
+}`});
+ const fl=new R.Mesh(bg,bm);fl.frustumCulled=false;fl.raycast=()=>{};return[pts,fl]}
+const koStar=(g,x,y,z,s,c,em,fx,fy,fz)=>{const m=new R.Mesh(koStarGe(),koSternMat(c||0xffe27a,em===undefined?0.9:em));koLicht(m);m.position.set(x,y,z);m.scale.setScalar(s);if(fx!==undefined)m.quaternion.setFromUnitVectors(new R.Vector3(0,0,1),new R.Vector3(fx,fy,fz).normalize());g.add(m);return m};
 const KOC={cB:new R.Color(0x9b95ba),cL:new R.Color(0xbfbbd8),cD:new R.Color(0x514b80),cR:new R.Color(0xe6e2f6),cK:new R.Color(0x5c547e),cP:new R.Color(0xab9cc8),cT:new R.Color(0x8ea2c8)};
 const _koMoosC=new R.Color(),_koMoosD=new R.Color();
 /* Farbe des Mondbodens an einer Stelle (lokale Koordinaten) */
@@ -25324,10 +25369,10 @@ function koObenBau(g,H,st){const pl=KOP.pl,[U0,U1]=pl.u,th=Math.atan2(U0,U1);
    let k=0;for(let s=s0+0.12;s<s1-0.05;s+=0.27,k++){const h=hp(s),t=hp(s+0.06).p,sg=k%2?1:-1,d=[h.o[0]*0.75+(t[0]-h.p[0])*3,h.o[1]*0.75+(t[1]-h.p[1])*3+sg*0.1,h.o[2]*0.75+(t[2]-h.p[2])*3+sg*0.5];koBlatt(G_,h.p,d,0.46+0.14*koHash(k,ph),k%3===0)}
    k=0;for(let s=s0+0.5;s<s1-0.2;s+=0.95,k++){const h=hp(s),e=[h.p[0]+h.o[0]*0.17,h.p[1]+h.o[1]*0.17-0.03,h.p[2]+h.o[2]*0.17];koBar(G_,h.p,e,0.022,0x3f8f8c);P(G_,'rund',0xa8f8ff,e[0],e[1],e[2],0.13,0.15,0.13,0,0,0,1.0)}}
   /* goldener Sichelmond vorn am Scheitel */
-  {const m=new R.Mesh(koMondGe(1.2,1.0,0.52,0.3),mat(0xf6cc6a,0.42));m.userData.weich=1;m.position.set(0.05,ys+Yh+0.28,vz+Z2+0.2);m.rotation.z=-1.05;G_.add(m)}
+  {const m=koLicht(new R.Mesh(koMondGe(1.2,1.0,0.52,0.3),koSternMat(0xf6cc6a,0.42)));m.userData.weich=1;m.position.set(0.05,ys+Yh+0.28,vz+Z2+0.2);m.rotation.z=-1.05;G_.add(m)}
   /* Anhänger an Schnüren */
   for(const[u,len,art,s,z]of[[-1.55,1.55,'mond',0.34,Z2],[-0.42,0.85,'stern',0.27,Z2],[0.8,1.3,'stern',0.36,Z2],[1.9,0.55,'stern',0.2,-Z2]]){const y1=ys+Yh*Math.sqrt(Math.max(0,1-(u/X)**2))-0.08,y2=y1-len,zz=vz+z;koBar(G_,[u,y1,zz],[u,y2,zz],0.03,0xb08a58);P(G_,'tor',0xe8c25a,u,y2-0.05,zz,0.13,0.13,0.3);
-    if(art==='stern'){const m=koStar(G_,u,y2-0.1-s,zz,s,0xffdc78,0.75,0,0,1);m.userData.weich=1}else{const m=new R.Mesh(koMondGe(s,s*0.82,s*0.36,0.12),mat(0xf6cc6a,0.55));m.userData.weich=1;m.position.set(u,y2-0.08-s,zz);m.rotation.z=-1.05;G_.add(m)}}
+    if(art==='stern'){const m=koStar(G_,u,y2-0.1-s,zz,s,0xffdc78,0.75,0,0,1);m.userData.weich=1}else{const m=koLicht(new R.Mesh(koMondGe(s,s*0.82,s*0.36,0.12),koSternMat(0xf6cc6a,0.55)),2);m.userData.weich=1;m.position.set(u,y2-0.08-s,zz);m.rotation.z=-1.05;G_.add(m)}}
   for(const[s,dz]of[[ys+0.95,Z2],[L-ys-0.5,Z2],[L-ys+0.9,Z2]]){const p=off(s,0.2,dz+0.14),m=koStar(G_,p[0],p[1],p[2],0.19,0xffe27a,0.85,0,0,1);m.userData.weich=1}
  }
  /* ---- Holzzaun hinten herum ---- */
@@ -25343,8 +25388,9 @@ function koObenBau(g,H,st){const pl=KOP.pl,[U0,U1]=pl.u,th=Math.atan2(U0,U1);
   [[0xc8a8e4,0.52],[0xf0c0dc,0.68],[0xf8e6dc,0.83]].forEach(([c,y],i)=>koPolster(A,-1.82,y+0.1,bz-1.5,0.84-i*0.04,0.6-i*0.03,0.14,koEckForm,c,{yaw:0.5+i*0.05,NT:48,flausch:0.04}));
   /* lila Kissen hinten, zwei Sternkissen davor */
   {const m=koPolster(A,0.12,1.3,bz-2.15,0.95,0.8,0.28,koEckForm,0xc9b4f0,{kipp:1.3,roll:0.06,flausch:0.04});for(const[dx,dy,s]of[[-0.28,0.14,0.11],[0.22,-0.1,0.08],[0.26,0.3,0.06]])koFunkel(A,0.12+dx,1.3+dy,bz-1.83+dy*-0.25,s,0xffffff,0,0.2,1)}
-  koPolster(A,-1.12,1.08,bz-1.3,0.98,0.98,0.32,koSternForm,0xffd66e,{kipp:1.0,yaw:0.28,flausch:0.14});
-  koPolster(A,1.38,1.16,bz-1.4,1.1,1.1,0.35,koSternForm,0xffd66e,{kipp:1.15,yaw:-0.3,roll:-0.16,flausch:0.14});
+  {const sk=koGemMat('0.13',true,'0.3','0.22'); /* die Sternkissen leuchten nachts sanft mit */
+  koPolster(A,-1.12,1.08,bz-1.3,0.98,0.98,0.32,koSternForm,0xffd66e,{kipp:1.0,yaw:0.28,flausch:0.14}).material=sk;
+  koPolster(A,1.38,1.16,bz-1.4,1.1,1.1,0.35,koSternForm,0xffd66e,{kipp:1.15,yaw:-0.3,roll:-0.16,flausch:0.14}).material=sk}
  }
  /* ---- Teleskop: zeigt zur Mitte des Spielfelds ---- */
  {const tx=3.9,tz=1.45,top=1.55,mid=koAZ(tx,tz),tgt=[6.0,2.0],dxw=tgt[0]-mid[0],dzw=tgt[1]-mid[1],du=dxw*U1-dzw*U0,dv=dxw*U0+dzw*U1,psi=Math.atan2(du,dv);
@@ -25386,9 +25432,11 @@ function koObenBau(g,H,st){const pl=KOP.pl,[U0,U1]=pl.u,th=Math.atan2(U0,U1);
    Alles weich (begehbar sind nur die Stämme über H.sol im Aufrufer). ===== */
 let KOKR=null,KOBARK=null;const KOSOFT={};
 /* Kristall leuchtet in seiner eigenen Farbe, nicht in einem Einheitsblau */
-const koGemMat=(k,stoff)=>{const m=new R.MeshLambertMaterial({vertexColors:true,flatShading:!stoff});m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*'+k+';')};m.customProgramCacheKey=()=>'kogem'+k;return m};
-const koKrMat=()=>KOKR||(KOKR=koGemMat('0.24',false));
-const koBarkMat=()=>KOBARK||(KOBARK=koGemMat('0.09',true));
+const koGemMat=(k,stoff,n='0.08',gl='0.12')=>{const m=new R.MeshLambertMaterial({vertexColors:true,flatShading:!stoff});m.onBeforeCompile=sh=>{sh.uniforms.uNacht=WU.uNacht;sh.uniforms.uT=WU.uT;
+ sh.vertexShader='varying vec3 vKoW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vKoW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+ sh.fragmentShader='uniform float uNacht,uT;varying vec3 vKoW;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*('+k+'+uNacht*('+n+'+'+gl+'*pow(0.5+0.5*sin(uT*1.6+vKoW.x*1.3+vKoW.y*2.1+vKoW.z*1.7),5.0)));')};m.customProgramCacheKey=()=>'kogem'+k+n+gl;return m};
+const koKrMat=()=>KOKR||(KOKR=koGemMat('0.24',false,'0.34','0.4'));
+const koBarkMat=()=>KOBARK||(KOBARK=koGemMat('0.09',true,'0.07','0.08'));
 const koSoft=(c,em=0.14)=>KOSOFT[c+'|'+em]||(KOSOFT[c+'|'+em]=new R.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:em}));
 const KOGEM={tuerkis:[0xc2fff2,0x4fd0dc,0xa98ae8],rosa:[0xffd6f6,0xe492e6,0x9c82ea],blau:[0xa6e8ff,0x4f86ee,0x7456d4],lila:[0xe8ccff,0x9a6cec,0x5e4ac0],
  pink:[0xffb8e6,0xd052c4,0x6e46bc],gold:[0xfff4b8,0xfcb660,0xc66cb4],see:[0x9efce0,0x2fb4da,0x5656cc]};
@@ -25396,11 +25444,11 @@ const KOGEM={tuerkis:[0xc2fff2,0x4fd0dc,0xa98ae8],rosa:[0xffd6f6,0xe492e6,0x9c82
 let KOFUNKEL=null;
 const koFunkelGe=()=>{if(KOFUNKEL)return KOFUNKEL;const sh=new R.Shape(),Ri=0.2;for(let i=0;i<8;i++){const a=Math.PI/2+i*Math.PI/4,r=i%2?Ri:1,x=Math.cos(a)*r,y=Math.sin(a)*r;i?sh.lineTo(x,y):sh.moveTo(x,y)}sh.closePath();
  const ge=new R.ExtrudeGeometry(sh,{depth:0.03,bevelEnabled:false});ge.translate(0,0,-0.015);return KOFUNKEL=ge};
-const koFunkel=(g,x,y,z,s,c,nx,ny,nz)=>{const m=new R.Mesh(koFunkelGe(),mat(c||0xe8fbff,1.0));m.position.set(x,y,z);m.scale.setScalar(s);m.quaternion.setFromUnitVectors(new R.Vector3(0,0,1),new R.Vector3(nx,ny,nz).normalize());m.userData.weich=1;g.add(m);return m};
+const koFunkel=(g,x,y,z,s,c,nx,ny,nz)=>{const m=new R.Mesh(koFunkelGe(),koSternMat(c||0xe8fbff,1.0));if(s>=0.14)koLicht(m);m.position.set(x,y,z);m.scale.setScalar(s);m.quaternion.setFromUnitVectors(new R.Vector3(0,0,1),new R.Vector3(nx,ny,nz).normalize());m.userData.weich=1;g.add(m);return m};
 /* flach auf eine Fläche legen: z zeigt nach außen (n), y so weit wie möglich nach oben, damit Sterne gerade stehen */
 const _koM=new R.Matrix4();
 function koDreh(m,n){const z=n.clone().normalize();let y=new R.Vector3(0,1,0).addScaledVector(z,-z.y);if(y.lengthSq()<0.02)y.set(0,0,-1).addScaledVector(z,z.z);y.normalize();const x=new R.Vector3().crossVectors(y,z);m.quaternion.setFromRotationMatrix(_koM.makeBasis(x,y,z))}
-function koSternAuf(g,p,n,s,c=0xffdf6a,off=0.035){const m=new R.Mesh(koStarGe(),mat(c,0.95));m.position.copy(p).addScaledVector(n,off);koDreh(m,n);m.scale.set(s,s,s*0.45);m.userData.weich=1;g.add(m);return m}
+function koSternAuf(g,p,n,s,c=0xffdf6a,off=0.035){const m=koLicht(new R.Mesh(koStarGe(),koSternMat(c,0.95)));m.position.copy(p).addScaledVector(n,off);koDreh(m,n);m.scale.set(s,s,s*0.45);m.userData.weich=1;g.add(m);return m}
 /* facettierte Kristallkrone: wenige große Flächen, oben hell, Mitte kräftig, unten violett, einzelne Flächen blitzen */
 function koKuppel(g,x,y,z,r,pal,seed,o={}){const det=o.det===undefined?1:o.det,fl=o.fl===undefined?0.76:o.fl,un=o.unten===undefined?0.62:o.unten,jit=o.jit===undefined?0.07:o.jit,
  ge=new R.IcosahedronGeometry(1,det),p=ge.attributes.position,n=p.count,col=new Float32Array(n*3),[c1,c2,c3]=(KOGEM[pal]||pal).map(c=>new R.Color(c)),cc=new R.Color(),weiss=new R.Color(0xffffff),F=[];
@@ -25426,8 +25474,8 @@ function koBesticken(g,k,seed,{sterne=8,funkel=6,staub=0,s}={}){const az0=koHash
 let KORING=null;
 function koAnhaenger(g,k,dx,dz,len,art,nx,nz){let best=-9,f=null;for(const q of k.F){if(q.n.y>-0.3)continue;const h=Math.hypot(q.l.x,q.l.z)||1e-3,w=(q.l.x*dx+q.l.z*dz)/h-Math.abs(h/k.r-0.66)*1.5;if(w>best){best=w;f=q}}if(!f)return;
  const p=f.p,l=len;P(g,'cyl',0xece6fa,p.x,p.y-l/2+0.04,p.z,0.035,l,0.035,0,0,0,0.5);
- if(art==='stern'){const s=Math.min(0.42,0.18*k.r+0.08),m=new R.Mesh(koStarGe(),mat(0xffe27a,1.0));m.position.set(p.x,p.y-l-s*0.85,p.z);koDreh(m,new R.Vector3(nx,0,nz));m.scale.setScalar(s);m.userData.weich=1;g.add(m);P(g,'sph',0xfff2b0,p.x,p.y-l+0.02,p.z,0.09,0.09,0.09,0,0,0,0.9)}
- else{if(!KORING)KORING=new R.TorusGeometry(1,0.13,8,28);const s=Math.min(0.4,0.16*k.r+0.09),m=new R.Mesh(KORING,mat(0x7ef6ff,1.0));m.position.set(p.x,p.y-l-s*1.35,p.z);koDreh(m,new R.Vector3(nx,0,nz));m.scale.set(s*0.8,s*1.35,s*0.8);m.userData.weich=1;g.add(m);P(g,'sph',0xc8fbff,p.x,p.y-l,p.z,0.1,0.1,0.1,0,0,0,0.9)}}
+ if(art==='stern'){const s=Math.min(0.42,0.18*k.r+0.08),m=koLicht(new R.Mesh(koStarGe(),koSternMat(0xffe27a,1.0)),2);m.position.set(p.x,p.y-l-s*0.85,p.z);koDreh(m,new R.Vector3(nx,0,nz));m.scale.setScalar(s);m.userData.weich=1;g.add(m);P(g,'sph',0xfff2b0,p.x,p.y-l+0.02,p.z,0.09,0.09,0.09,0,0,0,0.9)}
+ else{if(!KORING)KORING=new R.TorusGeometry(1,0.13,8,28);const s=Math.min(0.4,0.16*k.r+0.09),m=new R.Mesh(KORING,koSternMat(0x7ef6ff,1.0));m.position.set(p.x,p.y-l-s*1.35,p.z);koDreh(m,new R.Vector3(nx,0,nz));m.scale.set(s*0.8,s*1.35,s*0.8);m.userData.weich=1;g.add(m);P(g,'sph',0xc8fbff,p.x,p.y-l,p.z,0.1,0.1,0.1,0,0,0,0.9)}}
 /* Stamm/Ast aus einem Guss: gedrehte Rippen, breiter Wurzelfuß, spitz zulaufende Enden. Gibt die Oberfläche zurück (für Adern und Schnörkel) */
 const KOHOLZ={silber:[0x67619a,0xeeecff,0x9590c0],holz:[0x3e2628,0xa87a5c,0x684438]};
 function koStamm(g,pts,rad,o={}){const cv=new R.CatmullRomCurve3(pts.map(q=>new R.Vector3(...q))),N=o.N||28,M=o.M||28,Fr=cv.computeFrenetFrames(N,false),n=pts.length-1,lap=o.lap||4,drall=o.drall===undefined?0.75:o.drall,fl=o.fl===undefined?0.17:o.fl,flare=o.flare||0,fn=o.fn||5,ph=o.ph||0,[cd,cl,cm]=KOHOLZ[o.holz?'holz':'silber'].map(c=>new R.Color(c));
@@ -25445,7 +25493,7 @@ function koStamm(g,pts,rad,o={}){const cv=new R.CatmullRomCurve3(pts.map(q=>new 
  const winkel=(t,dx,dz)=>{rahmen(t);return Math.atan2(dx*bv.x+dz*bv.z,dx*nv.x+dz*nv.z)};
  return{S,tw,dick,winkel,cv}}
 /* Leuchtader auf der Oberfläche: folgt th(t), läuft an beiden Enden spitz aus */
-function koAder(g,st,t0,t1,th,r,c,K=60){const pts=[],rd=[];for(let i=0;i<=K;i++){const u=i/K,t=lerp(t0,t1,u);pts.push(st.S(t,th(t,u),r*0.35));rd.push(r*(0.25+0.75*Math.sin(Math.PI*u)))}const m=zschlauch(g,pts,rd,c,K,6);m.material=mat(c,1.0);m.userData.weich=1;return m}
+function koAder(g,st,t0,t1,th,r,c,K=60){const pts=[],rd=[];for(let i=0;i<=K;i++){const u=i/K,t=lerp(t0,t1,u);pts.push(st.S(t,th(t,u),r*0.35));rd.push(r*(0.25+0.75*Math.sin(Math.PI*u)))}const m=zschlauch(g,pts,rd,c,K,6);m.material=koSternMat(c,1.0);m.userData.weich=1;return m}
 const KOBANDM={};
 /* breites Leuchtband, das sich um den Stamm windet (Galaxiebaum) */
 function koBand(g,st,t0,t1,th,breit,c,K=70){const P_=[],I=[],Q=5;for(let i=0;i<=K;i++){const u=i/K,t=lerp(t0,t1,u),w=breit*(0.15+0.85*Math.pow(Math.sin(Math.PI*u),0.6));for(let j=0;j<=Q;j++){const v=j/Q*2-1,r=st.dick(t,th(t,u))||0.3;P_.push(...st.S(t,th(t,u)+v*w/Math.max(0.12,r),0.015+0.045*(1-v*v)))}}
@@ -25473,8 +25521,8 @@ function koBlume(g,x,z,s,pal,art,seed){const y=koH(x,z)-0.05,a=seed*2.4,c=Math.c
  const gem=KOGEM[pal];
  for(const e of[-1,1]){const h=e<0?0.34:0.56,f=e<0?0.17:0.16,m=P(g,'oct',e<0?gem[1]:gem[0],x+(c*f-sn*e*0.19)*s,y+(h+0.05)*s,z+(sn*f+c*e*0.19)*s,0.46*s,0.09*s,0.2*s,0,0,0,0.3);m.rotation.set(0,-Math.atan2(c*e,-sn*e),0.45,'YZX')}
  if(art===0){const t=Pt(0.14,1.42),k=koKuppel(g,t[0],t[1],t[2],0.24*s,pal,seed,{det:0,fl:1.3,unten:0.85,jit:0.04});for(let i=0;i<5;i++){const an=i*1.2566+seed,m=P(g,'oct',gem[1],t[0]+Math.cos(an)*0.2*s,t[1]-0.17*s,t[2]+Math.sin(an)*0.2*s,0.34*s,0.07*s,0.15*s,0,0,0,0.35);m.rotation.set(0,-an,0.75,'YZX')}koFunkel(g,t[0],t[1]+0.45*s,t[2],0.1*s,0xffffff,c,0.2,sn)}
- else if(art===1){const t=Pt(0.14,1.5),n=new R.Vector3(-x+3*c,9,-z+2+3*sn).normalize(),m=new R.Mesh(koStarGe(),mat(0xffe27a,0.85));m.position.set(t[0],t[1],t[2]);koDreh(m,n);m.scale.set(0.34*s,0.34*s,0.3*s);m.userData.weich=1;g.add(m);P(g,'sph',0xfff6d0,t[0]+n.x*0.08*s,t[1]+n.y*0.08*s,t[2]+n.z*0.08*s,0.13*s,0.13*s,0.13*s,0,0,0,0.8)}
- else{const t=Pt(0.5,1.2);if(!KORING)KORING=new R.TorusGeometry(1,0.13,8,28);const m=new R.Mesh(KORING,mat(0x7ef6ff,1.0));m.position.set(t[0],t[1]-0.2*s,t[2]);m.scale.set(0.14*s,0.2*s,0.14*s);m.rotation.y=-a;m.userData.weich=1;g.add(m);P(g,'sph',(gem[0]),x+c*0.14*s,y+1.28*s,z+sn*0.14*s,0.14*s,0.14*s,0.14*s,0,0,0,0.9)}
+ else if(art===1){const t=Pt(0.14,1.5),n=new R.Vector3(-x+3*c,9,-z+2+3*sn).normalize(),m=koLicht(new R.Mesh(koStarGe(),koSternMat(0xffe27a,0.85)));m.position.set(t[0],t[1],t[2]);koDreh(m,n);m.scale.set(0.34*s,0.34*s,0.3*s);m.userData.weich=1;g.add(m);P(g,'sph',0xfff6d0,t[0]+n.x*0.08*s,t[1]+n.y*0.08*s,t[2]+n.z*0.08*s,0.13*s,0.13*s,0.13*s,0,0,0,0.8)}
+ else{const t=Pt(0.5,1.2);if(!KORING)KORING=new R.TorusGeometry(1,0.13,8,28);const m=new R.Mesh(KORING,koSternMat(0x7ef6ff,1.0));m.position.set(t[0],t[1]-0.2*s,t[2]);m.scale.set(0.14*s,0.2*s,0.14*s);m.rotation.y=-a;m.userData.weich=1;g.add(m);P(g,'sph',(gem[0]),x+c*0.14*s,y+1.28*s,z+sn*0.14*s,0.14*s,0.14*s,0.14*s,0,0,0,0.9)}
  WEICH--}
 /* Sternenbaum (Silber, Sterne an Fäden) oder Galaxiebaum (Holz mit Leuchtbändern, Ringe) */
 function koBaum(g,x,z,h,o={}){const gal=o.typ==='gal',lean=o.lean||[0,0],y0=koH(x,z)-0.14,S=h/7,Sd=Math.pow(S,0.75),sd=Math.abs(Math.round(x*3+z*5));WEICH++;
@@ -25532,15 +25580,15 @@ function koKissen(g,H,D,F){const{x:cx,z:cz,a:R0,yaw}=D,Hh=0.62;let yb=koH(cx,cz)
  for(let k=0;k<10;k++){const p=k%2?0.8:0.52,t=k*0.628+0.2,[x,z]=W(Math.sin(t)*umriss(t,p),Math.cos(t)*umriss(t,p)),n=new R.Vector3(x-cx,0,z-cz).normalize().multiplyScalar(p>0.7?0.75:0.2);n.y=1;n.normalize();
    if(k%3)koSternAuf(g,new R.Vector3(x,hoehe(p,t),z),n,k%2?0.17:0.13,0xffe9a0,0.012);else koFunkel(g,x,hoehe(p,t)+0.03,z,0.2,0xffffff,n.x,n.y,n.z)}
  /* Mittelknopf: Stern */
- {const m=new R.Mesh(koStarGe(),mat(0xffe27a,0.6));m.position.set(cx,hoehe(0,0)+0.07,cz);m.rotation.set(-Math.PI/2,0,yaw);m.scale.set(0.42,0.42,0.6);m.userData.weich=1;g.add(m)}
+ {const m=koLicht(new R.Mesh(koStarGe(),koSternMat(0xffe27a,0.6)));m.position.set(cx,hoehe(0,0)+0.07,cz);m.rotation.set(-Math.PI/2,0,yaw);m.scale.set(0.42,0.42,0.6);m.userData.weich=1;g.add(m)}
  /* dicker Nackenwulst um die hintere Hälfte */
  {const pts=[],rd=[],K=36;for(let i=0;i<=K;i++){const u=i/K,t=Math.PI+(u-0.5)*4.2,rr=R0*0.93,[x,z]=W(Math.sin(t)*rr,Math.cos(t)*rr),dick=0.14+0.55*Math.pow(Math.sin(Math.PI*u),0.4);pts.push([x,yb+0.2+dick*0.8,z]);rd.push(dick*(0.9+0.14*Math.pow(Math.abs(Math.sin(u*Math.PI*9)),0.5)))}
   const m=zschlauch(g,pts,rd,F.wulst,72,16);m.material=koSoft(F.wulst,0.14);
-  for(let i=4;i<=K-4;i+=4){const u=i/K,t=Math.PI+(u-0.5)*4.2,[x,z]=W(Math.sin(t)*R0*0.93,Math.cos(t)*R0*0.93),y=pts[i][1]+rd[i]*0.98,s=i%8?0.2:0.3;const st=new R.Mesh(koStarGe(),mat(0xffe27a,0.85));st.position.set(x,y,z);st.rotation.set(-Math.PI/2,0,i);st.scale.set(s,s,s*0.6);st.userData.weich=1;g.add(st);
+  for(let i=4;i<=K-4;i+=4){const u=i/K,t=Math.PI+(u-0.5)*4.2,[x,z]=W(Math.sin(t)*R0*0.93,Math.cos(t)*R0*0.93),y=pts[i][1]+rd[i]*0.98,s=i%8?0.2:0.3;const st=koLicht(new R.Mesh(koStarGe(),koSternMat(0xffe27a,0.85)));st.position.set(x,y,z);st.rotation.set(-Math.PI/2,0,i);st.scale.set(s,s,s*0.6);st.userData.weich=1;g.add(st);
     const[ix,iz]=W(Math.sin(t+0.12)*R0*0.93*(1-(rd[i]*0.9)/R0),Math.cos(t+0.12)*R0*0.93*(1-(rd[i]*0.9)/R0));koFunkel(g,ix,y-rd[i]*0.42,iz,0.13,0xffffff,cx-ix,R0,cz-iz)}
   for(const e of[0,K]){const q=pts[e];P(g,'sph',0xf6d67a,q[0],q[1],q[2],0.3,0.3,0.3,0,0,0,0.3);for(let k=0;k<5;k++){const an=k*1.2566;P(g,'cone',0xfff2d8,q[0]+Math.cos(an)*0.1,q[1]-0.22,q[2]+Math.sin(an)*0.1,0.09,0.3,0.09,Math.sin(an)*0.3,0,-Math.cos(an)*0.3)}}}
  /* kleine Kissen an den Wulst gelehnt: Stern und Sichelmond */
- {const lehn=(dx,dz,ge,c,s,sz)=>{const[x,z]=W(dx,dz),m=new R.Mesh(ge,koSoft(c,0.2));m.position.set(x,yb+Hh+0.5,z);koDreh(m,new R.Vector3(cx-x,R0*0.75,cz-z));m.scale.set(s,s,s*sz);m.userData.weich=1;g.add(m)};
+ {const lehn=(dx,dz,ge,c,s,sz)=>{const[x,z]=W(dx,dz),m=new R.Mesh(ge,ge===KOSTAR?koSternMat(c,0.2):koSoft(c,0.2));m.position.set(x,yb+Hh+0.5,z);koDreh(m,new R.Vector3(cx-x,R0*0.75,cz-z));m.scale.set(s,s,s*sz);m.userData.weich=1;g.add(m)};
   lehn(-R0*0.42,-R0*0.6,koStarGe(),F.k1,0.55,1.7);lehn(R0*0.42,-R0*0.6,koMondGe(0.6,0.45,0.22,0.24),F.k2,1,1);lehn(0,-R0*0.7,koStarGe(),F.k3,0.4,1.7)}
  WEICH--;
  /* drei Kuschelplätze: hinten in der Mitte, links und rechts */
@@ -25584,12 +25632,12 @@ ZB.kosmos=(g,H,st)=>{const Q=KOP,pl=Q.pl,[U0,U1]=pl.u,zr=laubZufall(4242),W=(x,z
     else{WEICH++;const c=PC[m%3];koPilzchen(g,x,z,0.55*sc,0.33*sc,c);koPilzchen(g,x+Math.cos(b)*0.5,z+Math.sin(b)*0.5,0.33*sc,0.2*sc,c);koGras(g,x+Math.cos(b+2.6)*0.55,z+Math.sin(b+2.6)*0.55,0.5*sc,gr);WEICH--}}})}
  /* ---- Sternchen auf dem Boden, locker verteilt ---- */
  {const zs=laubZufall(311),L=[],kr=koKrater().filter(c=>!c.neu),neu=[[-17.2,7.0],[-19.6,1.0],[-12.0,9.2],[-18.4,15.0],[-16.4,3.6]];for(let t=0;t<2500+neu.length&&(t<2500||t-2500<neu.length);t++){const f=t>=2500,x=f?neu[t-2500][0]:zs(-17,31),z=f?neu[t-2500][1]:zs(-14,20);if(!f&&(L.length>=30||koRhoKern(x,z)>0.86||!koFrei(x,z,0.4)||kr.some(c=>Math.hypot(x-c.x,z-c.z)<c.r*1.2)||L.some(q=>Math.hypot(x-q[0],z-q[1])<5)))continue;L.push([x,z]);
-   const e=0.35,n=new R.Vector3(-(koH(x+e,z)-koH(x-e,z))/(2*e),1,-(koH(x,z+e)-koH(x,z-e))/(2*e)).normalize(),gr=L.length%4?zs(0.24,0.34):zs(0.42,0.52),m=new R.Mesh(koStarGe(),mat([0xffe27a,0xffd860,0xfff0b0][L.length%3],0.5));
+   const e=0.35,n=new R.Vector3(-(koH(x+e,z)-koH(x-e,z))/(2*e),1,-(koH(x,z+e)-koH(x,z-e))/(2*e)).normalize(),gr=L.length%4?zs(0.24,0.34):zs(0.42,0.52),m=koLicht(new R.Mesh(koStarGe(),koSternMat([0xffe27a,0xffd860,0xfff0b0][L.length%3],0.5)),1);
    m.position.set(x,koH(x,z)+0.06,z);m.quaternion.setFromUnitVectors(_Yv,n).multiply(new R.Quaternion().setFromEuler(new R.Euler(-Math.PI/2,0,zs(0,6.28))));m.scale.set(gr,gr,gr*0.7);m.userData.weich=1;g.add(m);
    if(L.length%3===0){const fx=x+zs(-0.9,0.9),fz=z+0.6;koFunkel(g,fx,koH(fx,fz)+0.05,fz,0.17,0xffffff,0,1,0)}}}
  /* ---- Flagge ---- */
  {const fx=16.9,fz=-3.2;P(g,'cyl',0xc9a04a,fx,2.3,fz,0.12,4.6,0.12);P(g,'sph',0xe8c25a,fx,4.65,fz,0.22,0.22,0.22,0,0,0,0.4);P(g,'box',0x6a5ad8,fx-0.78,3.95,fz,1.5,0.95,0.04);P(g,'box',0x8a7ae6,fx-0.78,3.95,fz+0.02,1.3,0.75,0.02);
-   const m=new R.Mesh(koMondGe(0.3,0.24,0.1,0.08),mat(0xf2c24a,0.3));m.position.set(fx-0.78,3.95,fz+0.06);m.rotation.z=-0.7;g.add(m);H.sol(fx,fz,0.3)}
+   const m=koLicht(new R.Mesh(koMondGe(0.3,0.24,0.1,0.08),koSternMat(0xf2c24a,0.3)));m.position.set(fx-0.78,3.95,fz+0.06);m.rotation.z=-0.7;g.add(m);H.sol(fx,fz,0.3)}
  /* Glockenspiel-Tor im Baum-Stil: zwei gedrehte Silberstämme mit Kristallkronen, dazwischen ein Ast (die Klangstäbe baut stKosmos, damit sie schwingen können) */
  {const G_=Q.gate,k1=1/st.s,gg=new R.Group();gg.position.set(G_.x,0,G_.z);gg.rotation.y=Math.PI/2+G_.yaw;gg.scale.setScalar(k1);g.add(gg); /* Tor in Weltgröße (Figur muss hindurchpassen), Maße darin in Metern */
   WEICH++;
@@ -25601,7 +25649,7 @@ ZB.kosmos=(g,H,st)=>{const Q=KOP,pl=Q.pl,[U0,U1]=pl.u,zr=laubZufall(4242),W=(x,z
    koGras(gg,px+0.75*e,0.75,0.6,'tuerkis',0.12);koGras(gg,px+0.5*e,-0.8,0.5,'lila',0.12);koPilzchen(gg,px-0.55*e,0.7,0.34,0.2,e<0?0xc99aff:0x7fd8f0,0.12)}
   const balken=koStamm(gg,[[-3.3,3.82,0],[-1.6,3.9,0],[0,3.86,0],[1.6,3.9,0],[3.3,3.82,0]],[0.17,0.14,0.16,0.14,0.17],{M:18,N:60,lap:3,drall:3,fl:0.18});
   koAder(gg,balken,0.02,0.98,t=>balken.tw(t)+1.05,0.022,0x9ff0ff,90);
-  {const m=new R.Mesh(koMondGe(0.55,0.44,0.2,0.18),mat(0xf2c24a,0.4));m.position.set(0,4.55,0);m.userData.weich=1;gg.add(m);const s=koStar(gg,0,4.72,0,0.17,0xffe27a,0.95,0,0,1);s.userData.weich=1}
+  {const m=koLicht(new R.Mesh(koMondGe(0.55,0.44,0.2,0.18),koSternMat(0xf2c24a,0.4)));m.position.set(0,4.55,0);m.userData.weich=1;gg.add(m);const s=koStar(gg,0,4.72,0,0.17,0xffe27a,0.95,0,0,1);s.userData.weich=1}
   for(const px of[-1.45,1.45]){const k0=koKuppel(gg,px,4.12,0,0.25,px<0?'blau':'lila',31+px,{det:0,fl:1.0});koFunkel(gg,px,4.45,0,0.12,0xffffff,0,0,1)}
   WEICH--}
  koKissen(g,H,KODECKE2,{a:0xf8b4de,b:0xfff0d8,sockel:0x8a5cb0,wulst:0xe894d4,k1:0x9ee6e0,k2:0xffe08a,k3:0xc4aaf8,pal:'rosa'});
@@ -25671,11 +25719,11 @@ function koPlanetGe(cols,seed,mond){const ge=new R.SphereGeometry(1,28,18),p=ge.
 function koHimmel(nb,add){const og=new R.Group();og.position.set(nb.x,nb.y,nb.z);add(og);const mt=koGemMat('0.38',true);
  const kugel=(o,r,cols,seed,mond)=>{const m=new R.Mesh(koPlanetGe(cols,seed,mond),mt);m.userData.merged=1;m.scale.setScalar(r);m.raycast=()=>{};o.add(m)};
  const reif=(o,a,b,c,al)=>{const m=new R.Mesh(new R.RingGeometry(a,b,44),new R.MeshBasicMaterial({color:c,transparent:true,opacity:al,side:R.DoubleSide,depthWrite:false}));m.userData.merged=1;m.rotation.x=-Math.PI/2+0.42;m.raycast=()=>{};o.add(m)};
- const stern=(o,s,c)=>{const m=new R.Mesh(koStarGe(),mat(c,0.85));m.scale.set(s,s,s*2.6);m.rotation.x=-0.85;m.raycast=()=>{};o.add(m)};
+ const stern=(o,s,c)=>{const m=new R.Mesh(koStarGe(),koSternMat(c,0.85));m.scale.set(s,s,s*2.6);m.rotation.x=-0.85;m.raycast=()=>{};o.add(m)};
  [o=>{kugel(o,0.34,[0xff9ad8,0xffd0ee,0xb58cf0],2);reif(o,0.44,0.56,0xffe9b8,0.95);reif(o,0.59,0.66,0x9ff0ff,0.85)},
   o=>{kugel(o,0.26,[0xfff0c0,0xd8b868,0xfffbe8],5,1)},
   o=>{kugel(o,0.3,[0x6fd8f0,0xc8f8ff,0x6a8cf0],4);reif(o,0.42,0.52,0xd9c4ff,0.9)},
-  o=>{const m=new R.Mesh(koMondGe(0.34,0.27,0.13,0.1),mat(0xffd860,0.55));m.raycast=()=>{};m.rotation.z=-0.9;o.add(m)},
+  o=>{const m=new R.Mesh(koMondGe(0.34,0.27,0.13,0.1),koSternMat(0xffd860,0.55));m.raycast=()=>{};m.rotation.z=-0.9;o.add(m)},
   o=>stern(o,0.24,0xffe27a),
   o=>{kugel(o,0.19,[0xb8a0f8,0xfff0ff,0xff9ad8],7)},
   o=>stern(o,0.16,0xfff6c8),
@@ -25708,7 +25756,7 @@ const KOSTAB=[];
 function koStabGe(i){if(KOSTAB[i])return KOSTAB[i];const[c1,c2,c3]=KOGEM[['tuerkis','see','blau','lila','rosa','pink','gold','tuerkis'][i]].map(c=>new R.Color(c)),ge=new R.LatheGeometry([[0,-0.5],[0.5,-0.38],[0.42,0],[0.5,0.38],[0,0.5]].map(([a,b])=>new R.Vector2(a,b)),6).toNonIndexed(),p=ge.attributes.position,col=new Float32Array(p.count*3),cc=new R.Color();
  for(let k=0;k<p.count;k+=3){const y=(p.getY(k)+p.getY(k+1)+p.getY(k+2))/3+0.5,f=Math.floor(k/24);if(y>0.5)cc.copy(c2).lerp(c1,(y-0.5)*2);else cc.copy(c3).lerp(c2,y*2);cc.multiplyScalar(f%2?0.9:1.12);for(let q=0;q<3;q++){col[(k+q)*3]=cc.r;col[(k+q)*3+1]=cc.g;col[(k+q)*3+2]=cc.b}}
  ge.setAttribute('color',new R.BufferAttribute(col,3));ge.computeVertexNormals();return KOSTAB[i]=ge}
-function stKosmos(){for(const o of KOFX.objs){world.remove(o);o.traverse(m=>{if(m.userData.merged)m.geometry.dispose()})}KOFX.objs=[];KOFX.chimes=[];KOFX.shoot=[];KOFX.orb=[];KOFX.neb=null;KOFX.glit=null;KOFX.wirbel=null;KOFX.t=0;
+function stKosmos(){for(const o of KOFX.objs){world.remove(o);o.traverse(m=>{if(m.userData.merged)m.geometry.dispose()})}KOFX.objs=[];KOFX.chimes=[];KOFX.shoot=[];KOFX.orb=[];KOFX.neb=null;KOFX.glit=null;KOFX.wirbel=null;KOFX.licht=null;KOFX.t=0;
  const st=ST.find(q=>q.id==='kosmos');if(!st)return;const add=o=>{world.add(o);KOFX.objs.push(o);return o},nb=koNeb();
  /* Mulden: der Wiesenboden wird unter den großen Kratern ausgespart (Stencil wie beim See), man sieht in die Vertiefung */
   {const P_=[],I=[],liste=[...koKrater().filter(c=>c.gross).map(c=>[c.x,c.z,c.r*3.2]),[KOP.neb.x,KOP.neb.z,KOP.neb.r*1.8]];
@@ -25725,11 +25773,11 @@ function stKosmos(){for(const o of KOFX.objs){world.remove(o);o.traverse(m=>{if(
    const sc=new R.Mesh(G.cyl,sm);sc.scale.set(0.03,0.3,0.03);sc.position.y=-0.15;pv.add(sc);
    const bar=new R.Mesh(koStabGe(i),koKrMat());bar.scale.set(0.25,L+0.16,0.25);bar.position.y=-0.3-L/2;pv.add(bar);
    const cap=new R.Mesh(G.sph,gm);cap.scale.set(0.13,0.08,0.13);cap.position.y=-0.24;pv.add(cap);
-   if(i%2){const sm2=new R.Mesh(koStarGe(),mat(0xffe27a,0.9));sm2.scale.setScalar(0.17);sm2.position.set(0,-0.3-L-0.28,0);pv.add(sm2)}
+   if(i%2){const sm2=new R.Mesh(koStarGe(),koSternMat(0xffe27a,0.9));sm2.scale.setScalar(0.17);sm2.position.set(0,-0.3-L-0.28,0);pv.add(sm2)}
    gk.add(pv);KOFX.chimes.push({pv,L,amp:0,ph:0,i})}
   /* Deko-Anhänger zwischen den Stäben (nur Zierde) */
   for(const[dx,l,c]of[[-2.65,0.8,0],[-0.3,0.55,1],[1.95,0.9,0],[2.7,0.6,1]]){const pv=new R.Group();pv.position.set(dx,3.75,0.05);const s2=new R.Mesh(G.cyl,sm);s2.scale.set(0.02,l,0.02);s2.position.y=-l/2;pv.add(s2);
-   const o=c?new R.Mesh(koStarGe(),mat(0xffe27a,0.9)):new R.Mesh(G.sph,mat(0xffd870,0.6));o.scale.setScalar(c?0.18:0.14);o.position.y=-l-0.1;pv.add(o);gk.add(pv);KOFX.chimes.push({pv,L:0,amp:0,ph:dx,i:-1})}}
+   const o=c?new R.Mesh(koStarGe(),koSternMat(0xffe27a,0.9)):new R.Mesh(G.sph,mat(0xffd870,0.6));o.scale.setScalar(c?0.18:0.14);o.position.y=-l-0.1;pv.add(o);gk.add(pv);KOFX.chimes.push({pv,L:0,amp:0,ph:dx,i:-1})}}
  /* Sternschnuppen: heller Stern mit schimmerndem Farbband und Funkelsternchen, die hinter ihm verblassen */
  {const tex=glintMat(0xffffff).map,gs=new R.Group();gs.frustumCulled=false;add(gs);
   const sm=c=>new R.SpriteMaterial({map:tex,color:c,transparent:true,depthWrite:false,fog:false,blending:R.AdditiveBlending}),pal=[0xffffff,0xffd6f2,0xd8ccff,0xbfe8ff,0xffe9a8].map(sm);
@@ -25754,6 +25802,7 @@ function koKomet(S){ /* Flugbahn quer über den Himmel über dem Gebiet, flach a
 function koFx(dt){const st=ST.find(q=>q.id==='kosmos');if(!st)return;const F=KOFX,T=F.t+=dt,nb=koNeb();
  if(F.neb){F.neb.rotation.z=-T*0.25;F.neb2.rotation.z=T*0.17;const k=0.95+0.05*Math.sin(T*0.9);F.neb.material.opacity=k;F.neb2.material.opacity=0.6+0.25*Math.sin(T*1.4)}
  koGlitzFx(nb,T);if(F.wirbel)F.wirbel.rotation.y=-T*0.25;
+ if(nightK>0.02&&!F.licht){F.licht=koNachtBau();for(const o of F.licht){world.add(o);F.objs.push(o)}}if(F.licht)for(const o of F.licht)o.visible=nightK>0.02;
  for(const q of F.orb||[]){const a=q.a+T*q.v;q.o.position.set(Math.cos(a)*q.r,q.h+0.25*Math.sin(T*0.8+q.ph),Math.sin(a)*q.r);q.o.rotation.y=T*0.6+q.ph}
   /* Klangstäbe schwingen aus (und wehen leise im Wind) */
  for(const c of F.chimes){c.amp*=Math.exp(-dt*1.1);c.ph+=dt*(c.i<0?1.6:2.6+c.i*0.12);const w=0.025*Math.sin(T*0.8+c.i*1.3)+c.amp*Math.sin(c.ph*3.0);c.pv.rotation.x=w;c.pv.rotation.z=(c.amp*Math.cos(c.ph*2.4)*0.4)+0.015*Math.sin(T*0.6+c.i)}
@@ -30105,10 +30154,10 @@ function stSpiel(){for(const o of SPIEL.objs){world.remove(o);o.traverse(m=>{if(
     zschlauch(g,[[0.2,0.05,0],[0,-0.22,0.2],[-0.2,0.05,0],[0,0.3,-0.2],[0.2,0.05,0]],[0.09,0.09,0.09,0.09,0.09],0x4a7a2c,20,6)}
    else if(a.stock)DJ.stock(g,l);
    else if(a.mond){ /* goldene Mondsichel: man sitzt in der Rundung, die Seile hängen an den Hörnern */
-    const m=new R.Mesh(koMondGe(1.55,1.28,0.55,0.62),mat(0xf2c24a,0.2));m.position.set(0,-l+0.73,0.3);g.add(m);const hy=0.966+0.73-l;
+    const m=new R.Mesh(koMondGe(1.55,1.28,0.55,0.62),koSternMat(0xf2c24a,0.2));m.position.set(0,-l+0.73,0.3);g.add(m);const hy=0.966+0.73-l;
     for(const x of[-1.21,1.21]){for(const[ph,c]of[[0,0xe8dcc0],[Math.PI,0xc9b98e]]){const pts=[],r_=[],L2=-hy;for(let i=0;i<=30;i++){const t=i/30,w=t*L2*5+ph;pts.push([x+Math.cos(w)*0.05,-L2*t,0.3+Math.sin(w)*0.05]);r_.push(0.055)}zschlauch(g,pts,r_,c,60,6)}
      P(g,'sph',0xf4dc86,x,hy,0.3,0.26,0.26,0.26,0,0,0,0.3);P(g,'tor',0xb08a50,x,0.06,0.3,0.5,0.56,1.1,0,Math.PI/2,0)}
-    koStar(g,0,-l+0.95,0.3+0.31,0.2,0xffe27a,0.9,0,0,1)}
+    koStar(g,0,-l+0.95,0.3+0.31,0.2,0xffe27a,0.9,0,0,1).userData.ohneHalo=1}
    else{ /* rustikale Brettschaukel: dickes Brett mit Rinde, gedrehte Hanfseile mit Knoten */
     zschlauch(g,[[-1.62,-l-0.14,0.02],[0,-l-0.16,0.02],[1.62,-l-0.14,0.02]],[0.16,0.16,0.16],0x6a4424,12,8);
     for(const[z,c]of[[0.3,0x9a6a3a],[0.6,0x8a5c30],[-0.26,0x7d5229]])P(g,'box',c,0,-l-0.09,z,3.1,0.17,0.3);
