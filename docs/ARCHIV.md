@@ -1590,3 +1590,8 @@ Nisi: Laden dauert lange, es ruckelt; Namen über den Tieren nur noch beim Antip
 - Mondboden auf der Zaunseite verlängert (bis ca. lokal x -20.9, z -8..19): `koRho` = Kern (`koRhoKern`) weich vereint mit abgerundetem Streifen. Pflanzen und alte Kiesel rechnen weiter mit dem Kern, damit nichts wandert.
 - Sechs neue Krater (`neu:1`) und fünf Bodensterne vor dem Glockenspiel.
 - „Sterne gucken“ reicht jetzt bis oben an die Treppe (Radius `s.r+3.4`). Nisi kam einmal nicht aufs Bett, danach ging es; nicht nachstellbar (Treppe ist gesperrt beim Reiten oder mit Ei).
+
+## Kosmos: zwei Bäume (23.12., Nisi)
+- Kleiner Silberbaum neben dem Glockenspiel (lokal -12.6, 3.0) mit eigener Moosinsel; der kleine Krater dort ist nach (-16.0, 1.4) gewandert.
+- Eckbaum hinter dem Sternenbett (-17, -15) jetzt großer bunter Baum wie die beiden anderen (Höhe 10.4, unter 11, sonst bekäme er die Mondschaukel).
+- Nebenbei gesehen, war schon vorher so: ein Netz am Ursprung hat NaN-Werte (Konsole: `computeBoundingSphere`), ohne sichtbare Folge; noch nicht untersucht.
