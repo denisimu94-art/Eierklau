@@ -1627,4 +1627,4 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - `drachenNetze` (Worker, ca. 122.000 Dreiecke) und `drachenWaechter`: Galaxie-Haut, Kristalle, Flügel mit Sternen, Maul direkt nach dem Blatt abgezeichnet.
 - Schläft auf seiner Steinplatte; die Platte bleibt daheim, er läuft dorthin zurück (`userData.heimschlaf`). Feuer wie vorher (`wGlut`). Die alte `drache()` bleibt für den Haustier-Code.
 - Nur mit Node-Simulation getestet, nicht in echtem 3D und nicht am Handy.
-- Noch nicht drin: die Rauchschwaden aus dem Maul (Steffi wünscht sie, kommen mit eigenen Bildern).
+- Rauchschwaden aus den Mundwinkeln (`drachenRauch`, Steffi 23.12. „lad hoch“): weiche durchsichtige Bänder, atmen im 3,4-s-Takt, weg beim Schlafen und Feuerspeien. Nur mit Simulation und eigenem Vorschau-Renderer geprüft.

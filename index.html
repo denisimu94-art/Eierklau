@@ -1072,6 +1072,34 @@ for(const s of[-1,1]){const n=s<0?'fL':'fR',B=buf(n),w0=[s*0.24,1.38,-0.30],
 const DREH={kopf:[0,2.0,0.12],auf:[0,2.0,0.12],zu:[0,2.0,0.12],vL:[-0.32,1.10,0.07],vR:[0.32,1.10,0.07],hL:[-0.43,0.76,-0.69],hR:[0.43,0.76,-0.69],fL:DF.fL,fR:DF.fR,schwanz:[0,0.86,-0.84]};
 for(const n in DREH){const t=T[n];for(const m in t){const B=t[m];for(let i=0;i<B.p.length;i+=3)for(let k=0;k<3;k++)B.p[i+k]-=DREH[n][k]}t.dreh=DREH[n]}
 return T}
+/* Rauchschwaden aus den Mundwinkeln (Steffis Blatt): zarte, weiche Bänder, die sanft atmen und nach außen ziehen. Keine Bubbles. */
+function drachenRauch(GK){
+ /* je Schwade: Punkte [x,y,z] im Modellmaß (rechte Seite), halbe Breite, Deckkraft, Takt */
+ const STR=[
+  [[[0.19,1.882,0.90],[0.31,1.848,0.98],[0.46,1.815,1.02],[0.61,1.825,1.02],[0.74,1.870,1.00],[0.89,1.918,0.97]],0.084,0.96,0],
+  [[[0.21,1.882,0.91],[0.37,1.884,1.02],[0.49,1.928,1.05],[0.59,1.960,1.04],[0.665,1.944,1.03],[0.650,1.908,1.03]],0.040,0.86,2.1],
+  [[[0.21,1.876,0.91],[0.33,1.802,0.99],[0.48,1.750,1.02],[0.63,1.742,1.00],[0.77,1.772,0.98]],0.050,0.80,4.0]];
+ const N=26,Q=[-1,-0.5,0,0.5,1],KANTE=[0,0.72,1,0.72,0],M=Q.length,bahn=STR.map(([P])=>{const R0=[];for(let i=0;i<=N;i++){const f=i/N*(P.length-1),k=Math.min(P.length-2,Math.floor(f)),t=f-k,a=P[Math.max(0,k-1)],b=P[k],c=P[k+1],d=P[Math.min(P.length-1,k+2)];
+   R0.push(b.map((v,j)=>0.5*(2*v+(c[j]-a[j])*t+(2*a[j]-5*v+4*c[j]-d[j])*t*t+(3*v-a[j]-3*c[j]+d[j])*t*t*t)))}
+  return R0.map((p,i)=>{const a=R0[Math.max(0,i-1)],b=R0[Math.min(N,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return{p,qx:-(b[1]-a[1])/l,qy:(b[0]-a[0])/l}})});
+ const nv=2*STR.length*(N+1)*M,pos=new Float32Array(nv*3),col=new Float32Array(nv*4),idx=[],lin=v=>Math.pow(v,2.2);
+ const FARBE=[[0.66,0.64,0.88],[0.82,0.82,0.96],[0.99,0.99,1.0]].map(c=>c.map(lin));
+ let o=0;for(let s=0;s<2;s++)for(let k=0;k<STR.length;k++){for(let i=0;i<=N;i++)for(let j=0;j<M;j++){const c=FARBE[2-Math.abs(Q[j]*2)];col.set(c,(o+i*M+j)*4)}
+  for(let i=0;i<N;i++)for(let j=0;j<M-1;j++){const a=o+i*M+j,b=a+1,c=a+M,d=c+1;idx.push(a,c,b,b,c,d)}o+=(N+1)*M}
+ const geo=new R.BufferGeometry();geo.setAttribute('position',new R.BufferAttribute(pos,3));geo.setAttribute('color',new R.BufferAttribute(col,4));geo.setIndex(idx);
+ geo.boundingSphere=new R.Sphere(new R.Vector3(0,-0.15*GK,0.85*GK),1.2*GK);
+ const mesh=new R.Mesh(geo,new R.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:R.DoubleSide}));
+ const sanft=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},W=Math.PI*2;
+ const tick=t=>{const atem=0.5-0.5*Math.cos(W*t/3.4),weit=0.80+0.42*atem;let o=0;
+  for(const s of[-1,1])STR.forEach(([,breit,deck,ph],k)=>{for(let i=0;i<=N;i++){const u=i/N,{p,qx,qy}=bahn[k][i],w=Math.sin(W*(1.3*u-2*t/3.4)+ph),
+     x=p[0],y=p[1]+0.026*u*w,z=p[2]+0.016*u*Math.cos(W*(1.1*u-2*t/3.4)+ph),
+     b=breit*(0.10+0.90*Math.pow(Math.sin(Math.PI*Math.min(1,u*0.88+0.04)),0.8))*(0.84+0.16*Math.sin(W*(2.2*u-3*t/3.4)+ph*1.7)),
+     a=deck*sanft(0,0.10,u)*(1-sanft(0.55,1,u))*(1-sanft(weit-0.24,weit,u))*(0.62+0.38*atem)*(0.82+0.18*Math.sin(W*(1.8*u-3*t/3.4)+ph));
+    const dr=0.75*Math.sin(W*(0.8*u-t/3.4)+ph),qc=Math.cos(dr),qz=Math.sin(dr);
+    for(let j=0;j<M;j++){const v=o+i*M+j;pos[v*3]=s*(x+qx*qc*b*Q[j])*GK;pos[v*3+1]=(y+qy*qc*b*Q[j]-2.0)*GK;pos[v*3+2]=(z+0.10*u+qz*b*Q[j]-0.12)*GK;col[v*4+3]=a*KANTE[j]}}
+   o+=(N+1)*M});
+  geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true};
+ tick(1.7);return{mesh,tick}}
 function drachenWaechter(){
  const g=new R.Group(),GK=3.9,PL=0.15*GK,HY=2.0*GK,M=wolfMats(),gr=ziel=>{const q=new R.Group();q.userData.keep=1;ziel.add(q);return q};
  /* anker: die Steinplatte, bleibt am Heimplatz. leib: hebt den Drachen auf die Platte */
@@ -1088,8 +1116,12 @@ function drachenWaechter(){
  teil.hL.userData.amp=teil.hR.userData.amp=0.6;teil.vL.userData.amp=teil.vR.userData.amp=0.7;
  const u=g.userData;u.head=kopf;u.hw=HY;u.hs=HY-1.1;u.offen=[auf];u.lids=[zu];u.wings=[teil.fL,teil.fR];u.legs=[teil.hL,teil.hR,teil.vL,teil.vR];u.r=4;u.h=13.8;
  u.heimschlaf=true /* schläft nur daheim auf seiner Platte */;
- let feuer=null,nick=0;u.show=k=>{if(!feuer){if(k<0)return;feuer=wGlut(kopf,0,-0.45,3.9)}nick=k<0?0:-0.12*Math.min(1,k*5,(1-k)*5);feuer(k)};
- u.gang=(mv,ph)=>{const h=u.heim;if(!h)return;
+ const rauch=drachenRauch(GK);kopf.add(rauch.mesh);let zeit=0;
+ let feuer=null,nick=0,speit=false;u.show=k=>{speit=k>=0;if(!feuer){if(k<0)return;feuer=wGlut(kopf,0,-0.45,3.9)}nick=k<0?0:-0.12*Math.min(1,k*5,(1-k)*5);feuer(k)};
+ u.gang=(mv,ph,dt)=>{
+  /* Rauch nur, wenn er wach ist und nicht gerade Feuer speit */
+  rauch.mesh.visible=!zu.visible&&!speit;if(rauch.mesh.visible){zeit+=dt||0.016;rauch.tick(zeit)}
+  const h=u.heim;if(!h)return;
   const yaw=g.rotation.y,c=Math.cos(yaw),s=Math.sin(yaw),dx=h.x-g.position.x,dz=h.z-g.position.z;
   /* der Anker hebt die Bewegung des Wächters wieder auf: die Platte bleibt liegen */
   anker.position.set(c*dx-s*dz,0,s*dx+c*dz);anker.rotation.y=-yaw;anker.scale.y=1/(g.scale.y||1);
