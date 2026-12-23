@@ -1633,3 +1633,11 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - `golemNetze` (Worker, ca. 82.000 Dreiecke): Brocken nach Steffis Blatt, dunkle Umrisse raus („zu comic“), weiche Schatten zwischen den Steinen.
 - `golemWaechter`: Flammen als Shader-Flächen (`GOLEM_FEUER`), Rauch über `vuRauch`, Glutfunken und Ascheflocken, Namensschild höher (`u.h`).
 - Geprüft: Syntax, Wächter-Simulation in Node, Flammen-Shader im Testbrowser, eigener Vorschau-Renderer. `pruefen`, laufendes Spiel und Handy nicht.
+
+## Neuer Dschungel mit Blätterschirm (23.12., Steffi „genau so will ich den haben“, hochgeladen)
+- Neu: Urwaldriese mit Höhle und Steg hinten herum, lebende Wurzelbrücken, Baumhaus als Blätterschirm (blendet bewusst nicht aus), Netz, 2 Stockschaukeln, 2 Schwing-Lianen, Kletterfeige, Nester, Trommeln im Lehmfleck, Quellfels mit Teich, Bach und Matschpfütze, fleischfressende Pflanze mit 3 Köpfen, Blütenbogen und Weg zum Zauberbaum.
+- Raus: Dschungel-Rutsche (Steffis Wunsch) samt `jRutschAuf`, `dBaum`, `dBruecke`, `dLeiter`.
+- Code: Modul `DJ` vor `ZB.jungle=DJ.zone`; Trommeln, Teich und Wasser leiten dorthin weiter. Blätter tragen ein gerechnetes Bild (`alphaTest`, Gruppen mit `keep`).
+- Wege: Wurzelaufgang, beide Brücken und Steg sind EIN `b`-Pfad in `st.klettern` (bei getrennten hing man an den Nahtstellen).
+- Tempo: abgespeckt auf ca. 705.000 Dreiecke (alter Dschungel ca. 746.000, Vorschau-Zählung). Schatten werfen nur Stämme, Äste, Kronen (ca. 118.000 statt 285.000): neue Teile ohne `baum:1`, wenn es kein Baum ist.
+- Geprüft: Syntax, unbekannte Namen (tsc), Wege und Erreichbarkeit nachgerechnet, eigener Vorschau-Renderer (ohne Tiere und Schatten). `pruefen`, laufendes Spiel, Schwingen/Schaukeln in Bewegung und Handy nicht.

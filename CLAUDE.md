@@ -67,7 +67,7 @@ Wiedereinbau erst nach Rückfrage.
 - **Zauberbaum:** geschlossene Augen, keine Zähne, keine Rune, keine Eule, keine Laternen am Boden. Laternen, Kissen, Schaukel sind abgenommen.
 - **Moor:** nur zwei knochige Bäume (keine weiteren), keine runden Bäume am Südrand.
 - **Galaxie-Alien** (Steffis Bild, 22.12., „perfekt“): Augen flach, alle drei gleich, blass mit rosa Leuchtbogen (gewölbt wirkt von schräg schielig). Nicht ohne Wunsch ändern.
-- **Kosmischer Hirsch** (Steffi, 23.12. „perfekt“, auch Reittier): nicht ohne Wunsch ändern.
+- **Kosmischer Hirsch** (Reittier) und **Dschungel** (`DJ`, ohne Rutsche), Steffi 23.12.: nicht ohne Wunsch ändern.
 - **Lavagolem** (Steffi, 23.12.): Fugen weich, keine dunklen Umrisse. Form `golemNetze`, Feuer/Asche `golemWaechter`.
 - **Eier** (Steffis Bild, 22.12.): Farbe = Seltenheit, nicht Biom. Ändern nur in `eiNetze`.
 - **Tierschilder** (Nisi, 23.12.): nur über dem angetippten Tier.
@@ -103,6 +103,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Neue hohe Bauten: Höhen der Rundflug-Route (`rundStart`) anpassen.
 - Bewegliches in einer Zone (z. B. Ameisen) in einem `st.anim`-Bau erzeugen (`art`): `stSpiel()` leert `OUF`, was im Zonen-Builder dort landet, ist weg.
 - Gehört zusammen: `bsSteg` + `stegFuell`, Vogelbaum-Treppe + Laufstreifen + Geländer, `armForm`-Radius an beiden Stellen, Hüte + `hDruck`, Wonyoung-Schleife auf dem Gummi (abgenommen): `HTIE.wony`, Zopfpunkte, `ort`.
+- Dschungelwege sind EIN `b`-Pfad.
 - `userData.fw` ist das Flugobjekt der Vögel, nie als Zähler oder Schalter überschreiben.
 - Seltenheit 6 „Magisch“ (`p:0`, `MAGIE_P` in `resetEggs`) ist nur fürs Mondwölfchen (Asien), den Sternenkeim (Zauberwald, `wichtNetze` 11; Art 10 = Zweig-Hüpfer) und den Kosmischen Hirsch (Kosmos) und zählt nicht zum Biom-Bonus (`biomVoll`).
 - **Tiere:** neue Art braucht `VIS_STD` (bestimmt allein die Größe). `netz`-Farbfunktion liefert genau `cols.length-1` Werte, frühere Farben gewinnen. In `feld` nie `wert*(bedingung?1:-1)`. Vogel ohne eigenen Zweig wird zum Kometenvogel. Unter Helligkeit 0.12 werden Schlaf-Lidbögen weiß. Große `netz`-Körper brauchen `userData.fest=1` gegen Kopfknicken.
@@ -139,7 +140,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Falls es ruckelt: Asien-Garten Blumen/Bäume schlanker, Urzeit abspecken, Regenbogenschlange Schuppen gröber, Zauberwald-Wesen Dreiecke gröber.
 - Nicht abgenommen: vieles vom 21.12. ab Outback (Archiv), die neue Wüste.
 - Zauberwald-Wesen: Lage 2 zeigt noch die Stehfigur.
-- Idee: tägliche Tierwünsche (Herzen als Belohnung). Erst mit beiden absprechen.
+- Idee: tägliche Tierwünsche (Herzen als Lohn), erst mit beiden absprechen.
 - Steffi: evtl. Export des Spielstands aus ihrer alten Version.
 - Weitere Einhörner (Steffi): Meer, Herbstwald, Zuckerwatte vorgeschlagen.
 - Entdeckerin (`natur`, Frisur `abenteuer`) braucht noch Feinschliff (Nisi, 23.12.).
