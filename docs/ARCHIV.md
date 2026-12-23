@@ -1667,3 +1667,10 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - Beschäftigungen: auf einem Bein im Teich stehen, klappern mit dem Kopf im Nacken. Gelenke in `stTier`, der Hals biegt im Shader (`stBiegMat`).
 - Falle: alles, was zum Kopf gehört, vor dem Zusammenfassen anlegen, sonst bleibt es beim Klappern in der Luft stehen.
 - Ca. 200.000 Dreiecke stehend. Geprüft: Syntax, unbekannte Namen (tsc), `stTier` in Node, eigener Vorschau-Renderer. `pruefen`, laufendes Spiel und Handy nicht. Der Schatten des Halses biegt nicht mit.
+
+## Drei neue Einhörner: Mitternacht, Sternenglanz, Nordlicht (23.12., Steffi „kannst du alle hochladen“, hochgeladen)
+- Mitternachts-Einhorn und Sternenglanz nach Steffis Zielblättern, Nordlicht eigener Entwurf. Ans Ende von `UNIV` (Spielstand merkt sich die Nummer), eigene Sättel, Stirnstern und Kinnbärtchen beim Sternenglanz, je zwei Faxen (`ehTrick`).
+- Häufigkeit: Mitternacht und Nordlicht je Gewicht 8 (`rollUV` teilt durch die Summe, die alten werden etwas seltener). Sternenglanz nur als magisches Ei, eigener Wurf `EINH_MAGIE_P` 2 % je Spieltag in Asien, Zauberwald oder Kosmos.
+- Glanz in `ehMatGlanz`: Sternenglanz Perlschimmer Silber/Champagner plus Glitzerstaub; Nordlicht langsam wandernde Polarlichtfarben im Haar; Mitternacht funkelnde Sterne.
+- Verworfen (Steffi): Aurora auf dem Körper, Regenbogentöne beim Sternenglanz, wehende Polarlicht-Schleier („zu krass“, Sorge ums Ruckeln), auch die zarte Schleier-Variante. Nordlicht-Körper dämmerblau statt weiß.
+- Geprüft: Syntax, Starttest mit Platzhaltern, 800 Spieltage `resetEggs` und Schlüpfen der drei, alle Posen ohne NaN, die alten sechs Netze unverändert, eigener Vorschau-Renderer. `pruefen`, laufendes Spiel, Reiten und Handy nicht.

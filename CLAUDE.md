@@ -73,7 +73,7 @@ Wiedereinbau erst nach Rückfrage.
 - **Eier** (Steffis Bild, 22.12.): Farbe = Seltenheit, nicht Biom. Ändern nur in `eiNetze`.
 - **Tierschilder** (Nisi, 23.12.): nur über dem angetippten Tier.
 - **Rosa Kakadu** (Steffi, 23.12.): Haube gehört zum Kopfnetz (`kopfH`), nie aufsetzen; Schnabel schlank; Flügel flach.
-- **Einhörner** (Steffi, 23.12. „wunderschön“): dicke Locken (Nisi), feine Hufe, Fesselbehang (Ausnahme zu „Füße simpel“), Sattel je Einhorn. Nicht ohne Wunsch ändern.
+- **Einhörner** (Steffi, 23.12.): dicke Locken (Nisi), feine Hufe, Fesselbehang (Ausnahme zu „Füße simpel“), Sattel je Einhorn. Sternenglanz bleibt weiß (kein Regenbogen); Nordlicht: Aurora nur im Haar, nur Schimmern (Schleier „zu krass“). Nicht ohne Wunsch ändern.
 
 ## Gebiete im Gehege
 Draufsicht: rechts = +x, oben = Mauer (kleines z).
@@ -106,7 +106,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Gehört zusammen: `bsSteg` + `stegFuell`, Vogelbaum-Treppe + Laufstreifen + Geländer, `armForm`-Radius an beiden Stellen, Hüte + `hDruck`, Wonyoung-Schleife auf dem Gummi (abgenommen): `HTIE.wony`, Zopfpunkte, `ort`.
 - Dschungelwege sind EIN `b`-Pfad.
 - `userData.fw` ist das Flugobjekt der Vögel, nie als Zähler oder Schalter überschreiben.
-- Seltenheit 6 „Magisch“ (`p:0`, `MAGIE_P` in `resetEggs`) ist nur fürs Mondwölfchen (Asien), den Sternenkeim (Zauberwald, `wichtNetze` 11; Art 10 = Zweig-Hüpfer) und den Kosmischen Hirsch (Kosmos) und zählt nicht zum Biom-Bonus (`biomVoll`).
+- Seltenheit 6 „Magisch“ (`p:0`, `MAGIE_P`/`EINH_MAGIE_P` in `resetEggs`): nur Mondwölfchen (Asien), Sternenkeim (Zauberwald, `wichtNetze` 11; Art 10 = Zweig-Hüpfer), Kosmischer Hirsch (Kosmos), Sternenglanz-Einhorn (in allen drei, Ei über `uniEi`). Zählt nicht zum Biom-Bonus (`biomVoll`).
 - **Tiere:** neue Art braucht `VIS_STD` (bestimmt allein die Größe). `netz`-Farbfunktion liefert genau `cols.length-1` Werte, frühere Farben gewinnen. In `feld` nie `wert*(bedingung?1:-1)`. Vogel ohne eigenen Zweig wird zum Kometenvogel. Unter Helligkeit 0.12 werden Schlaf-Lidbögen weiß. Große `netz`-Körper brauchen `userData.fest=1` gegen Kopfknicken.
 - Kleine Kugeln: nicht `zbBall` (über 900 Dreiecke), sondern `diBall` (Auflösung nach Größe).
 - **Lockenfee-Haare** (`vierlocken`): modellierte Netze (`hForm`, Daten `VL_*`), das Pony wächst aus `vlGrund()`, Geometrie gemerkt in `SKULPT`. Zöpfe unter Hutkrempen weich drücken (harte Grenze = Zackenrand). Schleifen sitzen immer AN den Haargummis (Nisi; Platz aus `VL_OBEN`/`VL_UNTEN`). Strähnchen nur über `aH.z` unter -1, sonst ändern sich die alten Frisuren.
@@ -116,7 +116,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - **Figur (Bewegung):** `lebendig` hält sich beim Sitzen, Reiten, Schwimmen usw. raus; neue Aktivitäten dort als „nicht frei“ eintragen. Umhang: `chUmhang` (kurz bei Tieren mit Schwanz). Neue Röcke/Rückenteile brauchen `a.ferse` (Laufschritt), sonst piekt der Schuh durch. `userData.rock`-Teile nie mit geteilter Form (Sitzen verbiegt sie).
 - **Tiere (Laufen):** `GANG` (Beinlage je Art) muss zur Form passen; sitzende Arten haben ein Steh-Modell (`LAUF`, Lage 3 in `petPose`).
 - Der Seilrutschen-Start (Vulkan-Plattform) zählt zur Zone `moor`, nicht `lava`.
-- `greifNetze`, `drachenNetze`, `golemNetze`, `trexNetze`, `yetiNetze` laufen allein im Worker, nichts von außen benutzen.
+- `greifNetze`, `drachenNetze`, `golemNetze`, `trexNetze`, `yetiNetze`, `ehKern` laufen allein im Worker, nichts von außen benutzen.
 - `kacheln(world,32)` (ganz am Ende) teilt große Welt-Netze beim Start in Kacheln: neue große statische Netze davor anlegen, spätere Änderungen müssen die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` statt aller `PSOL`.
 - Wüste: Dünenhöhe aus `wuBoden` (Plätze und Posen mitrechnen). Korbprofil `KORBR` gilt auch für Korbboden und Schlange. Quellfall: `WUD.becken` steuert die Schalen im Fels (`wuFels`) und die Wasserbahnen (`wuFxBau`) zugleich.
 - Wasserfall-Terrassen (`wfTerrassen`): Grundriss in `wfBecken`/`wfDrin` mitpflegen (Wassertiere außen herum).
@@ -127,13 +127,13 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Code ans Ende eines `ZB.<id>` nach dessen echter Klammer setzen (dazwischen stehen fremde Funktionen, sonst Absturz beim Start).
 - Schmale Grate im Gesicht (Nasenrücken) werfen von vorne dunkle Rinnen: nur die Normalen glätten, die Form bleibt (Vorbild Ende von `'Bilby'(H)`).
 - Reiten: Sitzhöhe = Po (`PO_Y`) auf gemessener Sattelfläche, nie nach `unten(a)` (Röcke schweben sonst). Zügel neuer Einhörner: `zuegelNeu`. Testbilder zweimal rendern (`rockFaellt` greift erst im 2. Bild).
-- Einhörner: `ehKern` läuft allein im Worker (nichts von außen benutzen), Netze in IndexedDB `dreamvale-netze`. Nie das alte als Platzhalter (Nisi).
+- Einhörner: Netze in IndexedDB `dreamvale-netze`. Nie das alte als Platzhalter (Nisi).
 - **Schatten** (Nisi): nur Figur, Tiere, Wächter, Bäume (Tempo), `schattenSparen` schaltet den Rest ab. Neuer Baum-Baustein → `alsBaum`/`baumAb`, neues Wesen → `alsTier`.
 - **Bündeln** (`buTakt`, `BUENDEL_AN`): kleine Teile werden zusammen gezeichnet, Originale liegen auf Ebene 1 (neue Kameras/Strahlen beachten).
 - Die Gebiete baut beim Start nur `featuresLoad()`; kein zweites `stBuild()` (Ladezeit).
 
 ## Offen
-- Am Handy ist fast alles seit 22.12. ungetestet (Archiv, 23.12.), auch Schatten/Bündeln. Speicher ca. 900 MB.
+- Handy: fast alles seit 22.12. ungetestet, auch Schatten/Bündeln. Speicher ca. 900 MB.
 - Lange Haare + alte Flügel (Engel, Teufel, Feen): Ansätze verdeckt, erst mit Nisi besprechen.
 - Hüte noch aufzuhübschen: Krone, Kopfhörer, Pharao.
 - Mondwölfchen hüpft noch.
@@ -143,5 +143,4 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Zauberwald-Wesen: Lage 2 zeigt noch die Stehfigur.
 - Idee: tägliche Tierwünsche (Herzen als Lohn), erst mit beiden absprechen.
 - Steffi: evtl. Export des Spielstands aus ihrer alten Version.
-- Weitere Einhörner (Steffi): Meer, Herbstwald, Zuckerwatte vorgeschlagen.
 - Entdeckerin (`natur`, Frisur `abenteuer`) braucht noch Feinschliff (Nisi, 23.12.).
