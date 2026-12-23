@@ -1622,3 +1622,9 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - Jetzt: kein Platzhalter mehr (nur Funkeln), Schlaf-/Liegehaltung wechselt erst, wenn das Netz da ist (`ehBereit`), `rideOn` wartet auf das Reittiernetz, das bei vorhandenem Sattel vorab geholt wird.
 - Absicherung: IndexedDB nach 2,5 s aufgeben, Worker nach 60 s selbst bauen.
 - Test mit echtem Ladeweg (`navigator.webdriver` überschrieben), erste und zweite Sitzung.
+
+## Sternendrache-Wächter neu nach Steffis Blatt (23.12., „sieht mega aus“, hochgeladen)
+- `drachenNetze` (Worker, ca. 122.000 Dreiecke) und `drachenWaechter`: Galaxie-Haut, Kristalle, Flügel mit Sternen, Maul direkt nach dem Blatt abgezeichnet.
+- Schläft auf seiner Steinplatte; die Platte bleibt daheim, er läuft dorthin zurück (`userData.heimschlaf`). Feuer wie vorher (`wGlut`). Die alte `drache()` bleibt für den Haustier-Code.
+- Nur mit Node-Simulation getestet, nicht in echtem 3D und nicht am Handy.
+- Noch nicht drin: die Rauchschwaden aus dem Maul (Steffi wünscht sie, kommen mit eigenen Bildern).
