@@ -1737,3 +1737,7 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - Augen Haselnuss statt Lila (`iris` in `ALT.wald`), Lider dunkelbraun (`DUNKEL`, nur Wald). Zur Wahl standen auch Moosgrün, Honiggold, Waldsee.
 - Geprüft: `pruefen` ohne Fehler; Kopf aus mehreren Winkeln, Reiten mit Zügeln von beiden Seiten und im Trab. Handy nicht.
 - Beim Spielstart mit Einhorn-Bau kommt eine `computeBoundingSphere … NaN`-Warnung, auch schon ohne diese Änderung; Ursache nicht gesucht.
+
+## Mess-Anzeige `?fps` (24.12.)
+- Nur mit `?fps` am Link, oben rechts (`MESS` vor `loop`): FPS, längstes Bild (5 s), Draw Calls und Dreiecke inkl. Schatten, Rechenzeit (JS), Schärfe (`PR`), Schatten an/aus.
+- Geprüft: `pruefen` ohne Fehler, Bild in Handygröße. Am Handy noch nicht.
