@@ -1725,3 +1725,9 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - Gemessen (Handpunkte im Körper, Stehen): Entdeckerin 16 → 2 %, Tutu 24 → 0 %.
 - **Feenflügel** (die fünf Design-Paare): Rücklage 27,5° → 17° (`m` 0.52 → 0.3), außer bei `FL_HAAR` (Haar liegt auf dem Rücken): dort wie vorher. Rosa-blaue `feen`, Feder- und Fledermausflügel unverändert.
 - Geprüft: `pruefen` ohne Fehler; Stehen, Gehen, Rennen, Winken, Springen gerendert. Reiten und Handy nicht angeschaut.
+
+## Gesicht höher (24.12., Nisi: „Definitiv B, lad hoch“)
+- Augen, Nase, Mund, Bäckchen, Augenpartie, Brille und runde Ohren um `GHUB`=0.075 nach oben; Brauen nur 0.6 davon (bleiben unter dem Pony sichtbar, Abstand zum Auge wie im Entwurf).
+- Kopfumriss und Kinn unverändert. Abgelehnt: A (Kinn mit hoch, `KBOT` -0.69), sah fast aus wie vorher.
+- Die Gesichtsprofile in `kopfP` rechnen mit eigener Höhe `yg` (Kinnstauchung 0.806 fest), Bäckchen/Nasenschatten/Mund als feste Zahlen + `GHUB`.
+- Geprüft: `pruefen`, vorn/Seite, alle Frisuren und Hüte (Augen frei), Gesichtsausdrücke. Handy nicht.

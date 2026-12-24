@@ -17863,9 +17863,10 @@ function hOhr(P,i){const s=P[i]<0?-1:1,ax=P[i]*s-(HRX-0.09),y=P[i+1]+0.28,z=P[i+
  if(d){P[i]-=s*d*0.447;P[i+2]-=d*0.894}}
 /* kleine runde Ohren liegen ÜBER dem Haar (Nisi, 23.12.: nicht darunter verschwinden): was davor läge, taucht darunter.
    Nur in die Tiefe verschieben, die Strähnen behalten ihre Form. Lage wie das Ohr in rundOhren (ROHR) */
-const ROHR={y:-0.245,z:0.02,kipp:0.15,sx:0.95,sy:1.11},rohrX=()=>kopfP(ROHR.y,Math.PI/2)[0]+0.02,
+const GHUB=0.075;/* ganzes Gesicht höher, Ohren mit (Nisi, 24.12.) */
+const ROHR={y:-0.245+GHUB,z:0.02,kipp:0.15,sx:0.95,sy:1.11},rohrX=()=>kopfP(ROHR.y,Math.PI/2)[0]+0.02,
  /* dieselbe Lage in den Maßen des alten Eis: dort liegen die Haare, bevor sie auf die Kopfform gezogen werden */
- HOHR={y:-0.223,z:0.018,kipp:0.15,sx:1.03,sy:1.03};
+ HOHR={y:-0.223+GHUB,z:0.018,kipp:0.15,sx:1.03,sy:1.03};
 function hOhrRund(P,i,x0){const s=P[i]<0?-1:1,c=Math.cos(HOHR.kipp),n=s*Math.sin(HOHR.kipp),dx=P[i]-s*x0,dy=P[i+1]-HOHR.y,
   lx=(dx*c-dy*n)/HOHR.sx,ly=(dx*n+dy*c)/HOHR.sy,lz=(P[i+2]-HOHR.z)/HOHR.sx,u=lx*s*0.5-lz*0.866,w=lx*s*0.866+lz*0.5,e=Math.hypot((u-0.07)/0.15,ly/0.19);
  /* überall gleich weit (nicht plattdrücken, sonst flimmern Vorder- und Rückseite der Strähne), außen weich auslaufend */
@@ -19755,20 +19756,21 @@ const KPX=167.7,KTOP=0.70,KBOT=-0.765,KINN=(-KBOT-0.3)/0.577,KOPFY=0.82-(0.877+K
 /* Punkt [x,z] auf der Höhe y beim Winkel f (0 = Nase, PI/2 = Seite) */
 const kopfP=(y,f,rund,glatt)=>{const c=Math.cos(f),si=Math.sin(f);
  if(rund){const e=Math.sqrt(Math.max(0,1-Math.min(1,Math.abs(y)/HRY)**2));return[HRX*e*si,HRZ*e*c]}
+ const yr=y-GHUB,yg=yr<-0.3?-0.3+(yr+0.3)/0.806:yr;/* Höhe fürs Gesicht (Nase, Augenpartie, Mund) */
  y=kinnY(y);/* die Profile unten sind fürs lange Kinn gemessen */
  /* Querschnitt leicht kantig-rund, hinten unten zum Nacken hin schmaler */
  const vn=2.4+0.45*hSm(0.15,0.85,-y),hn=2.3-0.35*hSm(0.2,0.85,-y),p=2/(hn+(vn-hn)*hSm(-0.6,0.6,c));
  /* am Unterkiefer liegt die breiteste Stelle weiter vorne: von schräg schlanker, von vorne und der Seite gleich */
  const x=kum(0,y)*Math.sign(si)*Math.pow(Math.abs(si),p),z0=Math.min(0.14*hSm(0.38,0.62,-y),0.45*kum(1,y)),z=z0+(c>0?kum(1,y)-z0:-kum(2,y)-z0)*Math.pow(Math.abs(c),p);
  /* vorne: die Augenpartie sitzt etwas zurück (gleichmäßig, damit die Augen nach außen gewölbt bleiben), dazu die Stupsnase */
- return[x,c>0?z-(glatt?0:1)*0.072*hSm(0.02,0.2,Math.abs(x))*hSm(-0.8,-0.44,y)*(1-hSm(-0.04,0.22,y))*hSm(0.2,0.62,c)+naseH(y)*Math.exp(-((x/0.05)**2))+mitH(y)*Math.exp(-((x/0.17)**2)):z]};
+ return[x,c>0?z-(glatt?0:1)*0.072*hSm(0.02,0.2,Math.abs(x))*hSm(-0.8,-0.44,yg)*(1-hSm(-0.04,0.22,yg))*hSm(0.2,0.62,c)+naseH(yg)*Math.exp(-((x/0.05)**2))+mitH(yg)*Math.exp(-((x/0.17)**2)):z]};
 /* z der Vorderseite über (x,y) */
 const kopfZ=(x,y,rund)=>{const ax=Math.abs(x);let a=kopfP(y,0,rund);for(let i=1;i<=48;i++){const q=kopfP(y,(i/48)**2*Math.PI/2,rund);if(q[0]>=ax){const u=(ax-a[0])/((q[0]-a[0])||1);return a[1]+(q[1]-a[1])*u}a=q}return a[1]};
 let KOPFGE=null;
 function kopfGeo(){if(KOPFGE)return KOPFGE;const NU=96,I=[],P=[0,KTOP,0],Q=[0,1,0],Y=[];
  for(let j=1;j<56;j++){const c0=Math.cos(j/56*Math.PI);Y.push(c0*(c0<0?-KBOT:KTOP))}
  /* an der Nase enger geteilt */
- for(let y=-0.36;y>-0.58;y-=0.016)if(Y.every(v=>Math.abs(v-y)>0.007))Y.push(y);
+ for(let y=-0.36+GHUB;y>-0.58+GHUB;y-=0.016)if(Y.every(v=>Math.abs(v-y)>0.007))Y.push(y);
  Y.sort((a,b)=>b-a);const NV=Y.length+1;
  /* Licht aus der glatten Form selbst (ohne Augenmulden), nicht aus den Dreiecken: ungleich enge Reihen gäben sonst Streifen */
  const pkt=(y,f)=>{const[x,z]=kopfP(y,f,0,1);return[x,y,z]},E=0.004;
@@ -19860,7 +19862,7 @@ function lider(h,zu){for(const e of(h&&h.userData.eyes)||[]){e.userData.auf.visi
 const HAUT={};function hautMat(c,em){const k=c+'|'+em;if(HAUT[k])return HAUT[k];const m=pmat(c,em).clone();m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n diffuseColor.rgb*=vec3(0.962,0.945,1.015);\n float unten=clamp((0.55-dot(normal,normalize((viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz)))*0.85,0.0,1.0);totalEmissiveRadiance+=diffuseColor.rgb*vec3(0.17,0.05,0.115)*unten;')};m.customProgramCacheKey=()=>'haut';return HAUT[k]=m}
 /* Sonnenbrille: runde Gläser mit Verlauf (die Augen schimmern unten durch), Gestell, Steg und Bügel; alles liegt dem Gesicht an */
 const glasMat=new R.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,roughness:0.16,metalness:0.1});
-function chBrille(h,zs){const V=(x,y,ab)=>new R.Vector3(x,y,zs(x,y)+ab),gestell=0x22202c,MX=0.352,MY=-0.254,rohr=(p,r,zu)=>{const m=new R.Mesh(new R.TubeGeometry(new R.CatmullRomCurve3(p,zu,'centripetal'),p.length*4,r,8,zu),pmat(gestell));h.add(m);return m};
+function chBrille(h,zs){const V=(x,y,ab)=>new R.Vector3(x,y,zs(x,y)+ab),gestell=0x22202c,MX=0.352,MY=-0.254+GHUB,rohr=(p,r,zu)=>{const m=new R.Mesh(new R.TubeGeometry(new R.CatmullRomCurve3(p,zu,'centripetal'),p.length*4,r,8,zu),pmat(gestell));h.add(m);return m};
  const oben=new R.Color(0x14102a),unten=new R.Color(0x6a5ac8);
  for(const s of[-1,1]){
   /* Umriss: oben gerader, unten rund */
@@ -19875,16 +19877,16 @@ function chBrille(h,zs){const V=(x,y,ab)=>new R.Vector3(x,y,zs(x,y)+ab),gestell=
   rohr([V(s*0.59,MY+0.12,0.056),V(s*0.66,MY+0.13,0.045),new R.Vector3(s*0.735,MY+0.11,0.24),new R.Vector3(s*0.75,MY+0.05,0)],0.022,false)}
  rohr([V(-0.13,MY+0.11,0.056),V(-0.065,MY+0.135,0.065),V(0,MY+0.145,0.075),V(0.065,MY+0.135,0.065),V(0.13,MY+0.11,0.056)],0.022,false)}
 function chibiFace(h,f,mz,o){const rund=o.tier,zs=(x,y)=>kopfZ(x,y,rund),ab=o.panda?0.045:0.008,AW=0.44,AH=0.44;h.userData.eyes=[];
- for(const s of[-1,1]){const x=s*0.38,y=-0.225,auge=(par,art,g=1)=>flicken(par,augeMat(art,s,o.augen),x,y,AW*g,AH*g,zs,ab),froh=f==='happy'||(f==='wink'&&s<0);
+ for(const s of[-1,1]){const x=s*0.38,y=-0.225+(rund?0:GHUB),auge=(par,art,g=1)=>flicken(par,augeMat(art,s,o.augen),x,y,AW*g,AH*g,zs,ab),froh=f==='happy'||(f==='wink'&&s<0);
   if(froh)auge(h,'froh');
   else{const g=new R.Group();h.add(g);g.userData.auf=auge(g,f==='wow'?'wow':'auf',f==='wow'?1.08:1);g.userData.zu=auge(g,'zu');g.userData.zu.visible=false;h.userData.eyes.push(g)}
-  flicken(h,wangeMat(!rund),s*0.459,rund?-0.523:kinnZu(-0.523),0.165,0.155,zs,ab+0.002);
-  if(!rund)flicken(h,braueMat(s,o.hairC),s*0.362,0.068,0.36,0.128,zs,ab)}
+  flicken(h,wangeMat(!rund),s*0.459,rund?-0.523:GHUB-0.48,0.165,0.155,zs,ab+0.002);
+  if(!rund)flicken(h,braueMat(s,o.hairC),s*0.362,0.068+GHUB*0.6,0.36,0.128,zs,ab)}
  /* die Stupsnase steckt im Kopfnetz (kopfP), darunter nur ein Hauch Schatten */
- if(!rund)flicken(h,naseMat(),0,kinnZu(-0.49),0.09,0.048,zs,0.004)
+ if(!rund)flicken(h,naseMat(),0,GHUB-0.453,0.09,0.048,zs,0.004)
  if(f==='cool')chBrille(h,zs);
  const mundZ=mz?(x,y)=>0.61+0.15*Math.sqrt(Math.max(0,1-(x/0.28)**2-((y+0.43)/0.18)**2)):zs;
- flicken(h,mundMat(f,!o.tier&&new R.Color(o.haut).getHSL({}).l<0.3,!rund),0,mz?-0.505:rund?-0.62:kinnZu(-0.62)/* Nisis Entwurf: Mund nah unter den Augen */,mz?0.24:rund?0.52:0.4,mz?0.15:rund?0.325:0.25,mundZ,o.panda?0.02:rund?0.008:0.004)}
+ flicken(h,mundMat(f,!o.tier&&new R.Color(o.haut).getHSL({}).l<0.3,!rund),0,mz?-0.505:rund?-0.62:GHUB-0.558/* Nisis Entwurf: Mund nah unter den Augen */,mz?0.24:rund?0.52:0.4,mz?0.15:rund?0.325:0.25,mundZ,o.panda?0.02:rund?0.008:0.004)}
 /* Oberkörper aus einem Guss: Bauch, Rock und Schulterschrägen verschmelzen zu einer Form (hairMesh). Die Arme drehen sich um die Schultermitte und sind dort genauso rund wie die Schulter, so bleibt der Übergang bei jeder Bewegung glatt */
 const RUMPF={},ARMF={};
 const rumpf=(key,f,mn,mx,fein=0.04)=>RUMPF[key]||(RUMPF[key]=hairMesh(f,mn,mx,fein));

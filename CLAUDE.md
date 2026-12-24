@@ -26,7 +26,7 @@ Wird bei **jedem Start** mitgeladen und kostet Limit: unter **20.000 Zeichen** b
 - **Alles hängt zusammen:** Teile berühren sich und das, worauf sie stehen. Nichts schaut durch etwas anderes durch.
 - **Nie über einen Zaun bauen.** Zäune: links x -122, rechts x 122 (`PEN_HW`), oben an der Mauer z 2.5, unten ca. z 106.
 - **Kopfbedeckungen (Nisi):** sitzen am Kopf, nichts steht ab. Kappe: Zöpfe wachsen raus, nicht verkleinern. Blumenkranz: Haare nie stauchen. Hörnchen bei allen Frisuren gleich.
-- Mit Zielbild genau an das Bild halten.
+- Zielbild genau einhalten.
 
 ## Arbeitsweise und Testen
 - Vor dem Zeigen rendern: mehrere Winkel, Gesichter nah, Tiere wach und schlafend.
@@ -114,7 +114,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - **Figur (Latzhose):** `form()` (R0 0.2405), `chLatzbein`, `latzKante` und die Drehpunkte in `hoseBiegt` gehören zusammen (Rumpf: `CHP`, `CH_S`, `natKante`; Entdeckerin-Latzseite gerade: `natZ`), sonst sieht man Beinansätze. Ziel: Nisis Rundumsicht.
 - **Arme:** Arm und Hand aus einem Profil (`chArmHaut`, Nisi: nie „draufgesteckt“). Hand = `handMesh(a,arm)`, nicht das letzte Netz. Ellenbogen: `ARMRUHE`, `ebAus`.
 - **Schuhe:** Deko = Kind des Oberschuhs; Beinteile brauchen `userData.stiefel` und Bein-Koordinaten (`chKnie`).
-- **Kopf:** Umriss `KUM`, nie strecken. Unter y -0.3 `kinnZu`. `kopfWarp` passt Haare/Hüte an (nicht `userData.sitzt`/`ohr`).
+- **Kopf:** Umriss `KUM`, nie strecken. Unter y -0.3 `kinnZu`; Gesicht+Ohren: `GHUB`. `kopfWarp` passt Haare/Hüte an (nicht `userData.sitzt`/`ohr`).
 - **Figur (Bewegung):** `lebendig` hält sich beim Sitzen, Reiten, Schwimmen usw. raus; neue Aktivitäten dort als „nicht frei“ eintragen. Umhang: `chUmhang` (kurz bei Tieren mit Schwanz). Neue Röcke/Rückenteile brauchen `a.ferse` (Laufschritt), sonst piekt der Schuh durch. `userData.rock`-Teile nie mit geteilter Form (Sitzen verbiegt sie).
 - **Tiere (Laufen):** `GANG` (Beinlage je Art) muss zur Form passen; sitzende Arten haben ein Steh-Modell (`LAUF`, Lage 3 in `petPose`).
 - Der Seilrutschen-Start (Vulkan-Plattform) zählt zur Zone `moor`, nicht `lava`.
@@ -126,7 +126,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Gelenke an Vierbeinern (Waran `ouMann`): Gruppe bleibt im Ursprung, Drehpunkt in `userData.dreh` (`waranUm`), sonst rechnet der Gang falsch.
 - Bewegung Outback: Känguru hüpft über `kaengHupf` (Gelenke `ouHupf`), Zebrafink fliegt über `zfFlug` (`u.zfL`, `u.flh`; bei `zwei`-Gang zieht `uGang.z` die Füße an), beim Klettern laufen die Beine über `u.klettert` (Tier braucht einen `GANG`-Eintrag).
 - Frisur `abenteuer`: Flechtkranz und Stirnlocken stehen bewusst nicht in `B.frei`, sonst verschwinden Kappe und Blumenkranz im Haar. Pony, Kranzzopf und `kranzRadius` passen zusammen.
-- Code ans Ende eines `ZB.<id>` nach dessen echter Klammer setzen (dazwischen stehen fremde Funktionen, sonst Absturz beim Start).
+- Code ans Ende eines `ZB.<id>` nach dessen echter Klammer setzen (dazwischen fremde Funktionen, sonst Startabsturz).
 - Schmale Grate im Gesicht (Nasenrücken) werfen von vorne dunkle Rinnen: nur die Normalen glätten, die Form bleibt (Vorbild Ende von `'Bilby'(H)`).
 - Reiten: Sitzhöhe = Po (`PO_Y`) auf gemessener Sattelfläche, nie nach `unten(a)` (Röcke schweben sonst). Zügel neuer Einhörner: `zuegelNeu`. Testbilder zweimal rendern (`rockFaellt` greift erst im 2. Bild).
 - Einhörner: Netze in IndexedDB `dreamvale-netze`. Nie das alte als Platzhalter (Nisi).
