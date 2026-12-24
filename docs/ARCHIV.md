@@ -1746,3 +1746,6 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - `schmal` in `kacheln`: color/normal der großen Welt-Netze als Uint16/Int16. 3D-Daten im Test 581 → 509 MB.
 - Berg: `bgZelle` merkt die Nachbarzellen, `saeuleFern`/`gratFern` überspringen ferne Felsen. `ZB.berg` 5,0 → 4,0 s, Laden gesamt 25 → 24 s (ohne Grafikkarte).
 - Geprüft: Form-Prüfsumme und Dreiecke identisch, 5 Ansichten Pixelvergleich, `pruefen` ohne Fehler. Handy nicht.
+
+## Mess-Anzeige wieder raus (24.12.)
+- Auf Nisis Wunsch entfernt. Zum Zurückholen: Code aus Commit c15fbd4.

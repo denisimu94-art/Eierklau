@@ -31684,16 +31684,7 @@ function buTakt(){if(!BUENDEL_AN)return;
   if(raus){buLoesen(B);const rest=B.L.filter(m=>m.parent===B.N&&buGeht(m)&&buArt(m)!==null);if(rest.length>1)buBauen(B.N,rest)}}}
 function render(){buTakt();renderer.render(scene,camera)}
 let last=performance.now(),perfT=0,perfN=0;
-/* Mess-Anzeige, nur mit ?fps am Link. autoReset aus, sonst fehlen die Aufrufe für die Schatten. */
-const MESS=new URLSearchParams(location.search).has('fps')?(()=>{const d=document.createElement('div');
- d.style.cssText='position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 64px);z-index:9999;pointer-events:none;background:rgba(0,0,0,.72);color:#fff;font:11px/1.35 monospace;padding:4px 8px;border-radius:8px;white-space:pre;text-align:right';
- document.body.appendChild(d);renderer.info.autoReset=false;
- let sum=0,n=0,js=0,max=0,jmax=0,weg=false;const alt=[];document.addEventListener('visibilitychange',()=>weg=true);
- return(raw,ms)=>{if(weg){weg=false;return}sum+=raw;n++;js+=ms;max=Math.max(max,raw*1000);jmax=Math.max(jmax,ms);if(sum<1)return;
-  alt.push([max,jmax]);if(alt.length>5)alt.shift();const r=renderer.info.render;
-  d.textContent=`${Math.round(n/sum)} FPS · längstes ${Math.round(Math.max(...alt.map(x=>x[0])))} ms\n${r.calls} Draw Calls\n${Math.round(r.triangles/1000)}k Dreiecke\nRechnen ${Math.round(js/n)} (max ${Math.round(Math.max(...alt.map(x=>x[1])))}) ms\nSchärfe ${PR} · Schatten ${sun.castShadow?'an':'aus'}`;
-  sum=n=js=max=jmax=0}})():null;
-function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=clamp(raw,0,0.05);last=now;const t0=MESS&&(renderer.info.reset(),performance.now());update(dt);render();if(MESS)MESS(raw,performance.now()-t0);
+function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=clamp(raw,0,0.05);last=now;update(dt);render();
  if(warm&&!--warm){const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));bereit()}
  if(started&&!document.hidden&&raw<0.5){perfT+=raw;perfN++;if(perfT>2.5){const avg=perfT/perfN;if(avg>1/38&&PR>1){PR=Math.max(1,PR-0.25);renderer.setPixelRatio(PR);resize()}else if(avg>1/30&&sun.castShadow){sun.castShadow=false}perfT=0;perfN=0}}}
 
