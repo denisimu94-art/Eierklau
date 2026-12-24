@@ -18307,7 +18307,32 @@ function haarBau(st,hc,hut,gc,ohr){const B={pos:[],col:[],hs:[],idx:[],naht:[],f
  /* Nähte der Rundkörper glätten */
  const no=g.attributes.normal,a=new R.Vector3(),b=new R.Vector3();for(const[v0,W,H]of B.naht)for(let j=0;j<=H;j++){const l=v0+j*(W+1),r=l+W;a.fromBufferAttribute(no,l);b.fromBufferAttribute(no,r);a.add(b).normalize();no.setXYZ(l,a.x,a.y,a.z);no.setXYZ(r,a.x,a.y,a.z)}
  for(const[i,x,y,z]of B.no)no.setXYZ(i,x,y,z);/* modellierte Locken: ihre glatten Normalen */
+ if(st==='abenteuer')haarTiefe(g);else if(st==='vierlocken')haarTiefe(g,0.68,0.24,0.35);
  g.userData.frei=B.frei;g.computeBoundingSphere();return g}
+/* Schatten und Tiefe im Haar, fest in die Farben gerechnet (keine Dreiecke mehr). rille: ringsum liegt Haar höher als die Stelle;
+   oben: etwas liegt darüber (Zöpfe, Dutts, obere Lage). Beides über ein grobes Raster, damit es beim Umziehen schnell bleibt */
+/* rille/licht: wie stark; weich: wie sehr die Rillen geglättet werden. Die Locken brauchen mehr davon als die Zöpfe */
+function haarTiefe(g,rille=0.52,licht=0.1,weich=0.6){const P=g.attributes.position,N=g.attributes.normal,C=g.attributes.color,n=P.count,Z=0.05;g.computeBoundingBox();
+ /* Raster als flaches Feld mit Rand (viel schneller als eine Map) */
+ const B=g.boundingBox,x0=B.min.x-0.4,y0=B.min.y-0.4,z0=B.min.z-0.4,nx_=Math.ceil((B.max.x-x0+0.4)/Z)+1,ny_=Math.ceil((B.max.y-y0+0.4)/Z)+1,nz_=Math.ceil((B.max.z-z0+0.4)/Z)+1,
+  G=new Float32Array(nx_*ny_*nz_*4),zelle=(x,y,z)=>4*(((x-x0)/Z|0)+nx_*(((y-y0)/Z|0)+ny_*((z-z0)/Z|0))),nah=[];
+ for(let v=0;v<n;v++){const x=P.getX(v),y=P.getY(v),z=P.getZ(v),q=zelle(x,y,z);G[q]+=x;G[q+1]+=y;G[q+2]+=z;G[q+3]++}
+ for(let q=0;q<G.length;q+=4)if(G[q+3]){G[q]/=G[q+3];G[q+1]/=G[q+3];G[q+2]/=G[q+3]}
+ for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let d=-2;d<=2;d++)nah.push(4*(a+nx_*(b+ny_*d)));
+ const R_=new Float32Array(n),O=new Float32Array(n),voll=(x,y,z)=>G[zelle(x,y,z)+3]>0;
+ for(let v=0;v<n;v++){const x=P.getX(v),y=P.getY(v),z=P.getZ(v),nx=N.getX(v),ny=N.getY(v),nz=N.getZ(v),q0=zelle(x,y,z);let s=0,w=0;
+  for(const d of nah){const q=q0+d;if(!G[q+3])continue;const dx=G[q]-x,dy=G[q+1]-y,dz=G[q+2]-z,l=Math.sqrt(dx*dx+dy*dy+dz*dz);if(l<0.012||l>0.12)continue;const g_=1-l/0.12,h=(dx*nx+dy*ny+dz*nz)/l;if(h>0)s+=g_*h;w+=g_}
+  R_[v]=w?s/w:0;O[v]=(voll(x+nx*0.1,y+0.09,z+nz*0.1)?0.45:0)+(voll(x+nx*0.12,y+0.17,z+nz*0.12)?0.35:0)+(voll(x+nx*0.14,y+0.27,z+nz*0.14)?0.2:0)}
+ /* beide Werte weich ziehen (je Zelle mitteln, dazwischen überblenden), sonst gibt es auf glattem Haar Flecken */
+ for(const[A,anteil]of[[O,1],[R_,weich]]){const S=new Float32Array(G.length>>1),xx=[0,0,0],f=[0,0,0];
+  for(let v=0;v<n;v++){const q=zelle(P.getX(v),P.getY(v),P.getZ(v))>>1;S[q]+=A[v];S[q+1]++}
+  for(let v=0;v<n;v++){const p=[(P.getX(v)-x0)/Z-0.5,(P.getY(v)-y0)/Z-0.5,(P.getZ(v)-z0)/Z-0.5];for(let d=0;d<3;d++){xx[d]=p[d]|0;f[d]=p[d]-xx[d]}let s=0,w=0;
+   for(let c=0;c<8;c++){const q=2*(xx[0]+(c&1)+nx_*(xx[1]+(c>>1&1)+ny_*(xx[2]+(c>>2))));if(!S[q+1])continue;const g_=(c&1?f[0]:1-f[0])*(c&2?f[1]:1-f[1])*(c&4?f[2]:1-f[2]);s+=g_*S[q]/S[q+1];w+=g_}
+   if(w)A[v]+=(s/w-A[v])*anteil}}
+ /* am Haar selbst gemessen: die freie Hälfte bleibt, die tiefsten Stellen werden am dunkelsten */
+ const So=Float32Array.from(R_).sort(),u=So[Math.floor(n*0.35)],o=Math.max(u+0.01,So[Math.floor(n*0.95)]);
+ for(let v=0;v<n;v++){const t=hSm(u,o,R_[v]),hell=1-hSm(So[0],u,R_[v]),f=(1-rille*t)*(1-0.3*O[v])*(1-0.15*Math.max(0,-N.getY(v)))*(1+licht*hell*(1-O[v]));
+  C.setXYZ(v,C.getX(v)*f,C.getY(v)*f,C.getZ(v)*f)}}
 /* die letzten 24 Frisuren bleiben gemerkt, ältere geben ihren Grafikspeicher frei */
 function haarNetz(st,c,hut,gc,ohr){hut=HDRUCK[hut]?hut:'';const key=st+'|'+c+'|'+hut+'|'+(gc??'')+(ohr?'|'+ohr:'');if(!HAIRGEO[key]){HAIRGEO[key]=haarBau(st,c,hut,gc,ohr);HAIRMERK.push(key);if(HAIRMERK.length>24){const alt=HAIRMERK.shift();HAIRGEO[alt].dispose();delete HAIRGEO[alt]}}return HAIRGEO[key]}
 /* vier Stoffschleifen, jede sitzt AUF ihrem Haargummi (Nisi, 23.12.): Platz aus denselben Daten wie der Gummi-Ring.
@@ -20352,7 +20377,7 @@ function naturKleid(body,f,hoseF,pulli){const V=(x,y,z)=>new R.Vector3(x,y,z),bi
   flach(lappen(4,6,(u,v)=>sch(u,v,0.006*Math.sin(u*Math.PI))),hoseF);
   const r=[];for(let i=0;i<=6;i++)r.push(sch(0,i/6,0));for(let i=1;i<=4;i++)r.push(sch(i/4,1,0));for(let i=5;i>=0;i--)r.push(sch(1,i/6,0));for(let i=3;i>=1;i--)r.push(sch(i/4,0,0));body.add(paspel(r,0.008,naht))}
  /* Gesäßtaschen, rechts mit Eichenblatt */
- for(const s of[-1,1]){const um=zwischen([[-0.147,0.102],[0.147,0.102],[0.147,-0.058],[0,-0.14],[-0.147,-0.058]],4),x0=s*0.2,y0=1.46,kl=(x,y,l)=>hinten(x0+x,y0+y,l),m=n=>{body.add(n);biegen.push(n)};
+ for(const s of[-1,1]){const um=zwischen([[-0.147,0.102],[0.147,0.102],[0.147,-0.058],[0,-0.14],[-0.147,-0.058]],4),x0=s*0.232,y0=1.42,kl=(x,y,l)=>hinten(x0+x,y0+y,l),m=n=>{body.add(n);biegen.push(n)};
   for(const q of natFlicken(kl,um,chTon(hoseF,0.05,0x000000),0.003,0.004,hoseF,0.007,0,0))m(q);
   m(stiche(um.map(([x,y])=>kl(x*0.84,y*0.82,0.014)),naht,0.0048));
   m(stiche([-0.09,-0.03,0.03,0.09].map(x=>kl(x,0.045,0.016)),naht,0.0055));}

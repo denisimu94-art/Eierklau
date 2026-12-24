@@ -1749,3 +1749,8 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 
 ## Mess-Anzeige wieder raus (24.12.)
 - Auf Nisis Wunsch entfernt. Zum Zurückholen: Code aus Commit c15fbd4.
+
+## Taschen und Haar-Schatten (24.12.)
+- Entdeckerin: Gesäßtaschen `x0` 0.2 → 0.232, `y0` 1.46 → 1.42.
+- `haarTiefe` in `haarBau`: Schatten fest in den Haarfarben, keine zusätzlichen Dreiecke. Abenteuerzöpfe (Standardwerte) und Lockenfee (0.68, 0.24, 0.35).
+- Geprüft: `pruefen` ohne Fehler, Vorher/Nachher-Bilder von Nisi abgenommen. Handy nicht.
