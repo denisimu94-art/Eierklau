@@ -37,9 +37,9 @@ Wird bei **jedem Start** mitgeladen und kostet Limit: unter **20.000 Zeichen** b
 ## Nicht wieder einbauen / bewusst so
 Wiedereinbau erst nach Rückfrage.
 - **Grundsätzlich:** Single Player (`BOTDEF` leer). Wege sind okay (auch die Trittsteine im Japan-Garten). Abgenommene Wächter (erste 9, neue nach Steffis Blättern) nicht ohne Wunsch anfassen.
-- **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (die Himmelslaternen auf der Asien-Terrasse bleiben, Steffis Wunsch), T-Rex als Haustier (jetzt Brachiosaurus), Galaxiedrache als Haustier (jetzt Galaxie-Alien, Steffi 22.12.; der Wächter Sternendrache bleibt), Äffchen (jetzt Mandrill, 23.12.). Tier-Avatare (Katze bis Frosch) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen, Astronaut, Partygast (22.12., Nisi); Hacker und Pirat (Kleidung und Hut), Astronautenhelm, Katzenohren, Rucksack, Jetpack, Prinzessin-Look (23.12., Nisi; die Flaschen am Astronauten-Axolotl bleiben).
-- **Pony (Nisi, 23.12.):** bei den alten Frisuren so lassen, wie es ist. Länger nur bei neuen Frisuren. Alle Feen haben spitze Ohren, sonst kleine echte (`rundOhren`).
-- **Gesicht** (Nisi, alle Figuren): Maß ist ihr Entdeckerin-Entwurf. Stirn niedrig, Kinn kurz, Stupsnase, Augen nie hohl, Kiefer schmal, nicht birnig.
+- **Raus:** Seifenblasen, Verstecken, 🎈-Knopf (Badeschaum bleibt), Fotomodus, Einkaufsstraße, Glücksrad, Brutkasten, Fata-Morgana-Schloss, Sphinx mit Rätseln, Dschinn/Wunderlampe, Laternensteigen in der Wüste (Himmelslaternen der Asien-Terrasse bleiben, Steffi), T-Rex als Haustier (jetzt Brachiosaurus), Galaxiedrache als Haustier (jetzt Galaxie-Alien, Steffi 22.12.; Wächter Sternendrache bleibt), Äffchen (jetzt Mandrill, 23.12.). Tier-Avatare (Katze bis Frosch) und die Outfits Klassik, Dino-Fan, Galaxie, Kätzchen, Astronaut, Partygast (22.12., Nisi); Hacker und Pirat (Kleidung und Hut), Astronautenhelm, Katzenohren, Rucksack, Jetpack, Prinzessin-Look (23.12., Nisi; die Flaschen am Astronauten-Axolotl bleiben).
+- **Pony (Nisi, 23.12.):** alte Frisuren so lassen, länger nur bei neuen. Alle Feen haben spitze Ohren, sonst kleine echte (`rundOhren`).
+- **Gesicht** (Nisi, alle Figuren): Maß ist ihr Entdeckerin-Entwurf. Stirn niedrig, Kinn kurz, Stupsnase, Augen nie hohl, Kiefer schmal, nicht birnig. Ohren auf Augenhöhe.
 - **Figur:** keine Steigbügel/Riemen am Sattel, keine runden Schulterkugeln. Pony lang genug, Augen frei, nichts Strähniges oder "im Wind", keine Würste, Zöpfe und Gummis am Kopf.
 - **Reiten/Boot/Sitzen:** Beine gestreckt, keine geknickten Knie (Nisi, 22.12.).
 - **Füttern** ist Werfen und Fangen: Arm nur drehen (`armDreh`), nie strecken, kein Bücken. **Tier-Menü** `#pbar` sitzt fest unten, neue Knöpfe ins Raster.
@@ -95,7 +95,7 @@ Draufsicht: rechts = +x, oben = Mauer (kleines z).
 Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 
 ## Stolperfallen
-- **Neues Gebiet:** in `L.neu` mit eigenem Seed (`SEEDNEU`), damit die gewürfelte Wiesendeko gleich bleibt (dort nur würfeln, nicht pflanzen: `imBS`). Geister-Zonen in `L.zones` (`weg`, `SRSKIP`, `GEISTSOL`) nicht anfassen. Einzelne Wiesenbäume entfernt man über `WEGBAUM`.
+- **Neues Gebiet:** in `L.neu` mit eigenem Seed (`SEEDNEU`), damit die Wiesendeko gleich bleibt (dort nur würfeln, nicht pflanzen: `imBS`). Geister-Zonen in `L.zones` (`weg`, `SRSKIP`, `GEISTSOL`) nicht anfassen. Einzelne Wiesenbäume: `WEGBAUM`.
 - **Fest/Kollision:** `festBei`, Raster-Füller in `festMerger` (`bergFuell`, `uvFuell`, `stegFuell`, `zbFuell`). `WEICH`/`weich` = durchlaufbar. Nach Änderungen an Wänden testen, ob man mit Sprung hineinkommt.
 - **Wasser** nie vor `DECOR` bauen. Mulden brauchen eine Stencil-Maske (`BODENMAT`).
 - **Natur** mit den weichen Bausteinen (`zkr`, `zstamm`, `zpine`, `zfrond`, `zpalm`, `zfels`, `laubGe`/`zlaub`), nicht `ico`/`dod`. `zlaub` färbt Grüntöne um. `zkr`/`wm` drehen zufällig (lange Teile: `ry=0`).
@@ -111,7 +111,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - **Tiere:** neue Art braucht `VIS_STD` (bestimmt allein die Größe). `netz`-Farbfunktion liefert genau `cols.length-1` Werte, frühere Farben gewinnen. In `feld` nie `wert*(bedingung?1:-1)`. Vogel ohne eigenen Zweig wird zum Kometenvogel. Unter Helligkeit 0.12 werden Schlaf-Lidbögen weiß. Große `netz`-Körper brauchen `userData.fest=1` gegen Kopfknicken.
 - Kleine Kugeln: nicht `zbBall` (über 900 Dreiecke), sondern `diBall` (Auflösung nach Größe).
 - **Lockenfee-Haare** (`vierlocken`): modellierte Netze (`hForm`, Daten `VL_*`), das Pony wächst aus `vlGrund()`, Geometrie gemerkt in `SKULPT`. Zöpfe unter Hutkrempen weich drücken (harte Grenze = Zackenrand). Schleifen sitzen immer AN den Haargummis (Nisi; Platz aus `VL_OBEN`/`VL_UNTEN`). Strähnchen nur über `aH.z` unter -1, sonst ändern sich die alten Frisuren.
-- **Figur (Latzhose):** `form()` (R0 0.2405), `chLatzbein`, `latzKante` und die Drehpunkte in `hoseBiegt` gehören zusammen (Rumpf: `CHP`, `CH_S`, `natKante`), sonst sieht man Beinansätze. Ziel: Nisis Rundumsicht.
+- **Figur (Latzhose):** `form()` (R0 0.2405), `chLatzbein`, `latzKante` und die Drehpunkte in `hoseBiegt` gehören zusammen (Rumpf: `CHP`, `CH_S`, `natKante`; Entdeckerin-Latzseite gerade: `natZ`), sonst sieht man Beinansätze. Ziel: Nisis Rundumsicht.
 - **Arme:** Arm und Hand aus einem Profil (`chArmHaut`, Nisi: nie „draufgesteckt“). Hand = `handMesh(a,arm)`, nicht das letzte Netz.
 - **Schuhe:** Deko = Kind des Oberschuhs; Beinteile brauchen `userData.stiefel` und Bein-Koordinaten (`chKnie`).
 - **Kopf:** Umriss `KUM`, nie strecken. Unter y -0.3 `kinnZu`. `kopfWarp` passt Haare/Hüte an (nicht `userData.sitzt`/`ohr`).
@@ -132,9 +132,10 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Einhörner: Netze in IndexedDB `dreamvale-netze`. Nie das alte als Platzhalter (Nisi).
 - **Schatten** (Nisi): nur Figur, Tiere, Wächter, Bäume (Tempo), `schattenSparen` schaltet den Rest ab. Neuer Baum-Baustein → `alsBaum`/`baumAb`, neues Wesen → `alsTier`.
 - **Bündeln** (`buTakt`, `BUENDEL_AN`): kleine Teile werden zusammen gezeichnet, Originale liegen auf Ebene 1 (neue Kameras/Strahlen beachten).
-- Die Gebiete baut beim Start nur `featuresLoad()`; kein zweites `stBuild()` (Ladezeit).
+- Gebiete baut beim Start nur `featuresLoad()`; kein zweites `stBuild()` (Ladezeit).
 
 ## Offen
+- Gärtnerin vorn noch birnig.
 - Handy: fast alles seit 22.12. ungetestet, auch Schatten/Bündeln. Speicher ca. 900 MB.
 - Lange Haare + alte Flügel (Engel, Teufel, Feen): Ansätze verdeckt, erst mit Nisi besprechen.
 - Hüte noch aufzuhübschen: Krone, Kopfhörer, Pharao.

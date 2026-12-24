@@ -1711,3 +1711,10 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - `KOPFY` sinkt um das Gleiche (mal 0.98), damit der Hals nicht länger wird. Die Haare behalten ihre Länge (fester Faktor 0.877 in `kopfZieh`).
 - Zur Wahl standen -0.80 (A) und -0.765 (B). Tierköpfe (`rund`) behalten die alten Höhen.
 - Geprüft mit den fertigen Outfits und allen Gesichtsausdrücken. Handy ungetestet.
+
+## Latz, Hosenbund, Ohren, Zopfenden (24.12., Nisi: „lad hoch“)
+- **Latz (Entdeckerin):** Gemeint war die Seitenkante, nicht der Bauch (erst missverstanden). Sie machte unten einen Bogen nach vorne, dahinter schaute Shirt vor. Jetzt von der Seite eine Gerade: `natZ(y)=0.09+(y-NAT_BUND)*0.317`, `natKante` rechnet mit der Tiefe z statt mit x.
+- **Hose:** `NAT_BUND` 1.68, Gürtel `yg` 1.52 → 1.66 (der Po ist bei ca. 1.5 am weitesten). Tasche 1.74 bis 1.975, Eichel und Blatt kleiner, Träger, Nähte und Gesäßtaschen höher.
+- **Ohren (nur die runden):** `ROHR` z -0.08 → 0.02, y -0.33 → -0.245 (`HOHR` entsprechend); `rohrX` nimmt `ROHR.y`. Erst nur vor, dann „weiter hoch“. In Pixie und Stachel rücken Strähnen bei runden Ohren nach vorne (bei Stachel streift noch eine Spitze das Ohr). Feenohren unverändert.
+- **Zopfenden:** die hinteren Zöpfe haben jetzt ein spitzes Ende unter dem Gummi, die Blätter stehen schräg nach außen.
+- Geprüft: `pruefen`, Seite/schräg/hinten, Sitzen, Laufen, alle Frisuren mit runden Ohren, im Spiel. Handy nicht.

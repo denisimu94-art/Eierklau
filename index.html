@@ -17863,9 +17863,9 @@ function hOhr(P,i){const s=P[i]<0?-1:1,ax=P[i]*s-(HRX-0.09),y=P[i+1]+0.28,z=P[i+
  if(d){P[i]-=s*d*0.447;P[i+2]-=d*0.894}}
 /* kleine runde Ohren liegen ÜBER dem Haar (Nisi, 23.12.: nicht darunter verschwinden): was davor läge, taucht darunter.
    Nur in die Tiefe verschieben, die Strähnen behalten ihre Form. Lage wie das Ohr in rundOhren (ROHR) */
-const ROHR={y:-0.33,z:-0.08,kipp:0.15,sx:0.95,sy:1.11},rohrX=()=>kopfP(-0.33,Math.PI/2)[0]+0.02,
+const ROHR={y:-0.245,z:0.02,kipp:0.15,sx:0.95,sy:1.11},rohrX=()=>kopfP(ROHR.y,Math.PI/2)[0]+0.02,
  /* dieselbe Lage in den Maßen des alten Eis: dort liegen die Haare, bevor sie auf die Kopfform gezogen werden */
- HOHR={y:-0.308,z:-0.082,kipp:0.15,sx:1.03,sy:1.03};
+ HOHR={y:-0.223,z:0.018,kipp:0.15,sx:1.03,sy:1.03};
 function hOhrRund(P,i,x0){const s=P[i]<0?-1:1,c=Math.cos(HOHR.kipp),n=s*Math.sin(HOHR.kipp),dx=P[i]-s*x0,dy=P[i+1]-HOHR.y,
   lx=(dx*c-dy*n)/HOHR.sx,ly=(dx*n+dy*c)/HOHR.sy,lz=(P[i+2]-HOHR.z)/HOHR.sx,u=lx*s*0.5-lz*0.866,w=lx*s*0.866+lz*0.5,e=Math.hypot((u-0.07)/0.15,ly/0.19);
  /* überall gleich weit (nicht plattdrücken, sonst flimmern Vorder- und Rückseite der Strähne), außen weich auslaufend */
@@ -18118,7 +18118,7 @@ function abFrisur(B,S,dutt,gc,hut){const V=(x,y,z)=>new R.Vector3(x,y,z),PI=Math
      [[[0.6,0.36,-0.68],[0.71,0.08,-0.8],[0.77,-0.22,-0.775],[0.8,-0.55,-0.745]],0.074,0.054,'gummi']]){
    const cu=abZopf(B,pts.map(X),r0,r1,p=>V(p.x,0,p.z*0.6).normalize().cross(V(0,1,0)),false),e=cu.getPointAt(1),T=cu.getTangentAt(1);
    if(ende!=='zipfel2'){reif(e,T,r1*0.92,0.034,band);reif(e.clone().addScaledVector(T,-0.048),T,r1*1.0,0.02,chTon(band,0.2,0x000000))}
-   if(ende!=='gummi')zipfel(e,T,ende==='zipfel'?0.27:0.17,r1*1.25)}
+   zipfel(e,T,ende==='zipfel'?0.27:ende==='gummi'?0.34:0.17,r1*1.25)}
  }
  /* Gummi, wo sich die beiden hinteren Flechten treffen, mit Lockenschwanz darunter */
  {/* unter der Kappe breiter, damit sie den Verschluss ganz verdeckt */const K=hut==='kappe',dy=K?0.035:0,e=hP(180,3,1.105,true),T=V(0,-1,-0.1).normalize();e.y+=dy;reif(e,T,K?0.15:0.085,0.047,chTon(B.hc,0.12,0x000000),K?0.055:0.035);const v0=B.pos.length/3;S(new R.CatmullRomCurve3([[0,0.02,-0.87],[0.035,-0.16,-0.88],[-0.045,-0.36,-0.86],[0.05,-0.56,-0.82],[-0.02,-0.72,-0.79],[0.04,-0.8,-0.79]].map(([x,y,z],i)=>V(x,y+dy*(1-i/5),z)),false,'centripetal').getPoints(30),{w:K?0.165:0.09,th:K?0.09:0.058,spitz:0.6,rille:0.13,halo:0.7,mitte:V(0,-0.3,0)});B.frei.push([v0,B.pos.length/3])}}
@@ -18136,7 +18136,7 @@ function abSchmuck(h,hut){const g=0x6d9a3a,g2=0x85ad48,V=(x,y,z)=>new R.Vector3(
   for(const s of[-1,1]){abBlatt(h,[s*1.0,0.44,-0.1],[s*0.9,0.1,0.4],[s*0.35,0.75,-0.55],0.3,g);
    abBlatt(h,[s*0.9,0.46,-0.6],[s*0.8,0.1,-0.55],[s*0.45,-0.7,-0.5],0.3,g2)}}
  /* Rückenzöpfe: ein Blatt unter jedem Gummi, beide grün (Nisi) */
- for(const s of[-1,1])abBlatt(h,[s*0.83,-0.73,-0.81],[s*0.65,0,-0.75],[s*0.12,-1,0],0.33,g);
+ for(const s of[-1,1])abBlatt(h,[s*0.895,-0.65,-0.772],[s*0.65,0,-0.75],[s*0.75,-0.66,0],0.3,g);
  /* Seitenzöpfe: links Blatt, rechts Blüte, darunter je eine Eichel */
  abBlatt(h,[-1.02,-0.76,-0.19],[-0.75,0,0.66],[-0.22,-1,0],0.3,g);
  eichelKnopf(h,V(-0.98,-0.91,-0.23),1.2,-1.2);
@@ -18212,9 +18212,9 @@ function haarBau(st,hc,hut,gc,ohr){const B={pos:[],col:[],hs:[],idx:[],naht:[],f
     const zug=t=>0.12+0.88*Math.sin(Math.PI*(0.04+0.8*t));for(const s of[-1,1]){Sw([[s*52,40,1.11],[s*90,33,1.16],[s*136,26,1.17],[s*178,20,1.17]],{w:0.1,th:0.03,prof:zug},true);Sw([[s*56,56,1.11],[s*98,44,1.16],[s*142,31,1.18],[s*178,23,1.18]],{w:0.07,th:0.028,prof:zug},true)}break;
   case'bob':hinten([105,-105,140,-140,180],74,1.07,{w:0.28,halo:0.6,innen:0.1,n:1});hinten([92,-92,122,-122,158,-158],80,1.15,{innen:0.2,n:1});rahmen(72,1.0);break;
   case'kurz':hinten([105,-105,140,-140,180],48,1.07,{w:0.27,halo:0.6,innen:0.1,n:1,spitz:0.5});hinten([92,-92,122,-122,158,-158],54,1.13,{innen:0.19,n:1,spitz:0.5});rahmen(44,1.02);break;
-  case'pixie':{for(const a of[80,-80,103,-103,126,-126,149,-149,172,-172])Sw([[a*0.7,84,1.07],[a,45,1.115],[a*1.02,4,1.125],[a*1.05,-37,1.085]],{w:0.2,th:0.05,spitz:0.5,rund:1.6},true);
+  case'pixie':{for(const a of[rO?68:80,rO?-68:-80,103,-103,126,-126,149,-149,172,-172])Sw([[a*0.7,84,1.07],[a,45,1.115],[a*1.02,4,1.125],[a*1.05,-37,1.085]],{w:0.2,th:0.05,spitz:0.5,rund:1.6},true);
     for(const a of[92,-92,115,-115,138,-138,161,-161,180])Sw([[a*0.6,87,1.08],[a,54,1.14],[a*1.03,18,1.16],[a*1.07,-16,1.14]],{w:0.17,th:0.05,spitz:0.45,rund:1.5},true);
-    for(const s of[-1,1]){Sw([[s*30,82,1.07],[s*62,46,1.12],[s*78,14,1.13],[s*82,-14,1.12]],{w:0.14,th:0.045,spitz:0.45},true);Sw([[s*40,76,1.08],[s*76,46,1.13],[s*96,20,1.14],[s*104,-10,1.12]],{w:0.18,th:0.05,spitz:0.45},true)}
+    for(const s of[-1,1]){Sw([[s*30,82,1.07],[s*62,46,1.12],[s*(rO?70:78),14,1.13],[s*(rO?71:82),-14,1.12]],{w:0.14,th:0.045,spitz:0.45},true);Sw([[s*40,76,1.08],[s*76,46,1.13],[s*96,20,1.14],[s*104,-10,1.12]],{w:0.18,th:0.05,spitz:0.45},true)}
     S(hXYZ([[-0.02,0.8,-0.14],[0.05,0.91,-0.02],[0.2,0.91,0.18],[0.34,0.82,0.34]]),{w:0.13,th:0.04,spitz:0.4,rund:1.3})}break;
   case'pferd':{fein();
     schwanz(HSCHWANZ.pferd(),1.3,0.13,0.12,new R.Vector3(-1,0,0));hGummiKopf(B,180,44,0.2,0.065,rosa)}break;
@@ -18281,8 +18281,8 @@ function haarBau(st,hc,hut,gc,ohr){const B={pos:[],col:[],hs:[],idx:[],naht:[],f
       /* lange, weich gewellte Strähne vor dem Ohr */
       Sw([[s*48,66,1.09],[s*70,34,1.13],[s*79,2,1.135],[s*76,-22,1.135],[s*80,-44,1.125],[s*75,-64,1.1],[s*77,-76,1.07]],{w:0.13,th:0.045,spitz:0.55},false,48)}}break;
   case'stachel':{const zacke=(az,ende,raus,w,o={})=>Sw([[az*0.75,85,1.07],[az,(85+ende)*0.6,1.12],[az*1.03,ende+10,1.16],[az*1.08,ende,1.16+raus]],{w,th:w*0.3,spitz:0.3,rund:1.15,...o},true,30);
-    for(const a of[78,-78,103,-103,128,-128,154,-154,180])zacke(a,-24,0.14,0.2);
-    for(const a of[66,-66,91,-91,116,-116,141,-141,167,-167])zacke(a,6,0.22,0.18);
+    for(const a of[rO?66:78,rO?-66:-78,103,-103,128,-128,154,-154,180])zacke(a,-24,0.14,0.2);
+    for(const a of[rO?56:66,rO?-56:-66,91,-91,116,-116,141,-141,167,-167])zacke(a,6,0.22,0.18);
     for(const a of[48,-48,90,-90,135,-135,180])zacke(a,34,0.26,0.09);
     for(const s of[-1,1]){Sw([[s*30,82,1.07],[s*62,46,1.12],[s*80,12,1.14],[s*86,-18,1.2]],{w:0.14,th:0.045,spitz:0.35,rund:1.2},true)}
     S(hXYZ([[0,0.8,-0.14],[0.03,0.95,-0.06],[0.17,0.97,0.06],[0.32,0.9,0.18]]),{w:0.15,th:0.05,spitz:0.3,rund:1.2})}break;
@@ -20081,9 +20081,10 @@ const chHose=chLathe(chFein([[0,-1.04],[0.19,-1.03],[0.24,-1.0],[0.252,-0.93],[0
 const NAT_BEIN=0.268,
  chNatBein=chLathe(chFein([[0,-1.04],[0.19,-1.03],[0.232,-1.0],[0.24,-0.93],[0.236,-0.84],[0.234,-0.7],[0.248,-0.48],[NAT_BEIN,-0.24],[NAT_BEIN,-0.13],[NAT_BEIN,-0.1],[0.252,-0.06],[0.19,0.01],[0,0.05]]),64),
  chNatSt=chLathe(chFein([[0,-1.04],[0.15,-1.02],[0.19,-0.93],[0.228,-0.82],[0.238,-0.55],[NAT_BEIN,-0.24],[NAT_BEIN,-0.13],[NAT_BEIN,-0.1],[0.252,-0.06],[0.19,0.01],[0,0.05]]),64);
-/* Latz der Entdeckerin: oben breit wie im Zielbild, die Seiten laufen schräg in den Gürtel. Latz und Hose sind EIN Netz (keine Fuge); hinten nur bis zum Bund */
-const NAT_KANTE=[[0,2.11],[0.31,2.11],[0.338,2.092],[0.372,2.0],[0.412,1.85],[0.448,1.69],[0.474,1.55],[2,1.55]];
-const natKante=(x,z)=>{if(z<=0)return 1.55;x=Math.abs(x)/CH_S;for(let i=1;i<NAT_KANTE.length;i++){const[a,ya]=NAT_KANTE[i-1],[b,yb]=NAT_KANTE[i];if(x<=b)return ya+(yb-ya)*(x-a)/(b-a)}return 1.55};
+/* Latz der Entdeckerin: oben breit wie im Zielbild. Die Seitenkante läuft von der Seite gesehen GERADE am Arm entlang in den Gürtel
+   (Nisi: kein Bogen nach vorne). Der Bund sitzt über dem Po. Latz und Hose sind EIN Netz (keine Fuge); hinten nur bis zum Bund */
+const NAT_BUND=1.68,natZ=y=>0.09+(y-NAT_BUND)*0.317;/* Tiefe der Seitenkante auf Höhe y */
+const natKante=(x,z)=>Math.max(NAT_BUND,Math.min(2.11,NAT_BUND+(z-0.09)/0.317));
 const chLatzSt=chLathe(chFein([[0,-1.04],[0.15,-1.02],[0.185,-0.93],[0.214,-0.82],[0.224,-0.55],[0.2405,-0.24],[0.2405,-0.13],[0.2405,-0.1],[0.226,-0.06],[0.17,0.01],[0,0.05]]),64);
 const chHoseSt=chLathe(chFein([[0,-1.04],[0.15,-1.02],[0.185,-0.93],[0.214,-0.82],[0.222,-0.55],[0.236,-0.22],[0.228,-0.08],[0.17,0.05],[0,0.09]]),64);
 const chBein=chLathe(chFein([[0,-1.04],[0.14,-1.02],[0.175,-0.9],[0.185,-0.7],[0.214,-0.3],[0.218,0],[0.17,0.09],[0,0.12]]));
@@ -20269,7 +20270,7 @@ function naturKleid(body,f,hoseF,pulli){const V=(x,y,z)=>new R.Vector3(x,y,z),bi
  haut=(p,ab)=>{const q=p.clone();for(let i=0;i<5;i++)q.addScaledVector(grad(q),(ab-f(q.x,q.y,q.z))*0.9);return q},
  vorn=(x,y,ab)=>aufRumpf(f,[x*CH_S,y,0],[0,0,1],ab),hinten=(x,y,ab)=>aufRumpf(f,[x*CH_S,y,0],[0,0,-1],ab),
  flach=(m,c)=>{m.material=pmat2(c);body.add(m);return m};
- const yg=1.52;
+ const yg=1.66;/* über dem Po */
  /* Hemdkragen mit zwei Spitzen, darauf je ein gesticktes Herbstblättchen; Knopfleiste */
  {const hals=(a,y,ab)=>{const r=0.182+Math.max(0,2.392-y)*0.95;return haut(V(Math.sin(a)*r,y,Math.cos(a)*r*0.86),ab)},hell=chTon(pulli,0.22),kante=chTon(pulli,0.2,0x6a4a20),innen=chTon(pulli,0.1,0x6a4a20);
   flach(lappen(60,4,(u,v)=>hals(0.5+u*(2*Math.PI-1.0),lerp(2.418,2.345,v),0.016+0.016*Math.sin(v*Math.PI))),hell);
@@ -20283,21 +20284,21 @@ function naturKleid(body,f,hoseF,pulli){const V=(x,y,z)=>new R.Vector3(x,y,z),bi
   body.add(stiche([2.27,2.21,2.15,2.09].map(y=>vorn(0.036,y,0.01)),kante,0.004));
   for(const y of[2.232,2.142]){const o=new R.Mesh(PG.s,pmat(NAT.druck,0.2));o.position.copy(vorn(0,y,0.014));o.scale.set(0.048,0.048,0.026);body.add(o)}}
  /* Latz: ist Teil des Hosennetzes (natKante), hier nur Saum und Steppnähte */
- {const xs=[0,0.1,0.2,0.27,0.31,0.338,0.355,0.372,0.392,0.412,0.43,0.448,0.462],X=[...xs.slice(1).reverse().map(x=>-x),...xs],
-   kante=(dx,dy,ab)=>X.map(x=>vorn(x*dx,natKante(x*CH_S,1)-dy,ab));
-  body.add(paspel(kante(1,0,0.004),0.016,hoseF,false));
-  body.add(stiche(kante(0.93,0.035,0.011),naht,0.0048));body.add(stiche(X.slice(5,-5).map(x=>vorn(x*0.9,2.043,0.011)),naht,0.0048));
-  body.add(stiche([2.02,1.985].map(y=>vorn(0,y,0.01)),naht,0.0048));
+ {const X=[-0.27,-0.2,-0.1,0,0.1,0.2,0.27],ys=[1.69,1.76,1.83,1.9,1.97,2.03,2.07],seite=(s,y,dz,ab)=>aufRumpf(f,[0,y,natZ(y)+dz],[s,0,0],ab),
+   kante=(dx,dy,dz,ab)=>[...ys.map(y=>seite(-1,y,dz,ab)),...X.map(x=>vorn(x*dx,2.11-dy,ab)),...ys.slice().reverse().map(y=>seite(1,y,dz,ab))];
+  body.add(paspel(kante(1,0,0,0.004),0.016,hoseF,false));
+  body.add(stiche(kante(0.93,0.035,0.028,0.011),naht,0.0048));body.add(stiche(X.map(x=>vorn(x*0.9,2.043,0.011)),naht,0.0048));
+  body.add(stiche([2.02,1.995].map(y=>vorn(0,y,0.01)),naht,0.0048));
   /* Latztasche */
-  const tb=y=>y>1.74?0.262:0.19+0.072*Math.sqrt(Math.max(0,1-((1.74-y)/0.105)**2)),tp=(u,v,ab)=>{const y=lerp(1.635,1.955,v);return vorn((u*2-1)*tb(y),y,ab)};
+  const tb=y=>y>1.82?0.25:0.18+0.07*Math.sqrt(Math.max(0,1-((1.82-y)/0.082)**2)),tp=(u,v,ab)=>{const y=lerp(1.74,1.975,v);return vorn((u*2-1)*tb(y),y,ab)};
   flach(lappen(24,18,(u,v)=>tp(u,v,0.013)),hoseF);
   const tr=[];for(let i=0;i<=10;i++)tr.push(tp(0,i/10,0.013));for(let i=1;i<=12;i++)tr.push(tp(i/12,1,0.013));for(let i=9;i>=0;i--)tr.push(tp(1,i/10,0.013));for(let i=11;i>=1;i--)tr.push(tp(i/12,0,0.013));body.add(paspel(tr,0.011,chTon(hoseF,0.1,0x000000)));
   const tn=[];for(const v of[0.92,0.6,0.35,0.1])tn.push(tp(0.05,v,0.024));for(const u of[0.25,0.5,0.75])tn.push(tp(u,0.07,0.024));for(const v of[0.1,0.35,0.6,0.92])tn.push(tp(0.95,v,0.024));for(const u of[0.66,0.33,0.05])tn.push(tp(u,0.92,0.024));body.add(stiche(tn,naht,0.0048));
   /* lächelnde Eichel und Eichenblatt */
-  eichelMotiv(dazu,(x,y,a)=>vorn(-0.1+x,1.78+y,a),0.228,0.022);
-  blattMotiv(dazu,(x,y,a)=>vorn(0.112+x,1.797+y,a),0.245,-0.55,0.022)}
+  eichelMotiv(dazu,(x,y,a)=>vorn(-0.095+x,1.85+y,a),0.18,0.022);
+  blattMotiv(dazu,(x,y,a)=>vorn(0.105+x,1.862+y,a),0.19,-0.55,0.022)}
  /* Träger: vom Latz über die Schulter, hinten über Kreuz zum Gürtel */
- for(const s of[-1,1]){const ab=0.026+(s>0?0.01:0),weg=new R.CatmullRomCurve3([[0.29,2.05,0.3],[0.3,2.19,0.25],[0.29,2.31,0.12],[0.26,2.37,-0.04],[0.21,2.29,-0.19],[0.105,2.1,-0.33],[0,1.93,-0.4],[-0.11,1.76,-0.42],[-0.2,1.62,-0.4],[-0.23,1.53,-0.37]].map(([x,y,z])=>haut(V(s*x,y,z),ab)),false,'centripetal'),
+ for(const s of[-1,1]){const ab=0.026+(s>0?0.01:0),weg=new R.CatmullRomCurve3([[0.29,2.05,0.3],[0.3,2.19,0.25],[0.29,2.31,0.12],[0.26,2.37,-0.04],[0.21,2.29,-0.19],[0.105,2.145,-0.32],[0,2.005,-0.38],[-0.11,1.86,-0.41],[-0.2,1.745,-0.42],[-0.23,1.67,-0.4]].map(([x,y,z])=>haut(V(s*x,y,z),ab)),false,'centripetal'),
    N=64,pk=(u,v,h)=>{const p=weg.getPoint(v),t=weg.getTangent(v),n=grad(p),q=new R.Vector3().crossVectors(t,n).normalize();return haut(p.addScaledVector(q,(u-0.5)*0.092),ab+h)};
   flach(lappen(6,N,(u,v)=>pk(u,v,0.008*Math.sin(u*Math.PI))),hoseF);
   for(const u of[0,1])body.add(paspel(Array.from({length:N},(_,i)=>pk(u,i/(N-1),0)),0.01,hoseF,false));
@@ -20307,9 +20308,9 @@ function naturKleid(body,f,hoseF,pulli){const V=(x,y,z)=>new R.Vector3(x,y,z),bi
    const kn=new R.Mesh(PG.s,pmat(NAT.metall,0.22));kn.position.copy(P(0,2.028,0.024));kn.scale.set(0.11,0.11,0.064);body.add(kn);
    body.add(paspel(Array.from({length:20},(_,i)=>{const a=i/20*2*Math.PI;return P(Math.cos(a)*0.029,2.028+Math.sin(a)*0.029,0.058)}),0.0055,chTon(NAT.metall,0.3,0x000000)))}}
  /* Nähte unter dem Gürtel: Mitte und Eingrifftaschen */
- {const n0=body.children.length;body.add(stiche([1.45,1.38,1.3,1.22,1.14,1.08].map(y=>vorn(0.012,y,0.008)),naht));
-  body.add(stiche([[0.078,1.45],[0.08,1.35],[0.072,1.25],[0.046,1.195],[0.016,1.18]].map(([x,y])=>vorn(x,y,0.009)),naht,0.0048));
-  for(const s of[-1,1])for(const off of[0,0.027])body.add(stiche([[0.25,1.46],[0.27-off*0.5,1.39+off*0.3],[0.33-off*0.4,1.32+off],[0.43,1.285+off]].map(([x,y])=>vorn(s*x,y,0.009)),naht,0.0048));
+ {const n0=body.children.length;body.add(stiche([1.58,1.5,1.4,1.3,1.19,1.08].map(y=>vorn(0.012,y,0.008)),naht));
+  body.add(stiche([[0.078,1.58],[0.08,1.47],[0.072,1.35],[0.046,1.285],[0.016,1.265]].map(([x,y])=>vorn(x,y,0.009)),naht,0.0048));
+  for(const s of[-1,1])for(const off of[0,0.027])body.add(stiche([[0.25,1.59],[0.27-off*0.5,1.515+off*0.3],[0.33-off*0.4,1.445+off],[0.43,1.41+off]].map(([x,y])=>vorn(s*x,y,0.009)),naht,0.0048));
   for(let i=n0;i<body.children.length;i++)biegen.push(body.children[i])}
  /* Gürtel mit Schnalle und grünen Schlaufen */
  chBand(body,f,yg,0.105,0.024,NAT.gurt);
@@ -20325,11 +20326,11 @@ function naturKleid(body,f,hoseF,pulli){const V=(x,y,z)=>new R.Vector3(x,y,z),bi
   flach(lappen(4,6,(u,v)=>sch(u,v,0.006*Math.sin(u*Math.PI))),hoseF);
   const r=[];for(let i=0;i<=6;i++)r.push(sch(0,i/6,0));for(let i=1;i<=4;i++)r.push(sch(i/4,1,0));for(let i=5;i>=0;i--)r.push(sch(1,i/6,0));for(let i=3;i>=1;i--)r.push(sch(i/4,0,0));body.add(paspel(r,0.008,naht))}
  /* Gesäßtaschen, rechts mit Eichenblatt */
- for(const s of[-1,1]){const um=zwischen([[-0.147,0.102],[0.147,0.102],[0.147,-0.058],[0,-0.14],[-0.147,-0.058]],4),x0=s*0.2,y0=1.35,kl=(x,y,l)=>hinten(x0+x,y0+y,l),m=n=>{body.add(n);biegen.push(n)};
+ for(const s of[-1,1]){const um=zwischen([[-0.147,0.102],[0.147,0.102],[0.147,-0.058],[0,-0.14],[-0.147,-0.058]],4),x0=s*0.2,y0=1.46,kl=(x,y,l)=>hinten(x0+x,y0+y,l),m=n=>{body.add(n);biegen.push(n)};
   for(const q of natFlicken(kl,um,chTon(hoseF,0.05,0x000000),0.003,0.004,hoseF,0.007,0,0))m(q);
   m(stiche(um.map(([x,y])=>kl(x*0.84,y*0.82,0.014)),naht,0.0048));
   m(stiche([-0.09,-0.03,0.03,0.09].map(x=>kl(x,0.045,0.016)),naht,0.0055));}
- {const n=stiche([1.45,1.37,1.29,1.21,1.13].map(y=>hinten(0,y,0.008)),naht,0.0048);body.add(n);biegen.push(n)}
+ {const n=stiche([1.58,1.49,1.39,1.29,1.19,1.13].map(y=>hinten(0,y,0.008)),naht,0.0048);body.add(n);biegen.push(n)}
  return biegen}
 /* Beine: Pilze bzw. Blatt vorn, gestickte Blümchenzweige und ein geblümter Umschlag. Alles in Bein-Koordinaten (knickt mit) */
 function naturBein(bein,s,hoseF){const V=(x,y,z)=>new R.Vector3(x,y,z),creme=0xf0e5c9,teil=m=>{m.userData.stiefel=1;bein.add(m)};
