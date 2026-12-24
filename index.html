@@ -26033,11 +26033,20 @@ const bsSm=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const bgLang=(u,v)=>{const du=u-GP[0],dv=v-GP[1];return[du*GD[0]+dv*GD[1],-du*GD[1]+dv*GD[0]]};
 const bgHash=(i,j,k)=>{const h=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return h-Math.floor(h)};
 /* Gesteinsblöcke: Zellen (flach geschichtet), jede steht etwas anders vor, Fugen dazwischen */
-function bgZelle(x,y,z){const X=x/(VAR.zx||1.9),Y=y/(VAR.zy||1.1),Z=z/(VAR.zx||1.9),ix=Math.floor(X),iy=Math.floor(Y),iz=Math.floor(Z);let f1=9,f2=9,hb=0;
- for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const i=ix+a,j=iy+b,k=iz+c,h=bgHash(i,j,k),dx=X-i-0.15-0.7*h,dy=Y-j-0.15-0.7*bgHash(j,k,i),dz=Z-k-0.15-0.7*bgHash(k,i,j),d=dx*dx+dy*dy+dz*dz;if(d<f1){f2=f1;f1=d;hb=h}else if(d<f2)f2=d}
+const BZ=new Float64Array(81);let BZi=NaN,BZj=NaN,BZk=NaN;
+function bgZelle(x,y,z){const X=x/(VAR.zx||1.9),Y=y/(VAR.zy||1.1),Z=z/(VAR.zx||1.9),ix=Math.floor(X),iy=Math.floor(Y),iz=Math.floor(Z);let f1=9,f2=9,hb=0,n=0;
+ /* die Nachbarzellen nur neu würfeln, wenn man die Zelle wechselt (spart Ladezeit, Ergebnis gleich) */
+ if(ix!==BZi||iy!==BZj||iz!==BZk){BZi=ix;BZj=iy;BZk=iz;let m=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const i=ix+a,j=iy+b,k=iz+c;BZ[m++]=bgHash(i,j,k);BZ[m++]=bgHash(j,k,i);BZ[m++]=bgHash(k,i,j)}}
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const i=ix+a,j=iy+b,k=iz+c,h=BZ[n++],dx=X-i-0.15-0.7*h,dy=Y-j-0.15-0.7*BZ[n++],dz=Z-k-0.15-0.7*BZ[n++],d=dx*dx+dy*dy+dz*dz;if(d<f1){f2=f1;f1=d;hb=h}else if(d<f2)f2=d}
  return[Math.sqrt(f2)-Math.sqrt(f1),hb]}
+/* billige Untergrenze: ist der Fels sicher weiter als grenze, muss man ihn nicht ausrechnen */
+const felsFern=(qx,qy,rund,grenze)=>{const a=qx>0?qx:0,b=qy>0?qy:0,i=qx>qy?qx:qy;return Math.sqrt(a*a+b*b)+(i<0?i:0)-rund>=grenze};
+const saeuleFern=(u,y,v,[cu,cv,y0,y1,r,rund,sd,verj],grenze)=>{const du=u-cu,dv=v-cv,k=1-verj*clamp((y-y0)/(y1-y0),0,1),w=r*k;
+ return felsFern(Math.sqrt(du*du+dv*dv)-(w>0?w*1.22:w*0.78)+rund,Math.abs(y-(y0+y1)/2)-(y1-y0)/2+rund,rund,grenze)};
+const gratFern=(u,y,v,[u1,v1,u2,v2,h1,h2,r1,r2,dip,rund],grenze)=>{const dx=u2-u1,dz=v2-v1,t=clamp(((u-u1)*dx+(v-v1)*dz)/(dx*dx+dz*dz),0,1),a=u-u1-dx*t,b=v-v1-dz*t,top=lerp(h1,h2,t)+(dip<0?-dip:0),w=lerp(r1,r2,t);
+ return felsFern(Math.sqrt(a*a+b*b)-w*1.16+rund,Math.max(y-top,1-y)+rund,rund,grenze)};
 /* Grobform in (u,y,v), ohne Blöcke */
-function bergGrob(u,y,v,rau=1){let d=bgSockel(u,y,v);for(const b of BGS)d=zSmin(d,felsSaeule(u,y,v,b),0.7);for(const g of BGG)d=zSmin(d,felsGrat(u,y,v,g),1.1);for(const q of BGSP)d=zSmin(d,felsSpitz(u,y,v,q),0.7);
+function bergGrob(u,y,v,rau=1){let d=bgSockel(u,y,v);for(const b of BGS)if(!saeuleFern(u,y,v,b,d+0.701))d=zSmin(d,felsSaeule(u,y,v,b),0.7);for(const g of BGG)if(!gratFern(u,y,v,g,d+1.101))d=zSmin(d,felsGrat(u,y,v,g),1.1);for(const q of BGSP)d=zSmin(d,felsSpitz(u,y,v,q),0.7);
  if(rau)d+=0.32*Math.sin(u*0.55+Math.sin(v*0.45)*1.8)*Math.sin(y*0.5+v*0.38+1.3)*Math.sin(v*0.6+u*0.2)+0.06*Math.sin(y*2.7+Math.sin(u*1.5)*1.3)+(VAR.schicht===0?0:0.13*Math.sin(y*2.9+0.8*Math.sin(u*0.45+v*0.6)));
  return Math.max(d,BS.ZR-u,BS.ZR-v)} /* nie über die Zäune */
 function bergUVF(u,y,v){const d=bergGrob(u,y,v);if(Math.abs(d)>0.9)return d;const[e,h]=bgZelle(u,y,v);return Math.max(d-0.2*h+0.13*clamp(1-e/0.16,0,1),BS.ZR-u,BS.ZR-v)}
@@ -31694,10 +31703,18 @@ if(earned>1)$('welcome').textContent=`Willkommen zurück! Deine Pets haben in de
 const go=$('go');
 /* der Knopf geht erst auf, wenn die Welt einmal fertig gezeichnet ist, sonst steht man kurz im Leeren */
 /* ---- Schneller am Handy: große Welt-Netze in Kacheln teilen (sieht gleich aus). Gezeichnet, auch für den Schatten, wird dann nur, was im Bild ist. ---- */
+/* Farben und Flächenrichtungen in 16 statt 32 Bit (sieht gleich aus, ein Viertel weniger Speicher). Nur für die großen unbewegten Welt-Netze:
+   an deren .array darf später niemand mehr rechnen. Wächter und Tiere bleiben, wie sie sind. */
+const SCHMAL=new WeakMap();
+function schmal(m){for(let q=m;q;q=q.parent)if(q.userData.tier)return;const g=m.geometry;
+ for(const[name,T,max,min]of[['normal',Int16Array,32767,-1],['color',Uint16Array,65535,0]]){const a=g.attributes[name];if(!a||!(a.array instanceof Float32Array)||a.isInterleavedBufferAttribute)continue;
+  let n=SCHMAL.get(a);if(n===undefined){const q=a.array,z=new T(q.length);n=null;let i=0;for(;i<q.length;i++){const v=q[i];if(!(v>=min-0.001&&v<=1.001))break;z[i]=Math.round(Math.max(min,Math.min(1,v))*max)}
+   if(i===q.length)n=new R.BufferAttribute(z,a.itemSize,true);SCHMAL.set(a,n)}
+  if(n)g.setAttribute(name,n)}}
 function kacheln(root,S){KACHELN_AN=true;const li=[],p=new R.Vector3();root.updateMatrixWorld(true);
  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||o.material.transparent)return;const g=o.geometry,a=g.attributes.position;
   if(!a||a.usage===35048||Object.keys(g.morphAttributes).length||g.drawRange.count!==Infinity||(g.index?g.index.count:a.count)<18000)return;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()>20)li.push(o)});
- for(const m of li){const g=m.geometry,pos=g.attributes.position,I=g.index?g.index.array:null,n=I?g.index.count:pos.count,B=new Map();
+ for(const m of li){schmal(m);const g=m.geometry,pos=g.attributes.position,I=g.index?g.index.array:null,n=I?g.index.count:pos.count,B=new Map();
   for(let t=0;t<n;t+=3){const a=I?I[t]:t,b=I?I[t+1]:t+1,c=I?I[t+2]:t+2;p.set((pos.getX(a)+pos.getX(b)+pos.getX(c))/3,0,(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))/3).applyMatrix4(m.matrixWorld);const k=Math.floor(p.x/S)+','+Math.floor(p.z/S);let l=B.get(k);if(!l)B.set(k,l=[]);l.push(a,b,c)}
   if(B.size<2)continue;let erst=null;
   for(const l of B.values()){const h=new R.BufferGeometry(),bb=new R.Box3();for(const k in g.attributes)h.setAttribute(k,g.attributes[k]);h.setIndex(new R.BufferAttribute(new Uint32Array(l),1));for(const i of l)bb.expandByPoint(p.fromBufferAttribute(pos,i));h.boundingBox=bb;h.boundingSphere=bb.getBoundingSphere(new R.Sphere());

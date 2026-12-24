@@ -32,6 +32,7 @@ Wird bei **jedem Start** mitgeladen und kostet Limit: unter **20.000 Zeichen** b
 - Vor dem Zeigen rendern: mehrere Winkel, Gesichter nah, Tiere wach und schlafend.
 - `python3 tools/ek.py pruefen` nach Änderungen, muss `'fehler': []` melden. Einmalig: `cd tools && npm i`, `pip install playwright pillow`, `playwright install chromium`. (Timeout: `tools/node_modules` fehlt.) `node_modules` nicht committen.
 - Weitere Befehle: oben in `tools/ek.py`.
+- **Schlank bauen (Nisi, 24.12.):** neue Gebiete, Avatare und Tiere immer in der schlanksten Version, die **genauso aussieht** (Netze nicht feiner als sichtbar, `diBall` statt `zbBall`, große feste Netze vor `kacheln`). Optik geht vor.
 - Nach Umbauten im Gehege: Zäune, Laufen/Springen gegen Hindernisse und ein Tier-Lauf (alle Arten, Tag und Nacht, kein Fehler/NaN). Handy kann Claude nicht testen, das sagen.
 
 ## Nicht wieder einbauen / bewusst so
@@ -119,7 +120,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - **Tiere (Laufen):** `GANG` (Beinlage je Art) muss zur Form passen; sitzende Arten haben ein Steh-Modell (`LAUF`, Lage 3 in `petPose`).
 - Der Seilrutschen-Start (Vulkan-Plattform) zählt zur Zone `moor`, nicht `lava`.
 - `greifNetze`, `drachenNetze`, `golemNetze`, `trexNetze`, `yetiNetze`, `ehKern` laufen allein im Worker, nichts von außen benutzen.
-- `kacheln(world,32)` (ganz am Ende) teilt große Welt-Netze beim Start in Kacheln: neue große statische Netze davor anlegen, spätere Änderungen müssen die Kind-Netze mitdenken. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` statt aller `PSOL`.
+- `kacheln(world,32)` (ganz am Ende) teilt große Welt-Netze beim Start in Kacheln: neue große statische Netze davor anlegen, spätere Änderungen müssen die Kind-Netze mitdenken. Bei diesen Netzen sind `color`/`normal` danach 16 Bit (`schmal`): nur über `getX`/`setXYZ` lesen/schreiben, nie über `.array`. `setTread` kachelt neu; Tier-Anstoß nutzt `nahBei` statt aller `PSOL`.
 - Wüste: Dünenhöhe aus `wuBoden` (Plätze und Posen mitrechnen). Korbprofil `KORBR` gilt auch für Korbboden und Schlange. Quellfall: `WUD.becken` steuert die Schalen im Fels (`wuFels`) und die Wasserbahnen (`wuFxBau`) zugleich.
 - Wasserfall-Terrassen (`wfTerrassen`): Grundriss in `wfBecken`/`wfDrin` mitpflegen (Wassertiere außen herum).
 - Zweibeiner (`GANG` `zweibein`, `zweiGang`/`huepferGang`): bewegliche Teile brauchen `userData.alien` und liegen unter Drehpunkten.
