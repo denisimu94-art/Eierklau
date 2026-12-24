@@ -6127,7 +6127,7 @@ function augenOrt(o){const b=new R.Box3();o.updateMatrixWorld(true);o.traverseVi
 /* Arm nur in eine Richtung drehen (Figur-Maße, +z ist vorne), ohne ihn zu verziehen; gibt die Lage der Hand zurück */
 function armDreh(richtung,w,links){const a=Pl.av,arm=links?a.armL:a.armR,q=arm.children[0],hand=q.children[1];arm.rotation.set(0,0,0);
  const v=hand.position.clone().multiply(q.scale).applyQuaternion(q.quaternion).normalize(),d=richtung.clone();d.x+=(links?-1:1)*0.12;
- arm.quaternion.identity().slerp(new R.Quaternion().setFromUnitVectors(v,d.normalize()),w);a.g.updateMatrixWorld(true);Pl.idle=0;return hand.getWorldPosition(sv(0,0,0))}
+ arm.quaternion.identity().slerp(new R.Quaternion().setFromUnitVectors(v,d.normalize()),w);a.g.updateMatrixWorld(true);Pl.idle=0;Pl.ebAus=0.1;return hand.getWorldPosition(sv(0,0,0))}
 function figurFrei(){const a=Pl.av;for(const arm of[a.armL,a.armR]){arm.rotation.set(0,0,0);arm.children[0].scale.set(1,1,1);const h=arm.children[0].children[1];if(h.userData.sy!==undefined)h.scale.y=h.userData.sy}a.body.rotation.set(0,0,0);a.head.rotation.set(0,0,0);a.legL.rotation.x=a.legR.rotation.x=0;Pl.idle=0}
 /* Wie nah müssen Tier und Figur ran, damit sie sich gerade berühren? (vorderster Punkt je Höhenstreifen) */
 function beruehrung(o,ax,az){const vorne=(wurzel,fx,fz)=>{const P=[],v=sv(0,0,0),m0=wurzel.position;wurzel.updateMatrixWorld(true);wurzel.traverseVisible(m=>{if(!m.isMesh||m===o.userData.spark||m.material.transparent)return;const A=m.geometry.attributes.position;
@@ -18848,9 +18848,10 @@ function chFluegel(par,art,x0,y0,z0,sc){const g=new R.Group();g.name='ruecken';g
   erstes.onBeforeRender=()=>{const t=performance.now(),ruht=t-(g.userData.ruht||0)<300,u=f.getObjectByName('feeUnten');f.rotation.y=s*(ruht?(u?-0.2:0.08):0.3+0.13*Math.sin(t*(fee?0.0042:0.0024)));
    if(u)u.rotation.x=ruht?-g.rotation.x-0.22:u.userData.a||0} /* auf der Bank hängt das untere Paar gerade, sonst ginge es durch die Lehne */}
  return g}
-/* Flügel hängen bei allen Frisuren und Kleidern gleich: mit der Wurzel direkt am Rücken, oben so weit zurückgelehnt, dass sie am Kopf vorbeigehen.
-   Lange Haare bleiben dabei außen vor (wie sie mit den Flügeln zusammengehen, ist noch offen). */
-function fluegelAnlegen(body,kopf){const w=body.getObjectByName('ruecken');if(!w)return;const fee=!!w.getObjectByName('feeUnten'),m=fee?0.52:0.2;w.rotation.x=-Math.atan(m);
+/* Flügel hängen mit der Wurzel direkt am Rücken, oben so weit zurückgelehnt, dass sie am Kopf vorbeigehen.
+   Die großen Feenflügel stehen aufrechter; bei diesen Frisuren liegt Haar auf dem Rücken, da bleibt die alte Rücklage (Nisi, 24.12.). */
+const FL_HAAR={wellig:1,lang:1,fee:1,halb:1,abenteuer:1,locken:1,bob:1};
+function fluegelAnlegen(body,kopf,frisur){const w=body.getObjectByName('ruecken');if(!w)return;const fee=!!w.getObjectByName('feeUnten'),frei=w.userData.ansatz!==undefined&&!FL_HAAR[frisur],m=fee?(frei?0.3:0.52):0.2;w.rotation.x=-Math.atan(m);
  if(!fee)return;
  /* unteres Feenpaar: so weit nach hinten biegen, dass nichts im Rock verschwindet (gemessen nur am Körper, nicht an Kopf und Haaren) */
  body.updateWorldMatrix(true,true);const inv=body.matrixWorld.clone().invert(),M=new R.Matrix4(),p=new R.Vector3(),y0=w.position.y,z=w.position.z,k=w.scale.x,x0=Math.abs(w.children[0].position.x*k);let t=0;
@@ -18858,7 +18859,7 @@ function fluegelAnlegen(body,kopf){const w=body.getObjectByName('ruecken');if(!w
    for(let i=0;i<P.count;i++){p.fromBufferAttribute(P,i).applyMatrix4(M);const u=Math.abs(p.x)-x0,h=p.y-y0;if(p.z<-0.1&&h<-0.12&&u>=0&&u<0.82*k&&h>-k*(0.14+0.6*u/k))t=Math.max(t,(z-u*0.17-p.z+0.05)/-h)}}
   o.children.forEach(such)};such(body);
  const a=Math.min(0.8,Math.atan(m)+Math.atan(t));for(const f of w.children){const g=f.getObjectByName('feeUnten');g.rotation.x=g.userData.a=a}
- if(w.userData.ansatz!==undefined)fluegelUeberHaar(body,w)}
+ if(w.userData.ansatz!==undefined&&!frei)fluegelUeberHaar(body,w)}
 function backOn(b,t,col){switch(t){
  case'feen':chFluegel(b,'feen',0.16,3.05,-0.72,1.65);break;
  case'waldfluegel':case'erdfluegel':case'mondfluegel':chFluegel(b,t,0.14,2.75,-0.74,1.5);break;
@@ -20116,6 +20117,23 @@ function chArmHaut(schlank){const key=schlank?1:0;if(CHARMH[key])return CHARMH[k
    for(let i=0;i<S;i++)for(let j=0;j<H-1;j++){const q=i*H+j,w=q+H;idx.push(q,w,q+1,w+1,q+1,w)}
    const t=new R.BufferGeometry();t.setAttribute('position',new R.Float32BufferAttribute(pos,3));t.setAttribute('normal',new R.Float32BufferAttribute(nor,3));t.setIndex(idx);return t};
  return CHARMH[key]={arm:teil(schnitt,M-1,0,0),hand:teil(0,schnitt,hy,hz),hy,hz}}
+/* Ruhehaltung je Outfit: [wie weit der Oberarm anhängt (wie locker), Unterarm nach außen]. So legen sich die Arme um Hose und Rock */
+const ARMRUHE={natur:[0.24,0.25],latz:[0.24,0.12],garten:[0.22,0.18],hoodie:[0.22,0.1],ninja:[0.18,0.3],tutu:[0.16,0.5],bluete:[0.2,0.4],beeren:[0.18,0.42],erdbeer:[0.2,0.28]};
+/* Ellenbogen (Nisi, 24.12.): Unterarm samt Hand und allem daran biegt sich weich um y -0.36. vor = nach vorn, seit = vom Körper weg (Bogenmaß).
+   Die Hand wird als Ganzes versetzt, ihr Netz bleibt unverändert (Griffpunkt, armDreh) */
+function chEllbogenGelenk(arm,s){const q=arm.children[0],hand=q.children[1],Y=-0.36,v=new R.Vector3(),T=[],h0=hand.position.clone(),hq=hand.quaternion.clone();let av=0,as=0;
+ const wie=y=>{const t=clamp((Y+0.11-y)/0.23,0,1);return t*t*(3-2*t)},
+  biege=(a,o,y0,vor,seit)=>{const w=-vor,b=s*seit,y=a[o+1]-y0,z=a[o+2],y1=y*Math.cos(w)-z*Math.sin(w),z1=y*Math.sin(w)+z*Math.cos(w);return v.set(a[o]*Math.cos(b)-y1*Math.sin(b),a[o]*Math.sin(b)+y1*Math.cos(b)+y0,z1)};
+ q.traverse(m=>{if(!m.isMesh||m===hand)return;const M=new R.Matrix4();for(let o=m;o!==q;o=o.parent){o.updateMatrix();M.premultiply(o.matrix)}
+  const A=m.geometry.attributes.position;let tief=false;for(let i=0;i<A.count&&!tief;i++)tief=v.fromBufferAttribute(A,i).applyMatrix4(M).y<Y+0.11;if(!tief)return;
+  const g=m.geometry=m.geometry.clone(),P=g.attributes.position,N=g.attributes.normal,n=P.count,p=new Float32Array(n*3),nq=new Float32Array(n*3),w=new Float32Array(n),K=new R.Matrix3().getNormalMatrix(M);
+  for(let i=0;i<n;i++){v.fromBufferAttribute(P,i).applyMatrix4(M);w[i]=wie(v.y);v.toArray(p,i*3);if(N)v.fromBufferAttribute(N,i).applyMatrix3(K).normalize().toArray(nq,i*3)}
+  T.push({g,P,N,p,nq,w,zur:M.clone().invert(),nzur:K.clone().invert()})});
+ arm.userData.ellbogen=(vor,seit)=>{if(Math.abs(vor-av)<0.004&&Math.abs(seit-as)<0.004)return;av=vor;as=seit;
+  for(const{g,P,N,p,nq,w,zur,nzur}of T){for(let i=0;i<w.length;i++){const t=w[i];if(!t)continue;biege(p,i*3,Y,vor*t,seit*t).applyMatrix4(zur);P.setXYZ(i,v.x,v.y,v.z);if(N){biege(nq,i*3,0,vor*t,seit*t).applyMatrix3(nzur).normalize();N.setXYZ(i,v.x,v.y,v.z)}}
+   P.needsUpdate=true;if(N)N.needsUpdate=true;g.computeBoundingSphere()}
+  biege([h0.x,h0.y,h0.z],0,Y,vor,seit);hand.position.copy(v);
+  hand.quaternion.setFromEuler(new R.Euler(-vor,0,s*seit,'ZYX')).multiply(hq)}}
 /* Knie: der Unterschenkel samt Schuh knickt nach hinten (w in Bogenmaß) */
 function chKnie(bein){const schuh=bein.children[1],K_=-0.55;let alt=0;
  const T=[bein.children[0],...bein.children.slice(2)].map(m=>{const g=m.geometry=m.geometry.clone(),P_=g.attributes.position,N_=g.attributes.normal;return{P_,N_,p0:P_.array.slice(),n0:N_.array.slice()}});
@@ -20460,13 +20478,13 @@ if(k.back==='ninjatasche')ninjaTasche(body);
  const leg=s=>{const p=new R.Group();p.position.set(s*0.29,1.3,0);body.add(p);const inStiefel=!A&&(/stiefel|fell/.test(schuhArt(k))||!!DESIGN[schuhArt(k)]&&!DESIGN[schuhArt(k)].flach);const bm=AM(p,dress||A?chBein:d==='natur'?(inStiefel?chNatSt:chNatBein):d==='latz'?(inStiefel?chLatzSt:chLatzbein):d==='ninja'?chNinjaBein:d==='garten'?(inStiefel?chLatzSt:chLatzbein):inStiefel?chHoseSt:chHose,dress||A?limb:d==='ninja'?NI.blau:d==='garten'?GAR.hose:k.pants,0,0,0);bm.userData.r=0.23;
    if(d==='ninja'&&!A)p.userData.sitzDeko=[pumpSitz(NI.blau)];if(A)AM(p,chStiefel(),limb,0,-1.15,0.02);else chSchuhe(p,s,k,dress);if(d==='garten'&&!A&&!/stiefel|fell|teufel|ninja|bluete|pilz|beeren/.test(schuhArt(k)))gartenUmschlag(p);if(d==='natur'&&!A)naturBein(p,s,k.pants,!/stiefel|fell|teufel|ninja|bluete|pilz|beeren/.test(schuhArt(k)));return p};
  const armL=arm(-1),armR=arm(1),legL=leg(-1),legR=leg(1);
- body.userData.beine=[legL,legR];if(hose)hoseBiegt(hose,legL,legR);for(const m of gartenBiegen)hoseBiegt(m,legL,legR);if(wony){wonyBein(legL,-1,k.pants);wonyBein(legR,1,k.pants)}if(!A){chSchaft(legL,k,dress);chSchaft(legR,k,dress)}chKnie(legL);chKnie(legR);
+ body.userData.beine=[legL,legR];if(hose)hoseBiegt(hose,legL,legR);for(const m of gartenBiegen)hoseBiegt(m,legL,legR);if(wony){wonyBein(legL,-1,k.pants);wonyBein(legR,1,k.pants)}if(!A){chSchaft(legL,k,dress);chSchaft(legR,k,dress)}chKnie(legL);chKnie(legR);chEllbogenGelenk(armL,-1);chEllbogenGelenk(armR,1);
  const bat=new R.Group();bat.position.set(0.84*Math.sin(spreiz),-0.84*Math.cos(spreiz),0);armR.add(bat);P(bat,'cyl',0xc08a4a,0,0,1.6,0.36,3.4,0.36,PI/2,0,0);P(bat,'sph',0xc08a4a,0,0,3.3,0.5,0.5,0.5);bat.visible=false;
  /* alle Hautteile bekommen den warmen Schimmer */
  const haut=new Map([[pmat(fur,0.33),hautMat(fur,0.33)],[pmat(limb,0.33),hautMat(limb,0.33)]]);if(dress||A){haut.set(pmat(limb),hautMat(limb,0))}
  g.traverse(m=>{if(m.isMesh&&haut.has(m.material))m.material=haut.get(m.material)});
  if(!A){head.children[0].material=kinnMat(fur,0.33);head.children[0].userData.sitzt=1;if(k.hair==='abenteuer')head.children[0].geometry=abHautSchatten();kopfWarp(head)}
- castAll(g);head.traverse(m=>{if(m.userData.flach)m.castShadow=m.receiveShadow=false});if(FLUEGEL[k.back])fluegelAnlegen(body,head);if(schwanz){const sw=schwanz.children[0];sw.frustumCulled=false;sw.onBeforeRender=()=>{schwanz.rotation.x=legL.rotation.x+legR.rotation.x<-1.4?0.85:0}}const av={trim:k.pants,ferse:k.back==='umhang'?0.6:d==='kleid'?0.55:d==='tutu'||wony||ROCK?0.65:1,g,body,head,wipp,hals,spreiz,locker:dress?0.1:0.28,armL,armR,legL,legR,bat,top:top*HS*(A?1:KTOP/HRY)+(A?0:KOPFY-0.72)-1.18,hoch:0.2,mz:0.7,lang:0.9};rockFaellt(av);return av}
+ castAll(g);head.traverse(m=>{if(m.userData.flach)m.castShadow=m.receiveShadow=false});if(FLUEGEL[k.back])fluegelAnlegen(body,head,k.hair);if(schwanz){const sw=schwanz.children[0];sw.frustumCulled=false;sw.onBeforeRender=()=>{schwanz.rotation.x=legL.rotation.x+legR.rotation.x<-1.4?0.85:0}}const av={trim:k.pants,ferse:k.back==='umhang'?0.6:d==='kleid'?0.55:d==='tutu'||wony||ROCK?0.65:1,g,body,head,wipp,hals,spreiz,locker:dress?0.1:0.28,ruhe:ARMRUHE[d]||[0.2,0.22],armL,armR,legL,legR,bat,top:top*HS*(A?1:KTOP/HRY)+(A?0:KOPFY-0.72)-1.18,hoch:0.2,mz:0.7,lang:0.9};rockFaellt(av);return av}
 /* Größe der Spielfigur: der ganze Körper wird skaliert */
 const GRO={klein:0.8,mittel:1,gross:1.2,riesig:1.4};
 function avatar(k){const r=avatar0(k),sc=GRO[(k&&k.gro)||'mittel']||1;r.top0=r.top;r.sc=sc;if(sc!==1){r.body.scale.setScalar(sc);r.top=r.top*sc+(sc-1)*5.6}return r}
@@ -22499,7 +22517,7 @@ function floetStart(){if(!WUE.st||WUE.floete>0)return;aufstehen();const p=wueOrt
    for(const q of[o,o2,lf]){q.start(t);q.stop(t+d_+0.2)}}
   t+=d_}}}catch(e){}}
 function floetEnde(manuell){if(!(WUE.floete>0)&&!WUE.fl)return;WUE.floete=0;if(WUE.fl&&WUE.fl.parent)WUE.fl.parent.remove(WUE.fl);try{if(WUE.fg){WUE.fg.gain.setTargetAtTime(0.0001,ac.currentTime,0.06);WUE.fg=null}}catch(e){}if(Pl&&Pl.av&&WUE.fpos){figurFrei();WUE.fpos=null}}
-function armZiel(arm,dirW){const q=arm.children[0],hand=q.children[1];arm.rotation.set(0,0,0);arm.parent.updateWorldMatrix(true,false);const d=dirW.clone().transformDirection(arm.parent.matrixWorld.clone().invert()),v=hand.position.clone().multiply(q.scale).applyQuaternion(q.quaternion).normalize();arm.quaternion.setFromUnitVectors(v,d);Pl.g.updateMatrixWorld(true)}
+function armZiel(arm,dirW){const q=arm.children[0],hand=q.children[1];arm.rotation.set(0,0,0);Pl.ebAus=0.1;arm.parent.updateWorldMatrix(true,false);const d=dirW.clone().transformDirection(arm.parent.matrixWorld.clone().invert()),v=hand.position.clone().multiply(q.scale).applyQuaternion(q.quaternion).normalize();arm.quaternion.setFromUnitVectors(v,d);Pl.g.updateMatrixWorld(true)}
 function floetPose(dt){const a=Pl.av,sc=a.sc||1,fx=Math.sin(Pl.yaw),fz=Math.cos(Pl.yaw),li=sv(Math.cos(Pl.yaw),0,-Math.sin(Pl.yaw));
  Pl.idle=0;WUE.ft+=dt;
  /* Blockflöte: Mundstück an den Lippen, die Flöte geht schräg nach unten vor die Brust, links oben und rechts unten gegriffen */
@@ -31112,9 +31130,9 @@ function lebendig(c,dt,t,run){const a=c.av,ich=c===Pl,weich=(v,z,r)=>v+(z-v)*Mat
  const G=c.gang,w=c.walk,sw=Math.sin(w),cw=Math.cos(w),R_=1-G,RL=c.renn||0;
  /* Arme: hängen locker und schwingen leicht versetzt */
  const wp=(c.idle-1.2)%7,winkt=c.idle>1.2&&wp>4&&wp<6.2;
- c.lk=weich(c.lk??a.locker,(frei||eis||(ich&&(rideOn()||c.boot||c.sitz)))&&arme&&(!winkt||!frei)?a.locker:0,10);
+ c.lk=weich(c.lk??a.locker,(frei||eis||(ich&&(rideOn()||c.boot||c.sitz)))&&arme&&(!winkt||!frei)?(frei&&a.ruhe?a.ruhe[0]:a.locker):0,10);
  for(const[m,s]of[[a.armL,-1],[a.armR,1]])m.children[0].rotation.z=s*(a.spreiz-c.lk+(frei?0.022*Math.sin(t*2.1+0.6)*R_:0));
- if(frei&&arme&&!winkt){const v=Math.sin(w-0.45)*(0.6+0.45*RL)*G;a.armL.rotation.x=-v-0.2*RL*G;a.armR.rotation.x=v-0.2*RL*G;a.armL.rotation.z=-0.05*G;a.armR.rotation.z=0.05*G
+ if(frei&&arme&&!winkt){const v=Math.sin(w-0.45)*(0.6+0.15*RL)*G;a.armL.rotation.x=-v-0.2*RL*G;a.armR.rotation.x=v-0.2*RL*G;a.armL.rotation.z=-0.05*G;a.armR.rotation.z=0.05*G
   if(luft){a.armL.rotation.x=a.armR.rotation.x=-0.3;a.armL.rotation.z=-0.55;a.armR.rotation.z=0.55}}
  /* ganze Figur */
  const dy=c.yaw-(c.yawAlt??c.yaw);c.yawAlt=c.yaw;c.kurve=weich(c.kurve||0,clamp(Math.atan2(Math.sin(dy),Math.cos(dy))/Math.max(dt,0.001)*0.028,-0.13,0.13),7);
@@ -31140,6 +31158,11 @@ function lebendig(c,dt,t,run){const a=c.av,ich=c===Pl,weich=(v,z,r)=>v+(z-v)*Mat
  if(schauen){c.blickT=(c.blickT??2)-dt;if(c.blickT<0){c.blickT=rand(1.6,3.6);c.blick=Math.random()<0.35?[0,0,0]:[rand(-0.06,0.07),rand(-0.45,0.45),rand(-0.15,0.15)]}}
  const Z=schauen&&c.blick||[0,0,0],H=c.hk||(c.hk=[0,0,0]);for(let i=0;i<3;i++)H[i]=weich(H[i],Z[i],5);
  const wink=frei&&winkt?clamp(Math.min((wp-4)*3,(6.2-wp)*3),0,1):0;
+ /* Ellenbogen: im Stehen locker um den Körper, beim Gehen pendelt der Unterarm mit, beim Rennen angewinkelt, beim Winken winkt er */
+ if(c.ebAus>0)c.ebAus-=dt;c.eb=weich(c.eb??1,frei&&arme&&!(c.ebAus>0)?1:0,12); /* beim gezielten Greifen (armDreh, armZiel) bleibt der Arm wie bisher */
+ {const sch=Math.sin(w-0.45)*G;for(const[m,s]of[[a.armL,-1],[a.armR,1]])if(m.userData.ellbogen){const f=-s*sch,wk=s>0?wink:0;
+   m.userData.ellbogen(c.eb*(0.1+lerp(0.08*G+0.22*Math.max(0,f),0.6*G+0.25*f,RL)+(luft?0.3:0))*(1-wk),c.eb*(a.ruhe[1]+0.08*RL*G)*(1-wk)+Math.sin(t*12)*0.6*wk)}}
+ if(wink)a.armR.rotation.z=0.35*wink;
  if(frei||c.sitz)a.hals.rotation.set(H[0]+(Math.cos(2*w-0.9)*0.045*(1-0.5*RL)-0.07-0.06*RL)*G,H[1]-sw*0.07*G,H[2]+(Math.cos(w-0.8)*0.075-cw*0.045)*G+0.14*wink);else a.hals.rotation.set(0,0,0)}
 function animChar(c,dt,t){const a=c.av,run=c.moving>0.05||c.tread;/* Schritte richten sich nach dem wirklich zurückgelegten Weg (auf Brücken und bei halbem Stick ist er viel kleiner als das Höchsttempo) */
  {const v=dt>0?Math.hypot(c.pos.x-(c.px0??c.pos.x),c.pos.z-(c.pz0??c.pos.z))/dt:0;c.px0=c.pos.x;c.pz0=c.pos.z;if(v<60)c.vm=lerp(c.vm||0,v,Math.min(1,dt*10))} /* Sprünge durch Versetzen zählen nicht */

@@ -30,7 +30,7 @@ Wird bei **jedem Start** mitgeladen und kostet Limit: unter **20.000 Zeichen** b
 
 ## Arbeitsweise und Testen
 - Vor dem Zeigen rendern: mehrere Winkel, Gesichter nah, Tiere wach und schlafend.
-- `python3 tools/ek.py pruefen` nach Änderungen, muss `'fehler': []` melden. Einmalig einrichten: `cd tools && npm i`, `pip install playwright pillow`, `playwright install chromium`. (Timeout: `tools/node_modules` fehlt.) `node_modules` nicht committen.
+- `python3 tools/ek.py pruefen` nach Änderungen, muss `'fehler': []` melden. Einmalig: `cd tools && npm i`, `pip install playwright pillow`, `playwright install chromium`. (Timeout: `tools/node_modules` fehlt.) `node_modules` nicht committen.
 - Weitere Befehle: oben in `tools/ek.py`.
 - Nach Umbauten im Gehege: Zäune, Laufen/Springen gegen Hindernisse und ein Tier-Lauf (alle Arten, Tag und Nacht, kein Fehler/NaN). Handy kann Claude nicht testen, das sagen.
 
@@ -112,7 +112,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Kleine Kugeln: nicht `zbBall` (über 900 Dreiecke), sondern `diBall` (Auflösung nach Größe).
 - **Lockenfee-Haare** (`vierlocken`): modellierte Netze (`hForm`, Daten `VL_*`), das Pony wächst aus `vlGrund()`, Geometrie gemerkt in `SKULPT`. Zöpfe unter Hutkrempen weich drücken (harte Grenze = Zackenrand). Schleifen sitzen immer AN den Haargummis (Nisi; Platz aus `VL_OBEN`/`VL_UNTEN`). Strähnchen nur über `aH.z` unter -1, sonst ändern sich die alten Frisuren.
 - **Figur (Latzhose):** `form()` (R0 0.2405), `chLatzbein`, `latzKante` und die Drehpunkte in `hoseBiegt` gehören zusammen (Rumpf: `CHP`, `CH_S`, `natKante`; Entdeckerin-Latzseite gerade: `natZ`), sonst sieht man Beinansätze. Ziel: Nisis Rundumsicht.
-- **Arme:** Arm und Hand aus einem Profil (`chArmHaut`, Nisi: nie „draufgesteckt“). Hand = `handMesh(a,arm)`, nicht das letzte Netz.
+- **Arme:** Arm und Hand aus einem Profil (`chArmHaut`, Nisi: nie „draufgesteckt“). Hand = `handMesh(a,arm)`, nicht das letzte Netz. Ellenbogen: `ARMRUHE`, `ebAus`.
 - **Schuhe:** Deko = Kind des Oberschuhs; Beinteile brauchen `userData.stiefel` und Bein-Koordinaten (`chKnie`).
 - **Kopf:** Umriss `KUM`, nie strecken. Unter y -0.3 `kinnZu`. `kopfWarp` passt Haare/Hüte an (nicht `userData.sitzt`/`ohr`).
 - **Figur (Bewegung):** `lebendig` hält sich beim Sitzen, Reiten, Schwimmen usw. raus; neue Aktivitäten dort als „nicht frei“ eintragen. Umhang: `chUmhang` (kurz bei Tieren mit Schwanz). Neue Röcke/Rückenteile brauchen `a.ferse` (Laufschritt), sonst piekt der Schuh durch. `userData.rock`-Teile nie mit geteilter Form (Sitzen verbiegt sie).
@@ -136,12 +136,12 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 
 ## Offen
 - Gärtnerin vorn noch birnig.
-- Handy: fast alles seit 22.12. ungetestet, auch Schatten/Bündeln. Speicher ca. 900 MB.
-- Lange Haare + alte Flügel (Engel, Teufel, Feen): Ansätze verdeckt, erst mit Nisi besprechen.
+- Handy: fast alles seit 22.12. ungetestet, auch Schatten/Bündeln. Ca. 900 MB.
+- Lange Haare + alte Flügel (Engel, Teufel, Feen): Ansätze verdeckt, erst mit Nisi (vgl. `FL_HAAR`).
 - Hüte noch aufzuhübschen: Krone, Kopfhörer, Pharao.
 - Mondwölfchen hüpft noch.
-- Golem Claude: nur „Hallo sagen“. Rätsel mit Kleidung als Belohnung erst mit Steffi und Nisi besprechen.
-- Falls es ruckelt abspecken: Asien-Garten (Blumen/Bäume), Urzeit, Regenbogenschlange (Schuppen), Zauberwald-Wesen.
+- Golem Claude: nur „Hallo sagen“. Rätsel mit Kleidung als Belohnung erst mit beiden besprechen.
+- Ruckelt's, abspecken: Asien-Garten (Blumen/Bäume), Urzeit, Regenbogenschlange (Schuppen), Zauberwald-Wesen.
 - Nicht abgenommen: vieles vom 21.12. ab Outback (Archiv), die neue Wüste.
 - Zauberwald-Wesen: Lage 2 zeigt noch die Stehfigur.
 - Idee: tägliche Tierwünsche (Herzen als Lohn), erst mit beiden absprechen.

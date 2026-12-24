@@ -1718,3 +1718,10 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - **Ohren (nur die runden):** `ROHR` z -0.08 → 0.02, y -0.33 → -0.245 (`HOHR` entsprechend); `rohrX` nimmt `ROHR.y`. Erst nur vor, dann „weiter hoch“. In Pixie und Stachel rücken Strähnen bei runden Ohren nach vorne (bei Stachel streift noch eine Spitze das Ohr). Feenohren unverändert.
 - **Zopfenden:** die hinteren Zöpfe haben jetzt ein spitzes Ende unter dem Gummi, die Blätter stehen schräg nach außen.
 - Geprüft: `pruefen`, Seite/schräg/hinten, Sitzen, Laufen, alle Frisuren mit runden Ohren, im Spiel. Handy nicht.
+
+## Ellenbogen, Arme, Feenflügel (24.12., Nisi)
+- Anlass: bei Hosen verschwanden die Arme in der Hose, bei Kleidern die unteren Flügel im Rock. Verworfen: untere Flügel weit nach hinten biegen (gefiel nicht), Arme einfach abspreizen („stehen zu weit ab“).
+- **Ellenbogen** `chEllbogenGelenk` (Drehpunkt y -0.36, Hand wird starr mitversetzt). Ruhehaltung je Outfit `ARMRUHE` [Oberarm anhängen, Unterarm nach außen]; Gehen, Rennen, Winken, Springen in `lebendig`. `armDreh`/`armZiel` setzen `Pl.ebAus`: Füttern, Schmusen, Trommeln wie bisher. Sitzen/Reiten unverändert.
+- Gemessen (Handpunkte im Körper, Stehen): Entdeckerin 16 → 2 %, Tutu 24 → 0 %.
+- **Feenflügel** (die fünf Design-Paare): Rücklage 27,5° → 17° (`m` 0.52 → 0.3), außer bei `FL_HAAR` (Haar liegt auf dem Rücken): dort wie vorher. Rosa-blaue `feen`, Feder- und Fledermausflügel unverändert.
+- Geprüft: `pruefen` ohne Fehler; Stehen, Gehen, Rennen, Winken, Springen gerendert. Reiten und Handy nicht angeschaut.
