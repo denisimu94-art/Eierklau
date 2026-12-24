@@ -74,7 +74,7 @@ Wiedereinbau erst nach Rückfrage.
 - **Eier** (Steffis Bild, 22.12.): Farbe = Seltenheit, nicht Biom. Ändern nur in `eiNetze`.
 - **Tierschilder** (Nisi, 23.12.): nur über dem angetippten Tier.
 - **Rosa Kakadu** (Steffi, 23.12.): Haube gehört zum Kopfnetz (`kopfH`), nie aufsetzen; Schnabel schlank; Flügel flach.
-- **Einhörner** (Steffi, 23.12.): dicke Locken (Nisi), feine Hufe, Fesselbehang (Ausnahme zu „Füße simpel“), Sattel je Einhorn. Sternenglanz bleibt weiß (kein Regenbogen); Nordlicht: Aurora nur im Haar, nur Schimmern (Schleier „zu krass“). Nicht ohne Wunsch ändern.
+- **Einhörner** (Steffi, 23.12.): dicke Locken (Nisi), feine Hufe, Fesselbehang (Ausnahme zu „Füße simpel“), Sattel je Einhorn. Wald: Haselnussaugen (Nisi). Sternenglanz bleibt weiß; Nordlicht: Aurora nur als Schimmern im Haar (Schleier „zu krass“). Nicht ohne Wunsch ändern.
 
 ## Gebiete im Gehege
 Draufsicht: rechts = +x, oben = Mauer (kleines z).
@@ -128,7 +128,7 @@ Außerdem: Laufwelt mit 13 Biomen (`BIOMES`, `DECOR`, `GUARD`, `PETS`).
 - Frisur `abenteuer`: Flechtkranz und Stirnlocken stehen bewusst nicht in `B.frei`, sonst verschwinden Kappe und Blumenkranz im Haar. Pony, Kranzzopf und `kranzRadius` passen zusammen.
 - Code ans Ende eines `ZB.<id>` nach dessen echter Klammer setzen (dazwischen fremde Funktionen, sonst Startabsturz).
 - Schmale Grate im Gesicht (Nasenrücken) werfen von vorne dunkle Rinnen: nur die Normalen glätten, die Form bleibt (Vorbild Ende von `'Bilby'(H)`).
-- Reiten: Sitzhöhe = Po (`PO_Y`) auf gemessener Sattelfläche, nie nach `unten(a)` (Röcke schweben sonst). Zügel neuer Einhörner: `zuegelNeu`. Testbilder zweimal rendern (`rockFaellt` greift erst im 2. Bild).
+- Reiten: Sitzhöhe = Po (`PO_Y`) auf gemessener Sattelfläche, nie nach `unten(a)` (Röcke schweben sonst). Zügel neuer Einhörner: `zuegelNeu`. Testbilder zweimal rendern (`rockFaellt` erst im 2. Bild).
 - Einhörner: Netze in IndexedDB `dreamvale-netze`. Nie das alte als Platzhalter (Nisi).
 - **Schatten** (Nisi): nur Figur, Tiere, Wächter, Bäume (Tempo), `schattenSparen` schaltet den Rest ab. Neuer Baum-Baustein → `alsBaum`/`baumAb`, neues Wesen → `alsTier`.
 - **Bündeln** (`buTakt`, `BUENDEL_AN`): kleine Teile werden zusammen gezeichnet, Originale liegen auf Ebene 1 (neue Kameras/Strahlen beachten).

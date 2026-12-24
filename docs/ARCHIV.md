@@ -1731,3 +1731,9 @@ Nisi: „glitcht immer noch zwischen dem alten und dem neuen Einhorn“.
 - Kopfumriss und Kinn unverändert. Abgelehnt: A (Kinn mit hoch, `KBOT` -0.69), sah fast aus wie vorher.
 - Die Gesichtsprofile in `kopfP` rechnen mit eigener Höhe `yg` (Kinnstauchung 0.806 fest), Bäckchen/Nasenschatten/Mund als feste Zahlen + `GHUB`.
 - Geprüft: `pruefen`, vorn/Seite, alle Frisuren und Hüte (Augen frei), Gesichtsausdrücke. Handy nicht.
+
+## Wald-Einhorn: Zügel und Haselnussaugen (24.12., Nisi)
+- Zaumzeug wie bei den anderen (Nasenriemen, Goldbiesen, Ringe), an jedem Ring zwei Blättchen mit Goldknopf. Ersetzt „ohne Zaumzeug“ vom 23.12.
+- Augen Haselnuss statt Lila (`iris` in `ALT.wald`), Lider dunkelbraun (`DUNKEL`, nur Wald). Zur Wahl standen auch Moosgrün, Honiggold, Waldsee.
+- Geprüft: `pruefen` ohne Fehler; Kopf aus mehreren Winkeln, Reiten mit Zügeln von beiden Seiten und im Trab. Handy nicht.
+- Beim Spielstart mit Einhorn-Bau kommt eine `computeBoundingSphere … NaN`-Warnung, auch schon ohne diese Änderung; Ursache nicht gesucht.
